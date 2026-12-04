@@ -27,6 +27,18 @@ const dict = {
   role_company_admin: { en: "Company Admin", ar: "مدير الشركة" },
   nextModules: { en: "Financial modules arrive in later releases.", ar: "ستتوفر الوحدات المالية في الإصدارات القادمة." },
   lang: { en: "العربية", ar: "English" },
+  language: { en: "Language", ar: "اللغة" },
+  english: { en: "English", ar: "English" },
+  arabic: { en: "العربية", ar: "العربية" },
+  interactiveDemo: { en: "Interactive demo · synthetic data", ar: "عرض تجريبي تفاعلي · بيانات افتراضية" },
+  brandTagline: { en: "Business · Management · Knowledge", ar: "الأعمال · الإدارة · المعرفة" },
+  brandIntro: { en: "Explore tenant, group, company, and branch access in the Release 1 foundation preview.", ar: "استكشف صلاحيات المستأجر والمجموعة والشركة والفرع في معاينة أساس الإصدار الأول." },
+  demoWorkspace: { en: "Demo workspace", ar: "مساحة العمل التجريبية" },
+  accessTitle: { en: "Workspace access", ar: "الدخول إلى مساحة العمل" },
+  accessSubtitle: { en: "Select a ready-made role to explore the working preview.", ar: "اختر دورًا تجريبيًا جاهزًا لاستكشاف المعاينة العملية." },
+  choosePersona: { en: "Choose a demo persona", ar: "اختر شخصية تجريبية" },
+  continue: { en: "Continue", ar: "متابعة" },
+  demoAccessNote: { en: "Demo access uses fictional organizations and a browser-only session. No email, password, or real account is required.", ar: "يستخدم الدخول التجريبي مؤسسات افتراضية وجلسة داخل المتصفح فقط. لا حاجة إلى بريد إلكتروني أو كلمة مرور أو حساب حقيقي." },
 } as const;
 export type Key = keyof typeof dict;
 export const t = (k: Key, l: Lang) => dict[k][l];

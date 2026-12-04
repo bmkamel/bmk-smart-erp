@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Building2, Clock, GitBranch, Languages, LogOut, ShieldOff, UserRound } from "lucide-react";
+import { Building2, Clock, GitBranch, Languages, LogOut, ShieldOff } from "lucide-react";
+import { BrandSignIn } from "@/components/erp/BrandSignIn";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,10 @@ export function ErpApp() {
   };
   const signOut = () => { provider.signOut(); setSession(null); setScope({ companyId: null, branchId: null }); };
 
+  if (ready && (!session || !tenant)) {
+    return <BrandSignIn lang={lang} onLangChange={setLang} onPick={signIn} />;
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b bg-card">
@@ -73,9 +78,7 @@ export function ErpApp() {
       <div className="border-b bg-warning/10 px-4 py-2 text-center text-xs text-muted-foreground">{L("demoNote")}</div>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        {!ready ? null : !session || !tenant ? (
-          <SignIn lang={lang} onPick={signIn} />
-        ) : expired ? (
+        {!ready || !session || !tenant ? null : expired ? (
           <StateCard icon={<Clock />} title={L("expiredTitle")} body={L("expiredBody")}>
             <Button onClick={signOut}>{L("signInAgain")}</Button>
           </StateCard>
@@ -90,31 +93,6 @@ export function ErpApp() {
             onExpire={() => setSession(provider.expireNow())} />
         )}
       </main>
-    </div>
-  );
-}
-
-function SignIn({ lang, onPick }: { lang: Lang; onPick: (id: string) => void }) {
-  return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-bold">{t("signInTitle", lang)}</h1>
-      <p className="mt-1 text-muted-foreground">{t("signInSub", lang)}</p>
-      <ul className="mt-6 space-y-3">
-        {provider.listPersonas().map((p) => (
-          <li key={p.id}>
-            <Card className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <UserRound className="size-5 shrink-0 text-muted-foreground" />
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{p.session.displayName[lang]}</p>
-                  <p className="truncate text-sm text-muted-foreground">{t(`role_${p.session.role}`, lang)} · {p.note[lang]}</p>
-                </div>
-              </div>
-              <Button size="sm" onClick={() => onPick(p.id)} aria-label={`${t("continueAs", lang)} ${p.session.displayName[lang]}`}>{t("continueAs", lang)}</Button>
-            </Card>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

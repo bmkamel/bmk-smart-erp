@@ -64,6 +64,16 @@
   --color-chart-5: var(--chart-5);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-auth: var(--auth-background);
+  --color-auth-foreground: var(--auth-foreground);
+  --color-auth-muted: var(--auth-muted);
+  --color-auth-card: var(--auth-card);
+  --color-auth-border: var(--auth-border);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-highlight: var(--gold-highlight);
+  --shadow-auth: var(--shadow-auth-card);
+  --shadow-gold: var(--shadow-gold-button);
   --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -87,6 +97,18 @@
   --primary-foreground: oklch(0.985 0.005 195);
   --warning: oklch(0.8 0.15 80);
   --warning-foreground: oklch(0.38 0.09 60);
+  --auth-background: oklch(0.17 0.035 211);
+  --auth-foreground: oklch(0.96 0.015 90);
+  --auth-muted: oklch(0.75 0.025 200);
+  --auth-card: oklch(0.22 0.045 202 / 72%);
+  --auth-border: oklch(0.72 0.09 85 / 42%);
+  --gold: oklch(0.79 0.12 82);
+  --gold-foreground: oklch(0.23 0.045 80);
+  --gold-highlight: oklch(0.9 0.12 90);
+  --auth-glow: oklch(0.55 0.12 195 / 24%);
+  --shadow-auth-card: 0 24px 80px -20px oklch(0.08 0.03 210 / 80%);
+  --shadow-gold-button: 0 10px 30px -12px oklch(0.79 0.12 82 / 65%);
+  --gradient-gold: linear-gradient(105deg, var(--gold-highlight), var(--gold) 52%, oklch(0.72 0.13 75));
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
@@ -149,6 +171,22 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@utility bg-gold-sheen {
+  background-image: var(--gradient-gold);
+}
+
+.auth-scene {
+  background-image:
+    radial-gradient(circle at 23% 35%, var(--auth-glow), transparent 38%),
+    radial-gradient(circle at 86% 12%, oklch(0.4 0.08 195 / 18%), transparent 32%),
+    linear-gradient(135deg, oklch(0.13 0.035 215), var(--auth-background) 58%, oklch(0.2 0.045 198));
+}
+
+.auth-globe {
+  filter: drop-shadow(0 0 32px var(--auth-glow));
+  mask-image: radial-gradient(ellipse 70% 70% at center, black 58%, transparent 100%);
 }
 
 @layer base {
