@@ -15,9 +15,13 @@ const scopeShape = z.object({
 });
 const sessionShape = z.object({ display_name: z.string(), scopes: z.array(scopeShape) }).nullable();
 const workspaceShape = z.object({
+  can_create: z.boolean(), can_read_ledger: z.boolean(),
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
   periods: z.array(z.object({ id: z.uuid(), code: z.string(), is_open: z.boolean() })),
   entries: z.array(z.object({
     id: z.uuid(), entry_date: z.string(), description: z.string(), status: z.string(),
+    can_submit: z.boolean(), can_approve: z.boolean(), can_post: z.boolean(),
+    reverses_id: z.uuid().nullable(),
     lines: z.array(z.object({ line_no: z.number(), account_code: z.string(),
       account_name: z.string(), debit: z.string(), credit: z.string() })),
   })),
@@ -150,6 +154,12 @@ function JournalList({ scope, token, arabic }: {
   const [workspace, setWorkspace] = useState<z.infer<typeof workspaceShape> | null>(null);
   const [error, setError] = useState<"denied" | "load" | null>(null);
   const [period, setPeriod] = useState("");
+  const [revision, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failedAction, setFailedAction] = useState(false);
+  const [form, setForm] = useState<{ original?: string; requestId: string } | null>(null);
+  const [report, setReport] = useState<{ title: string; ledger: boolean; rows: string[][] } | null>(null);
+  const [reportPending, setReportPending] = useState(false);
   const { tenant_id, company_id, branch_id } = scope;
   const label = (en: string, ar: string) => arabic ? ar : en;
 
@@ -165,7 +175,50 @@ function JournalList({ scope, token, arabic }: {
       }
     });
     return () => controller.abort();
-  }, [tenant_id, company_id, branch_id, token, period]);
+  }, [tenant_id, company_id, branch_id, token, period, revision]);
+
+  const context = { t: tenant_id, c: company_id, b: branch_id };
+
+  async function applyJournal(rpc: string, values: Record<string, unknown>) {
+    if (pending) return;
+    setPending(true);
+    setFailedAction(false);
+    try {
+      await request(`/rest/v1/rpc/${rpc}`, { ...context, ...values }, token);
+      setWorkspace(null);
+      setForm(null);
+      setReport(null);
+      refresh((value) => value + 1);
+    } catch {
+      setFailedAction(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function readReport(kind: "ledger" | "trial") {
+    if (!period || reportPending) return;
+    setFailedAction(false);
+    setReport(null);
+    setReportPending(true);
+    try {
+      const ledger = kind === "ledger";
+      const path = ledger ? "bmk_general_ledger" : "bmk_trial_balance";
+      const amount = z.union([z.string(), z.number()]).transform(String);
+      const data = await request(`/rest/v1/rpc/${path}`, { ...context, period }, token);
+      const account = { account_code: z.string(), account_name: z.string() };
+      const rows = ledger
+        ? z.array(z.object({ ...account, entry_date: z.string(), debit: amount, credit: amount }))
+            .parse(data).map((line) => [line.entry_date, line.account_code, line.account_name, line.debit, line.credit])
+        : z.array(z.object({ ...account, total_debit: amount, total_credit: amount }))
+            .parse(data).map((line) => [line.account_code, line.account_name, line.total_debit, line.total_credit]);
+      setReport({ ledger, title: ledger ? label("General ledger", "دفتر الأستاذ") : label("Trial balance movements", "حركة ميزان المراجعة"), rows });
+    } catch {
+      setFailedAction(true);
+    } finally {
+      setReportPending(false);
+    }
+  }
 
   if (error) return <p role="alert">{error === "denied"
     ? label("Journal permissions are required for this branch.", "يلزم تعيين صلاحية القيود لهذا الفرع.")
@@ -177,12 +230,44 @@ function JournalList({ scope, token, arabic }: {
       {workspace && (
         <label className="grid gap-2">{label("Fiscal period", "الفترة المالية")}
           <select className="rounded-md border bg-card p-2" value={period}
-            onChange={(event) => setPeriod(event.target.value)}>
+            disabled={pending || reportPending}
+            onChange={(event) => { setPeriod(event.target.value); setReport(null); }}>
             <option value="">{label("All periods", "كل الفترات")}</option>
             {workspace.periods.map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}
           </select>
         </label>
       )}
+      {failedAction && <p role="alert">{label("The request failed. Check the period, access and journal amounts.",
+        "تعذّر تنفيذ الطلب. تحقق من الفترة والصلاحيات ومبالغ القيد.")}</p>}
+      {workspace?.can_create && !form && <Button type="button" disabled={pending || reportPending}
+        onClick={() => setForm({ requestId: crypto.randomUUID() })}>{label("New journal", "قيد جديد")}</Button>}
+      {workspace && form && <JournalForm key={form.requestId} workspace={workspace} arabic={arabic}
+        original={form.original} busy={pending} onCancel={() => setForm(null)}
+        onSave={(values) => void applyJournal(form.original ? "bmk_create_reversal" : "bmk_create_journal",
+          { ...values, request_id: form.requestId })} />}
+      {workspace?.can_read_ledger && period && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={reportPending || pending} onClick={() => void readReport("ledger")}>
+            {label("General ledger", "دفتر الأستاذ")}
+          </Button>
+          <Button variant="outline" disabled={reportPending || pending} onClick={() => void readReport("trial")}>
+            {label("Trial balance movements", "حركة ميزان المراجعة")}
+          </Button>
+        </div>
+      )}
+      {report && <div className="overflow-x-auto">
+        <table className="w-full border text-start">
+          <caption className="p-2 text-start font-semibold">{report.title}</caption>
+          <thead><tr>{(report.ledger
+            ? [label("Date", "التاريخ"), label("Code", "الرمز"), label("Account", "الحساب"), label("Debit", "مدين"), label("Credit", "دائن")]
+            : [label("Code", "الرمز"), label("Account", "الحساب"), label("Debit", "مدين"), label("Credit", "دائن")]
+          ).map((heading) => <th scope="col" className="p-2 text-start" key={heading}>{heading}</th>)}</tr></thead>
+          <tbody>{report.rows.map((row, index) => <tr className="border-t" key={index}>
+            {row.map((cell, column) => <td key={column} className="p-2"><bdi>{cell}</bdi></td>)}
+          </tr>)}</tbody>
+        </table>
+        {report.rows.length === 0 && <p>{label("No posted movements.", "لا توجد حركات مرحّلة.")}</p>}
+      </div>}
       {workspace?.entries.length === 0 && <p>{label("No entries in this scope.", "لا توجد قيود في هذا النطاق.")}</p>}
       {workspace?.entries.map((entry) => (
         <details key={entry.id} className="rounded-lg border bg-card p-4">
@@ -193,10 +278,104 @@ function JournalList({ scope, token, arabic }: {
               {" / "}{label("Credit", "دائن")} <bdi>{line.credit}</bdi>
             </li>)}
           </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {([
+              ["submit", entry.can_submit, label("Submit", "إرسال للمراجعة")],
+              ["approve", entry.can_approve, label("Approve", "اعتماد")],
+              ["post", entry.can_post, label("Post", "ترحيل")],
+            ] as const).filter(([, allowed]) => allowed).map(([operation, , caption]) => (
+              <Button key={operation} disabled={pending || reportPending}
+                onClick={() => void applyJournal("bmk_transition_journal", { entry_id: entry.id, operation })}>
+                {caption}
+              </Button>
+            ))}
+            {workspace.can_create && !form && entry.status === "POSTED" && !entry.reverses_id &&
+              <Button variant="outline" disabled={pending || reportPending}
+                onClick={() => setForm({ original: entry.id, requestId: crypto.randomUUID() })}>
+                {label("Create reversal", "إنشاء قيد عكسي")}
+              </Button>}
+          </div>
         </details>
       ))}
       {workspace?.has_more && <p>{label("Showing the latest 30 entries. Select a period to narrow the list.",
         "تُعرض أحدث 30 قيدًا. اختر فترة لتضييق نطاق القائمة.")}</p>}
     </section>
+  );
+}
+
+function JournalForm({ workspace, arabic, original, busy, onSave, onCancel }: {
+  workspace: z.infer<typeof workspaceShape>;
+  arabic: boolean;
+  original?: string;
+  busy: boolean;
+  onSave: (values: Record<string, unknown>) => void;
+  onCancel: () => void;
+}) {
+  const [lineCount, setLineCount] = useState(2);
+  const label = (en: string, ar: string) => arabic ? ar : en;
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const common = { period: fields.get("period"), entry_day: fields.get("date") };
+    const memo = String(fields.get("memo")).trim();
+    if (original) {
+      onSave({ ...common, original_id: original, reason: memo });
+      return;
+    }
+    const lines = Array.from({ length: lineCount }, (_, index) => {
+      const side = fields.get(`side-${index}`);
+      const amount = String(fields.get(`amount-${index}`));
+      return { account_id: fields.get(`account-${index}`),
+        debit: side === "debit" ? amount : "0", credit: side === "credit" ? amount : "0" };
+    });
+    onSave({ ...common, memo, lines });
+  }
+
+  return (
+    <form onSubmit={save} className="grid gap-4 rounded-lg border p-4">
+      <h3 className="font-semibold">{original ? label("Reversal draft", "مسودة قيد عكسي") : label("Journal draft", "مسودة قيد")}</h3>
+      <fieldset disabled={busy} className="grid gap-3">
+        <label>{label("Open fiscal period", "الفترة المالية المفتوحة")}
+          <select name="period" required className="block w-full rounded-md border bg-card p-2">
+            <option value="">{label("Choose a period", "اختر الفترة")}</option>
+            {workspace.periods.filter((item) => item.is_open).map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}
+          </select>
+        </label>
+        <label>{label("Entry date", "تاريخ القيد")}<Input name="date" type="date" required /></label>
+        <label>{original ? label("Reason", "سبب العكس") : label("Description", "البيان")}
+          <Input name="memo" required />
+        </label>
+        {!original && Array.from({ length: lineCount }, (_, index) => (
+          <fieldset key={index} className="grid gap-2 rounded-md border p-2 sm:grid-cols-3">
+            <legend>{label("Line", "السطر")} {index + 1}</legend>
+            <label>{label("Account", "الحساب")}
+              <select required name={`account-${index}`} className="block w-full rounded-md border bg-card p-2">
+                <option value="">{label("Choose an account", "اختر الحساب")}</option>
+                {workspace.accounts.map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name}</option>)}
+              </select>
+            </label>
+            <label>{label("Side", "الطرف")}
+              <select name={`side-${index}`} defaultValue={index === 0 ? "debit" : "credit"}
+                className="block w-full rounded-md border bg-card p-2">
+                <option value="debit">{label("Debit", "مدين")}</option>
+                <option value="credit">{label("Credit", "دائن")}</option>
+              </select>
+            </label>
+            <label>{label("Amount", "المبلغ")}
+              <Input required name={`amount-${index}`} type="number" min="0.000001" step="0.000001" dir="ltr" />
+            </label>
+          </fieldset>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          {!original && <Button type="button" variant="outline" disabled={lineCount >= 500}
+            onClick={() => setLineCount((count) => count + 1)}>{label("Add line", "إضافة سطر")}</Button>}
+          {!original && lineCount > 2 && <Button type="button" variant="outline"
+            onClick={() => setLineCount((count) => count - 1)}>{label("Remove last line", "حذف آخر سطر")}</Button>}
+          <Button type="submit">{label("Save draft", "حفظ المسودة")}</Button>
+          <Button type="button" variant="outline" onClick={onCancel}>{label("Cancel", "إلغاء")}</Button>
+        </div>
+      </fieldset>
+    </form>
   );
 }
