@@ -1,0 +1,32 @@
+export type Lang = "en" | "ar";
+const dict = {
+  appName: { en: "BMK Smart ERP", ar: "BMK Smart ERP" },
+  demo: { en: "Demo preview", ar: "معاينة تجريبية" },
+  demoNote: { en: "Synthetic sessions and organizations. No real sign-in, no credentials collected, no server or database isolation in this preview.", ar: "جلسات ومؤسسات تجريبية فقط. لا يوجد تسجيل دخول حقيقي ولا تُجمع أي بيانات اعتماد، ولا عزل على مستوى الخادم أو قاعدة البيانات في هذه المعاينة." },
+  signInTitle: { en: "Sign in to your workspace", ar: "الدخول إلى مساحة العمل" },
+  signInSub: { en: "Choose a demo persona to continue.", ar: "اختر شخصية تجريبية للمتابعة." },
+  continueAs: { en: "Continue as", ar: "المتابعة باسم" },
+  release: { en: "Release 1 · Platform Foundation", ar: "الإصدار 1 · أساس المنصة" },
+  company: { en: "Company", ar: "الشركة" },
+  branch: { en: "Branch", ar: "الفرع" },
+  activeScope: { en: "Active scope", ar: "النطاق النشط" },
+  tenant: { en: "Tenant", ar: "المستأجر" },
+  group: { en: "Group", ar: "المجموعة" },
+  signOut: { en: "Sign out", ar: "تسجيل الخروج" },
+  expire: { en: "Simulate session expiry", ar: "محاكاة انتهاء الجلسة" },
+  assigned: { en: "Your assigned access", ar: "الصلاحيات المعيّنة لك" },
+  assignedSub: { en: "Only these companies and branches appear in the selectors. Changing company resets the branch.", ar: "تظهر هذه الشركات والفروع فقط في القوائم. تغيير الشركة يعيد ضبط الفرع." },
+  branches: { en: "branches", ar: "فروع" },
+  noAccessTitle: { en: "No access assigned", ar: "لا توجد صلاحيات معيّنة" },
+  noAccessBody: { en: "Your account has no company or branch assignments yet. Ask a Group or Company Admin to grant access.", ar: "لا يملك حسابك أي تعيين لشركة أو فرع حتى الآن. اطلب من مدير المجموعة أو الشركة منحك الصلاحية." },
+  expiredTitle: { en: "Your session has expired", ar: "انتهت صلاحية جلستك" },
+  expiredBody: { en: "For your security, please sign in again.", ar: "حفاظًا على أمانك، يرجى تسجيل الدخول مرة أخرى." },
+  signInAgain: { en: "Sign in again", ar: "تسجيل الدخول مجددًا" },
+  role_system_admin: { en: "System Admin", ar: "مدير النظام" },
+  role_group_admin: { en: "Group Admin", ar: "مدير المجموعة" },
+  role_company_admin: { en: "Company Admin", ar: "مدير الشركة" },
+  nextModules: { en: "Financial modules arrive in later releases.", ar: "ستتوفر الوحدات المالية في الإصدارات القادمة." },
+  lang: { en: "العربية", ar: "English" },
+} as const;
+export type Key = keyof typeof dict;
+export const t = (k: Key, l: Lang) => dict[k][l];

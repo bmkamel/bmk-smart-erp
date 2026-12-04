@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Auth/scope goes through the `SessionProvider` interface in src/lib/session/types.ts; the demo adapter is fixture-only so it can be swapped for Supabase Auth + Worker API without UI changes.
+- Scope rules (permitted companies/branches, branch reset on company change) live as pure functions in src/lib/session/scope.ts and are unit-tested; the UI never filters orgs itself.
+- Client-side scope filtering is presentation only; real isolation must be enforced by server and RLS later.
+- All UI text comes from src/lib/i18n.ts (en/ar); document dir switches to rtl for Arabic; Latin codes render in <bdi dir="ltr">.
