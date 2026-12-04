@@ -103,6 +103,124 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_reconciliations: {
+        Row: {
+          book_balance: number
+          cash_account_id: string
+          company_id: string
+          completed_at: string | null
+          completed_by: string | null
+          id: string
+          is_completed: boolean
+          statement_balance: number
+          statement_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_balance: number
+          cash_account_id: string
+          company_id: string
+          completed_at?: string | null
+          completed_by?: string | null
+          id?: string
+          is_completed?: boolean
+          statement_balance: number
+          statement_date: string
+        }
+        Update: {
+          book_balance?: number
+          cash_account_id?: string
+          company_id?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          id?: string
+          is_completed?: boolean
+          statement_balance?: number
+          statement_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_reconciliations_cash_account_id_fkey"
+            columns: ["cash_account_id"]
+            isOneToOne: false
+            referencedRelation: "cash_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_reconciliations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_statement_lines: {
+        Row: {
+          amount: number
+          cash_account_id: string
+          company_id: string
+          description: string
+          id: string
+          matched_line_id: string | null
+          reconciliation_id: string | null
+          reference: string | null
+          txn_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          cash_account_id: string
+          company_id: string
+          description?: string
+          id?: string
+          matched_line_id?: string | null
+          reconciliation_id?: string | null
+          reference?: string | null
+          txn_date: string
+        }
+        Update: {
+          amount?: number
+          cash_account_id?: string
+          company_id?: string
+          description?: string
+          id?: string
+          matched_line_id?: string | null
+          reconciliation_id?: string | null
+          reference?: string | null
+          txn_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_statement_lines_cash_account_id_fkey"
+            columns: ["cash_account_id"]
+            isOneToOne: false
+            referencedRelation: "cash_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_statement_lines_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_statement_lines_matched_line_id_fkey"
+            columns: ["matched_line_id"]
+            isOneToOne: false
+            referencedRelation: "journal_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_statement_lines_reconciliation_id_fkey"
+            columns: ["reconciliation_id"]
+            isOneToOne: false
+            referencedRelation: "bank_reconciliations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           code: string
@@ -132,6 +250,71 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cash_accounts: {
+        Row: {
+          bank_name: string | null
+          branch_id: string | null
+          company_id: string
+          currency: string
+          gl_account_id: string
+          iban: string | null
+          id: string
+          is_active: boolean
+          kind: Database["public"]["Enums"]["cash_account_kind"]
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_name?: string | null
+          branch_id?: string | null
+          company_id: string
+          currency?: string
+          gl_account_id: string
+          iban?: string | null
+          id?: string
+          is_active?: boolean
+          kind: Database["public"]["Enums"]["cash_account_kind"]
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          bank_name?: string | null
+          branch_id?: string | null
+          company_id?: string
+          currency?: string
+          gl_account_id?: string
+          iban?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: Database["public"]["Enums"]["cash_account_kind"]
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_accounts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_accounts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_accounts_gl_account_id_fkey"
+            columns: ["gl_account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
         ]
@@ -519,6 +702,7 @@ export type Database = {
         | "company_admin"
         | "accountant"
         | "viewer"
+      cash_account_kind: "cash_box" | "bank"
       entry_status: "draft" | "posted" | "reversed"
     }
     CompositeTypes: {
@@ -655,6 +839,7 @@ export const Constants = {
         "accountant",
         "viewer",
       ],
+      cash_account_kind: ["cash_box", "bank"],
       entry_status: ["draft", "posted", "reversed"],
     },
   },
