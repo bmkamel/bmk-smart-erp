@@ -14,7 +14,415 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      accounts: {
+        Row: {
+          code: string
+          company_id: string
+          id: string
+          is_active: boolean
+          is_postable: boolean
+          name_ar: string
+          name_en: string
+          parent_id: string | null
+          type: Database["public"]["Enums"]["account_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          company_id: string
+          id?: string
+          is_active?: boolean
+          is_postable?: boolean
+          name_ar: string
+          name_en: string
+          parent_id?: string | null
+          type: Database["public"]["Enums"]["account_type"]
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          id?: string
+          is_active?: boolean
+          is_postable?: boolean
+          name_ar?: string
+          name_en?: string
+          parent_id?: string | null
+          type?: Database["public"]["Enums"]["account_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor: string | null
+          at: string
+          company_id: string | null
+          id: number
+          new_data: Json | null
+          old_data: Json | null
+          row_id: string | null
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          at?: string
+          company_id?: string | null
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          row_id?: string | null
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          at?: string
+          company_id?: string | null
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          row_id?: string | null
+          table_name?: string
+        }
+        Relationships: []
+      }
+      branches: {
+        Row: {
+          code: string
+          company_id: string
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          company_id: string
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          base_currency: string
+          code: string
+          group_id: string
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_currency?: string
+          code: string
+          group_id: string
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          base_currency?: string
+          code?: string
+          group_id?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "companies_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fiscal_periods: {
+        Row: {
+          company_id: string
+          end_date: string
+          id: string
+          is_closed: boolean
+          name: string
+          start_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          end_date: string
+          id?: string
+          is_closed?: boolean
+          name: string
+          start_date: string
+        }
+        Update: {
+          company_id?: string
+          end_date?: string
+          id?: string
+          is_closed?: boolean
+          name?: string
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fiscal_periods_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          code: string
+          id: string
+          name_ar: string
+          name_en: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          id?: string
+          name_ar: string
+          name_en: string
+          tenant_id: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_entries: {
+        Row: {
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          currency: string
+          entry_date: string
+          entry_no: number
+          id: string
+          memo: string
+          posted_at: string | null
+          reverses_id: string | null
+          status: Database["public"]["Enums"]["entry_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          entry_date: string
+          entry_no?: never
+          id?: string
+          memo?: string
+          posted_at?: string | null
+          reverses_id?: string | null
+          status?: Database["public"]["Enums"]["entry_status"]
+        }
+        Update: {
+          branch_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          entry_date?: string
+          entry_no?: never
+          id?: string
+          memo?: string
+          posted_at?: string | null
+          reverses_id?: string | null
+          status?: Database["public"]["Enums"]["entry_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_reverses_id_fkey"
+            columns: ["reverses_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_lines: {
+        Row: {
+          account_id: string
+          cost_center: string | null
+          credit: number
+          debit: number
+          description: string
+          entry_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          cost_center?: string | null
+          credit?: number
+          debit?: number
+          description?: string
+          entry_id: string
+          id?: string
+        }
+        Update: {
+          account_id?: string
+          cost_center?: string | null
+          credit?: number
+          debit?: number
+          description?: string
+          entry_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: []
+      }
+      user_company_scopes: {
+        Row: {
+          company_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_company_scopes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -94,9 +502,24 @@ export type Database = {
           total_debit: number
         }[]
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      user_company_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
-      [_ in never]: never
+      account_type: "asset" | "liability" | "equity" | "revenue" | "expense"
+      app_role:
+        | "system_admin"
+        | "group_admin"
+        | "company_admin"
+        | "accountant"
+        | "viewer"
+      entry_status: "draft" | "posted" | "reversed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -223,6 +646,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      account_type: ["asset", "liability", "equity", "revenue", "expense"],
+      app_role: [
+        "system_admin",
+        "group_admin",
+        "company_admin",
+        "accountant",
+        "viewer",
+      ],
+      entry_status: ["draft", "posted", "reversed"],
+    },
   },
 } as const

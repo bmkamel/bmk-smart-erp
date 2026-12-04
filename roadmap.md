@@ -1,6 +1,8 @@
-# Release 1 brand sign-in batch
-
-- [x] Rebuild sign-in with approved teal/gold brand, supplied globe crop, live bilingual controls, and demo-persona entry.
-- [x] Preserve workspace/session behavior and English/Arabic RTL.
-- [x] Verify desktop, 390px overflow, keyboard entry, Arabic workspace, build, and tests.
-- [x] Commit the focused design batch and report evidence and credit spend.
+# Roadmap
+- [x] Phase 1: platform foundation and brand sign-in.
+- [x] Phase 2: Cloud schema for tenant/group/company/branch, roles, company scopes, RLS, audit log.
+- [x] Phase 3: Financial Core schema (COA, periods, journal entries/lines, posting guard) + demo GL UI.
+- [x] Phase 5 (basic): trial balance, income statement, financial position from the ledger.
+- [ ] Real sign-in replacing demo personas, then wire GL UI to Cloud tables — waits on owner choice of sign-in method.
+- [ ] Phase 4: AP, AR, cash, bank reconciliation.
+- [ ] Phase 6–7: inventory, sales/procurement, AI assistant, approvals.
