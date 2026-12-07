@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Building2, Clock, GitBranch, Languages, LogOut, ShieldOff } from "lucide-react";
+import { FinancialCore } from "@/components/erp/FinancialCore";
 import { BrandSignIn } from "@/components/erp/BrandSignIn";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -177,6 +178,8 @@ function Workspace({ lang, session, scope, onCompany, onBranch, onExpire }: {
           ))}
         </ul>
       </Card>
+
+      <FinancialCore lang={lang} scopeKey={`${scope.companyId}`} />
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-muted-foreground">
         <p className="min-w-0">{t("nextModules", lang)}</p>

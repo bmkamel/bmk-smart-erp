@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const publicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-export const managedWorkspaceEnabled = Boolean(projectUrl || publicKey);
+export const managedWorkspaceEnabled = Boolean(projectUrl && publicKey?.startsWith("sb_publishable_"));
 
 const tokenShape = z.object({ access_token: z.string().min(1), expires_in: z.number().positive() });
 const scopeShape = z.object({

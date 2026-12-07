@@ -34,3 +34,6 @@ use the editor.
 - Scope rules (permitted companies/branches, branch reset on company change) live as pure functions in src/lib/session/scope.ts and are unit-tested; the UI never filters orgs itself.
 - Client-side scope filtering is presentation only; real isolation must be enforced by server and RLS later.
 - All UI text comes from src/lib/i18n.ts (en/ar); document dir switches to rtl for Arabic; Latin codes render in <bdi dir="ltr">.
+- Ledger rules (balanced entry, >=2 lines, single-sided lines, cent math, TB/statements) are pure functions in src/lib/ledger/engine.ts, unit-tested; the DB posting trigger enforces the same rules server-side.
+- Database: posted journal entries are immutable (reversal only), closed periods reject entries, and all ledger tables write to audit_log via triggers; access is scoped by user_company_ids().
+- The Financial Core UI uses in-tab demo books until real sign-in replaces the demo SessionProvider; then it must read/write the Cloud ledger tables.
