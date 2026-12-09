@@ -39,10 +39,43 @@ the demo `SessionProvider` and demo books.
 3. AR/AP + banking basic flows tied to GL.
 4. Shared engines surfacing (number sequences, tax, approvals) in UI.
 
+## CRITICAL FINDING — two parallel schemas on the Lovable DB
+Read-only inspection of the live Lovable DB (project `39ea86b7…`) shows **two
+foundations**:
+1. **`public`** (14 tables live: tenants/groups/companies/branches/accounts/
+   journal_entries/… + cash). My migrations `0002`–`0022` extend THIS schema but are
+   **not applied live yet** (Lovable hasn't synced them).
+2. **`bmk`** (the enterprise 28-table foundation from the dossier) **plus live
+   `bmk_*` SECURITY DEFINER RPCs** in `public`: `bmk_session`, `bmk_journal_workspace`
+   (returns accounts+periods+entries+permissions), `bmk_trial_balance`,
+   `bmk_general_ledger`, `bmk_create_journal` (idempotent), `bmk_transition_journal`
+   (submit→approve→post with **separation of duties**), `bmk_create_reversal`.
+   The live app (`index.tsx` → `ManagedWorkspace`) already uses this `bmk` path.
+
+**The `bmk` schema + `bmk_*` API is the real, enterprise-grade live backend.** The
+frontend is already built on it (`ManagedWorkspace`). My `public`-schema migrations
+are a simpler parallel.
+
+## DECISION NEEDED (schema canonicalization)
+Choose the system of record:
+- **(A, recommended) Standardize on `bmk`** — build all further modules/RPCs on the
+  `bmk` schema (matches the live app + RBAC/SoD governance). Then the `0002`–`0022`
+  `public` modules should be re-expressed as `bmk` migrations (or retired), not
+  applied to `public`.
+- **(B) Standardize on `public`** — continue the `0002`–`0022` path and migrate the
+  frontend/`bmk_*` logic onto `public` (loses the existing SoD/RBAC machinery).
+
+Until decided, do NOT sync the `public` `0002`–`0022` migrations to the live DB
+(avoids entrenching a parallel schema).
+
 ## Blockers / dependencies
-- Migrations apply to the live DB only when **Lovable syncs/deploys** the merged
-  branches. PRs #3 (merged), #4 and this one must be merged, then a Lovable sync run.
-- Recommend a Lovable restore point before the first large sync.
+- `public` migrations apply to the live DB only on a **Lovable sync/deploy** — hold
+  per the decision above.
+- Recommend a Lovable restore point before any large sync.
+
+## Done this session (frontend)
+- Fixed `ManagedWorkspace.tsx` strict typecheck/lint (PR #5) → app build green; live
+  financial workspace (auth + `bmk_*`) compiles and builds.
 
 ## Superseded
 - Earlier Supabase-`bmk` wiring (PR #1/#2) — not the data path. Can be closed.
