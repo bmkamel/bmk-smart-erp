@@ -35,11 +35,27 @@ numbered Drizzle SQL migrations in `drizzle/migrations/` and applied by Lovable 
 | 0011 | CRM | crm_pipelines, crm_stages, campaigns, leads, opportunities, crm_activities |
 | 0012 | Manufacturing | work_centers, bills_of_materials(+lines), routings(+operations), production_orders(+operations), material_issues |
 | 0013 | Workflow & documents | workflow_definitions, workflow_steps, approval_requests, approval_actions, document_attachments, document_links, notifications |
+| 0014 | Platform extensibility | countries, country_regions, company_settings, feature_flags, custom_field_definitions, custom_field_values, tags, entity_tags, document_templates |
+| 0015 | Budgeting & controlling | budgets(+lines), recurring_journals(+lines), allocation_rules, allocation_targets |
+| 0016 | POS / Retail | pos_terminals, pos_sessions, pos_orders(+lines), pos_payments |
+| 0017 | Subscriptions & contracts | subscription_plans, subscriptions(+lines), contracts |
+| 0018 | Service & maintenance (EAM) | equipment, service_contracts, service_tickets, maintenance_work_orders(+lines) |
+| 0019 | Real estate / leasing | properties, property_units, leases, lease_charges |
+| 0020 | Logistics & quality | carriers, shipments(+lines), qc_inspections(+lines) |
+| 0021 | Warranty & non-profit | warranties, rma_requests(+lines), funds, grants_received, donations |
 
-## Validated totals (local Postgres, full chain)
+## Extensibility for any industry
 
-111 tables · 347 foreign keys · 899 check constraints · 309 indexes · 415 RLS
-policies · RLS enabled on every table · all FKs valid.
+Beyond the sector modules above, `0014` adds a configuration + custom-field (EAV)
+layer — `company_settings`, `feature_flags`, `custom_field_definitions` /
+`custom_field_values`, `tags` / `entity_tags`, `document_templates` — so any
+vertical not covered by a dedicated table can be modeled per company without schema
+changes.
+
+## Validated totals (local Postgres, full chain 0000→0021)
+
+155 tables · 461 foreign keys · 1,239 check constraints · 112 unique constraints ·
+421 indexes · 585 RLS policies · RLS enabled on every table · all FKs valid.
 
 ## Applying to the Lovable database
 
@@ -54,7 +70,11 @@ and the posting/locking guards; no `service_role` path is introduced.
 (مخطط `public`) مكتوب كـ migrations إضافية عبر Drizzle في `drizzle/migrations/`،
 مبني فوق الأساس المالي القائم. يغطّي: المالية، المرجعيات والأبعاد والضرائب، الشركاء،
 المخزون، المشتريات، المبيعات، الموارد البشرية والرواتب، الأصول الثابتة، المشاريع،
-التوحيد، إدارة العلاقات، التصنيع، وسير العمل والاعتمادات والمرفقات والتتبّع. كل جدول
-عليه RLS وعزل حسب الشركة، وتدقيق تلقائي، وأقفال على المستندات غير المسوّدة. تم التحقق
-من السلسلة كاملة محلياً: 111 جدولاً، 347 مفتاحاً أجنبياً، 899 قيد تحقق، 415 سياسة RLS،
-دون أي عملية هدم. تُطبَّق على قاعدة Lovable عبر المزامنة/النشر.
+التوحيد، إدارة العلاقات، التصنيع، سير العمل والاعتمادات والمرفقات والتتبّع، وطبقة
+قابلية التوسّع (إعدادات + حقول مخصّصة + وسوم)، إضافة إلى وحدات قطاعية: الموازنات
+والرقابة، نقاط البيع والتجزئة، الاشتراكات والعقود، الخدمة والصيانة، العقارات والإيجار،
+اللوجستيات والجودة، والضمان والقطاع غير الربحي. كل جدول عليه RLS وعزل حسب الشركة،
+وتدقيق تلقائي، وأقفال على المستندات غير المسوّدة. تم التحقق من السلسلة كاملة محلياً:
+155 جدولاً، 461 مفتاحاً أجنبياً، 1239 قيد تحقق، 585 سياسة RLS، دون أي عملية هدم. طبقة
+الحقول المخصّصة تتيح تغطية أي قطاع إضافي دون تعديل المخطط. تُطبَّق على قاعدة Lovable
+عبر المزامنة/النشر.
