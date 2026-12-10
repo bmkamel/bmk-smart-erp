@@ -26,18 +26,26 @@ Phase 1–2 on the **canonical `bmk` schema** (decision A). Live app already run
   balance. Typecheck/lint/build/tests green.
 - Project memory files (this branch).
 
+## Completed (bmk port)
+- **Onboarding/provisioning on `bmk`** (PR #8, migration `0002_bmk_provisioning`):
+  `bmk_provision_company`, `bmk_seed_accounts`, `bmk_setup_fiscal_year` RPCs +
+  `ManagedWorkspace` onboarding form. Validated on a local `bmk` mirror
+  (`/home/claude/pgcheck/bmk_harness.sql`). A new user can now sign up → create a
+  company → COA → fiscal year → run the journal workspace.
+
 ## Current
-Start porting ERP breadth onto `bmk`: read the live `bmk` DDL/conventions, author
-additive `bmk.<module>` migrations (reference/dimensions → partners → inventory →
-P2P/O2C → …), validated on a local Postgres bmk harness, shipped via PRs.
+Continue the `bmk` port module by module (tables + RPCs), each validated on the bmk
+harness and shipped via PR.
 
 ## Next (priority)
-1. Reference/dimensions + tax on `bmk` (currencies/exchange_rates/uoms/departments/
-   cost_centers/profit_centers/tax_*), matching live `bmk` conventions.
-2. Partners (customers/suppliers) on `bmk`, tied to `bmk.chart_of_accounts`.
-3. Inventory, then P2P/O2C, each posting through the existing `bmk` posting engine.
-4. Self-service onboarding RPC on `bmk` (provision tenant/company + grant workspace
-   access) so new users aren't stuck at empty `bmk_session`.
+1. Reference/dimensions + tax on `bmk` (exchange_rates/units_of_measure/payment_terms/
+   tax_codes; cost_centers/profit_centers/departments already exist) + list/manage RPCs.
+2. Partners (customers/suppliers) on `bmk`, tied to `bmk.chart_of_accounts` control accts.
+3. AR/AP + banking on `bmk`, posting through the existing journal RPCs.
+4. Inventory, then P2P/O2C, manufacturing, etc.
+Pattern per module: `bmk.<tables>` + SECURITY DEFINER `bmk_<module>_(list|save|…)` RPCs
+that authorize via `bmk.journal_actor(t,c,b,'<perm>')` and write `bmk.audit_events`;
+add permission codes to `bmk.permissions`/`role_permissions` as needed.
 
 ## Live `bmk` internals (read-only, 2026-12-10) — SHAPES THE PORT
 The live Lovable `bmk` is a **lighter/different** implementation than the dossier's
