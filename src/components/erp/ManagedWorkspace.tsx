@@ -85,7 +85,7 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
-  const [view, setView] = useState<"journal" | "masterdata" | "partners" | "ar">("journal");
+  const [view, setView] = useState<"journal" | "masterdata" | "partners" | "ar" | "ap">("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
   const label = (en: string, ar: string) => (arabic ? ar : en);
@@ -238,6 +238,9 @@ export function ManagedWorkspace() {
             <Button variant={view === "ar" ? "default" : "outline"} onClick={() => setView("ar")}>
               {label("Receivables", "الذمم المدينة")}
             </Button>
+            <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
+              {label("Payables", "الذمم الدائنة")}
+            </Button>
           </nav>
           {view === "journal" && (
             <JournalList
@@ -266,6 +269,14 @@ export function ManagedWorkspace() {
           {view === "ar" && (
             <Receivables
               key={"ar" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          )}
+          {view === "ap" && (
+            <Payables
+              key={"ap" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
               token={session.token}
               arabic={arabic}
@@ -1877,6 +1888,350 @@ function Receivables({
                       void act(() =>
                         request(
                           "/rest/v1/rpc/bmk_post_ar_invoice",
+                          { ...ctx, p_invoice_id: inv.id },
+                          token,
+                        ),
+                      )
+                    }
+                  >
+                    {label("Post", "ترحيل")}
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+          {data.invoices.length === 0 && (
+            <tr>
+              <td className={td} colSpan={6}>
+                {label("No invoices yet.", "لا توجد فواتير بعد.")}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+const apShape = z.object({
+  can_manage: z.boolean(),
+  can_post: z.boolean(),
+  invoices: z.array(
+    z.object({
+      id: z.uuid(),
+      invoice_number: z.string(),
+      invoice_date: z.string(),
+      supplier_id: z.uuid(),
+      currency: z.string().nullable(),
+      status: z.string(),
+      subtotal: z.string(),
+      tax_amount: z.string(),
+      total: z.string(),
+      tax_account_id: z.uuid().nullable(),
+      journal_id: z.uuid().nullable(),
+      lines: z.array(
+        z.object({
+          line_no: z.number(),
+          account_id: z.uuid(),
+          description: z.string().nullable(),
+          amount: z.string(),
+        }),
+      ),
+    }),
+  ),
+  suppliers: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      payable_account_id: z.uuid().nullable(),
+    }),
+  ),
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  periods: z.array(z.object({ id: z.uuid(), code: z.string(), is_open: z.boolean() })),
+});
+
+function Payables({
+  scope,
+  token,
+  arabic,
+}: {
+  scope: z.infer<typeof scopeShape>;
+  token: string;
+  arabic: boolean;
+}) {
+  const [data, setData] = useState<z.infer<typeof apShape> | null>(null);
+  const [error, setError] = useState<"denied" | "load" | null>(null);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [lines, setLines] = useState<ArLine[]>([{ account_id: "", description: "", amount: "" }]);
+  const { tenant_id, company_id, branch_id } = scope;
+  const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_ap_workspace", ctx, token, controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) setData(apShape.parse(d));
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof WorkspaceResponseError && e.status === 403 ? "denied" : "load");
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant_id, company_id, branch_id, token, rev]);
+
+  async function act(fn: () => Promise<unknown>) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await fn();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (error)
+    return (
+      <p role="alert">
+        {error === "denied"
+          ? label("Payables permission is required.", "يلزم صلاحية الذمم الدائنة.")
+          : label("Could not load payables.", "تعذّر تحميل الذمم الدائنة.")}
+      </p>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2";
+  const selectCls = "h-9 rounded-md border bg-card px-2 text-sm";
+  const supplierName = (id: string) => {
+    const x = data.suppliers.find((k) => k.id === id);
+    return x ? `${x.code} · ${x.name}` : "—";
+  };
+  const fmt2 = (s: string) =>
+    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const setLine = (i: number, p: Partial<ArLine>) =>
+    setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    const used = lines.filter((l) => l.account_id && Number(l.amount) > 0);
+    if (used.length === 0) {
+      setFailed(true);
+      return;
+    }
+    const taxAccount = String(f.get("tax_account") || "");
+    void act(async () => {
+      await request(
+        "/rest/v1/rpc/bmk_save_ap_invoice",
+        {
+          ...ctx,
+          p_id: null,
+          p_supplier_id: String(f.get("supplier")),
+          p_number: String(f.get("number")),
+          p_date: String(f.get("date")),
+          p_currency: String(f.get("currency") || "AED"),
+          p_tax_account_id: taxAccount === "" ? null : taxAccount,
+          p_tax_amount: Number(f.get("tax_amount") || 0),
+          p_lines: used.map((l) => ({
+            account_id: l.account_id,
+            description: l.description,
+            amount: Number(l.amount),
+          })),
+        },
+        token,
+      );
+      setCreating(false);
+      setLines([{ account_id: "", description: "", amount: "" }]);
+    });
+  }
+
+  return (
+    <section className="grid gap-4">
+      {failed && (
+        <p role="alert">
+          {label(
+            "The request failed. Check the values, period and access.",
+            "تعذّر تنفيذ الطلب. تحقق من القيم والفترة والصلاحية.",
+          )}
+        </p>
+      )}
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">{label("Supplier invoices", "فواتير الموردين")}</h3>
+        {data.can_manage && (
+          <Button variant={creating ? "outline" : "default"} onClick={() => setCreating(!creating)}>
+            {creating ? label("Close", "إغلاق") : label("New invoice", "فاتورة جديدة")}
+          </Button>
+        )}
+      </div>
+
+      {creating && data.can_manage && (
+        <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select
+              name="supplier"
+              required
+              className={selectCls}
+              aria-label={label("Supplier", "المورّد")}
+            >
+              <option value="">{label("Supplier", "المورّد")}</option>
+              {data.suppliers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.code} · {x.name}
+                </option>
+              ))}
+            </select>
+            <Input
+              name="number"
+              required
+              placeholder={label("Invoice no.", "رقم الفاتورة")}
+              dir="ltr"
+            />
+            <Input
+              name="date"
+              type="date"
+              required
+              dir="ltr"
+              defaultValue={new Date().toISOString().slice(0, 10)}
+            />
+            <Input
+              name="currency"
+              defaultValue="AED"
+              dir="ltr"
+              maxLength={3}
+              aria-label={label("Currency", "العملة")}
+            />
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">
+            {label("Expense lines", "سطور المصروف")}
+          </p>
+          {lines.map((l, i) => (
+            <div
+              key={i}
+              className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_auto] gap-2"
+            >
+              <select
+                className={selectCls}
+                aria-label={label("Account", "الحساب") + " " + (i + 1)}
+                value={l.account_id}
+                onChange={(e) => setLine(i, { account_id: e.target.value })}
+              >
+                <option value="">{label("Account", "الحساب")}</option>
+                {data.accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} · {a.name}
+                  </option>
+                ))}
+              </select>
+              <Input
+                placeholder={label("Description", "البيان")}
+                value={l.description}
+                onChange={(e) => setLine(i, { description: e.target.value })}
+              />
+              <Input
+                type="number"
+                min="0"
+                step="0.0001"
+                dir="ltr"
+                placeholder={label("Amount", "المبلغ")}
+                value={l.amount}
+                onChange={(e) => setLine(i, { amount: e.target.value })}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={lines.length <= 1}
+                onClick={() => setLines(lines.filter((_, j) => j !== i))}
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setLines([...lines, { account_id: "", description: "", amount: "" }])}
+            >
+              {label("Add line", "إضافة سطر")}
+            </Button>
+            <select
+              name="tax_account"
+              className={selectCls}
+              aria-label={label("Tax account", "حساب الضريبة")}
+            >
+              <option value="">{label("Tax account", "حساب الضريبة")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Input
+              name="tax_amount"
+              type="number"
+              min="0"
+              step="0.0001"
+              dir="ltr"
+              defaultValue="0"
+              className="w-28"
+              aria-label={label("Tax amount", "مبلغ الضريبة")}
+            />
+            <Button type="submit" disabled={pending}>
+              {label("Save draft", "حفظ المسودة")}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      <table className="w-full border text-sm">
+        <thead>
+          <tr>
+            <th className={th}>{label("No.", "الرقم")}</th>
+            <th className={th}>{label("Date", "التاريخ")}</th>
+            <th className={th}>{label("Supplier", "المورّد")}</th>
+            <th className={th}>{label("Total", "الإجمالي")}</th>
+            <th className={th}>{label("Status", "الحالة")}</th>
+            <th className={th}></th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.invoices.map((inv) => (
+            <tr key={inv.id} className="border-t">
+              <td className={td}>
+                <bdi dir="ltr">{inv.invoice_number}</bdi>
+              </td>
+              <td className={td}>
+                <bdi dir="ltr">{inv.invoice_date}</bdi>
+              </td>
+              <td className={td}>{supplierName(inv.supplier_id)}</td>
+              <td className={td}>
+                <bdi dir="ltr">
+                  {fmt2(inv.total)} {inv.currency}
+                </bdi>
+              </td>
+              <td className={td}>
+                <bdi dir="ltr">{inv.status}</bdi>
+                {inv.journal_id ? " ✓" : ""}
+              </td>
+              <td className={td}>
+                {data.can_post && inv.status === "DRAFT" && (
+                  <Button
+                    size="sm"
+                    disabled={pending}
+                    onClick={() =>
+                      void act(() =>
+                        request(
+                          "/rest/v1/rpc/bmk_post_ap_invoice",
                           { ...ctx, p_invoice_id: inv.id },
                           token,
                         ),
