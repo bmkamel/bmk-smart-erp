@@ -190,6 +190,13 @@
       "when": 1796933501561,
       "tag": "0026_bmk_effective_dating",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796934137861,
+      "tag": "0027_bmk_signup_trial_wiring",
+      "breakpoints": true
     }
   ]
 }
