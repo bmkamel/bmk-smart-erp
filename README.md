@@ -16,6 +16,24 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## التحقق من ربط GitHub
+
+المستودع المرتبط: https://github.com/bmkamel/bmk-smart-erp — الفرع المتزامن: `main`.
+
+1. افتح **Project settings → Git** داخل لوفابل.
+2. تأكد أن المستودع المعروض هو `bmkamel/bmk-smart-erp`، وأن الفرع المتزامن هو `main`.
+3. تأكد أن حالة المزامنة لا تُظهر "diverged"، وأن عدد الالتزامات (commits) مطابق لما على GitHub.
+4. إن كان الفرع المتزامن غير `main`، غيّره من مُحدِّد الفروع في نفس الصفحة.
+5. إن كان هناك دفع على `main` ولم يصل إلى لوفابل، ادفع التزامًا واحدًا إلى `main` من جهازك لتنشيط السحب:
+   `git commit --allow-empty -m "Trigger Lovable sync" && git push`
+
+### تغيير الربط يتم من إعدادات المشروع
+
+- الربط، والفك، وتبديل الفرع المتزامن تُدار من **Project settings → Git** فقط؛ لا يمكن إجراء أي منها من داخل مساحة العمل أو بأوامر git.
+- الربط دائمًا يُنشئ مستودعًا خاصًا جديدًا: لا يمكن ربط مستودع موجود مسبقًا، ولا يمكن إعادة ربط مستودع بعد فصله.
+- لذلك إن كان المشروع مربوطًا بمستودع غير `bmkamel/bmk-smart-erp`، فالحل هو دمج العمل داخل المستودع المرتبط، أو الانتقال إلى مزوّد آخر بعد الفصل.
+- لا يمكن لذكاء لوفابل داخل مساحة العمل رؤية حالة الربط أو تعديلها؛ يقرأ فقط ما وصل فعليًا إلى نسخة العمل.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
