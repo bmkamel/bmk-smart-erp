@@ -40,6 +40,11 @@ Financial backbone COMPLETE on `bmk` + first operational module (Inventory):
   Inventory/moving-average (PR #14, `0008`). Each: bmk tables + `bmk_*` RPCs
   authorized via `journal_actor` + audited, UI view in `ManagedWorkspace`, validated
   on the local bmk harness, shipped via PR. Merge order: #11→#12→#13→#14.
+**SaaS control plane** (PR #15, `0009`): platform-owner tier + subscriptions (renewable
+windows + status) + module entitlements (group) + per-company activation + admin invites +
+Platform console UI + entitlement-gated module tabs. Access = subscription window AND group
+entitlement AND company activation; unmanaged tenants (no subscription row) unchanged.
+Auth/passwords remain in the Supabase auth layer (invite claimed on first sign-in).
 Continue the `bmk` port module by module, each validated on the harness and shipped via PR.
 
 ## Next (priority)
