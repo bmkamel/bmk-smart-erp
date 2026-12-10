@@ -223,11 +223,110 @@ export function ManagedWorkspace() {
           />
         </>
       ) : (
-        <p>
-          {label("No organization access is assigned.", "لا توجد صلاحية معيّنة لأي شركة أو فرع.")}
-        </p>
+        <Onboarding
+          token={session.token}
+          arabic={arabic}
+          onDone={(scopes) => {
+            setScopeIndex(0);
+            setSession({ ...session, workspace: { ...session.workspace, scopes } });
+          }}
+        />
       )}
     </main>
+  );
+}
+
+function Onboarding({
+  token,
+  arabic,
+  onDone,
+}: {
+  token: string;
+  arabic: boolean;
+  onDone: (scopes: z.infer<typeof scopeShape>[]) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    const name = String(fields.get("company")).trim();
+    const currency = String(fields.get("currency") || "AED")
+      .trim()
+      .toUpperCase();
+    const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+    setBusy(true);
+    setError(false);
+    try {
+      await request(
+        "/rest/v1/rpc/bmk_provision_company",
+        {
+          tenant_code: "T-" + suffix,
+          tenant_name: name,
+          group_code: "G-" + suffix,
+          group_name: name,
+          company_code: "C-" + suffix,
+          company_name: name,
+          base_currency: currency,
+          branch_code: "B-" + suffix,
+          branch_name: label("Head Office", "المقر الرئيسي"),
+          display_name: name,
+        },
+        token,
+      );
+      const refreshed = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
+      const scopes = refreshed?.scopes ?? [];
+      const created = scopes[scopes.length - 1] ?? scopes[0];
+      if (created) {
+        const ctx = { t: created.tenant_id, c: created.company_id };
+        await request("/rest/v1/rpc/bmk_seed_accounts", ctx, token);
+        const year = new Date().getFullYear();
+        await request(
+          "/rest/v1/rpc/bmk_setup_fiscal_year",
+          { ...ctx, year_code: String(year), starts_on: `${year}-01-01`, ends_on: `${year}-12-31` },
+          token,
+        );
+      }
+      onDone(scopes);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
+    >
+      <h2 className="text-xl font-semibold">{label("Create your company", "أنشئ شركتك")}</h2>
+      <p className="text-sm text-muted-foreground">
+        {label(
+          "Set up a tenant, company, chart of accounts and fiscal year to start.",
+          "تهيئة مستأجر وشركة ودليل حسابات وسنة مالية للبدء.",
+        )}
+      </p>
+      <label>
+        {label("Company name", "اسم الشركة")}
+        <Input name="company" required />
+      </label>
+      <label>
+        {label("Base currency", "العملة الأساسية")}
+        <Input name="currency" defaultValue="AED" dir="ltr" maxLength={3} />
+      </label>
+      {error && (
+        <p role="alert">
+          {label("Could not create the company. Try again.", "تعذّر إنشاء الشركة. حاول مجددًا.")}
+        </p>
+      )}
+      <Button disabled={busy}>
+        {busy ? label("Creating…", "جارٍ الإنشاء…") : label("Create", "إنشاء")}
+      </Button>
+    </form>
   );
 }
 
