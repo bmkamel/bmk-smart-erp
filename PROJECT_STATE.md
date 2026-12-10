@@ -34,15 +34,20 @@ Phase 1–2 on the **canonical `bmk` schema** (decision A). Live app already run
   company → COA → fiscal year → run the journal workspace.
 
 ## Current
-Continue the `bmk` port module by module (tables + RPCs), each validated on the bmk
-harness and shipped via PR.
+Financial backbone COMPLETE on `bmk` + first operational module (Inventory):
+- Masterdata (PR #9, `0003`), Partners (PR #10, `0004`), AR (PR #11, `0005`),
+  AP (PR #12, `0006`), Treasury/receipts+payments (PR #13, `0007`),
+  Inventory/moving-average (PR #14, `0008`). Each: bmk tables + `bmk_*` RPCs
+  authorized via `journal_actor` + audited, UI view in `ManagedWorkspace`, validated
+  on the local bmk harness, shipped via PR. Merge order: #11→#12→#13→#14.
+Continue the `bmk` port module by module, each validated on the harness and shipped via PR.
 
 ## Next (priority)
-1. Reference/dimensions + tax on `bmk` (exchange_rates/units_of_measure/payment_terms/
-   tax_codes; cost_centers/profit_centers/departments already exist) + list/manage RPCs.
-2. Partners (customers/suppliers) on `bmk`, tied to `bmk.chart_of_accounts` control accts.
-3. AR/AP + banking on `bmk`, posting through the existing journal RPCs.
-4. Inventory, then P2P/O2C, manufacturing, etc.
+1. Procurement (P2P): purchase orders → goods receipt (into inventory via stock RECEIPT)
+   → AP invoice matching. Reuses items/warehouses/suppliers.
+2. Sales (O2C): sales orders → delivery (stock ISSUE at moving avg → COGS) → AR invoice.
+3. Fixed assets (register + depreciation schedules posting to GL).
+4. Then HR/payroll, projects, manufacturing, consolidation, CRM, POS.
 Pattern per module: `bmk.<tables>` + SECURITY DEFINER `bmk_<module>_(list|save|…)` RPCs
 that authorize via `bmk.journal_actor(t,c,b,'<perm>')` and write `bmk.audit_events`;
 add permission codes to `bmk.permissions`/`role_permissions` as needed.
