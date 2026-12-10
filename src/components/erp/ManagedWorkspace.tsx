@@ -85,6 +85,7 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
+  const [view, setView] = useState<"journal" | "masterdata">("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
   const label = (en: string, ar: string) => (arabic ? ar : en);
@@ -215,12 +216,35 @@ export function ManagedWorkspace() {
               ))}
             </select>
           </label>
-          <JournalList
-            key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-            scope={activeScope}
-            token={session.token}
-            arabic={arabic}
-          />
+          <nav className="flex flex-wrap gap-2">
+            <Button
+              variant={view === "journal" ? "default" : "outline"}
+              onClick={() => setView("journal")}
+            >
+              {label("Journal entries", "القيود المحاسبية")}
+            </Button>
+            <Button
+              variant={view === "masterdata" ? "default" : "outline"}
+              onClick={() => setView("masterdata")}
+            >
+              {label("Master data", "البيانات الرئيسية")}
+            </Button>
+          </nav>
+          {view === "journal" ? (
+            <JournalList
+              key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          ) : (
+            <MasterData
+              key={"md" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          )}
         </>
       ) : (
         <Onboarding
@@ -774,5 +798,407 @@ function JournalForm({
         </div>
       </fieldset>
     </form>
+  );
+}
+
+const masterShape = z.object({
+  can_manage: z.boolean(),
+  units: z.array(
+    z.object({ id: z.uuid(), code: z.string(), name: z.string(), active: z.boolean() }),
+  ),
+  payment_terms: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      net_days: z.number(),
+      active: z.boolean(),
+    }),
+  ),
+  tax_codes: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      rate_percent: z.string(),
+      active: z.boolean(),
+    }),
+  ),
+  exchange_rates: z.array(
+    z.object({
+      id: z.uuid(),
+      from_code: z.string(),
+      to_code: z.string(),
+      rate_date: z.string(),
+      rate: z.string(),
+    }),
+  ),
+  currencies: z.array(z.object({ code: z.string(), decimals: z.number() })),
+});
+
+function MasterData({
+  scope,
+  token,
+  arabic,
+}: {
+  scope: z.infer<typeof scopeShape>;
+  token: string;
+  arabic: boolean;
+}) {
+  const [data, setData] = useState<z.infer<typeof masterShape> | null>(null);
+  const [error, setError] = useState<"denied" | "load" | null>(null);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { tenant_id, company_id, branch_id } = scope;
+  const ctx = { t: tenant_id, c: company_id };
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request(
+      "/rest/v1/rpc/bmk_masterdata_workspace",
+      { t: tenant_id, c: company_id, b: branch_id },
+      token,
+      controller.signal,
+    )
+      .then((d) => {
+        if (!controller.signal.aborted) setData(masterShape.parse(d));
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof WorkspaceResponseError && e.status === 403 ? "denied" : "load");
+      });
+    return () => controller.abort();
+  }, [tenant_id, company_id, branch_id, token, rev]);
+
+  async function save(rpc: string, values: Record<string, unknown>, form?: HTMLFormElement) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await request(`/rest/v1/rpc/${rpc}`, { ...ctx, ...values }, token);
+      form?.reset();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (error)
+    return (
+      <p role="alert">
+        {error === "denied"
+          ? label("Master data permission is required.", "يلزم صلاحية البيانات الرئيسية.")
+          : label("Could not load master data.", "تعذّر تحميل البيانات الرئيسية.")}
+      </p>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const canManage = data.can_manage;
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2";
+
+  return (
+    <section className="grid gap-6">
+      {failed && (
+        <p role="alert">
+          {label(
+            "The request failed. Check the values and access.",
+            "تعذّر تنفيذ الطلب. تحقق من القيم والصلاحية.",
+          )}
+        </p>
+      )}
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Units of measure", "وحدات القياس")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.units.map((u) => (
+              <tr key={u.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{u.code}</bdi>
+                </td>
+                <td className={td}>{u.name}</td>
+              </tr>
+            ))}
+            {data.units.length === 0 && (
+              <tr>
+                <td className={td} colSpan={2}>
+                  {label("No units yet.", "لا توجد وحدات بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {canManage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_unit",
+                {
+                  p_id: null,
+                  p_code: String(f.get("code")),
+                  p_name: String(f.get("name")),
+                  p_active: true,
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-28"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Payment terms", "شروط الدفع")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("Net days", "أيام السداد")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.payment_terms.map((p) => (
+              <tr key={p.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{p.code}</bdi>
+                </td>
+                <td className={td}>{p.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{p.net_days}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.payment_terms.length === 0 && (
+              <tr>
+                <td className={td} colSpan={3}>
+                  {label("No payment terms yet.", "لا توجد شروط دفع بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {canManage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_payment_term",
+                {
+                  p_id: null,
+                  p_code: String(f.get("code")),
+                  p_name: String(f.get("name")),
+                  p_net_days: Number(f.get("net_days") || 0),
+                  p_active: true,
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-28"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Input
+              name="net_days"
+              type="number"
+              min="0"
+              placeholder={label("Net days", "أيام")}
+              dir="ltr"
+              className="w-24"
+            />
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Tax codes", "رموز الضريبة")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("Rate %", "النسبة %")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.tax_codes.map((x) => (
+              <tr key={x.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{x.code}</bdi>
+                </td>
+                <td className={td}>{x.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{x.rate_percent}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.tax_codes.length === 0 && (
+              <tr>
+                <td className={td} colSpan={3}>
+                  {label("No tax codes yet.", "لا توجد رموز ضريبة بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {canManage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_tax_code",
+                {
+                  p_id: null,
+                  p_code: String(f.get("code")),
+                  p_name: String(f.get("name")),
+                  p_rate: Number(f.get("rate") || 0),
+                  p_active: true,
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-28"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Input
+              name="rate"
+              type="number"
+              min="0"
+              step="0.0001"
+              placeholder="%"
+              dir="ltr"
+              className="w-24"
+            />
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Exchange rates", "أسعار الصرف")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("From", "من")}</th>
+              <th className={th}>{label("To", "إلى")}</th>
+              <th className={th}>{label("Date", "التاريخ")}</th>
+              <th className={th}>{label("Rate", "السعر")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.exchange_rates.map((e) => (
+              <tr key={e.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{e.from_code}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{e.to_code}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{e.rate_date}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{e.rate}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.exchange_rates.length === 0 && (
+              <tr>
+                <td className={td} colSpan={4}>
+                  {label("No exchange rates yet.", "لا توجد أسعار صرف بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {canManage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_exchange_rate",
+                {
+                  p_from: String(f.get("from")),
+                  p_to: String(f.get("to")),
+                  p_date: String(f.get("date")),
+                  p_rate: Number(f.get("rate") || 0),
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="from"
+              required
+              placeholder={label("From", "من")}
+              dir="ltr"
+              maxLength={3}
+              className="w-20"
+            />
+            <Input
+              name="to"
+              required
+              placeholder={label("To", "إلى")}
+              dir="ltr"
+              maxLength={3}
+              className="w-20"
+            />
+            <Input name="date" type="date" required dir="ltr" />
+            <Input
+              name="rate"
+              type="number"
+              min="0"
+              step="0.0000000001"
+              required
+              placeholder={label("Rate", "السعر")}
+              dir="ltr"
+              className="w-28"
+            />
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+    </section>
   );
 }
