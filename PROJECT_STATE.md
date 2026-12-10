@@ -39,6 +39,27 @@ P2P/O2C → …), validated on a local Postgres bmk harness, shipped via PRs.
 4. Self-service onboarding RPC on `bmk` (provision tenant/company + grant workspace
    access) so new users aren't stuck at empty `bmk_session`.
 
+## Live `bmk` internals (read-only, 2026-12-10) — SHAPES THE PORT
+The live Lovable `bmk` is a **lighter/different** implementation than the dossier's
+bmk (which was the paused `sikkyanfesooqbapvrrv` project):
+- 24 tables: audit_events, branches, business_groups, chart_of_accounts, companies,
+  cost_centers, currencies, departments, fiscal_periods, fiscal_years,
+  journal_entries, journal_lines, languages, permissions, profit_centers,
+  role_assignments, role_permissions, roles, tenant_currencies, tenant_languages,
+  tenant_memberships, tenants, user_identities, users.
+- Conventions: PK `id uuid` (not `<entity>_id`); single `name` (not name_en/ar);
+  `active` (not is_active); scope `tenant_id` + `company_id`. e.g.
+  `chart_of_accounts(tenant_id, company_id, id, parent_id, code, name, active)`;
+  `currencies(code, decimals)`.
+- **No `private` schema.** Authorization is `bmk.journal_actor(t,c,b,permission)` +
+  `roles`/`role_permissions`/`permissions`/`role_assignments`. Audit is written
+  explicitly inside RPCs to `bmk.audit_events` (not per-table triggers).
+- **Client access is via `bmk_*` RPCs only** — the frontend never reads `bmk.*`
+  tables directly. So each module = bmk tables + its own SECURITY DEFINER RPCs
+  (list/create/transition) that enforce authz via `journal_actor` and write audit.
+- TODO before authoring module RPCs: read `bmk.journal_actor` body + the
+  `bmk.permissions` catalog to reuse the right permission codes.
+
 ## Blockers / dependencies
 - `bmk` schema is managed on the live DB (created outside the repo migrations). New
   `bmk` tables will be added via repo Drizzle migrations (`CREATE TABLE bmk.…`);
