@@ -36,6 +36,13 @@
       "when": 1796888911776,
       "tag": "0004_bmk_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796890041321,
+      "tag": "0005_bmk_ar",
+      "breakpoints": true
     }
   ]
 }
