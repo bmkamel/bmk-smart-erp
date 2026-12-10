@@ -57,6 +57,13 @@
       "when": 1796890628374,
       "tag": "0007_bmk_treasury",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796891013184,
+      "tag": "0008_bmk_inventory",
+      "breakpoints": true
     }
   ]
 }
