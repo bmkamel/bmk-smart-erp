@@ -85,7 +85,9 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
-  const [view, setView] = useState<"journal" | "masterdata" | "partners" | "ar" | "ap">("journal");
+  const [view, setView] = useState<
+    "journal" | "masterdata" | "partners" | "ar" | "ap" | "treasury"
+  >("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
   const label = (en: string, ar: string) => (arabic ? ar : en);
@@ -241,6 +243,12 @@ export function ManagedWorkspace() {
             <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
               {label("Payables", "الذمم الدائنة")}
             </Button>
+            <Button
+              variant={view === "treasury" ? "default" : "outline"}
+              onClick={() => setView("treasury")}
+            >
+              {label("Treasury", "الخزينة")}
+            </Button>
           </nav>
           {view === "journal" && (
             <JournalList
@@ -277,6 +285,14 @@ export function ManagedWorkspace() {
           {view === "ap" && (
             <Payables
               key={"ap" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          )}
+          {view === "treasury" && (
+            <Treasury
+              key={"tr" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
               token={session.token}
               arabic={arabic}
@@ -2253,6 +2269,530 @@ function Payables({
           )}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+const treasuryShape = z.object({
+  can_manage: z.boolean(),
+  can_post: z.boolean(),
+  cash_accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      gl_account_id: z.uuid().nullable(),
+      currency: z.string().nullable(),
+    }),
+  ),
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  customers: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  suppliers: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  open_ar: z.array(
+    z.object({ id: z.uuid(), number: z.string(), customer_id: z.uuid(), outstanding: z.string() }),
+  ),
+  open_ap: z.array(
+    z.object({ id: z.uuid(), number: z.string(), supplier_id: z.uuid(), outstanding: z.string() }),
+  ),
+  receipts: z.array(
+    z.object({
+      id: z.uuid(),
+      number: z.string(),
+      date: z.string(),
+      customer_id: z.uuid(),
+      amount: z.string(),
+      status: z.string(),
+      journal_id: z.uuid().nullable(),
+    }),
+  ),
+  payments: z.array(
+    z.object({
+      id: z.uuid(),
+      number: z.string(),
+      date: z.string(),
+      supplier_id: z.uuid(),
+      amount: z.string(),
+      status: z.string(),
+      journal_id: z.uuid().nullable(),
+    }),
+  ),
+  periods: z.array(z.object({ id: z.uuid(), code: z.string(), is_open: z.boolean() })),
+});
+
+function Treasury({
+  scope,
+  token,
+  arabic,
+}: {
+  scope: z.infer<typeof scopeShape>;
+  token: string;
+  arabic: boolean;
+}) {
+  const [data, setData] = useState<z.infer<typeof treasuryShape> | null>(null);
+  const [error, setError] = useState<"denied" | "load" | null>(null);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [rcCustomer, setRcCustomer] = useState("");
+  const [payVendor, setPayVendor] = useState("");
+  const { tenant_id, company_id, branch_id } = scope;
+  const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_treasury_workspace", ctx, token, controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) setData(treasuryShape.parse(d));
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof WorkspaceResponseError && e.status === 403 ? "denied" : "load");
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant_id, company_id, branch_id, token, rev]);
+
+  async function act(fn: () => Promise<unknown>) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await fn();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (error)
+    return (
+      <p role="alert">
+        {error === "denied"
+          ? label("Treasury permission is required.", "يلزم صلاحية الخزينة.")
+          : label("Could not load treasury.", "تعذّر تحميل الخزينة.")}
+      </p>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2";
+  const sel = "h-9 rounded-md border bg-card px-2 text-sm";
+  const fmt2 = (s: string) =>
+    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nameOf = (list: { id: string; code: string; name: string }[], id: string) => {
+    const x = list.find((k) => k.id === id);
+    return x ? `${x.code} · ${x.name}` : "—";
+  };
+
+  return (
+    <section className="grid gap-6">
+      {failed && (
+        <p role="alert">
+          {label(
+            "The request failed. Check the values, period and access.",
+            "تعذّر تنفيذ الطلب. تحقق من القيم والفترة والصلاحية.",
+          )}
+        </p>
+      )}
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">
+          {label("Cash & bank accounts", "الحسابات النقدية والبنكية")}
+        </h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("GL account", "حساب الأستاذ")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.cash_accounts.map((a) => (
+              <tr key={a.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{a.code}</bdi>
+                </td>
+                <td className={td}>{a.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">
+                    {a.gl_account_id ? nameOf(data.accounts, a.gl_account_id) : "—"}
+                  </bdi>
+                </td>
+              </tr>
+            ))}
+            {data.cash_accounts.length === 0 && (
+              <tr>
+                <td className={td} colSpan={3}>
+                  {label("No cash accounts yet.", "لا توجد حسابات نقدية بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {data.can_manage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const gl = String(f.get("gl") || "");
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_save_cash_account",
+                  {
+                    ...{ t: tenant_id, c: company_id },
+                    p_id: null,
+                    p_code: String(f.get("code")),
+                    p_name: String(f.get("name")),
+                    p_gl_account_id: gl === "" ? null : gl,
+                    p_currency: "AED",
+                    p_active: true,
+                  },
+                  token,
+                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-24"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <select name="gl" className={sel} aria-label={label("GL account", "حساب الأستاذ")}>
+              <option value="">{label("GL account", "حساب الأستاذ")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Customer receipts", "سندات قبض العملاء")}</h3>
+        {data.can_manage && (
+          <form
+            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const inv = String(f.get("invoice") || "");
+              const amount = Number(f.get("amount") || 0);
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_save_ar_receipt",
+                  {
+                    ...ctx,
+                    p_id: null,
+                    p_customer_id: String(f.get("customer")),
+                    p_number: String(f.get("number")),
+                    p_date: String(f.get("date")),
+                    p_cash_account_id: String(f.get("cash")),
+                    p_currency: "AED",
+                    p_amount: amount,
+                    p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
+                  },
+                  token,
+                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
+              );
+            }}
+          >
+            <select
+              name="customer"
+              required
+              className={sel}
+              value={rcCustomer}
+              onChange={(e) => setRcCustomer(e.target.value)}
+              aria-label={label("Customer", "العميل")}
+            >
+              <option value="">{label("Customer", "العميل")}</option>
+              {data.customers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.code} · {x.name}
+                </option>
+              ))}
+            </select>
+            <select
+              name="cash"
+              required
+              className={sel}
+              aria-label={label("Cash account", "الحساب النقدي")}
+            >
+              <option value="">{label("Cash account", "الحساب النقدي")}</option>
+              {data.cash_accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Input
+              name="number"
+              required
+              placeholder={label("Receipt no.", "رقم السند")}
+              dir="ltr"
+            />
+            <Input
+              name="date"
+              type="date"
+              required
+              dir="ltr"
+              defaultValue={new Date().toISOString().slice(0, 10)}
+            />
+            <Input
+              name="amount"
+              type="number"
+              min="0"
+              step="0.0001"
+              required
+              placeholder={label("Amount", "المبلغ")}
+              dir="ltr"
+            />
+            <select
+              name="invoice"
+              className={sel}
+              aria-label={label("Apply to invoice", "تخصيص لفاتورة")}
+            >
+              <option value="">{label("On account", "على الحساب")}</option>
+              {data.open_ar
+                .filter((i) => !rcCustomer || i.customer_id === rcCustomer)
+                .map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.number} · {fmt2(i.outstanding)}
+                  </option>
+                ))}
+            </select>
+            <Button type="submit" disabled={pending} className="sm:col-span-3 sm:w-40">
+              {label("Save draft", "حفظ المسودة")}
+            </Button>
+          </form>
+        )}
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("No.", "الرقم")}</th>
+              <th className={th}>{label("Date", "التاريخ")}</th>
+              <th className={th}>{label("Customer", "العميل")}</th>
+              <th className={th}>{label("Amount", "المبلغ")}</th>
+              <th className={th}>{label("Status", "الحالة")}</th>
+              <th className={th}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.receipts.map((r) => (
+              <tr key={r.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{r.number}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{r.date}</bdi>
+                </td>
+                <td className={td}>{nameOf(data.customers, r.customer_id)}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt2(r.amount)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{r.status}</bdi>
+                  {r.journal_id ? " ✓" : ""}
+                </td>
+                <td className={td}>
+                  {data.can_post && r.status === "DRAFT" && (
+                    <Button
+                      size="sm"
+                      disabled={pending}
+                      onClick={() =>
+                        void act(() =>
+                          request(
+                            "/rest/v1/rpc/bmk_post_ar_receipt",
+                            { ...ctx, p_id: r.id },
+                            token,
+                          ),
+                        )
+                      }
+                    >
+                      {label("Post", "ترحيل")}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {data.receipts.length === 0 && (
+              <tr>
+                <td className={td} colSpan={6}>
+                  {label("No receipts yet.", "لا توجد سندات قبض بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Supplier payments", "سندات دفع الموردين")}</h3>
+        {data.can_manage && (
+          <form
+            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const inv = String(f.get("invoice") || "");
+              const amount = Number(f.get("amount") || 0);
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_save_ap_payment",
+                  {
+                    ...ctx,
+                    p_id: null,
+                    p_supplier_id: String(f.get("supplier")),
+                    p_number: String(f.get("number")),
+                    p_date: String(f.get("date")),
+                    p_cash_account_id: String(f.get("cash")),
+                    p_currency: "AED",
+                    p_amount: amount,
+                    p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
+                  },
+                  token,
+                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
+              );
+            }}
+          >
+            <select
+              name="supplier"
+              required
+              className={sel}
+              value={payVendor}
+              onChange={(e) => setPayVendor(e.target.value)}
+              aria-label={label("Supplier", "المورّد")}
+            >
+              <option value="">{label("Supplier", "المورّد")}</option>
+              {data.suppliers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.code} · {x.name}
+                </option>
+              ))}
+            </select>
+            <select
+              name="cash"
+              required
+              className={sel}
+              aria-label={label("Cash account", "الحساب النقدي")}
+            >
+              <option value="">{label("Cash account", "الحساب النقدي")}</option>
+              {data.cash_accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Input
+              name="number"
+              required
+              placeholder={label("Payment no.", "رقم السند")}
+              dir="ltr"
+            />
+            <Input
+              name="date"
+              type="date"
+              required
+              dir="ltr"
+              defaultValue={new Date().toISOString().slice(0, 10)}
+            />
+            <Input
+              name="amount"
+              type="number"
+              min="0"
+              step="0.0001"
+              required
+              placeholder={label("Amount", "المبلغ")}
+              dir="ltr"
+            />
+            <select
+              name="invoice"
+              className={sel}
+              aria-label={label("Apply to invoice", "تخصيص لفاتورة")}
+            >
+              <option value="">{label("On account", "على الحساب")}</option>
+              {data.open_ap
+                .filter((i) => !payVendor || i.supplier_id === payVendor)
+                .map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.number} · {fmt2(i.outstanding)}
+                  </option>
+                ))}
+            </select>
+            <Button type="submit" disabled={pending} className="sm:col-span-3 sm:w-40">
+              {label("Save draft", "حفظ المسودة")}
+            </Button>
+          </form>
+        )}
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("No.", "الرقم")}</th>
+              <th className={th}>{label("Date", "التاريخ")}</th>
+              <th className={th}>{label("Supplier", "المورّد")}</th>
+              <th className={th}>{label("Amount", "المبلغ")}</th>
+              <th className={th}>{label("Status", "الحالة")}</th>
+              <th className={th}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.payments.map((p) => (
+              <tr key={p.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{p.number}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{p.date}</bdi>
+                </td>
+                <td className={td}>{nameOf(data.suppliers, p.supplier_id)}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt2(p.amount)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{p.status}</bdi>
+                  {p.journal_id ? " ✓" : ""}
+                </td>
+                <td className={td}>
+                  {data.can_post && p.status === "DRAFT" && (
+                    <Button
+                      size="sm"
+                      disabled={pending}
+                      onClick={() =>
+                        void act(() =>
+                          request(
+                            "/rest/v1/rpc/bmk_post_ap_payment",
+                            { ...ctx, p_id: p.id },
+                            token,
+                          ),
+                        )
+                      }
+                    >
+                      {label("Post", "ترحيل")}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {data.payments.length === 0 && (
+              <tr>
+                <td className={td} colSpan={6}>
+                  {label("No payments yet.", "لا توجد سندات دفع بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
