@@ -88,8 +88,10 @@ export function ManagedWorkspace() {
   const [view, setView] = useState<
     "journal" | "masterdata" | "partners" | "ar" | "ap" | "treasury" | "inventory"
   >("journal");
-  const [error, setError] = useState<"signin" | "expired" | null>(null);
+  const [error, setError] = useState<"signin" | "signup" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [notice, setNotice] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
   const [entMods, setEntMods] = useState<string[] | null>(null);
@@ -162,6 +164,24 @@ export function ManagedWorkspace() {
     const fields = new FormData(form);
     setBusy(true);
     setError(null);
+    setNotice(false);
+    if (mode === "signup") {
+      try {
+        const redirect = encodeURIComponent(window.location.origin);
+        await request(`/auth/v1/signup?redirect_to=${redirect}`, {
+          email: String(fields.get("email")).trim(),
+          password: String(fields.get("password")),
+        });
+        setNotice(true);
+        setMode("signin");
+      } catch {
+        setError("signup");
+      } finally {
+        form.reset();
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const issued = tokenShape.parse(
         await request("/auth/v1/token?grant_type=password", {
@@ -227,7 +247,19 @@ export function ManagedWorkspace() {
           onSubmit={signIn}
           className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
         >
-          <h2 className="text-xl font-semibold">{label("Sign in", "تسجيل الدخول")}</h2>
+          <h2 className="text-xl font-semibold">
+            {mode === "signup"
+              ? label("Create account", "إنشاء حساب")
+              : label("Sign in", "تسجيل الدخول")}
+          </h2>
+          {notice && (
+            <p role="status" className="text-sm">
+              {label(
+                "Check your email to confirm your account, then sign in.",
+                "تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.",
+              )}
+            </p>
+          )}
           <label>
             {label("Email address", "البريد الإلكتروني")}
             <Input name="email" type="email" autoComplete="username" required dir="ltr" />
@@ -237,7 +269,8 @@ export function ManagedWorkspace() {
             <Input
               name="password"
               type="password"
-              autoComplete="current-password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              minLength={mode === "signup" ? 8 : undefined}
               required
               dir="ltr"
             />
@@ -246,11 +279,30 @@ export function ManagedWorkspace() {
             <p role="alert">
               {error === "expired"
                 ? label("Your session expired. Sign in again.", "انتهت الجلسة. سجّل الدخول مجددًا.")
-                : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
+                : error === "signup"
+                  ? label("Could not create the account.", "تعذّر إنشاء الحساب.")
+                  : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
             </p>
           )}
           <Button disabled={busy}>
-            {busy ? label("Signing in…", "جارٍ تسجيل الدخول…") : label("Continue", "متابعة")}
+            {busy
+              ? label("Please wait…", "يرجى الانتظار…")
+              : mode === "signup"
+                ? label("Create account", "إنشاء حساب")
+                : label("Continue", "متابعة")}
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => {
+              setMode(mode === "signup" ? "signin" : "signup");
+              setError(null);
+              setNotice(false);
+            }}
+          >
+            {mode === "signup"
+              ? label("Already have an account? Sign in", "لديك حساب؟ سجّل الدخول")
+              : label("New here? Create an account", "مستخدم جديد؟ أنشئ حسابًا")}
           </Button>
         </form>
       ) : platformOpen && (isPlatformAdmin || !activeScope) ? (
