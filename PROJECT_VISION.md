@@ -24,18 +24,21 @@ Three authority tiers, enforced server-side:
    **start date + end date** and **renew** it (annual cloud subscription, renewable);
    create the **group-admin login** (username/password) the group will use; choose
    **which modules/programs** the group may use — module entitlements are per-group,
-   so different groups get different module sets by business sector; select the
-   group's **country**, which binds its **tax regime**.
+   so different groups get different module sets by business sector. (A group-level
+   country may be captured as a default only.)
 2. **Group admin.** Within the modules the group subscribed to, **activate a subset
    per company** (a program can be on for one company and off for another under the
    same group); create **users and an admin for each company**.
 3. **Company admin / users.** Operate the activated modules for their company.
 
 Rules: subscription window gates access (expired → no access); a company can only use
-modules that are both group-subscribed and company-activated; one **consolidated trial
-balance per group** across its companies (multi-currency); posting via workflow; tax
-configured per group by country. Backward-compatible: tenants with no subscription row
-are treated as unmanaged (control plane is opt-in) so existing flows keep working.
+modules that are both group-subscribed and company-activated; posting via workflow.
+**Country, tax regime and functional currency are per COMPANY (legal entity), not per
+group** — a company under a group may sit in a different country with a different tax
+regime and currency; the group-level country is only a default. One **consolidated trial
+balance per group** across its companies, translated into the **group presentation
+currency** (multi-currency consolidation). Backward-compatible: tenants with no
+subscription row are treated as unmanaged (control plane is opt-in).
 
 ## Directives addendum 2 (2026-12-10) — see claude/BMK_SMART_ERP_Directives_Addendum_2_AR.md
 1. **Self-service 90-day trial**: a group admin signs up (group data + email + phone +
