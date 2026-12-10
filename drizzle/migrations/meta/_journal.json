@@ -120,6 +120,20 @@
       "when": 1796897187668,
       "tag": "0016_bmk_financials",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796913624653,
+      "tag": "0017_bmk_consolidation",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796913625004,
+      "tag": "0018_bmk_fx",
+      "breakpoints": true
     }
   ]
 }
