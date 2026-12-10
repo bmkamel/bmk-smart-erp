@@ -169,6 +169,13 @@
       "when": 1796933218478,
       "tag": "0023_bmk_open_items_clearing",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796933295411,
+      "tag": "0024_bmk_parallel_ledgers",
+      "breakpoints": true
     }
   ]
 }
