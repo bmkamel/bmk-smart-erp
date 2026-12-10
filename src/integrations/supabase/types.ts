@@ -611,6 +611,42 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bmk_add_platform_admin: {
+        Args: { p_auth_user_id: string; p_display_name: string }
+        Returns: string
+      }
+      bmk_ap_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
+      }
+      bmk_ar_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
+      }
+      bmk_calc_tax: {
+        Args: { c: string; p_base: number; p_code: string; t: string }
+        Returns: number
+      }
+      bmk_chart_workspace: { Args: { c: string; t: string }; Returns: Json }
+      bmk_claim_invite: { Args: Record<PropertyKey, never>; Returns: number }
+      bmk_claim_platform_admin: {
+        Args: { p_display_name: string }
+        Returns: string
+      }
+      bmk_close_fiscal_year: {
+        Args: {
+          c: string
+          p_fiscal_year_id: string
+          p_next_fiscal_year_id: string
+          p_retained_earnings_account_id: string
+          t: string
+        }
+        Returns: Json
+      }
+      bmk_company_settings_get: {
+        Args: { c: string; t: string }
+        Returns: Json
+      }
       bmk_create_journal: {
         Args: {
           b: string
@@ -637,6 +673,52 @@ export type Database = {
         }
         Returns: string
       }
+      bmk_create_stock_movement: {
+        Args: {
+          b: string
+          c: string
+          p_date: string
+          p_item_id: string
+          p_number: string
+          p_offset_account_id: string
+          p_quantity: number
+          p_reference: string
+          p_type: string
+          p_unit_cost: number
+          p_warehouse_id: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_enter_opening_balances: {
+        Args: {
+          c: string
+          p_as_of: string
+          p_fiscal_year_id: string
+          p_lines: Json
+          t: string
+        }
+        Returns: string
+      }
+      bmk_financial_statements: {
+        Args: { c: string; p_from: string; p_to: string; t: string }
+        Returns: Json
+      }
+      bmk_fx_revalue: {
+        Args: {
+          b: string
+          c: string
+          p_as_of: string
+          p_foreign_amount: number
+          p_gain_account: string
+          p_loss_account: string
+          p_monetary_account: string
+          p_new_rate: number
+          p_old_rate: number
+          t: string
+        }
+        Returns: Json
+      }
       bmk_general_ledger: {
         Args: { b: string; c: string; period: string; t: string }
         Returns: {
@@ -651,6 +733,36 @@ export type Database = {
           line_no: number
         }[]
       }
+      bmk_group_consolidated_tb: {
+        Args: { p_from: string; p_group_id: string; p_to: string; t: string }
+        Returns: Json
+      }
+      bmk_group_create_company: {
+        Args: {
+          p_branch_code: string
+          p_branch_name: string
+          p_code: string
+          p_currency: string
+          p_group_id: string
+          p_name: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_group_overview: { Args: { t: string }; Returns: Json }
+      bmk_inventory_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
+      }
+      bmk_invite_admin: {
+        Args: {
+          p_company_id: string
+          p_email: string
+          p_role: string
+          t: string
+        }
+        Returns: string
+      }
       bmk_journal_workspace: {
         Args: {
           after_date?: string
@@ -663,7 +775,347 @@ export type Database = {
         }
         Returns: Json
       }
+      bmk_masterdata_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
+      }
+      bmk_my_entitlements: { Args: { c: string; t: string }; Returns: Json }
+      bmk_partners_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
+      }
+      bmk_platform_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      bmk_post_ap_invoice: {
+        Args: { b: string; c: string; p_invoice_id: string; t: string }
+        Returns: string
+      }
+      bmk_post_ap_payment: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: string
+      }
+      bmk_post_ar_invoice: {
+        Args: { b: string; c: string; p_invoice_id: string; t: string }
+        Returns: string
+      }
+      bmk_post_ar_receipt: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: string
+      }
+      bmk_post_stock_movement: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: string
+      }
+      bmk_provision_company: {
+        Args: {
+          base_currency: string
+          branch_code: string
+          branch_name: string
+          company_code: string
+          company_name: string
+          display_name: string
+          group_code: string
+          group_name: string
+          tenant_code: string
+          tenant_name: string
+        }
+        Returns: string
+      }
+      bmk_provision_tenant: {
+        Args: {
+          p_admin_email: string
+          p_country: string
+          p_ends_on: string
+          p_group_code: string
+          p_group_name: string
+          p_modules: string[]
+          p_starts_on: string
+          p_tenant_code: string
+          p_tenant_name: string
+        }
+        Returns: string
+      }
+      bmk_renew_subscription: {
+        Args: { p_ends_on: string; p_starts_on: string; p_tenant_id: string }
+        Returns: string
+      }
+      bmk_save_account: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_category: string
+          p_code: string
+          p_id: string
+          p_name: string
+          p_parent_id: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_ap_invoice: {
+        Args: {
+          b: string
+          c: string
+          p_currency: string
+          p_date: string
+          p_id: string
+          p_lines: Json
+          p_number: string
+          p_supplier_id: string
+          p_tax_account_id: string
+          p_tax_amount: number
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_ap_payment: {
+        Args: {
+          b: string
+          c: string
+          p_allocations: Json
+          p_amount: number
+          p_cash_account_id: string
+          p_currency: string
+          p_date: string
+          p_id: string
+          p_number: string
+          p_supplier_id: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_ar_invoice: {
+        Args: {
+          b: string
+          c: string
+          p_currency: string
+          p_customer_id: string
+          p_date: string
+          p_id: string
+          p_lines: Json
+          p_number: string
+          p_tax_account_id: string
+          p_tax_amount: number
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_ar_receipt: {
+        Args: {
+          b: string
+          c: string
+          p_allocations: Json
+          p_amount: number
+          p_cash_account_id: string
+          p_currency: string
+          p_customer_id: string
+          p_date: string
+          p_id: string
+          p_number: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_cash_account: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_currency: string
+          p_gl_account_id: string
+          p_id: string
+          p_name: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_customer: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_currency: string
+          p_id: string
+          p_name: string
+          p_payment_term_id: string
+          p_receivable_account_id: string
+          p_tax: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_exchange_rate: {
+        Args: {
+          c: string
+          p_date: string
+          p_from: string
+          p_rate: number
+          p_to: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_item: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_cogs_account_id: string
+          p_id: string
+          p_inventory_account_id: string
+          p_item_type: string
+          p_name: string
+          p_revenue_account_id: string
+          p_sku: string
+          p_tracked: boolean
+          p_uom_id: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_payment_term: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_id: string
+          p_name: string
+          p_net_days: number
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_supplier: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_currency: string
+          p_id: string
+          p_name: string
+          p_payable_account_id: string
+          p_payment_term_id: string
+          p_tax: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_tax_code: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_id: string
+          p_name: string
+          p_rate: number
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_unit: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_code: string
+          p_id: string
+          p_name: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_warehouse: {
+        Args: {
+          c: string
+          p_active: boolean
+          p_branch_id: string
+          p_code: string
+          p_id: string
+          p_name: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_save_workflow: {
+        Args: {
+          c: string
+          p_doc_type: string
+          p_id: string
+          p_module: string
+          p_name: string
+          p_steps: Json
+          t: string
+        }
+        Returns: string
+      }
+      bmk_seed_accounts: { Args: { c: string; t: string }; Returns: number }
       bmk_session: { Args: Record<PropertyKey, never>; Returns: Json }
+      bmk_set_company_modules: {
+        Args: { c: string; p_enabled: string[]; t: string }
+        Returns: undefined
+      }
+      bmk_set_company_settings: {
+        Args: {
+          c: string
+          p_country: string
+          p_fiscal_calendar: string
+          p_tax_regime: string
+          t: string
+        }
+        Returns: undefined
+      }
+      bmk_set_group_presentation_currency: {
+        Args: { p_currency: string; p_tenant_id: string }
+        Returns: undefined
+      }
+      bmk_set_subscription_status: {
+        Args: { p_status: string; p_tenant_id: string }
+        Returns: undefined
+      }
+      bmk_set_tax_code: {
+        Args: {
+          c: string
+          p_account_id: string
+          p_active: boolean
+          p_code: string
+          p_id: string
+          p_kind: string
+          p_name: string
+          p_rate: number
+          t: string
+        }
+        Returns: string
+      }
+      bmk_set_tenant_country: {
+        Args: { p_country: string; p_tax_regime: string; p_tenant_id: string }
+        Returns: undefined
+      }
+      bmk_set_tenant_modules: {
+        Args: { p_modules: string[]; p_tenant_id: string }
+        Returns: undefined
+      }
+      bmk_setup_fiscal_year: {
+        Args: {
+          c: string
+          ends_on: string
+          starts_on: string
+          t: string
+          year_code: string
+        }
+        Returns: string
+      }
+      bmk_signup_group: {
+        Args: {
+          p_country: string
+          p_email: string
+          p_group_code: string
+          p_group_name: string
+          p_phone: string
+          p_tenant_code: string
+          p_tenant_name: string
+          p_trial_days: number
+        }
+        Returns: string
+      }
+      bmk_signup_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      bmk_tax_workspace: { Args: { c: string; t: string }; Returns: Json }
       bmk_transition_journal: {
         Args: {
           b: string
@@ -673,6 +1125,10 @@ export type Database = {
           t: string
         }
         Returns: string
+      }
+      bmk_treasury_workspace: {
+        Args: { b: string; c: string; t: string }
+        Returns: Json
       }
       bmk_trial_balance: {
         Args: { b: string; c: string; period: string; t: string }
@@ -684,6 +1140,35 @@ export type Database = {
           total_credit: number
           total_debit: number
         }[]
+      }
+      bmk_trial_balance_report: {
+        Args: { c: string; p_from: string; p_to: string; t: string }
+        Returns: Json
+      }
+      bmk_workflow_act: {
+        Args: {
+          c: string
+          p_action: string
+          p_instance_id: string
+          p_note: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_workflow_start: {
+        Args: {
+          c: string
+          p_doc_type: string
+          p_entity_id: string
+          p_entity_type: string
+          p_module: string
+          t: string
+        }
+        Returns: string
+      }
+      bmk_workflow_status: {
+        Args: { c: string; p_instance_id: string; t: string }
+        Returns: Json
       }
       has_role: {
         Args: {
