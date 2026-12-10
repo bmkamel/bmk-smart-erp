@@ -85,6 +85,13 @@
       "when": 1796895011450,
       "tag": "0011_bmk_company_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796895999648,
+      "tag": "0012_bmk_coa_levels",
+      "breakpoints": true
     }
   ]
 }
