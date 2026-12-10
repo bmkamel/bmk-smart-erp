@@ -37,6 +37,22 @@ balance per group** across its companies (multi-currency); posting via workflow;
 configured per group by country. Backward-compatible: tenants with no subscription row
 are treated as unmanaged (control plane is opt-in) so existing flows keep working.
 
+## Directives addendum 2 (2026-12-10) — see claude/BMK_SMART_ERP_Directives_Addendum_2_AR.md
+1. **Self-service 90-day trial**: a group admin signs up (group data + email + phone +
+   own username/password), a 90-day trial auto-activates across all modules; usage stops at
+   trial end and resumes on a paid subscription.
+2. **Multi-level COA (≥5 levels)**: 4 header levels + ≥1 detail; **only leaf accounts are
+   postable** — a parent that has children cannot receive transactions (DB-enforced).
+3. **Opening balances via a prior fiscal year**: open a year before the live one, enter
+   balances + open items, then **close it** to roll balances forward (P&L → retained
+   earnings; balance-sheet accounts carried forward).
+4. **Unified business partner**: one partner with roles customer / supplier / legal entity /
+   employee (SAP BP / Oracle TCA pattern).
+5. **Per-module Settings screen**: movement/transaction types, document number sequences,
+   account mapping, etc., configurable per module.
+Guiding principle: adopt the best standards/practices of the leading suites so the product
+starts where others left off.
+
 ## Functional scope (domains)
 Financial (GL, AR, AP, Fixed Assets, Banking/Treasury/Cash, Consolidation,
 Intercompany, Tax, Cost Accounting, Budgeting/Planning, Reporting, Revenue
