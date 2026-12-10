@@ -176,6 +176,13 @@
       "when": 1796933295411,
       "tag": "0024_bmk_parallel_ledgers",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796933415048,
+      "tag": "0025_bmk_document_splitting",
+      "breakpoints": true
     }
   ]
 }
