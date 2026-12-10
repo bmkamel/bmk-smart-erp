@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const publicKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
@@ -157,6 +159,35 @@ export function ManagedWorkspace() {
     return () => window.clearTimeout(expiry);
   }, [session]);
 
+  async function openSession(token: string, expiresAt: number) {
+    const workspace = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
+    setScopeIndex(0);
+    setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+  }
+
+  // Picks up a Google sign-in session (popup in preview, redirect on the published site).
+  useEffect(() => {
+    const adopt = (s: { access_token: string; expires_at?: number } | null) => {
+      if (!s) return;
+      const expiresAt = s.expires_at ? s.expires_at * 1000 : Date.now() + 3600_000;
+      void openSession(s.access_token, expiresAt).catch(() => setError("signin"));
+    };
+    void supabase.auth.getSession().then(({ data }) => adopt(data.session));
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_IN") adopt(s);
+    });
+    return () => data.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function signInWithGoogle() {
+    setError(null);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+    if (result.error) setError("signin");
+  }
+
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -210,6 +241,7 @@ export function ManagedWorkspace() {
   function signOut() {
     if (session)
       void request("/auth/v1/logout?scope=local", {}, session.token).catch(() => undefined);
+    void supabase.auth.signOut({ scope: "local" });
     setSession(null);
     setError(null);
   }
@@ -290,6 +322,14 @@ export function ManagedWorkspace() {
               : mode === "signup"
                 ? label("Create account", "إنشاء حساب")
                 : label("Continue", "متابعة")}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => void signInWithGoogle()}
+            className="h-10 gap-2.5 border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2]"
+          >
+            <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+            {label("Continue with Google", "المتابعة باستخدام Google")}
           </Button>
           <Button
             type="button"
