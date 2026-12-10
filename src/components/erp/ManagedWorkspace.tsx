@@ -86,7 +86,7 @@ export function ManagedWorkspace() {
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
   const [view, setView] = useState<
-    "journal" | "masterdata" | "partners" | "ar" | "ap" | "treasury"
+    "journal" | "masterdata" | "partners" | "ar" | "ap" | "treasury" | "inventory"
   >("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -249,6 +249,12 @@ export function ManagedWorkspace() {
             >
               {label("Treasury", "الخزينة")}
             </Button>
+            <Button
+              variant={view === "inventory" ? "default" : "outline"}
+              onClick={() => setView("inventory")}
+            >
+              {label("Inventory", "المخزون")}
+            </Button>
           </nav>
           {view === "journal" && (
             <JournalList
@@ -293,6 +299,14 @@ export function ManagedWorkspace() {
           {view === "treasury" && (
             <Treasury
               key={"tr" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          )}
+          {view === "inventory" && (
+            <Inventory
+              key={"iv" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
               token={session.token}
               arabic={arabic}
@@ -2787,6 +2801,552 @@ function Treasury({
               <tr>
                 <td className={td} colSpan={6}>
                   {label("No payments yet.", "لا توجد سندات دفع بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+const inventoryShape = z.object({
+  can_manage: z.boolean(),
+  can_post: z.boolean(),
+  warehouses: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  uoms: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      sku: z.string(),
+      name: z.string(),
+      item_type: z.string(),
+      tracked: z.boolean(),
+      uom_id: z.uuid().nullable(),
+      inventory_account_id: z.uuid().nullable(),
+      cogs_account_id: z.uuid().nullable(),
+      revenue_account_id: z.uuid().nullable(),
+    }),
+  ),
+  stock: z.array(
+    z.object({
+      item_id: z.uuid(),
+      warehouse_id: z.uuid(),
+      on_hand: z.string(),
+      avg_cost: z.string(),
+      value: z.string(),
+    }),
+  ),
+  movements: z.array(
+    z.object({
+      id: z.uuid(),
+      number: z.string(),
+      date: z.string(),
+      item_id: z.uuid(),
+      warehouse_id: z.uuid(),
+      type: z.string(),
+      quantity: z.string(),
+      unit_cost: z.string(),
+      value: z.string(),
+      status: z.string(),
+      journal_id: z.uuid().nullable(),
+    }),
+  ),
+  periods: z.array(z.object({ id: z.uuid(), code: z.string(), is_open: z.boolean() })),
+});
+
+function Inventory({
+  scope,
+  token,
+  arabic,
+}: {
+  scope: z.infer<typeof scopeShape>;
+  token: string;
+  arabic: boolean;
+}) {
+  const [data, setData] = useState<z.infer<typeof inventoryShape> | null>(null);
+  const [error, setError] = useState<"denied" | "load" | null>(null);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [mvType, setMvType] = useState("RECEIPT");
+  const { tenant_id, company_id, branch_id } = scope;
+  const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_inventory_workspace", ctx, token, controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) setData(inventoryShape.parse(d));
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof WorkspaceResponseError && e.status === 403 ? "denied" : "load");
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant_id, company_id, branch_id, token, rev]);
+
+  async function act(fn: () => Promise<unknown>) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await fn();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (error)
+    return (
+      <p role="alert">
+        {error === "denied"
+          ? label("Inventory permission is required.", "تلزم صلاحية المخزون.")
+          : label("Could not load inventory.", "تعذّر تحميل المخزون.")}
+      </p>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2";
+  const sel = "h-9 rounded-md border bg-card px-2 text-sm";
+  const fmt = (s: string) =>
+    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const codeName = (list: { id: string; code: string; name: string }[], id: string | null) => {
+    if (!id) return "—";
+    const x = list.find((k) => k.id === id);
+    return x ? `${x.code} · ${x.name}` : "—";
+  };
+  const skuOf = (id: string) => {
+    const x = data.items.find((k) => k.id === id);
+    return x ? `${x.sku} · ${x.name}` : "—";
+  };
+  const whOf = (id: string) => codeName(data.warehouses, id);
+
+  return (
+    <section className="grid gap-6">
+      {failed && (
+        <p role="alert">
+          {label(
+            "The request failed. Check the values, period, stock on hand and access.",
+            "تعذّر تنفيذ الطلب. تحقق من القيم والفترة والرصيد والصلاحية.",
+          )}
+        </p>
+      )}
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Warehouses", "المستودعات")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.warehouses.map((w) => (
+              <tr key={w.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{w.code}</bdi>
+                </td>
+                <td className={td}>{w.name}</td>
+              </tr>
+            ))}
+            {data.warehouses.length === 0 && (
+              <tr>
+                <td className={td} colSpan={2}>
+                  {label("No warehouses yet.", "لا توجد مستودعات بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {data.can_manage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const f = new FormData(form);
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_save_warehouse",
+                  {
+                    t: tenant_id,
+                    c: company_id,
+                    p_id: null,
+                    p_code: String(f.get("code")),
+                    p_name: String(f.get("name")),
+                    p_branch_id: branch_id,
+                    p_active: true,
+                  },
+                  token,
+                ).then(() => form.reset()),
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-24"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Button disabled={pending}>{label("Add warehouse", "إضافة مستودع")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Items", "الأصناف")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("SKU", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("Type", "النوع")}</th>
+              <th className={th}>{label("Inventory a/c", "حساب المخزون")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((i) => (
+              <tr key={i.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{i.sku}</bdi>
+                </td>
+                <td className={td}>{i.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">
+                    {i.item_type}
+                    {i.tracked ? "" : " ·" + label(" untracked", " غير مخزّن")}
+                  </bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{codeName(data.accounts, i.inventory_account_id)}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.items.length === 0 && (
+              <tr>
+                <td className={td} colSpan={4}>
+                  {label("No items yet.", "لا توجد أصناف بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {data.can_manage && (
+          <form
+            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const f = new FormData(form);
+              const g = (k: string) => {
+                const v = String(f.get(k) || "");
+                return v === "" ? null : v;
+              };
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_save_item",
+                  {
+                    t: tenant_id,
+                    c: company_id,
+                    p_id: null,
+                    p_sku: String(f.get("sku")),
+                    p_name: String(f.get("name")),
+                    p_item_type: String(f.get("type") || "GOODS"),
+                    p_tracked: String(f.get("type") || "GOODS") === "GOODS",
+                    p_uom_id: g("uom"),
+                    p_inventory_account_id: g("inv"),
+                    p_cogs_account_id: g("cogs"),
+                    p_revenue_account_id: g("rev"),
+                    p_active: true,
+                  },
+                  token,
+                ).then(() => form.reset()),
+              );
+            }}
+          >
+            <Input name="sku" required placeholder={label("SKU", "الرمز")} dir="ltr" />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <select
+              name="type"
+              className={sel}
+              defaultValue="GOODS"
+              aria-label={label("Type", "النوع")}
+            >
+              <option value="GOODS">{label("Goods (stock)", "بضاعة (مخزون)")}</option>
+              <option value="SERVICE">{label("Service", "خدمة")}</option>
+            </select>
+            <select name="uom" className={sel} aria-label={label("Unit", "الوحدة")}>
+              <option value="">{label("Unit", "الوحدة")}</option>
+              {data.uoms.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.code} · {u.name}
+                </option>
+              ))}
+            </select>
+            <select
+              name="inv"
+              className={sel}
+              aria-label={label("Inventory account", "حساب المخزون")}
+            >
+              <option value="">{label("Inventory account", "حساب المخزون")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <select name="cogs" className={sel} aria-label={label("COGS account", "حساب التكلفة")}>
+              <option value="">{label("COGS account", "حساب التكلفة")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <select
+              name="rev"
+              className={sel}
+              aria-label={label("Revenue account", "حساب الإيراد")}
+            >
+              <option value="">{label("Revenue account", "حساب الإيراد")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Button type="submit" disabled={pending} className="sm:col-span-3 sm:w-40">
+              {label("Add item", "إضافة صنف")}
+            </Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Stock on hand", "الرصيد المتاح")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Item", "الصنف")}</th>
+              <th className={th}>{label("Warehouse", "المستودع")}</th>
+              <th className={th}>{label("On hand", "المتاح")}</th>
+              <th className={th}>{label("Avg cost", "متوسط التكلفة")}</th>
+              <th className={th}>{label("Value", "القيمة")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.stock.map((s) => (
+              <tr key={s.item_id + s.warehouse_id} className="border-t">
+                <td className={td}>{skuOf(s.item_id)}</td>
+                <td className={td}>{whOf(s.warehouse_id)}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt(s.on_hand)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt(s.avg_cost)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt(s.value)}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.stock.length === 0 && (
+              <tr>
+                <td className={td} colSpan={5}>
+                  {label("No stock on hand.", "لا يوجد رصيد متاح.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Stock movements", "حركات المخزون")}</h3>
+        {data.can_manage && (
+          <form
+            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const f = new FormData(form);
+              void act(() =>
+                request(
+                  "/rest/v1/rpc/bmk_create_stock_movement",
+                  {
+                    ...ctx,
+                    p_item_id: String(f.get("item")),
+                    p_warehouse_id: String(f.get("warehouse")),
+                    p_date: String(f.get("date")),
+                    p_type: String(f.get("type")),
+                    p_quantity: Number(f.get("quantity") || 0),
+                    p_unit_cost: Number(f.get("unit_cost") || 0),
+                    p_offset_account_id: String(f.get("offset")),
+                    p_number: String(f.get("number")),
+                    p_reference: String(f.get("reference") || ""),
+                  },
+                  token,
+                ).then(() => form.reset()),
+              );
+            }}
+          >
+            <select
+              name="type"
+              className={sel}
+              value={mvType}
+              onChange={(e) => setMvType(e.target.value)}
+              aria-label={label("Type", "النوع")}
+            >
+              <option value="RECEIPT">{label("Receipt (in)", "استلام (وارد)")}</option>
+              <option value="ISSUE">{label("Issue (out)", "صرف (منصرف)")}</option>
+              <option value="ADJUST">{label("Adjust (±)", "تسوية (±)")}</option>
+            </select>
+            <select name="item" required className={sel} aria-label={label("Item", "الصنف")}>
+              <option value="">{label("Item", "الصنف")}</option>
+              {data.items
+                .filter((i) => i.tracked)
+                .map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.sku} · {i.name}
+                  </option>
+                ))}
+            </select>
+            <select
+              name="warehouse"
+              required
+              className={sel}
+              aria-label={label("Warehouse", "المستودع")}
+            >
+              <option value="">{label("Warehouse", "المستودع")}</option>
+              {data.warehouses.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.code} · {w.name}
+                </option>
+              ))}
+            </select>
+            <Input name="number" required placeholder={label("Doc no.", "رقم المستند")} dir="ltr" />
+            <Input
+              name="date"
+              type="date"
+              required
+              dir="ltr"
+              defaultValue={new Date().toISOString().slice(0, 10)}
+            />
+            <Input
+              name="quantity"
+              type="number"
+              step="0.0001"
+              required
+              placeholder={
+                mvType === "ADJUST" ? label("Qty (±)", "الكمية (±)") : label("Quantity", "الكمية")
+              }
+              dir="ltr"
+            />
+            <Input
+              name="unit_cost"
+              type="number"
+              min="0"
+              step="0.0001"
+              placeholder={label("Unit cost (in)", "تكلفة الوحدة (وارد)")}
+              dir="ltr"
+              disabled={mvType === "ISSUE"}
+            />
+            <select
+              name="offset"
+              required
+              className={sel}
+              aria-label={label("Offset account", "الحساب المقابل")}
+            >
+              <option value="">{label("Offset account", "الحساب المقابل")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <Input
+              name="reference"
+              placeholder={label("Reference", "مرجع")}
+              className="sm:col-span-2"
+            />
+            <Button type="submit" disabled={pending} className="sm:col-span-3 sm:w-48">
+              {label("Save draft movement", "حفظ حركة مسودة")}
+            </Button>
+          </form>
+        )}
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("No.", "الرقم")}</th>
+              <th className={th}>{label("Date", "التاريخ")}</th>
+              <th className={th}>{label("Item", "الصنف")}</th>
+              <th className={th}>{label("Type", "النوع")}</th>
+              <th className={th}>{label("Qty", "الكمية")}</th>
+              <th className={th}>{label("Value", "القيمة")}</th>
+              <th className={th}>{label("Status", "الحالة")}</th>
+              <th className={th}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.movements.map((m) => (
+              <tr key={m.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{m.number}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{m.date}</bdi>
+                </td>
+                <td className={td}>{skuOf(m.item_id)}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{m.type}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{fmt(m.quantity)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{m.status === "POSTED" ? fmt(m.value) : "—"}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{m.status}</bdi>
+                  {m.journal_id ? " ✓" : ""}
+                </td>
+                <td className={td}>
+                  {data.can_post && m.status === "DRAFT" && (
+                    <Button
+                      size="sm"
+                      disabled={pending}
+                      onClick={() =>
+                        void act(() =>
+                          request(
+                            "/rest/v1/rpc/bmk_post_stock_movement",
+                            { ...ctx, p_id: m.id },
+                            token,
+                          ),
+                        )
+                      }
+                    >
+                      {label("Post", "ترحيل")}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {data.movements.length === 0 && (
+              <tr>
+                <td className={td} colSpan={8}>
+                  {label("No movements yet.", "لا توجد حركات بعد.")}
                 </td>
               </tr>
             )}
