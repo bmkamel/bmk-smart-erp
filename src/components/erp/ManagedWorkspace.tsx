@@ -380,14 +380,31 @@ export function ManagedWorkspace() {
           )}
         </>
       ) : (
-        <Onboarding
-          token={session.token}
-          arabic={arabic}
-          onDone={(scopes) => {
-            setScopeIndex(0);
-            setSession({ ...session, workspace: { ...session.workspace, scopes } });
-          }}
-        />
+        <div className="grid gap-6">
+          <TrialSignup
+            token={session.token}
+            arabic={arabic}
+            onDone={(scopes) => {
+              setScopeIndex(0);
+              setSession({ ...session, workspace: { ...session.workspace, scopes } });
+            }}
+          />
+          <details className="rounded-xl border p-4">
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              {label("Or create a single company directly", "أو أنشئ شركة واحدة مباشرة")}
+            </summary>
+            <div className="pt-4">
+              <Onboarding
+                token={session.token}
+                arabic={arabic}
+                onDone={(scopes) => {
+                  setScopeIndex(0);
+                  setSession({ ...session, workspace: { ...session.workspace, scopes } });
+                }}
+              />
+            </div>
+          </details>
+        </div>
       )}
     </main>
   );
@@ -3817,5 +3834,102 @@ function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) 
         </table>
       </div>
     </section>
+  );
+}
+
+function TrialSignup({
+  token,
+  arabic,
+  onDone,
+}: {
+  token: string;
+  arabic: boolean;
+  onDone: (scopes: z.infer<typeof scopeShape>[]) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const f = new FormData(event.currentTarget);
+    const name = String(f.get("group")).trim();
+    const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+    setBusy(true);
+    setError(false);
+    try {
+      await request(
+        "/rest/v1/rpc/bmk_signup_group",
+        {
+          p_tenant_code: "T-" + suffix,
+          p_tenant_name: name,
+          p_group_code: "G-" + suffix,
+          p_group_name: name,
+          p_country: String(f.get("country") || "").trim(),
+          p_email: String(f.get("email") || "").trim(),
+          p_phone: String(f.get("phone") || "").trim(),
+          p_trial_days: 90,
+        },
+        token,
+      );
+      const refreshed = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
+      onDone(refreshed?.scopes ?? []);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-6">
+      <div>
+        <h2 className="text-xl font-semibold">
+          {label("Start your 90-day free trial", "ابدأ تجربتك المجانية 90 يومًا")}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {label(
+            "Create your company group and get full access to every module for 90 days. A ready-to-use company with a chart of accounts and the current fiscal year is set up automatically.",
+            "أنشئ مجموعة شركتك واحصل على صلاحية كاملة لكل الأنظمة لمدة 90 يومًا. تُنشأ تلقائيًا شركة جاهزة بدليل حسابات والسنة المالية الحالية.",
+          )}
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-sm">
+          {label("Group name", "اسم المجموعة")}
+          <Input
+            name="group"
+            required
+            placeholder={label("e.g. ACME Holding", "مثال: مجموعة أكمي")}
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          {label("Country", "الدولة")}
+          <Input name="country" placeholder={label("e.g. AE", "مثال: AE")} dir="ltr" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          {label("Contact email", "البريد الإلكتروني")}
+          <Input name="email" type="email" dir="ltr" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          {label("Phone", "الهاتف")}
+          <Input name="phone" dir="ltr" />
+        </label>
+      </div>
+      {error && (
+        <p role="alert">
+          {label(
+            "Could not start the trial. This account may already have a group.",
+            "تعذّر بدء التجربة. قد يكون لهذا الحساب مجموعة بالفعل.",
+          )}
+        </p>
+      )}
+      <Button disabled={busy} className="w-56">
+        {busy
+          ? label("Setting up…", "جارٍ التجهيز…")
+          : label("Start free trial", "ابدأ التجربة المجانية")}
+      </Button>
+    </form>
   );
 }
