@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
+import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
@@ -180,7 +181,7 @@ export function ManagedWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signInWithProvider(provider: "google" | "microsoft") {
+  async function signInWithProvider(provider: "google" | "microsoft" | "lovable") {
     setError(null);
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
@@ -338,6 +339,14 @@ export function ManagedWorkspace() {
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
             {label("Continue with Microsoft", "المتابعة باستخدام Microsoft")}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => void signInWithProvider("lovable")}
+            className="h-10 gap-2.5 border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2]"
+          >
+            <LovableMark className="size-[18px]" />
+            {label("Continue with Lovable", "المتابعة باستخدام Lovable")}
           </Button>
           <Button
             type="button"
