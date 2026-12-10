@@ -85,7 +85,7 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
-  const [view, setView] = useState<"journal" | "masterdata">("journal");
+  const [view, setView] = useState<"journal" | "masterdata" | "partners">("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
   const label = (en: string, ar: string) => (arabic ? ar : en);
@@ -229,17 +229,32 @@ export function ManagedWorkspace() {
             >
               {label("Master data", "البيانات الرئيسية")}
             </Button>
+            <Button
+              variant={view === "partners" ? "default" : "outline"}
+              onClick={() => setView("partners")}
+            >
+              {label("Partners", "الشركاء")}
+            </Button>
           </nav>
-          {view === "journal" ? (
+          {view === "journal" && (
             <JournalList
               key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
               token={session.token}
               arabic={arabic}
             />
-          ) : (
+          )}
+          {view === "masterdata" && (
             <MasterData
               key={"md" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+            />
+          )}
+          {view === "partners" && (
+            <Partners
+              key={"pt" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
               token={session.token}
               arabic={arabic}
@@ -1195,6 +1210,333 @@ function MasterData({
               dir="ltr"
               className="w-28"
             />
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const partnerShape = z.object({
+  can_manage: z.boolean(),
+  customers: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      tax_registration: z.string().nullable(),
+      payment_term_id: z.uuid().nullable(),
+      currency: z.string().nullable(),
+      receivable_account_id: z.uuid().nullable(),
+      active: z.boolean(),
+    }),
+  ),
+  suppliers: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      tax_registration: z.string().nullable(),
+      payment_term_id: z.uuid().nullable(),
+      currency: z.string().nullable(),
+      payable_account_id: z.uuid().nullable(),
+      active: z.boolean(),
+    }),
+  ),
+  payment_terms: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  currencies: z.array(z.object({ code: z.string() })),
+});
+
+function Partners({
+  scope,
+  token,
+  arabic,
+}: {
+  scope: z.infer<typeof scopeShape>;
+  token: string;
+  arabic: boolean;
+}) {
+  const [data, setData] = useState<z.infer<typeof partnerShape> | null>(null);
+  const [error, setError] = useState<"denied" | "load" | null>(null);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { tenant_id, company_id, branch_id } = scope;
+  const ctx = { t: tenant_id, c: company_id };
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+  const nn = (v: FormDataEntryValue | null) => {
+    const s = String(v ?? "");
+    return s === "" ? null : s;
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request(
+      "/rest/v1/rpc/bmk_partners_workspace",
+      { t: tenant_id, c: company_id, b: branch_id },
+      token,
+      controller.signal,
+    )
+      .then((d) => {
+        if (!controller.signal.aborted) setData(partnerShape.parse(d));
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setError(e instanceof WorkspaceResponseError && e.status === 403 ? "denied" : "load");
+      });
+    return () => controller.abort();
+  }, [tenant_id, company_id, branch_id, token, rev]);
+
+  async function save(rpc: string, values: Record<string, unknown>, form: HTMLFormElement) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await request(`/rest/v1/rpc/${rpc}`, { ...ctx, ...values }, token);
+      form.reset();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (error)
+    return (
+      <p role="alert">
+        {error === "denied"
+          ? label("Partners permission is required.", "يلزم صلاحية الشركاء.")
+          : label("Could not load partners.", "تعذّر تحميل الشركاء.")}
+      </p>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2";
+  const selectCls = "h-9 rounded-md border bg-card px-2 text-sm";
+  const termName = (id: string | null) => data.payment_terms.find((p) => p.id === id)?.code ?? "—";
+  const acctName = (id: string | null) => {
+    const a = data.accounts.find((x) => x.id === id);
+    return a ? a.code : "—";
+  };
+
+  return (
+    <section className="grid gap-6">
+      {failed && (
+        <p role="alert">
+          {label(
+            "The request failed. Check the values and access.",
+            "تعذّر تنفيذ الطلب. تحقق من القيم والصلاحية.",
+          )}
+        </p>
+      )}
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Customers", "العملاء")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("Term", "الشرط")}</th>
+              <th className={th}>{label("AR account", "حساب العملاء")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.customers.map((x) => (
+              <tr key={x.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{x.code}</bdi>
+                </td>
+                <td className={td}>{x.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{termName(x.payment_term_id)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{acctName(x.receivable_account_id)}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.customers.length === 0 && (
+              <tr>
+                <td className={td} colSpan={4}>
+                  {label("No customers yet.", "لا يوجد عملاء بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {data.can_manage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_customer",
+                {
+                  p_id: null,
+                  p_code: String(f.get("code")),
+                  p_name: String(f.get("name")),
+                  p_tax: nn(f.get("tax")),
+                  p_payment_term_id: nn(f.get("term")),
+                  p_currency: nn(f.get("currency")),
+                  p_receivable_account_id: nn(f.get("account")),
+                  p_active: true,
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-24"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Input
+              name="tax"
+              placeholder={label("Tax reg.", "الرقم الضريبي")}
+              dir="ltr"
+              className="w-32"
+            />
+            <select name="term" className={selectCls} aria-label={label("Term", "الشرط")}>
+              <option value="">{label("Term", "الشرط")}</option>
+              {data.payment_terms.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code}
+                </option>
+              ))}
+            </select>
+            <select
+              name="account"
+              className={selectCls}
+              aria-label={label("AR account", "حساب العملاء")}
+            >
+              <option value="">{label("AR account", "حساب العملاء")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <select name="currency" className={selectCls} aria-label={label("Currency", "العملة")}>
+              <option value="">{label("Currency", "العملة")}</option>
+              {data.currencies.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.code}
+                </option>
+              ))}
+            </select>
+            <Button disabled={pending}>{label("Add", "إضافة")}</Button>
+          </form>
+        )}
+      </div>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Suppliers", "الموردون")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Code", "الرمز")}</th>
+              <th className={th}>{label("Name", "الاسم")}</th>
+              <th className={th}>{label("Term", "الشرط")}</th>
+              <th className={th}>{label("AP account", "حساب الموردين")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.suppliers.map((x) => (
+              <tr key={x.id} className="border-t">
+                <td className={td}>
+                  <bdi dir="ltr">{x.code}</bdi>
+                </td>
+                <td className={td}>{x.name}</td>
+                <td className={td}>
+                  <bdi dir="ltr">{termName(x.payment_term_id)}</bdi>
+                </td>
+                <td className={td}>
+                  <bdi dir="ltr">{acctName(x.payable_account_id)}</bdi>
+                </td>
+              </tr>
+            ))}
+            {data.suppliers.length === 0 && (
+              <tr>
+                <td className={td} colSpan={4}>
+                  {label("No suppliers yet.", "لا يوجد موردون بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {data.can_manage && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void save(
+                "bmk_save_supplier",
+                {
+                  p_id: null,
+                  p_code: String(f.get("code")),
+                  p_name: String(f.get("name")),
+                  p_tax: nn(f.get("tax")),
+                  p_payment_term_id: nn(f.get("term")),
+                  p_currency: nn(f.get("currency")),
+                  p_payable_account_id: nn(f.get("account")),
+                  p_active: true,
+                },
+                e.currentTarget,
+              );
+            }}
+          >
+            <Input
+              name="code"
+              required
+              placeholder={label("Code", "الرمز")}
+              dir="ltr"
+              className="w-24"
+            />
+            <Input name="name" required placeholder={label("Name", "الاسم")} />
+            <Input
+              name="tax"
+              placeholder={label("Tax reg.", "الرقم الضريبي")}
+              dir="ltr"
+              className="w-32"
+            />
+            <select name="term" className={selectCls} aria-label={label("Term", "الشرط")}>
+              <option value="">{label("Term", "الشرط")}</option>
+              {data.payment_terms.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code}
+                </option>
+              ))}
+            </select>
+            <select
+              name="account"
+              className={selectCls}
+              aria-label={label("AP account", "حساب الموردين")}
+            >
+              <option value="">{label("AP account", "حساب الموردين")}</option>
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code} · {a.name}
+                </option>
+              ))}
+            </select>
+            <select name="currency" className={selectCls} aria-label={label("Currency", "العملة")}>
+              <option value="">{label("Currency", "العملة")}</option>
+              {data.currencies.map((k) => (
+                <option key={k.code} value={k.code}>
+                  {k.code}
+                </option>
+              ))}
+            </select>
             <Button disabled={pending}>{label("Add", "إضافة")}</Button>
           </form>
         )}
