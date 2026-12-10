@@ -64,6 +64,13 @@
       "when": 1796891013184,
       "tag": "0008_bmk_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796892595901,
+      "tag": "0009_bmk_control_plane",
+      "breakpoints": true
     }
   ]
 }

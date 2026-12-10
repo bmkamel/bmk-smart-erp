@@ -17,6 +17,26 @@ Platform → Tenants → Groups → (Holding/Legal Entities/Companies) → Branc
 Business Units → Departments → Cost/Profit Centers → Warehouses → Projects.
 Data isolated per tenant/company by **server + RLS**, never UI-only.
 
+## SaaS control plane (platform owner → group admin → company) — directive 2026-12-10
+Three authority tiers, enforced server-side:
+1. **Platform owner (super-admin, above all tenants).** A dedicated console to:
+   create a **group-of-companies (tenant)** that rented the system; set subscription
+   **start date + end date** and **renew** it (annual cloud subscription, renewable);
+   create the **group-admin login** (username/password) the group will use; choose
+   **which modules/programs** the group may use — module entitlements are per-group,
+   so different groups get different module sets by business sector; select the
+   group's **country**, which binds its **tax regime**.
+2. **Group admin.** Within the modules the group subscribed to, **activate a subset
+   per company** (a program can be on for one company and off for another under the
+   same group); create **users and an admin for each company**.
+3. **Company admin / users.** Operate the activated modules for their company.
+
+Rules: subscription window gates access (expired → no access); a company can only use
+modules that are both group-subscribed and company-activated; one **consolidated trial
+balance per group** across its companies (multi-currency); posting via workflow; tax
+configured per group by country. Backward-compatible: tenants with no subscription row
+are treated as unmanaged (control plane is opt-in) so existing flows keep working.
+
 ## Functional scope (domains)
 Financial (GL, AR, AP, Fixed Assets, Banking/Treasury/Cash, Consolidation,
 Intercompany, Tax, Cost Accounting, Budgeting/Planning, Reporting, Revenue

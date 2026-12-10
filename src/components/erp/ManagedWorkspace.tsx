@@ -90,12 +90,58 @@ export function ManagedWorkspace() {
   >("journal");
   const [error, setError] = useState<"signin" | "expired" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const [platformOpen, setPlatformOpen] = useState(false);
+  const [entMods, setEntMods] = useState<string[] | null>(null);
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
     document.documentElement.lang = arabic ? "ar" : "en";
     document.documentElement.dir = arabic ? "rtl" : "ltr";
   }, [arabic]);
+
+  // Detect platform-owner tier once per session (best-effort; non-owners get 403).
+  useEffect(() => {
+    if (!session) {
+      setIsPlatformAdmin(false);
+      setPlatformOpen(false);
+      return;
+    }
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_platform_overview", {}, session.token, controller.signal)
+      .then(() => {
+        if (!controller.signal.aborted) setIsPlatformAdmin(true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setIsPlatformAdmin(false);
+      });
+    return () => controller.abort();
+  }, [session]);
+
+  // Entitlements for the active company gate which module tabs are shown.
+  useEffect(() => {
+    const scope = session?.workspace.scopes[scopeIndex];
+    if (!session || !scope) {
+      setEntMods(null);
+      return;
+    }
+    const controller = new AbortController();
+    void request(
+      "/rest/v1/rpc/bmk_my_entitlements",
+      { t: scope.tenant_id, c: scope.company_id },
+      session.token,
+      controller.signal,
+    )
+      .then((d) => {
+        if (controller.signal.aborted) return;
+        const parsed = z.object({ enabled_modules: z.array(z.string()) }).safeParse(d);
+        setEntMods(parsed.success ? parsed.data.enabled_modules : null);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setEntMods(null);
+      });
+    return () => controller.abort();
+  }, [session, scopeIndex]);
 
   useEffect(() => {
     if (!session) return;
@@ -159,6 +205,16 @@ export function ManagedWorkspace() {
           <Button variant="outline" onClick={() => setArabic(!arabic)}>
             {label("العربية", "English")}
           </Button>
+          {session && (isPlatformAdmin || !activeScope) && (
+            <Button
+              variant={platformOpen ? "default" : "outline"}
+              onClick={() => setPlatformOpen((v) => !v)}
+            >
+              {platformOpen
+                ? label("Back to workspace", "العودة لمساحة العمل")
+                : label("Platform console", "لوحة مالك المنصّة")}
+            </Button>
+          )}
           {session && (
             <Button variant="outline" onClick={signOut}>
               {label("Sign out", "تسجيل الخروج")}
@@ -197,6 +253,8 @@ export function ManagedWorkspace() {
             {busy ? label("Signing in…", "جارٍ تسجيل الدخول…") : label("Continue", "متابعة")}
           </Button>
         </form>
+      ) : platformOpen && (isPlatformAdmin || !activeScope) ? (
+        <PlatformConsole token={session.token} arabic={arabic} />
       ) : activeScope ? (
         <>
           <label className="grid gap-2">
@@ -237,24 +295,32 @@ export function ManagedWorkspace() {
             >
               {label("Partners", "الشركاء")}
             </Button>
-            <Button variant={view === "ar" ? "default" : "outline"} onClick={() => setView("ar")}>
-              {label("Receivables", "الذمم المدينة")}
-            </Button>
-            <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
-              {label("Payables", "الذمم الدائنة")}
-            </Button>
-            <Button
-              variant={view === "treasury" ? "default" : "outline"}
-              onClick={() => setView("treasury")}
-            >
-              {label("Treasury", "الخزينة")}
-            </Button>
-            <Button
-              variant={view === "inventory" ? "default" : "outline"}
-              onClick={() => setView("inventory")}
-            >
-              {label("Inventory", "المخزون")}
-            </Button>
+            {(!entMods || entMods.includes("ar")) && (
+              <Button variant={view === "ar" ? "default" : "outline"} onClick={() => setView("ar")}>
+                {label("Receivables", "الذمم المدينة")}
+              </Button>
+            )}
+            {(!entMods || entMods.includes("ap")) && (
+              <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
+                {label("Payables", "الذمم الدائنة")}
+              </Button>
+            )}
+            {(!entMods || entMods.includes("treasury")) && (
+              <Button
+                variant={view === "treasury" ? "default" : "outline"}
+                onClick={() => setView("treasury")}
+              >
+                {label("Treasury", "الخزينة")}
+              </Button>
+            )}
+            {(!entMods || entMods.includes("inventory")) && (
+              <Button
+                variant={view === "inventory" ? "default" : "outline"}
+                onClick={() => setView("inventory")}
+              >
+                {label("Inventory", "المخزون")}
+              </Button>
+            )}
           </nav>
           {view === "journal" && (
             <JournalList
@@ -3347,6 +3413,403 @@ function Inventory({
               <tr>
                 <td className={td} colSpan={8}>
                   {label("No movements yet.", "لا توجد حركات بعد.")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+const platformShape = z.object({
+  is_platform_admin: z.boolean(),
+  modules: z.array(z.object({ code: z.string(), name: z.string(), category: z.string() })),
+  tenants: z.array(
+    z.object({
+      tenant_id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      country: z.string().nullable(),
+      subscription: z
+        .object({
+          id: z.uuid(),
+          starts_on: z.string(),
+          ends_on: z.string(),
+          status: z.string(),
+          active: z.boolean(),
+        })
+        .nullable(),
+      modules: z.array(z.string()),
+      company_count: z.number(),
+    }),
+  ),
+});
+
+function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) {
+  const [data, setData] = useState<z.infer<typeof platformShape> | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [rev, refresh] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [provMods, setProvMods] = useState<Record<string, boolean>>({});
+  const [editMods, setEditMods] = useState<Record<string, Record<string, boolean>>>({});
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_platform_overview", {}, token, controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) {
+          setData(platformShape.parse(d));
+          setDenied(false);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setDenied(e instanceof WorkspaceResponseError && e.status === 403);
+      });
+    return () => controller.abort();
+  }, [token, rev]);
+
+  async function act(fn: () => Promise<unknown>) {
+    if (pending) return;
+    setPending(true);
+    setFailed(false);
+    try {
+      await fn();
+      refresh((v) => v + 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (denied)
+    return (
+      <section className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6">
+        <h2 className="text-xl font-semibold">
+          {label("Platform owner setup", "تهيئة مالك المنصّة")}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {label(
+            "No platform owner is configured yet, or you are not one. Claim ownership to manage subscriptions and tenants.",
+            "لا يوجد مالك منصّة مُهيّأ بعد، أو لست مالكًا. طالِب بالملكية لإدارة الاشتراكات والمجموعات.",
+          )}
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            void act(() =>
+              request(
+                "/rest/v1/rpc/bmk_claim_platform_admin",
+                { p_display_name: String(f.get("name") || "") },
+                token,
+              ),
+            );
+          }}
+          className="grid gap-3"
+        >
+          <Input name="name" placeholder={label("Your name", "اسمك")} />
+          <Button disabled={pending}>
+            {label("Claim platform ownership", "المطالبة بالملكية")}
+          </Button>
+          {failed && (
+            <p role="alert">{label("Could not claim ownership.", "تعذّرت المطالبة بالملكية.")}</p>
+          )}
+        </form>
+      </section>
+    );
+  if (!data) return <p aria-busy="true">{label("Loading…", "جارٍ التحميل…")}</p>;
+
+  const th = "p-2 text-start font-medium text-muted-foreground";
+  const td = "p-2 align-top";
+  const today = new Date().toISOString().slice(0, 10);
+  const nextYear = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
+
+  return (
+    <section className="grid gap-6">
+      <div>
+        <h2 className="text-xl font-semibold">{label("Platform console", "لوحة مالك المنصّة")}</h2>
+        <p className="text-sm text-muted-foreground">
+          {label(
+            "Create subscriber groups, set subscription dates, choose their modules, and set their country.",
+            "أنشئ مجموعات المشتركين، حدّد تواريخ الاشتراك، اختر برامجها ودولتها.",
+          )}
+        </p>
+      </div>
+      {failed && <p role="alert">{label("The request failed.", "تعذّر تنفيذ الطلب.")}</p>}
+
+      <form
+        className="grid gap-3 rounded-xl border p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const f = new FormData(form);
+          const mods = Object.entries(provMods)
+            .filter(([, on]) => on)
+            .map(([code]) => code);
+          void act(() =>
+            request(
+              "/rest/v1/rpc/bmk_provision_tenant",
+              {
+                p_tenant_code: String(f.get("tcode")),
+                p_tenant_name: String(f.get("tname")),
+                p_group_code: String(f.get("gcode")),
+                p_group_name: String(f.get("gname")),
+                p_country: String(f.get("country") || ""),
+                p_starts_on: String(f.get("starts")),
+                p_ends_on: String(f.get("ends")),
+                p_modules: mods,
+                p_admin_email: String(f.get("email") || ""),
+              },
+              token,
+            ).then(() => {
+              form.reset();
+              setProvMods({});
+            }),
+          );
+        }}
+      >
+        <h3 className="font-semibold">{label("New subscriber group", "مجموعة مشترك جديدة")}</h3>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Input
+            name="tcode"
+            required
+            placeholder={label("Tenant code", "رمز المستأجر")}
+            dir="ltr"
+          />
+          <Input name="tname" required placeholder={label("Tenant name", "اسم المستأجر")} />
+          <Input
+            name="country"
+            placeholder={label("Country (e.g. AE)", "الدولة (مثل AE)")}
+            dir="ltr"
+          />
+          <Input
+            name="gcode"
+            required
+            placeholder={label("Group code", "رمز المجموعة")}
+            dir="ltr"
+          />
+          <Input name="gname" required placeholder={label("Group name", "اسم المجموعة")} />
+          <Input
+            name="email"
+            type="email"
+            placeholder={label("Group-admin email", "بريد أدمن المجموعة")}
+            dir="ltr"
+          />
+          <label className="grid gap-1 text-sm">
+            {label("Subscription start", "بداية الاشتراك")}
+            <Input name="starts" type="date" required dir="ltr" defaultValue={today} />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Subscription end", "نهاية الاشتراك")}
+            <Input name="ends" type="date" required dir="ltr" defaultValue={nextYear} />
+          </label>
+        </div>
+        <fieldset className="grid gap-1">
+          <legend className="text-sm text-muted-foreground">
+            {label("Modules this group may use", "البرامج المتاحة للمجموعة")}
+          </legend>
+          <div className="flex flex-wrap gap-3">
+            {data.modules.map((m) => (
+              <label key={m.code} className="flex items-center gap-1 text-sm">
+                <input
+                  type="checkbox"
+                  checked={!!provMods[m.code]}
+                  onChange={(e) => setProvMods((prev) => ({ ...prev, [m.code]: e.target.checked }))}
+                />
+                {arabic ? m.name : m.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Button disabled={pending} className="w-56">
+          {label("Create group + subscription", "إنشاء مجموعة + اشتراك")}
+        </Button>
+      </form>
+
+      <div className="grid gap-2">
+        <h3 className="font-semibold">{label("Subscriber groups", "مجموعات المشتركين")}</h3>
+        <table className="w-full border text-sm">
+          <thead>
+            <tr>
+              <th className={th}>{label("Group", "المجموعة")}</th>
+              <th className={th}>{label("Country", "الدولة")}</th>
+              <th className={th}>{label("Subscription", "الاشتراك")}</th>
+              <th className={th}>{label("Companies", "الشركات")}</th>
+              <th className={th}>{label("Modules", "البرامج")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.tenants.map((tn) => {
+              const sel = editMods[tn.tenant_id] ?? {};
+              return (
+                <tr key={tn.tenant_id} className="border-t">
+                  <td className={td}>
+                    {tn.name}
+                    <div className="text-xs text-muted-foreground" dir="ltr">
+                      {tn.code}
+                    </div>
+                  </td>
+                  <td className={td}>
+                    <bdi dir="ltr">{tn.country ?? "—"}</bdi>
+                  </td>
+                  <td className={td}>
+                    {tn.subscription ? (
+                      <div className="grid gap-1">
+                        <bdi dir="ltr">
+                          {tn.subscription.starts_on} → {tn.subscription.ends_on}
+                        </bdi>
+                        <span>
+                          {tn.subscription.status}
+                          {tn.subscription.active
+                            ? " · " + label("active", "نشِط")
+                            : " · " + label("inactive", "غير نشِط")}
+                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          <form
+                            className="flex items-end gap-1"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const f = new FormData(e.currentTarget);
+                              void act(() =>
+                                request(
+                                  "/rest/v1/rpc/bmk_renew_subscription",
+                                  {
+                                    p_tenant_id: tn.tenant_id,
+                                    p_starts_on: String(f.get("s")),
+                                    p_ends_on: String(f.get("e")),
+                                  },
+                                  token,
+                                ),
+                              );
+                            }}
+                          >
+                            <Input
+                              name="s"
+                              type="date"
+                              required
+                              dir="ltr"
+                              defaultValue={today}
+                              className="h-8 w-36"
+                            />
+                            <Input
+                              name="e"
+                              type="date"
+                              required
+                              dir="ltr"
+                              defaultValue={nextYear}
+                              className="h-8 w-36"
+                            />
+                            <Button size="sm" disabled={pending}>
+                              {label("Renew", "تجديد")}
+                            </Button>
+                          </form>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={pending}
+                            onClick={() =>
+                              void act(() =>
+                                request(
+                                  "/rest/v1/rpc/bmk_set_subscription_status",
+                                  {
+                                    p_tenant_id: tn.tenant_id,
+                                    p_status:
+                                      tn.subscription?.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE",
+                                  },
+                                  token,
+                                ),
+                              )
+                            }
+                          >
+                            {tn.subscription.status === "ACTIVE"
+                              ? label("Suspend", "تعليق")
+                              : label("Activate", "تفعيل")}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className={td}>
+                    <bdi dir="ltr">{tn.company_count}</bdi>
+                  </td>
+                  <td className={td}>
+                    <div className="flex flex-wrap gap-2">
+                      {data.modules.map((m) => {
+                        const on =
+                          tn.tenant_id in editMods ? !!sel[m.code] : tn.modules.includes(m.code);
+                        return (
+                          <label key={m.code} className="flex items-center gap-1 text-xs">
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              onChange={(e) =>
+                                setEditMods((prev) => {
+                                  const base =
+                                    tn.tenant_id in prev
+                                      ? prev[tn.tenant_id]!
+                                      : Object.fromEntries(
+                                          data.modules.map((x) => [
+                                            x.code,
+                                            tn.modules.includes(x.code),
+                                          ]),
+                                        );
+                                  return {
+                                    ...prev,
+                                    [tn.tenant_id]: { ...base, [m.code]: e.target.checked },
+                                  };
+                                })
+                              }
+                            />
+                            {m.code}
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {tn.tenant_id in editMods && (
+                      <Button
+                        size="sm"
+                        className="mt-1"
+                        disabled={pending}
+                        onClick={() =>
+                          void act(() =>
+                            request(
+                              "/rest/v1/rpc/bmk_set_tenant_modules",
+                              {
+                                p_tenant_id: tn.tenant_id,
+                                p_modules: Object.entries(sel)
+                                  .filter(([, v]) => v)
+                                  .map(([k]) => k),
+                              },
+                              token,
+                            ).then(() =>
+                              setEditMods((prev) => {
+                                const next = { ...prev };
+                                delete next[tn.tenant_id];
+                                return next;
+                              }),
+                            ),
+                          )
+                        }
+                      >
+                        {label("Save modules", "حفظ البرامج")}
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+            {data.tenants.length === 0 && (
+              <tr>
+                <td className={td} colSpan={5}>
+                  {label("No subscriber groups yet.", "لا توجد مجموعات مشتركين بعد.")}
                 </td>
               </tr>
             )}
