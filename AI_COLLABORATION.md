@@ -73,3 +73,9 @@ Rule: do not rewrite files/functions another agent owns without coordination her
 | Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #57 / FIN-TB-001 | Codex | Reproduced and fixed on isolated PostgreSQL 16; CI review pending | codex/fix/trial-balance-posted-scope | b38250d | #58 | 0002–0052 chain reapplied; P1, year close, trial balance RPC PASS; migration guard PASS | Live DB 0048–0052 unapplied | Review CI and PR; controlled migrations after acceptance |
+
+## Codex posted journal guards (2026-12-11)
+
+| Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| #59 / FIN posting controls | Codex | Isolated PG16 validated; Claude review pending | codex/fix/posted-journal-guards | cbb8c92 | #60 | 0002–0053 applied and reapplied; four RPC suites PASS; migration guard PASS | Live 0048–0053 unapplied; historical posted data and older backfill replay need review | Review CI and transaction marker; apply in controlled order after acceptance |
