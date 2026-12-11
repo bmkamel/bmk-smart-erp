@@ -85,3 +85,9 @@ Rule: do not rewrite files/functions another agent owns without coordination her
 | Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | COMM-001 / procurement + sales quantity guards | Codex | Isolated PG16 validated; Claude review pending | codex/fix/commercial-quantity-guards | fd8de82 | #61 | 0002–0054 applied and reapplied; five RPC suites PASS; migration guard PASS | Live 0048–0054 unapplied; historical invalid order lines require review; invoice amount matching remains | Claude reviews PR and historical rows; controlled application after acceptance; Lovable uses unchanged RPC signatures |
+
+## Codex synthetic P0 UAT (2026-12-11)
+
+| Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GOV-006 / PLT-001 / PLT-009 (provisional RTM IDs) | Codex | Isolated PG16 validated; independent review pending | codex/feat/two-tenant-uat | acc7e57 | #63 | 0002–0054 applied and reapplied; six RPC suites PASS; migration guard PASS | PR #62 RTM draft; synthetic subset does not establish live acceptance | Claude reviews CI/UAT; update affected RTM evidence after #62 acceptance |
