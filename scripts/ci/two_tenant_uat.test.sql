@@ -11,7 +11,7 @@ DECLARE
   a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
   a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid();
   cash uuid; capital uuid; fy uuid; p uuid; j uuid; po uuid;
-  rec record; result jsonb; denied boolean; amount numeric; n integer; insecure_rpc text;
+  rec record; result jsonb; denied boolean; amount numeric; n integer; insecure_rpc text; exposed_table text;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
     (t1,'UAT-'||t1::text,'Synthetic tenant one'),(t2,'UAT-'||t2::text,'Synthetic tenant two');
@@ -112,6 +112,12 @@ BEGIN
         OR (has_function_privilege('anon',p.oid,'EXECUTE')
           AND p.proname NOT IN ('bmk_reference_lists','bmk_public_signup_enabled')));
   IF insecure_rpc IS NOT NULL THEN RAISE EXCEPTION 'Unsafe public RPC catalog: %',insecure_rpc; END IF;
+  SELECT string_agg(cls.relname, ', ') INTO exposed_table
+    FROM pg_class cls JOIN pg_namespace ns ON ns.oid=cls.relnamespace
+    WHERE ns.nspname='bmk' AND cls.relkind IN ('r','p') AND
+      (has_table_privilege('authenticated',cls.oid,'SELECT,INSERT,UPDATE,DELETE')
+        OR has_table_privilege('anon',cls.oid,'SELECT,INSERT,UPDATE,DELETE'));
+  IF exposed_table IS NOT NULL THEN RAISE EXCEPTION 'Direct bmk table grants: %',exposed_table; END IF;
   RAISE NOTICE 'PASS: 2 tenants, 4 companies, branch writes, GL reconciliation, module/subscription gates, RPC grants';
 END $uat$;
 ROLLBACK;
