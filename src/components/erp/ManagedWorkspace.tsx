@@ -580,6 +580,7 @@ export function ManagedWorkspace() {
                 scope={activeScope}
                 token={session.token}
                 arabic={arabic}
+                onNavigate={setView}
               />
             ) : null,
           )}

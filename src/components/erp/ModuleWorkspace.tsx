@@ -5,6 +5,7 @@ import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
 import { rpcTitle, type Area } from "@/lib/bmk/areas";
 import { companyModuleSelection, type ModuleCatalog, type CompanyEntitlements } from "@/lib/bmk/moduleActivation";
 import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
+import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 
 type L = (en: string, ar: string) => string;
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
@@ -127,7 +128,7 @@ function readArgs(name: RpcName, form: HTMLFormElement) {
   return out;
 }
 
-export function ModuleWorkspace({ area, scope, token, arabic }: { area: Area; scope: Scope; token: string; arabic: boolean }) {
+export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { area: Area; scope: Scope; token: string; arabic: boolean; onNavigate: (id: string) => void }) {
   const label: L = (en, ar) => (arabic ? ar : en);
   const [view, setView] = useState<RpcName>(area.views[0]!);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
@@ -135,6 +136,7 @@ export function ModuleWorkspace({ area, scope, token, arabic }: { area: Area; sc
   const [action, setAction] = useState<RpcName | null>(null);
   const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
+  const { actions: genericActions, destinations: financeDestinations } = genericActionPlan(area.actions, area.id);
   const needsInput = userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -195,14 +197,24 @@ export function ModuleWorkspace({ area, scope, token, arabic }: { area: Area; sc
           <Payload data={state.data} arabic={arabic} label={label} />
         )}
       </div>
-      {area.actions.length > 0 && (
+      {financeDestinations.map((destination) => (
+        <div key={destination} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm">
+          <p>{destination === "ar"
+            ? label("Customer invoices, receipts and clearing use the typed workspace for currency and allocation checks.", "تستخدم فواتير العملاء والقبوضات والتسويات مساحة العمل المخصصة للتحقق من العملة والتخصيصات.")
+            : label("Supplier invoices, payments and clearing use the typed workspace for currency and account checks.", "تستخدم فواتير الموردين والمدفوعات والتسويات مساحة العمل المخصصة للتحقق من العملة والحسابات.")}</p>
+          <Button type="button" variant="outline" onClick={() => onNavigate(destination)}>
+            {destination === "ar" ? label("Open customer invoices", "فتح فواتير العملاء") : label("Open supplier invoices", "فتح فواتير الموردين")}
+          </Button>
+        </div>
+      ))}
+      {genericActions.length > 0 && (
         <div className="grid gap-3 rounded-xl border bg-card p-4">
           <label className="grid gap-1 text-sm font-medium">
             {label("Action", "الإجراء")}
             <select className="rounded-md border bg-background p-2" value={action ?? ""}
               onChange={(e) => { setAction((e.target.value || null) as RpcName | null); setActionMsg(null); }}>
               <option value="">{label("Choose an action…", "اختر إجراءً…")}</option>
-              {area.actions.map((a) => <option key={a} value={a}>{rpcTitle(a)}</option>)}
+              {genericActions.map((a) => <option key={a} value={a}>{rpcTitle(a)}</option>)}
             </select>
           </label>
           {action && (
