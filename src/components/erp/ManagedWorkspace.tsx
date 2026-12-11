@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
+import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
+import { AREAS, SECTIONS, visibleAreas } from "@/lib/bmk/areas";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const publicKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
@@ -88,12 +90,13 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
-  const [view, setView] = useState<
-    "journal" | "masterdata" | "partners" | "ar" | "ap" | "treasury" | "inventory"
-  >("journal");
-  const [error, setError] = useState<"signin" | "signup" | "expired" | null>(null);
+  const [view, setView] = useState<string>("journal");
+  const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
+  const [subStatus, setSubStatus] = useState<{ active: boolean; managed: boolean } | null>(null);
+  const [entTick, setEntTick] = useState(0);
+  const [recovery, setRecovery] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [notice, setNotice] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
@@ -139,14 +142,25 @@ export function ManagedWorkspace() {
     )
       .then((d) => {
         if (controller.signal.aborted) return;
-        const parsed = z.object({ enabled_modules: z.array(z.string()) }).safeParse(d);
+        const parsed = z
+          .object({
+            enabled_modules: z.array(z.string()),
+            subscription_active: z.boolean().optional(),
+            managed: z.boolean().optional(),
+          })
+          .safeParse(d);
         setEntMods(parsed.success ? parsed.data.enabled_modules : null);
+        setSubStatus(
+          parsed.success
+            ? { active: parsed.data.subscription_active ?? true, managed: parsed.data.managed ?? false }
+            : null,
+        );
       })
       .catch(() => {
         if (!controller.signal.aborted) setEntMods(null);
       });
     return () => controller.abort();
-  }, [session, scopeIndex]);
+  }, [session, scopeIndex, entTick]);
 
   useEffect(() => {
     if (!session) return;
@@ -175,6 +189,7 @@ export function ManagedWorkspace() {
     };
     void supabase.auth.getSession().then(({ data }) => adopt(data.session));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (event === "SIGNED_IN") adopt(s);
     });
     return () => data.subscription.unsubscribe();
@@ -197,6 +212,22 @@ export function ManagedWorkspace() {
     setBusy(true);
     setError(null);
     setNotice(false);
+    if (mode === "forgot") {
+      try {
+        const redirect = encodeURIComponent(window.location.origin);
+        await request(`/auth/v1/recover?redirect_to=${redirect}`, {
+          email: String(fields.get("email")).trim(),
+        });
+        setNotice(true);
+        setMode("signin");
+      } catch {
+        setError("reset");
+      } finally {
+        form.reset();
+        setBusy(false);
+      }
+      return;
+    }
     if (mode === "signup") {
       try {
         const redirect = encodeURIComponent(window.location.origin);
@@ -275,7 +306,46 @@ export function ManagedWorkspace() {
           )}
         </div>
       </header>
-      {!session ? (
+      {recovery && (
+        <form
+          className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const password = String(new FormData(event.currentTarget).get("password"));
+            void supabase.auth.updateUser({ password }).then(({ error: e }) => {
+              if (e) setError("reset");
+              else {
+                setRecovery(false);
+                setError(null);
+              }
+            });
+          }}
+        >
+          <h2 className="text-xl font-semibold">{label("Set a new password", "تعيين كلمة مرور جديدة")}</h2>
+          <label>
+            {label("New password", "كلمة المرور الجديدة")}
+            <Input name="password" type="password" autoComplete="new-password" minLength={8} required dir="ltr" />
+          </label>
+          {error === "reset" && (
+            <p role="alert">{label("Could not update the password.", "تعذّر تحديث كلمة المرور.")}</p>
+          )}
+          <Button>{label("Save password", "حفظ كلمة المرور")}</Button>
+        </form>
+      )}
+      {session && subStatus?.managed && !subStatus.active && (
+        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          {label(
+            "This company's subscription or trial has ended. Records stay read-only until it is renewed.",
+            "انتهى اشتراك هذه الشركة أو فترتها التجريبية. تبقى السجلات للقراءة فقط حتى التجديد.",
+          )}
+        </p>
+      )}
+      {session && subStatus?.managed && subStatus.active && (
+        <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">
+          {label("Subscription active for this company.", "الاشتراك فعّال لهذه الشركة.")}
+        </p>
+      )}
+      {recovery ? null : !session ? (
         <form
           onSubmit={signIn}
           className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
@@ -283,13 +353,15 @@ export function ManagedWorkspace() {
           <h2 className="text-xl font-semibold">
             {mode === "signup"
               ? label("Create account", "إنشاء حساب")
-              : label("Sign in", "تسجيل الدخول")}
+              : mode === "forgot"
+                ? label("Reset password", "إعادة تعيين كلمة المرور")
+                : label("Sign in", "تسجيل الدخول")}
           </h2>
           {notice && (
             <p role="status" className="text-sm">
               {label(
-                "Check your email to confirm your account, then sign in.",
-                "تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.",
+                "Check your email for the link we sent, then sign in.",
+                "تحقق من بريدك الإلكتروني واتبع الرابط المرسل، ثم سجّل الدخول.",
               )}
             </p>
           )}
@@ -297,7 +369,7 @@ export function ManagedWorkspace() {
             {label("Email address", "البريد الإلكتروني")}
             <Input name="email" type="email" autoComplete="username" required dir="ltr" />
           </label>
-          <label>
+          {mode !== "forgot" && <label>
             {label("Password", "كلمة المرور")}
             <Input
               name="password"
@@ -307,12 +379,14 @@ export function ManagedWorkspace() {
               required
               dir="ltr"
             />
-          </label>
+          </label>}
           {error && (
             <p role="alert">
               {error === "expired"
                 ? label("Your session expired. Sign in again.", "انتهت الجلسة. سجّل الدخول مجددًا.")
-                : error === "signup"
+                : error === "reset"
+                  ? label("Could not send the reset email.", "تعذّر إرسال رسالة إعادة التعيين.")
+                  : error === "signup"
                   ? label("Could not create the account.", "تعذّر إنشاء الحساب.")
                   : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
             </p>
@@ -322,7 +396,9 @@ export function ManagedWorkspace() {
               ? label("Please wait…", "يرجى الانتظار…")
               : mode === "signup"
                 ? label("Create account", "إنشاء حساب")
-                : label("Continue", "متابعة")}
+                : mode === "forgot"
+                  ? label("Send reset link", "إرسال رابط إعادة التعيين")
+                  : label("Continue", "متابعة")}
           </Button>
           <Button
             type="button"
@@ -348,16 +424,21 @@ export function ManagedWorkspace() {
             <LovableMark className="size-[18px]" />
             {label("Continue with Lovable", "المتابعة باستخدام Lovable")}
           </Button>
+          {mode === "signin" && (
+            <Button type="button" variant="link" onClick={() => { setMode("forgot"); setError(null); setNotice(false); }}>
+              {label("Forgot your password?", "نسيت كلمة المرور؟")}
+            </Button>
+          )}
           <Button
             type="button"
             variant="link"
             onClick={() => {
-              setMode(mode === "signup" ? "signin" : "signup");
+              setMode(mode === "signin" ? "signup" : "signin");
               setError(null);
               setNotice(false);
             }}
           >
-            {mode === "signup"
+            {mode !== "signin"
               ? label("Already have an account? Sign in", "لديك حساب؟ سجّل الدخول")
               : label("New here? Create an account", "مستخدم جديد؟ أنشئ حسابًا")}
           </Button>
@@ -431,6 +512,51 @@ export function ManagedWorkspace() {
               </Button>
             )}
           </nav>
+          {entMods && (
+            <label className="grid gap-1 text-sm">
+              {label("More modules", "وحدات أخرى")}
+              <select
+                className="w-full rounded-md border bg-card p-2"
+                value={AREAS.some((a) => a.id === view) || view === "modules" ? view : ""}
+                onChange={(event) => event.target.value && setView(event.target.value)}
+              >
+                <option value="">{label("Choose a module…", "اختر وحدة…")}</option>
+                {(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((sec) => {
+                  const list = visibleAreas(entMods).filter((a) => a.section === sec);
+                  return list.length ? (
+                    <optgroup key={sec} label={label(SECTIONS[sec].en, SECTIONS[sec].ar)}>
+                      {list.map((a) => (
+                        <option key={a.id} value={a.id}>{label(a.en, a.ar)}</option>
+                      ))}
+                    </optgroup>
+                  ) : null;
+                })}
+                <optgroup label={label("Administration", "الإدارة")}>
+                  <option value="modules">{label("Module activation (group admins)", "تفعيل الوحدات (مسؤولو المجموعة)")}</option>
+                </optgroup>
+              </select>
+            </label>
+          )}
+          {view === "modules" && (
+            <ModuleAdmin
+              key={"mods" + activeScope.tenant_id + activeScope.company_id}
+              scope={activeScope}
+              token={session.token}
+              arabic={arabic}
+              onSaved={() => setEntTick((n) => n + 1)}
+            />
+          )}
+          {visibleAreas(entMods).map((a) =>
+            a.id === view ? (
+              <ModuleWorkspace
+                key={a.id + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+                area={a}
+                scope={activeScope}
+                token={session.token}
+                arabic={arabic}
+              />
+            ) : null,
+          )}
           {view === "journal" && (
             <JournalList
               key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}

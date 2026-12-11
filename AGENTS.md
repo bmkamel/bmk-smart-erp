@@ -37,3 +37,5 @@ use the editor.
 - Ledger rules (balanced entry, >=2 lines, single-sided lines, cent math, TB/statements) are pure functions in src/lib/ledger/engine.ts, unit-tested; the DB posting trigger enforces the same rules server-side.
 - Database: posted journal entries are immutable (reversal only), closed periods reject entries, and all ledger tables write to audit_log via triggers; access is scoped by user_company_ids().
 - The Financial Core UI uses in-tab demo books until real sign-in replaces the demo SessionProvider; then it must read/write the Cloud ledger tables.
+- New ERP screens call public.bmk_* RPCs only through src/lib/bmk/rpc.ts; src/lib/bmk/contract.ts mirrors the live RPC signatures (regenerate it from pg_proc when the backend changes) so forms are driven by the contract, not by duplicated logic.
+- Module areas (src/lib/bmk/areas.ts) are shown only when bmk_my_entitlements lists their module code; denied (42501/401/403) responses are shown, never bypassed.

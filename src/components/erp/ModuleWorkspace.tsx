@@ -1,0 +1,267 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
+import { rpcTitle, type Area } from "@/lib/bmk/areas";
+import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
+
+type L = (en: string, ar: string) => string;
+const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
+const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
+const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
+
+function describeError(e: unknown, label: L) {
+  if (e instanceof RpcError && e.denied)
+    return label("You do not have permission for this action in the selected company.", "ليست لديك صلاحية لهذا الإجراء في الشركة المحددة.");
+  if (e instanceof SyntaxError) return label("A JSON field is not valid.", "أحد حقول JSON غير صالح.");
+  return e instanceof Error ? e.message : label("Request failed.", "تعذّر تنفيذ الطلب.");
+}
+
+/** Collects {id, label} pairs from any payload so uuid inputs can offer real records. */
+function collectRefs(data: unknown, arabic: boolean, out = new Map<string, string>()) {
+  if (Array.isArray(data)) data.forEach((d) => collectRefs(d, arabic, out));
+  else if (data && typeof data === "object") {
+    const o = data as Record<string, unknown>;
+    const id = o["id"];
+    if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) {
+      const name = (arabic ? o["name_ar"] : o["name_en"]) ?? o["name"] ?? o["description"];
+      const code = o["code"] ?? o["number"] ?? o["po_number"] ?? o["so_number"] ?? o["student_no"];
+      out.set(id, [code, name].filter((x) => typeof x === "string" && x).join(" — ") || id);
+    }
+    Object.values(o).forEach((v) => collectRefs(v, arabic, out));
+  }
+  return out;
+}
+
+function Cell({ v }: { v: unknown }) {
+  if (v === null || v === undefined || v === "") return <span className="text-muted-foreground">—</span>;
+  if (typeof v === "boolean") return <span>{v ? "✓" : "✗"}</span>;
+  if (typeof v === "object") return <span className="text-muted-foreground">{Array.isArray(v) ? `[${v.length}]` : "{…}"}</span>;
+  const s = String(v);
+  return /^[0-9a-f-]{36}$/i.test(s) ? <bdi dir="ltr" className="font-mono text-xs">{s.slice(0, 8)}</bdi> : <bdi>{s}</bdi>;
+}
+
+/** Renders whatever the RPC returns: arrays of records as tables, scalars as a summary. */
+function Payload({ data, arabic, label, depth = 0 }: { data: unknown; arabic: boolean; label: L; depth?: number }) {
+  if (Array.isArray(data)) {
+    if (data.length === 0) return <p className="text-sm text-muted-foreground">{label("No records yet.", "لا توجد سجلات بعد.")}</p>;
+    if (typeof data[0] !== "object" || data[0] === null) return <p className="text-sm">{data.map(String).join(", ")}</p>;
+    const hide = arabic ? "name_en" : "name_ar";
+    const cols = Object.keys(data[0] as object).filter((k) => k !== hide && k !== "id").slice(0, 9);
+    return (
+      <div className="overflow-x-auto rounded-md border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>{cols.map((c) => <th key={c} scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">{argLabel(c)}</th>)}</tr>
+          </thead>
+          <tbody>
+            {data.slice(0, 200).map((row, i) => (
+              <tr key={i} className="border-t">
+                {cols.map((c) => <td key={c} className="px-3 py-2 align-top whitespace-nowrap"><Cell v={(row as Record<string, unknown>)[c]} /></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  if (data && typeof data === "object") {
+    const entries = Object.entries(data as Record<string, unknown>);
+    const scalars = entries.filter(([, v]) => v === null || typeof v !== "object");
+    const nested = entries.filter(([, v]) => v !== null && typeof v === "object");
+    return (
+      <div className="grid gap-4">
+        {scalars.length > 0 && (
+          <dl className="grid gap-2 sm:grid-cols-3">
+            {scalars.map(([k, v]) => (
+              <div key={k} className="min-w-0 rounded-md border p-2">
+                <dt className="text-xs text-muted-foreground">{argLabel(k)}</dt>
+                <dd className="truncate font-medium"><Cell v={v} /></dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {nested.map(([k, v]) => (
+          <section key={k} className="grid gap-2">
+            <h4 className={depth === 0 ? "font-semibold" : "text-sm font-medium"}>{argLabel(k)}</h4>
+            <Payload data={v} arabic={arabic} label={label} depth={depth + 1} />
+          </section>
+        ))}
+      </div>
+    );
+  }
+  return <p className="text-sm"><Cell v={data} /></p>;
+}
+
+function ArgFields({ name, refs, label }: { name: RpcName; refs: Map<string, string>; label: L }) {
+  const listId = `refs-${name}`;
+  return (
+    <>
+      <datalist id={listId}>{[...refs].map(([id, l]) => <option key={id} value={id}>{l}</option>)}</datalist>
+      {userArgs(name).map(([a, type]) => (
+        <label key={a} className="grid gap-1 text-sm">
+          <span>{argLabel(a)} <span className="text-xs text-muted-foreground" dir="ltr">({type})</span></span>
+          {type === "jsonb" ? (
+            <textarea name={a} rows={3} dir="ltr" className="rounded-md border bg-background p-2 font-mono text-xs" placeholder='[{"…": "…"}]' />
+          ) : type === "boolean" ? (
+            <select name={a} className="rounded-md border bg-background p-2" defaultValue="">
+              <option value="">—</option><option value="true">{label("Yes", "نعم")}</option><option value="false">{label("No", "لا")}</option>
+            </select>
+          ) : (
+            <Input name={a} dir="ltr"
+              type={type === "date" ? "date" : type.startsWith("time") ? "time" : type === "integer" || type === "bigint" ? "number" : "text"}
+              inputMode={type === "numeric" ? "decimal" : undefined}
+              list={type === "uuid" ? listId : undefined} />
+          )}
+        </label>
+      ))}
+    </>
+  );
+}
+
+function readArgs(name: RpcName, form: HTMLFormElement) {
+  const fd = new FormData(form);
+  const out: Record<string, unknown> = {};
+  for (const [a, type] of userArgs(name)) out[a] = coerceArg(type, String(fd.get(a) ?? ""));
+  return out;
+}
+
+export function ModuleWorkspace({ area, scope, token, arabic }: { area: Area; scope: Scope; token: string; arabic: boolean }) {
+  const label: L = (en, ar) => (arabic ? ar : en);
+  const [view, setView] = useState<RpcName>(area.views[0]!);
+  const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
+  const [state, setState] = useState<{ status: "loading" | "ready" | "error"; data?: unknown; error?: string }>({ status: "loading" });
+  const [action, setAction] = useState<RpcName | null>(null);
+  const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const needsInput = userArgs(view).length > 0;
+  const ready = !needsInput || Object.keys(viewArgs).length > 0;
+
+  const load = useCallback((signal?: AbortSignal) => {
+    if (!ready) { setState({ status: "ready" }); return; }
+    setState((s) => ({ status: "loading", data: s.data }));
+    callRpc(view, scopedArgs(view, scope, viewArgs), token, signal)
+      .then((data) => setState({ status: "ready", data }))
+      .catch((e: unknown) => { if (!signal?.aborted) setState({ status: "error", error: describeError(e, label) }); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, viewArgs, scope, token, ready, arabic]);
+
+  useEffect(() => { const c = new AbortController(); load(c.signal); return () => c.abort(); }, [load]);
+  const refs = useMemo(() => collectRefs(state.data, arabic), [state.data, arabic]);
+
+  async function runAction(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!action || busy) return;
+    setBusy(true); setActionMsg(null);
+    try {
+      const data = await callRpc(action, scopedArgs(action, scope, readArgs(action, e.currentTarget)), token);
+      setActionMsg({ ok: true, text: label("Saved. The workspace has been refreshed.", "تم الحفظ وتحديث مساحة العمل."), data });
+      load();
+    } catch (err) {
+      setActionMsg({ ok: false, text: describeError(err, label) });
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="grid gap-4" aria-labelledby={`area-${area.id}`}>
+      <h2 id={`area-${area.id}`} className="text-xl font-semibold">{label(area.en, area.ar)}</h2>
+      {area.views.length > 1 && (
+        <div role="tablist" className="flex flex-wrap gap-2">
+          {area.views.map((v) => (
+            <Button key={v} role="tab" aria-selected={v === view} size="sm" variant={v === view ? "default" : "outline"}
+              onClick={() => { setView(v); setViewArgs({}); }}>{rpcTitle(v)}</Button>
+          ))}
+        </div>
+      )}
+      {needsInput && (
+        <form key={view} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3"
+          onSubmit={(e) => { e.preventDefault(); try { setViewArgs(readArgs(view, e.currentTarget)); } catch (err) { setState({ status: "error", error: describeError(err, label) }); } }}>
+          <ArgFields name={view} refs={refs} label={label} />
+          <div className="flex items-end"><Button type="submit">{label("Run report", "عرض التقرير")}</Button></div>
+        </form>
+      )}
+      <div className="rounded-xl border bg-card p-4" aria-live="polite" aria-busy={state.status === "loading"}>
+        {state.status === "loading" && !state.data ? (
+          <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>
+        ) : state.status === "error" ? (
+          <div role="alert" className="grid gap-3">
+            <p className="text-sm text-destructive">{state.error}</p>
+            <Button variant="outline" size="sm" className="w-fit" onClick={() => load()}>{label("Try again", "إعادة المحاولة")}</Button>
+          </div>
+        ) : !ready ? (
+          <p className="text-sm text-muted-foreground">{label("Fill in the fields above to run this report.", "املأ الحقول أعلاه لعرض التقرير.")}</p>
+        ) : (
+          <Payload data={state.data} arabic={arabic} label={label} />
+        )}
+      </div>
+      {area.actions.length > 0 && (
+        <div className="grid gap-3 rounded-xl border bg-card p-4">
+          <label className="grid gap-1 text-sm font-medium">
+            {label("Action", "الإجراء")}
+            <select className="rounded-md border bg-background p-2" value={action ?? ""}
+              onChange={(e) => { setAction((e.target.value || null) as RpcName | null); setActionMsg(null); }}>
+              <option value="">{label("Choose an action…", "اختر إجراءً…")}</option>
+              {area.actions.map((a) => <option key={a} value={a}>{rpcTitle(a)}</option>)}
+            </select>
+          </label>
+          {action && (
+            <form key={action} onSubmit={runAction} className="grid gap-3 sm:grid-cols-2">
+              <ArgFields name={action} refs={refs} label={label} />
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                {label("Leave id empty to create a new record. Choose existing records from the suggestions.", "اترك المعرّف فارغاً لإنشاء سجل جديد، واختر السجلات الموجودة من الاقتراحات.")}
+              </p>
+              <Button disabled={busy} className="sm:col-span-2 sm:w-fit">{busy ? label("Please wait…", "يرجى الانتظار…") : rpcTitle(action)}</Button>
+            </form>
+          )}
+          {actionMsg && (
+            <div role={actionMsg.ok ? "status" : "alert"} className={actionMsg.ok ? "text-sm" : "text-sm text-destructive"}>
+              {actionMsg.text}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Group-admin module activation: reads bmk_module_catalog and saves via bmk_set_company_modules. */
+export function ModuleAdmin({ scope, token, arabic, onSaved }: { scope: Scope; token: string; arabic: boolean; onSaved: () => void }) {
+  const label: L = (en, ar) => (arabic ? ar : en);
+  type Cat = { is_trial: boolean; modules: { code: string; name: string; category: string; enabled: boolean }[] };
+  const [cat, setCat] = useState<Cat | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    callRpc<Cat>("bmk_module_catalog", { t: scope.tenant_id }, token)
+      .then((d) => { setCat(d); setPicked(d.modules.filter((m) => m.enabled).map((m) => m.code)); })
+      .catch((e: unknown) => setErr(describeError(e, label)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope.tenant_id, token]);
+  if (err) return <p role="alert" className="rounded-xl border p-4 text-sm text-destructive">{err}</p>;
+  if (!cat) return <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>;
+  return (
+    <form className="grid gap-4 rounded-xl border bg-card p-4" onSubmit={(e) => {
+      e.preventDefault(); setMsg(null);
+      callRpc("bmk_set_company_modules", { t: scope.tenant_id, c: scope.company_id, p_enabled: picked }, token)
+        .then(() => { setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة.")); onSaved(); })
+        .catch((x: unknown) => setMsg(describeError(x, label)));
+    }}>
+      <h2 className="text-xl font-semibold">{label("Modules for this company", "وحدات هذه الشركة")}</h2>
+      <p className="text-sm text-muted-foreground">{label("Only modules included in your subscription can be switched on.", "يمكن تفعيل الوحدات المشمولة في اشتراكك فقط.")}</p>
+      <fieldset className="grid gap-2 sm:grid-cols-2">
+        <legend className="sr-only">{label("Modules", "الوحدات")}</legend>
+        {cat.modules.map((m) => (
+          <label key={m.code} className="flex items-center gap-2 rounded-md border p-2 text-sm">
+            <input type="checkbox" checked={picked.includes(m.code)}
+              onChange={(e) => setPicked((p) => e.target.checked ? [...p, m.code] : p.filter((x) => x !== m.code))} />
+            <span className="min-w-0 flex-1">{m.name}</span>
+            <span className="text-xs text-muted-foreground">{m.category}</span>
+          </label>
+        ))}
+      </fieldset>
+      {msg && <p role="status" className="text-sm">{msg}</p>}
+      <Button className="w-fit">{label("Save modules", "حفظ الوحدات")}</Button>
+    </form>
+  );
+}

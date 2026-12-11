@@ -1,0 +1,69 @@
+import type { RpcName } from "./contract";
+
+export type Area = {
+  id: string;
+  module: string; // bmk.modules code that must be enabled for the company
+  section: "financials" | "commercial" | "education";
+  en: string;
+  ar: string;
+  views: RpcName[];
+  actions: RpcName[];
+};
+
+export const AREAS: Area[] = [
+  { id: "reports", module: "gl", section: "financials", en: "Financial reports", ar: "التقارير المالية",
+    views: ["bmk_trial_balance_report", "bmk_financial_statements", "bmk_cash_flow_statement", "bmk_balances_by_dimension"],
+    actions: ["bmk_setup_fiscal_year", "bmk_close_fiscal_year"] },
+  { id: "budgets", module: "gl", section: "financials", en: "Budgets", ar: "الموازنات",
+    views: ["bmk_budget_workspace", "bmk_budget_vs_actual"], actions: ["bmk_save_budget"] },
+  { id: "assets", module: "fixed_assets", section: "financials", en: "Fixed assets", ar: "الأصول الثابتة",
+    views: ["bmk_assets_workspace"],
+    actions: ["bmk_save_asset_category", "bmk_save_asset", "bmk_run_depreciation", "bmk_dispose_asset"] },
+  { id: "leases", module: "fixed_assets", section: "financials", en: "Leases", ar: "عقود الإيجار",
+    views: ["bmk_leases_workspace", "bmk_lease_schedule"], actions: ["bmk_save_lease", "bmk_post_lease_period"] },
+  { id: "tax", module: "tax", section: "financials", en: "Tax & VAT", ar: "الضرائب وضريبة القيمة المضافة",
+    views: ["bmk_tax_workspace", "bmk_vat_return", "bmk_calc_tax"], actions: ["bmk_set_tax_code"] },
+  { id: "recurring", module: "gl", section: "financials", en: "Recurring journals", ar: "القيود المتكررة",
+    views: ["bmk_recurring_workspace"], actions: ["bmk_save_recurring", "bmk_run_recurring"] },
+  { id: "allocations", module: "gl", section: "financials", en: "Cost allocations", ar: "توزيع التكاليف",
+    views: ["bmk_allocation_workspace"], actions: ["bmk_save_allocation", "bmk_run_allocation"] },
+  { id: "fx", module: "gl", section: "financials", en: "Foreign exchange", ar: "العملات الأجنبية",
+    views: ["bmk_fx_workspace"], actions: ["bmk_save_exchange_rate", "bmk_fx_revalue"] },
+  { id: "reference", module: "gl", section: "financials", en: "Reference data & numbering", ar: "البيانات المرجعية والترقيم",
+    views: ["bmk_reference_lists", "bmk_numbering_workspace"],
+    actions: ["bmk_set_numbering_scheme", "bmk_set_document_sequence"] },
+  { id: "procurement", module: "procurement", section: "commercial", en: "Procurement", ar: "المشتريات",
+    views: ["bmk_procurement_workspace"], actions: ["bmk_save_po", "bmk_approve_po", "bmk_receive_po", "bmk_invoice_po"] },
+  { id: "sales", module: "sales", section: "commercial", en: "Sales orders", ar: "أوامر البيع",
+    views: ["bmk_sales_workspace"], actions: ["bmk_save_so", "bmk_confirm_so", "bmk_deliver_so", "bmk_invoice_so"] },
+  { id: "school", module: "education", section: "education", en: "Students & enrollment", ar: "الطلاب والتسجيل",
+    views: ["bmk_education_workspace"],
+    actions: ["bmk_save_academic_year", "bmk_save_term", "bmk_save_grade_level", "bmk_save_section",
+      "bmk_save_student", "bmk_save_guardian", "bmk_link_guardian", "bmk_enroll_student", "bmk_promote_students"] },
+  { id: "fees", module: "education", section: "education", en: "Fees", ar: "الرسوم الدراسية",
+    views: ["bmk_fees_workspace"], actions: ["bmk_save_fee_item", "bmk_bill_student_fee"] },
+  { id: "assessments", module: "education", section: "education", en: "Assessments & results", ar: "التقييمات والنتائج",
+    views: ["bmk_education_workspace", "bmk_assessment_results"],
+    actions: ["bmk_save_subject", "bmk_save_assessment", "bmk_enter_result", "bmk_approve_assessment", "bmk_publish_assessment"] },
+  { id: "timetable", module: "education", section: "education", en: "Timetable & attendance", ar: "الجدول والحضور",
+    views: ["bmk_timetable_workspace"],
+    actions: ["bmk_save_teacher", "bmk_save_room", "bmk_save_timetable_slot", "bmk_record_attendance"] },
+];
+
+export const SECTIONS = {
+  financials: { en: "Financials", ar: "المالية" },
+  commercial: { en: "Commercial", ar: "التجارة" },
+  education: { en: "Education", ar: "التعليم" },
+} as const;
+
+/** Only areas whose module the backend reports as enabled are offered. */
+export function visibleAreas(enabled: readonly string[] | null): Area[] {
+  if (!enabled) return [];
+  return AREAS.filter((a) => enabled.includes(a.module));
+}
+
+/** "bmk_save_asset_category" -> "Save asset category" */
+export function rpcTitle(name: string): string {
+  const s = name.replace(/^bmk_/, "").replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

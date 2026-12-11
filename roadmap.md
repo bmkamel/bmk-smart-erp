@@ -1,8 +1,6 @@
 # Roadmap
-- [x] Phase 1: platform foundation and brand sign-in.
-- [x] Phase 2: Cloud schema for tenant/group/company/branch, roles, company scopes, RLS, audit log.
-- [x] Phase 3: Financial Core schema (COA, periods, journal entries/lines, posting guard) + demo GL UI.
-- [x] Phase 5 (basic): trial balance, income statement, financial position from the ledger.
-- [ ] Real sign-in replacing demo personas, then wire GL UI to Cloud tables — waits on owner choice of sign-in method.
-- [ ] Phase 4: AP, AR, cash, bank reconciliation.
-- [ ] Phase 6–7: inventory, sales/procurement, AI assistant, approvals.
+- [x] Platform foundation, sign-in/sign-up, Google/Microsoft/Lovable sign-in, password reset.
+- [x] Journal, master data, partners, AR, AP, treasury, inventory, platform console.
+- [x] Contract-driven screens: financial reports, budgets, fixed assets, leases, tax/VAT, recurring, allocations, FX, reference/numbering, procurement, sales, education (students, fees, assessments, timetable), module activation.
+- [ ] Tailored forms (line-item editors, pickers) per area to replace generic JSON fields — iterate screen by screen.
+- [ ] Missing RPCs for backend team: none identified yet beyond guardian/student portal view (assessment results are read via bmk_assessment_results).
