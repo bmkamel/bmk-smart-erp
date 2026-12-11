@@ -288,6 +288,13 @@
       "when": 1796983926859,
       "tag": "0039_bmk_saas_enforcement",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796985569488,
+      "tag": "0040_bmk_module_entitlement_gates",
+      "breakpoints": true
     }
   ]
 }
