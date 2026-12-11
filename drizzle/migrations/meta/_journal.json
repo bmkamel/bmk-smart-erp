@@ -337,6 +337,13 @@
       "when": 1796987801594,
       "tag": "0046_bmk_education_assessment",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796988113184,
+      "tag": "0047_bmk_education_timetable_attendance",
+      "breakpoints": true
     }
   ]
 }
