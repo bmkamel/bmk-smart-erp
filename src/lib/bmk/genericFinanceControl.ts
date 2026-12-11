@@ -25,12 +25,21 @@ export function dedicatedFinanceDestination(action: RpcName, areaId: string): "a
   return null;
 }
 
-export function genericActionPlan(actions: readonly RpcName[], areaId: string) {
+export function genericActionPlan(
+  actions: readonly RpcName[],
+  areaId: string,
+  yearCloseMigrationVerified = false,
+) {
   const destinations = new Set<"ar" | "ap">();
+  const blockedActions: RpcName[] = [];
   const available = actions.filter((action) => {
+    if (action === "bmk_close_fiscal_year" && !yearCloseMigrationVerified) {
+      blockedActions.push(action);
+      return false;
+    }
     const destination = dedicatedFinanceDestination(action, areaId);
     if (destination) destinations.add(destination);
     return destination === null;
   });
-  return { actions: available, destinations: [...destinations] };
+  return { actions: available, destinations: [...destinations], blockedActions };
 }
