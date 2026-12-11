@@ -1,0 +1,88 @@
+{
+  "as_of": "2026-12-11",
+  "purpose": "Reference-only acquisition without owner downloads; no paid services or runtime dependencies.",
+  "microsoft": {
+    "catalog_url": "https://aka.ms/BusinessProcessCatalog",
+    "catalog_listing": "https://www.microsoft.com/en-us/download/details.aspx?id=108187",
+    "listed_workbook": "Business Process Catalog JUL 2026.xlsx",
+    "catalog_binary_retrieved": false,
+    "guide": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/about",
+    "guide_read": true,
+    "repository": "https://github.com/microsoft/dynamics365patternspractices",
+    "commit": "9b19c840b8b753672eed6ed4711f4147d99c3f35",
+    "readme_blob": "8398daf8d4da3def34726d5b03687e717c121f24",
+    "workbooks": [
+      {
+        "name": "Record to report",
+        "path": "graphics/Record to report process flow data (AI Generated).xlsx",
+        "blob": "79d6c9711b2968aa5a13db9a7ef6b443d4dc0882",
+        "source_binary_response": "base64 with ZIP signature",
+        "saved_binary": false,
+        "parsed": false,
+        "warning": "Upstream labels AI Generated; validate against official guidance"
+      },
+      {
+        "name": "Source to pay",
+        "path": "graphics/Source to pay process flow data (AI Generated).xlsx",
+        "blob": "cd3978ff9f511cc52222d1f27b103c9388adf6d4",
+        "source_binary_response": "base64 with ZIP signature",
+        "saved_binary": false,
+        "parsed": false,
+        "warning": "Upstream labels AI Generated; validate against official guidance"
+      },
+      {
+        "name": "Order to cash",
+        "path": "graphics/Order to cash process flow data (AI Generated).xlsx",
+        "blob": "8491a949642cf60b47172906c082770b7573b8cb",
+        "source_binary_response": "base64 with ZIP signature",
+        "saved_binary": false,
+        "parsed": false,
+        "warning": "Upstream labels AI Generated; validate against official guidance"
+      },
+      {
+        "name": "Inventory to deliver",
+        "path": "graphics/Inventory to deliver process flow data (AI Generated).xlsx",
+        "blob": "946067734db9465629d61bab4594b7badba5ba14",
+        "source_binary_response": "base64 with ZIP signature",
+        "saved_binary": false,
+        "parsed": false,
+        "warning": "Upstream labels AI Generated; validate against official guidance"
+      }
+    ],
+    "record_to_report": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/record-to-report-overview",
+    "source_to_pay": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/source-to-pay-overview"
+  },
+  "other_sources": [
+    {
+      "vendor": "SAP",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD/0fa84c9d9c634132b7c4abb9ffdd8f06/e7338b1040b34aebaee71897b96887f3.html",
+      "status": "indexed excerpt available; full page open failed",
+      "design": "company-scoped accounting configuration, account mapping, exchange rate settings, approval authorization and ledger grouping"
+    },
+    {
+      "vendor": "Oracle",
+      "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faisl/accounting-method.html",
+      "status": "indexed excerpt available; full page open failed",
+      "design": "active accounting method rules determine subledger postings"
+    },
+    {
+      "vendor": "Oracle",
+      "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faigl/primary-ledgers-secondary-ledgers-and-reporting-currencies.html",
+      "status": "indexed excerpt available",
+      "design": "distinguish ledger accounting from reporting currency; test each scope"
+    }
+  ],
+  "bmk_design_proposals": [
+    {
+      "slice": "S2",
+      "proposal": "Expose policy configuration, cash, budget, transaction entry, close and financial analysis as task-oriented workspaces; connect upstream operational events to reporting; preserve canonical bmk posting and document linkage.",
+      "acceptance": "An authorized accountant can configure, enter, approve, post, reconcile, close and drill down to sources; no cross-company leakage or duplicate postings."
+    },
+    {
+      "slice": "S4",
+      "proposal": "Distinguish purchase commitments, physical receipt, supplier invoice and settlement; stage-specific UI and predecessor validation.",
+      "acceptance": "Partial receipt/invoice, mismatch, returns and settlement reconcile GL, AP and inventory."
+    }
+  ],
+  "limitations": "No complete workbook parsing or external file mirror performed. No proprietary materials copied. Do not claim implementation or acceptance based on source acquisition."
+}
