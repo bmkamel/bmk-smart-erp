@@ -218,6 +218,13 @@
       "when": 1796973222534,
       "tag": "0030_static_balances_by_dimension",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796973664064,
+      "tag": "0030_bmk_fixed_assets",
+      "breakpoints": true
     }
   ]
 }
