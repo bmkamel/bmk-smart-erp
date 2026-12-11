@@ -2,6 +2,8 @@
 
 _Updated: 2026-12-11_
 
+> **Architecture baseline review (2026-12-11):** see [NEXUS_MASTER_BLUEPRINT.md](docs/architecture/NEXUS_MASTER_BLUEPRINT.md) and [NEXUS_CAPABILITY_MAP.json](docs/architecture/NEXUS_CAPABILITY_MAP.json). The historical Phase 1 COMPLETE label below is not independent release acceptance. At inspected commit 4c1c5306, RTM accepted 0/106; live close/FX tables absent, repo journal 56 entries vs recorded ledger 31 (out-of-band history), and client decimal/server entitlement authorization require further review. Prior state retained for history. No live changes in this architecture batch.
+
 ## Current phase
 **Phase 1 (advanced financials) COMPLETE** on the canonical `bmk` schema. Moving into
 **Phase 2 (operational cycles: Procurement / Sales / Inventory)**. Live app runs on `bmk`
