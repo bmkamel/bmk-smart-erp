@@ -281,6 +281,13 @@
       "when": 1796983801924,
       "tag": "0038_bmk_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796983926859,
+      "tag": "0039_bmk_saas_enforcement",
+      "breakpoints": true
     }
   ]
 }
