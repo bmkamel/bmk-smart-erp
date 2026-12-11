@@ -1,0 +1,75 @@
+-- Disposable CI database ONLY; the proposal is rolled back after tests.
+\set ON_ERROR_STOP on
+DO $guard$
+BEGIN
+  IF pg_get_functiondef('auth.uid()'::regprocedure) NOT LIKE '%test.uid%' THEN
+    RAISE EXCEPTION 'Disposable authentication fixture required';
+  END IF;
+END $guard$;
+SELECT to_regprocedure('public.bmk_session()') IS NULL AS need_session \gset
+\if :need_session
+\ir ../../supabase/migrations/20261204121000_bmk_session.sql
+\endif
+BEGIN;
+\ir candidates/entitlement_scope.sql
+
+DO $test$
+DECLARE
+  t1 uuid:=gen_random_uuid(); t2 uuid:=gen_random_uuid();
+  g1 uuid:=gen_random_uuid(); g2 uuid:=gen_random_uuid(); g3 uuid:=gen_random_uuid();
+  c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid(); c3 uuid:=gen_random_uuid();
+  b1 uuid:=gen_random_uuid(); b2 uuid:=gen_random_uuid(); b3 uuid:=gen_random_uuid();
+  a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
+  row_data jsonb; target record; denied boolean;
+BEGIN
+  INSERT INTO bmk.tenants(id,code,name) VALUES(t1,'TEST-'||t1,'Tenant A'),(t2,'TEST-'||t2,'Tenant B');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t1,g1,'G1','Group A'),(t1,g2,'G2','Group B'),(t2,g3,'G3','Group C');
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
+    (t1,c1,g1,'C1','Company A','AED'),(t1,c2,g2,'C2','Company B','KWD'),(t2,c3,g3,'C3','Company C','USD');
+  INSERT INTO bmk.branches(tenant_id,company_id,id,code,name) VALUES(t1,c1,b1,'B1','Branch A'),(t1,c2,b2,'B2','Branch B'),(t2,c3,b3,'B3','Branch C');
+  INSERT INTO auth.users(id) VALUES(a1),(a2);
+  INSERT INTO bmk.users(id) VALUES(u1),(u2);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t1,u1,'company_admin',c1);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,group_id) VALUES(t1,u2,'group_admin',g1);
+  PERFORM set_config('test.uid',a1::text,true);
+  row_data:=public.bmk_my_entitlements(t1,c1);
+  IF (row_data->>'managed')::boolean IS DISTINCT FROM false OR (row_data->>'subscription_active')::boolean IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Unmanaged company compatibility failed';
+  END IF;
+  FOR target IN SELECT * FROM (VALUES (t1,c2),(t2,c3),(t1,c3),(t2,c1),(t1,gen_random_uuid()),(t1,NULL::uuid),(NULL::uuid,c1)) AS x(tenant,company) LOOP
+    denied:=false;
+    BEGIN PERFORM public.bmk_my_entitlements(target.tenant,target.company);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+    IF NOT denied THEN RAISE EXCEPTION 'Unauthorized entitlement lookup: %',target; END IF;
+  END LOOP;
+  INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status) VALUES(t1,current_date-1,current_date+1,'ACTIVE');
+  INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled) VALUES(t1,'gl',true);
+  row_data:=public.bmk_my_entitlements(t1,c1);
+  IF (row_data->>'subscription_active')::boolean IS DISTINCT FROM true OR (row_data->>'managed')::boolean IS DISTINCT FROM true
+     OR NOT (row_data->'enabled_modules' ? 'gl') THEN RAISE EXCEPTION 'Active subscribed module missing'; END IF;
+  INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled) VALUES(t1,c1,'gl',false);
+  IF public.bmk_my_entitlements(t1,c1)->'enabled_modules' ? 'gl' THEN RAISE EXCEPTION 'Disabled company module exposed'; END IF;
+  UPDATE bmk.tenant_subscriptions SET ends_on=current_date-1, starts_on=current_date-2 WHERE tenant_id=t1;
+  row_data:=public.bmk_my_entitlements(t1,c1);
+  IF (row_data->>'subscription_active')::boolean IS DISTINCT FROM false OR jsonb_array_length(row_data->'enabled_modules')<>0 THEN RAISE EXCEPTION 'Expired entitlement active'; END IF;
+  PERFORM set_config('test.uid',a2::text,true);
+  PERFORM public.bmk_my_entitlements(t1,c1);
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c2); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin accessed another group'; END IF;
+  UPDATE bmk.tenant_memberships SET active=false WHERE tenant_id=t1 AND user_id=u1;
+  PERFORM set_config('test.uid',a1::text,true);
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c1); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Inactive member accepted'; END IF;
+  PERFORM set_config('test.uid','',true);
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c1); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Anonymous lookup accepted'; END IF;
+  IF has_function_privilege('anon','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') OR
+    NOT has_function_privilege('authenticated','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'Incorrect RPC grants'; END IF;
+  RAISE NOTICE 'PASS entitlement candidate: scope, tenant/company/group, unmanaged/active/expired, activation, inactive identity, grants';
+END $test$;
+ROLLBACK;
