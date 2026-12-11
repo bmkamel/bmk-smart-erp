@@ -13,6 +13,19 @@ const AP_ACTIONS = new Set<RpcName>([
   "bmk_save_ap_payment",
   "bmk_post_ap_payment",
 ]);
+const COMMERCIAL_GUARDED_ACTIONS = new Set<RpcName>([
+  "bmk_approve_po",
+  "bmk_receive_po",
+  "bmk_invoice_po",
+  "bmk_confirm_so",
+  "bmk_deliver_so",
+  "bmk_invoice_so",
+]);
+
+export type GenericActionGuards = {
+  yearCloseMigrationVerified?: boolean;
+  commercialQuantityMigrationVerified?: boolean;
+};
 
 /** Financial documents use typed workspaces for exact amounts and source validation. */
 export function dedicatedFinanceDestination(action: RpcName, areaId: string): "ar" | "ap" | null {
@@ -28,12 +41,19 @@ export function dedicatedFinanceDestination(action: RpcName, areaId: string): "a
 export function genericActionPlan(
   actions: readonly RpcName[],
   areaId: string,
-  yearCloseMigrationVerified = false,
+  guards: GenericActionGuards = {},
 ) {
   const destinations = new Set<"ar" | "ap">();
   const blockedActions: RpcName[] = [];
   const available = actions.filter((action) => {
-    if (action === "bmk_close_fiscal_year" && !yearCloseMigrationVerified) {
+    if (action === "bmk_close_fiscal_year" && guards.yearCloseMigrationVerified !== true) {
+      blockedActions.push(action);
+      return false;
+    }
+    if (
+      COMMERCIAL_GUARDED_ACTIONS.has(action) &&
+      guards.commercialQuantityMigrationVerified !== true
+    ) {
       blockedActions.push(action);
       return false;
     }

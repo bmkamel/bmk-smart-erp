@@ -29,6 +29,15 @@ const reportArea: Area = {
   views: ["bmk_financial_statements"],
   actions: ["bmk_setup_fiscal_year", "bmk_close_fiscal_year"],
 };
+const procurementArea: Area = {
+  id: "procurement",
+  module: "procurement",
+  section: "commercial",
+  en: "Procurement",
+  ar: "المشتريات",
+  views: ["bmk_procurement_workspace"],
+  actions: ["bmk_save_po", "bmk_approve_po", "bmk_receive_po", "bmk_invoice_po"],
+};
 
 describe("generic finance workspace safeguards", () => {
   beforeEach(() => callRpcMock.mockResolvedValue([]));
@@ -85,5 +94,36 @@ describe("generic finance workspace safeguards", () => {
     expect(
       screen.getByText(/year close is unavailable until deployment confirms migration 0051/i),
     ).toBeInTheDocument();
+  });
+
+  it("keeps PO draft creation but hides approval, receipt and invoice until migration 0054", async () => {
+    render(
+      <ModuleWorkspace
+        area={procurementArea}
+        scope={scope}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+    const action = screen.getByRole("combobox", { name: "Action" });
+    const options = within(action)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    expect(options).toContain("Save po");
+    expect(options).not.toContain("Approve po");
+    expect(options).not.toContain("Receive po");
+    expect(options).not.toContain("Invoice po");
+    expect(
+      screen.getByText(/order approval, fulfillment, and invoicing are unavailable/i),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_procurement_workspace",
+        { t: "tenant", c: "company", b: "branch" },
+        "token",
+        expect.any(AbortSignal),
+      ),
+    );
   });
 });

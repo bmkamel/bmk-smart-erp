@@ -9,6 +9,8 @@ import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
+const commercialQuantityMigrationVerified =
+  import.meta.env["VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
@@ -141,7 +143,10 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
     actions: genericActions,
     destinations: financeDestinations,
     blockedActions,
-  } = genericActionPlan(area.actions, area.id, yearCloseMigrationVerified);
+  } = genericActionPlan(area.actions, area.id, {
+    yearCloseMigrationVerified,
+    commercialQuantityMigrationVerified,
+  });
   const needsInput = userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -227,6 +232,14 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
           {label(
             "Year close is unavailable until deployment confirms migration 0051 is applied. Existing historical carry-forwards still need review.",
             "إقفال السنة غير متاح حتى يؤكد النشر تطبيق الترحيل 0051. كما تتطلب الأرصدة المرحلة تاريخيًا مراجعة منفصلة.",
+          )}
+        </p>
+      )}
+      {blockedActions.some((action) => action !== "bmk_close_fiscal_year") && (
+        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          {label(
+            "Order approval, fulfillment, and invoicing are unavailable until deployment confirms migration 0054 is applied.",
+            "اعتماد الطلبات وتنفيذها وفوترتها غير متاح حتى يؤكد النشر تطبيق الترحيل 0054.",
           )}
         </p>
       )}
