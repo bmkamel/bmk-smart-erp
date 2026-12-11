@@ -285,7 +285,7 @@ export function ManagedWorkspace() {
     <main className={session ? "bmk-shell bmk-workspace" : "bmk-shell bmk-access"}>
       <header className="bmk-header">
         <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
-          <span className="bmk-mini-mark">BMK</span><span className="text-sm">SMART ERP</span>
+          <span className="bmk-mini-mark">BMK</span><span className="text-sm">Nexus</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <ThemePicker arabic={arabic} />
@@ -649,7 +649,7 @@ export function ManagedWorkspace() {
       )}
       </div>
       </div>
-      <footer className="bmk-footer"><span dir="ltr">BMK SMART ERP</span><span>{label("Business · Management · Knowledge", "الأعمال · الإدارة · المعرفة")}</span></footer>
+      <footer className="bmk-footer"><span dir="ltr">BMK Nexus</span><span dir="ltr">Cloud ERP</span></footer>
     </main>
   );
 }

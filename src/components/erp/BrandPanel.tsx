@@ -12,11 +12,11 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
     { icon: Settings2, key: "brandOperations" },
   ] as const;
   return (
-    <section className="bmk-brand" aria-label="BMK SMART ERP">
+    <section className="bmk-brand" aria-label="BMK Nexus">
       <img src={globe.url} alt="" className="auth-globe mx-auto aspect-[479/326] w-full max-w-[490px] object-contain" fetchPriority="high" />
       <div className="text-center" dir="ltr">
         <p className="bmk-wordmark">BMK</p>
-        <p className="mt-1 text-2xl font-medium">SMART ERP</p>
+        <p className="mt-1 text-2xl font-medium">Nexus</p>
       </div>
       <p className="mt-5 text-center text-sm text-muted-foreground">{t("brandTagline", lang)}</p>
       <div className="mt-8 grid grid-cols-5 gap-2 border-t border-border pt-5">

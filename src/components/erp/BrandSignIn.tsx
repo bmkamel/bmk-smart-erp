@@ -66,7 +66,7 @@ export function BrandSignIn({
             <h1 id="brand-wordmark" dir="ltr" className="font-sans leading-none tracking-tight">
               <span className="block text-5xl font-black italic text-gold sm:text-6xl lg:text-7xl">BMK</span>
               <span className="mt-2 block text-xl font-semibold tracking-[0.22em] text-auth-foreground sm:text-2xl lg:text-3xl">
-                SMART ERP
+                Nexus
               </span>
             </h1>
             <p className="mt-4 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-auth-muted sm:text-xs">

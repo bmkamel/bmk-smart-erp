@@ -1,4 +1,4 @@
-# BMK SMART ERP — Project Vision (permanent reference)
+# BMK Nexus — Project Vision (permanent reference)
 
 Global, intelligent, enterprise ERP for companies and corporate groups, built to
 compete with SAP S/4HANA, Oracle Fusion/NetSuite, Dynamics 365, Odoo, Zoho — a real,
