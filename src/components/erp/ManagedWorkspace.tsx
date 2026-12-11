@@ -6,7 +6,10 @@ import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
-import { AREAS, SECTIONS, visibleAreas } from "@/lib/bmk/areas";
+import { visibleAreas } from "@/lib/bmk/areas";
+import { NexusLaunchpad, WorkspaceNavigation } from "@/components/erp/NexusLaunchpad";
+import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
+import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
 import { ThemePicker } from "@/components/erp/ThemePicker";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
@@ -93,7 +96,7 @@ export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [scopeIndex, setScopeIndex] = useState(0);
-  const [view, setView] = useState<string>("journal");
+  const [view, setView] = useState<string>("home");
   const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
   const [entitlementState, setEntitlementState] = useState<{ key: string; modules: string[]; active: boolean; managed: boolean } | null>(null);
   const [entitlementErrorKey, setEntitlementErrorKey] = useState<string | null>(null);
@@ -112,6 +115,7 @@ export function ManagedWorkspace() {
   const currentEntitlement = entitlementState?.key === entitlementKey ? entitlementState : null;
   const subStatus = currentEntitlement;
   const entMods = currentEntitlement?.active ? currentEntitlement.modules : null;
+  const navigationItems = workspaceItems(entMods, visibleAreas(entMods));
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -279,6 +283,7 @@ export function ManagedWorkspace() {
       void request("/auth/v1/logout?scope=local", {}, session.token).catch(() => undefined);
     void supabase.auth.signOut({ scope: "local" });
     setSession(null);
+    setView("home");
     setError(null);
   }
 
@@ -483,7 +488,7 @@ export function ManagedWorkspace() {
             <select
               className="w-full rounded-md border bg-card p-2"
               value={scopeIndex}
-              onChange={(event) => setScopeIndex(Number(event.target.value))}
+              onChange={(event) => { setScopeIndex(Number(event.target.value)); setView("home"); }}
             >
               {session.workspace.scopes.map((scope, index) => (
                 <option key={scope.branch_id + scope.company_id + scope.tenant_id} value={index}>
@@ -500,77 +505,8 @@ export function ManagedWorkspace() {
           {!currentEntitlement && <div role="status" className="rounded-md border p-3 text-sm">
             {entitlementErrorKey === entitlementKey ? <><p>{label("Unable to verify company access.", "تعذّر التحقق من صلاحيات الشركة.")}</p><Button type="button" variant="outline" onClick={() => setEntTick((n) => n + 1)}>{label("Retry", "إعادة المحاولة")}</Button></> : label("Checking company access…", "جارٍ التحقق من صلاحيات الشركة…")}
           </div>}
-          {entMods && <nav className="bmk-module-nav flex flex-wrap gap-2" aria-label={label("Workspace modules", "وحدات مساحة العمل")}>
-            {entMods.includes("gl") && <Button
-              variant={view === "journal" ? "default" : "outline"}
-              onClick={() => setView("journal")}
-            >
-              {label("Journal entries", "القيود المحاسبية")}
-            </Button>}
-            <Button
-              variant={view === "masterdata" ? "default" : "outline"}
-              onClick={() => setView("masterdata")}
-            >
-              {label("Master data", "البيانات الرئيسية")}
-            </Button>
-            <Button
-              variant={view === "partners" ? "default" : "outline"}
-              onClick={() => setView("partners")}
-            >
-              {label("Partners", "الشركاء")}
-            </Button>
-            {entMods.includes("ar") && (
-              <Button variant={view === "ar" ? "default" : "outline"} onClick={() => setView("ar")}>
-                {label("Receivables", "الذمم المدينة")}
-              </Button>
-            )}
-            {entMods.includes("ap") && (
-              <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
-                {label("Payables", "الذمم الدائنة")}
-              </Button>
-            )}
-            {entMods.includes("treasury") && (
-              <Button
-                variant={view === "treasury" ? "default" : "outline"}
-                onClick={() => setView("treasury")}
-              >
-                {label("Treasury", "الخزينة")}
-              </Button>
-            )}
-            {entMods.includes("inventory") && (
-              <Button
-                variant={view === "inventory" ? "default" : "outline"}
-                onClick={() => setView("inventory")}
-              >
-                {label("Inventory", "المخزون")}
-              </Button>
-            )}
-          </nav>}
-          {entMods && (
-            <label className="grid gap-1 text-sm">
-              {label("More modules", "وحدات أخرى")}
-              <select
-                className="w-full rounded-md border bg-card p-2"
-                value={AREAS.some((a) => a.id === view) || view === "modules" ? view : ""}
-                onChange={(event) => event.target.value && setView(event.target.value)}
-              >
-                <option value="">{label("Choose a module…", "اختر وحدة…")}</option>
-                {(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((sec) => {
-                  const list = visibleAreas(entMods).filter((a) => a.section === sec);
-                  return list.length ? (
-                    <optgroup key={sec} label={label(SECTIONS[sec].en, SECTIONS[sec].ar)}>
-                      {list.map((a) => (
-                        <option key={a.id} value={a.id}>{label(a.en, a.ar)}</option>
-                      ))}
-                    </optgroup>
-                  ) : null;
-                })}
-                <optgroup label={label("Administration", "الإدارة")}>
-                  <option value="modules">{label("Module activation (group admins)", "تفعيل الوحدات (مسؤولو المجموعة)")}</option>
-                </optgroup>
-              </select>
-            </label>
-          )}
+          {entMods && <WorkspaceNavigation items={navigationItems} view={view} arabic={arabic} onNavigate={setView}/>}
+          {entMods && view === "home" && <NexusLaunchpad items={navigationItems} scope={activeScope} arabic={arabic} onNavigate={setView}/>}
           {entMods && view === "modules" && (
             <ModuleAdmin
               key={"mods" + activeScope.tenant_id + activeScope.company_id}
@@ -580,11 +516,11 @@ export function ManagedWorkspace() {
               onSaved={() => setEntTick((n) => n + 1)}
             />
           )}
-          {entMods && view !== "modules" && !["masterdata", "partners"].includes(view) && !((view === "journal" && entMods.includes("gl")) || entMods.includes(view) || visibleAreas(entMods).some((a) => a.id === view)) && (
+          {entMods && view !== "home" && !navigationItems.some(item => item.id === view) && (
             <p className="rounded-md border p-3 text-sm">{label("Choose an available module for this company.", "اختر وحدة متاحة لهذه الشركة.")}</p>
           )}
           {visibleAreas(entMods).map((a) =>
-            a.id === view ? (
+            "area:" + a.id === view ? (
               <ModuleWorkspace
                 key={a.id + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
                 area={a}
@@ -1307,6 +1243,8 @@ function MasterData({
     setPending(true);
     setFailed(false);
     try {
+      if (rpc === "bmk_save_tax_code") values.p_rate = decimalText(values.p_rate, "nonnegative");
+      if (rpc === "bmk_save_exchange_rate") values.p_rate = decimalText(values.p_rate, "positive");
       await request(`/rest/v1/rpc/${rpc}`, { ...ctx, ...values }, token);
       form?.reset();
       refresh((v) => v + 1);
@@ -1514,7 +1452,7 @@ function MasterData({
                   p_id: null,
                   p_code: String(f.get("code")),
                   p_name: String(f.get("name")),
-                  p_rate: Number(f.get("rate") || 0),
+                  p_rate: String(f.get("rate") || "0"),
                   p_active: true,
                 },
                 e.currentTarget,
@@ -1592,7 +1530,7 @@ function MasterData({
                   p_from: String(f.get("from")),
                   p_to: String(f.get("to")),
                   p_date: String(f.get("date")),
-                  p_rate: Number(f.get("rate") || 0),
+                  p_rate: String(f.get("rate") || "0"),
                 },
                 e.currentTarget,
               );
@@ -2066,20 +2004,16 @@ function Receivables({
     return x ? `${x.code} · ${x.name}` : "—";
   };
   const fmt2 = (s: string) =>
-    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    displayDecimal(s, 2);
   const setLine = (i: number, p: Partial<ArLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
-    const used = lines.filter((l) => l.account_id && Number(l.amount) > 0);
-    if (used.length === 0) {
-      setFailed(true);
-      return;
-    }
     const taxAccount = String(f.get("tax_account") || "");
     void act(async () => {
+      const used = invoiceLines(lines);
       await request(
         "/rest/v1/rpc/bmk_save_ar_invoice",
         {
@@ -2088,13 +2022,13 @@ function Receivables({
           p_customer_id: String(f.get("customer")),
           p_number: String(f.get("number")),
           p_date: String(f.get("date")),
-          p_currency: String(f.get("currency") || "AED"),
+          p_currency: String(f.get("currency") || "").trim().toUpperCase(),
           p_tax_account_id: taxAccount === "" ? null : taxAccount,
-          p_tax_amount: Number(f.get("tax_amount") || 0),
+          p_tax_amount: decimalText(String(f.get("tax_amount") || "0"), "nonnegative"),
           p_lines: used.map((l) => ({
             account_id: l.account_id,
             description: l.description,
-            amount: Number(l.amount),
+            amount: l.amount,
           })),
         },
         token,
@@ -2410,20 +2344,16 @@ function Payables({
     return x ? `${x.code} · ${x.name}` : "—";
   };
   const fmt2 = (s: string) =>
-    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    displayDecimal(s, 2);
   const setLine = (i: number, p: Partial<ArLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
-    const used = lines.filter((l) => l.account_id && Number(l.amount) > 0);
-    if (used.length === 0) {
-      setFailed(true);
-      return;
-    }
     const taxAccount = String(f.get("tax_account") || "");
     void act(async () => {
+      const used = invoiceLines(lines);
       await request(
         "/rest/v1/rpc/bmk_save_ap_invoice",
         {
@@ -2432,13 +2362,13 @@ function Payables({
           p_supplier_id: String(f.get("supplier")),
           p_number: String(f.get("number")),
           p_date: String(f.get("date")),
-          p_currency: String(f.get("currency") || "AED"),
+          p_currency: String(f.get("currency") || "").trim().toUpperCase(),
           p_tax_account_id: taxAccount === "" ? null : taxAccount,
-          p_tax_amount: Number(f.get("tax_amount") || 0),
+          p_tax_amount: decimalText(String(f.get("tax_amount") || "0"), "nonnegative"),
           p_lines: used.map((l) => ({
             account_id: l.account_id,
             description: l.description,
-            amount: Number(l.amount),
+            amount: l.amount,
           })),
         },
         token,
@@ -2758,7 +2688,7 @@ function Treasury({
   const td = "p-2";
   const sel = "h-9 rounded-md border bg-card px-2 text-sm";
   const fmt2 = (s: string) =>
-    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    displayDecimal(s, 2);
   const nameOf = (list: { id: string; code: string; name: string }[], id: string) => {
     const x = list.find((k) => k.id === id);
     return x ? `${x.code} · ${x.name}` : "—";
@@ -2864,9 +2794,10 @@ function Treasury({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const inv = String(f.get("invoice") || "");
-              const amount = Number(f.get("amount") || 0);
-              void act(() =>
-                request(
+              const form = e.currentTarget;
+              void act(async () => {
+                const amount = decimalText(f.get("amount"), "positive");
+                await request(
                   "/rest/v1/rpc/bmk_save_ar_receipt",
                   {
                     ...ctx,
@@ -2880,8 +2811,9 @@ function Treasury({
                     p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
                   },
                   token,
-                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
-              );
+                );
+                form.reset();
+              });
             }}
           >
             <select
@@ -3022,9 +2954,10 @@ function Treasury({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const inv = String(f.get("invoice") || "");
-              const amount = Number(f.get("amount") || 0);
-              void act(() =>
-                request(
+              const form = e.currentTarget;
+              void act(async () => {
+                const amount = decimalText(f.get("amount"), "positive");
+                await request(
                   "/rest/v1/rpc/bmk_save_ap_payment",
                   {
                     ...ctx,
@@ -3038,8 +2971,9 @@ function Treasury({
                     p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
                   },
                   token,
-                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
-              );
+                );
+                form.reset();
+              });
             }}
           >
             <select
@@ -3281,7 +3215,7 @@ function Inventory({
   const td = "p-2";
   const sel = "h-9 rounded-md border bg-card px-2 text-sm";
   const fmt = (s: string) =>
-    Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    displayDecimal(s, 2);
   const codeName = (list: { id: string; code: string; name: string }[], id: string | null) => {
     if (!id) return "—";
     const x = list.find((k) => k.id === id);
@@ -3554,8 +3488,8 @@ function Inventory({
                     p_warehouse_id: String(f.get("warehouse")),
                     p_date: String(f.get("date")),
                     p_type: String(f.get("type")),
-                    p_quantity: Number(f.get("quantity") || 0),
-                    p_unit_cost: Number(f.get("unit_cost") || 0),
+                    p_quantity: decimalText(f.get("quantity"), f.get("type") === "ADJUST" ? "signed" : "positive"),
+                    p_unit_cost: decimalText(String(f.get("unit_cost") || "0"), "nonnegative"),
                     p_offset_account_id: String(f.get("offset")),
                     p_number: String(f.get("number")),
                     p_reference: String(f.get("reference") || ""),
