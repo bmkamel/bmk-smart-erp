@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import { visibleAreas } from "@/lib/bmk/areas";
 import { NexusLaunchpad, WorkspaceNavigation } from "@/components/erp/NexusLaunchpad";
+import { ConfigurationCenter } from "@/components/erp/ConfigurationCenter";
+import { FinancialReports } from "@/components/erp/FinancialReports";
 import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
 import { companyCurrency, isFunctionalCurrency, requireFunctionalCurrency, cashCurrency } from "@/lib/bmk/functionalCurrency";
@@ -543,6 +545,8 @@ export function ManagedWorkspace() {
           </div>}
           {entMods && <WorkspaceNavigation items={navigationItems} view={view} arabic={arabic} onNavigate={setView}/>}
           {entMods && view === "home" && <NexusLaunchpad items={navigationItems} scope={activeScope} arabic={arabic} onNavigate={setView}/>}
+          {entMods && view === "configuration" && <ConfigurationCenter key={"config"+activeScope.tenant_id+activeScope.company_id+activeScope.branch_id} scope={activeScope} token={session.token} arabic={arabic} onNavigate={setView} destinations={navigationItems.map(x=>x.id)}/>}
+          {entMods?.includes("gl") && view === "financial-reports" && <FinancialReports key={"reports"+activeScope.tenant_id+activeScope.company_id+activeScope.branch_id} scope={activeScope} token={session.token} arabic={arabic}/>}
           {entMods && view === "modules" && (
             <ModuleAdmin
               key={"mods" + activeScope.tenant_id + activeScope.company_id}
