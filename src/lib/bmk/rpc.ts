@@ -70,9 +70,29 @@ export async function callRpc<T = unknown>(
 export function coerceArg(type: string, raw: string): unknown {
   const v = raw.trim();
   if (v === "") return null;
-  if (type === "numeric" || type === "integer" || type === "bigint")
-    return type === "numeric" ? v : Number(v);
-  if (type === "boolean") return v === "true";
+  if (type === "numeric") {
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)) throw new Error("Invalid decimal value");
+    return v;
+  }
+  if (type === "integer") {
+    if (!/^[+-]?\d+$/.test(v)) throw new Error("Invalid integer value");
+    const value = Number(v);
+    if (!Number.isSafeInteger(value) || value < -2147483648 || value > 2147483647)
+      throw new Error("Integer value is out of range");
+    return value;
+  }
+  if (type === "bigint") {
+    if (!/^[+-]?\d+$/.test(v)) throw new Error("Invalid bigint value");
+    const value = BigInt(v);
+    if (value < -9223372036854775808n || value > 9223372036854775807n)
+      throw new Error("Bigint value is out of range");
+    // PostgREST and JSON can transport decimal strings without IEEE-754 loss.
+    return value.toString();
+  }
+  if (type === "boolean") {
+    if (v !== "true" && v !== "false") throw new Error("Invalid boolean value");
+    return v === "true";
+  }
   if (type === "jsonb") return JSON.parse(v) as unknown;
   if (type.endsWith("[]"))
     return v

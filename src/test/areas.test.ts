@@ -25,7 +25,17 @@ describe("module areas", () => {
   it("coerces form values to argument types", () => {
     expect(coerceArg("integer", "12")).toBe(12);
     expect(coerceArg("numeric", "10.50")).toBe("10.50");
+    expect(coerceArg("bigint", "9007199254740993")).toBe("9007199254740993");
     expect(coerceArg("text[]", "gl, ar")).toEqual(["gl", "ar"]);
     expect(coerceArg("uuid", "")).toBeNull();
+  });
+  it("rejects malformed and out-of-range numeric inputs before RPC transport", () => {
+    for (const value of ["1e3", "1.2.3", "Infinity"]) {
+      expect(() => coerceArg("numeric", value)).toThrow();
+    }
+    expect(() => coerceArg("integer", "2147483648")).toThrow();
+    expect(() => coerceArg("integer", "9007199254740993")).toThrow();
+    expect(() => coerceArg("bigint", "9223372036854775808")).toThrow();
+    expect(() => coerceArg("boolean", "maybe")).toThrow();
   });
 });
