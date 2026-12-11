@@ -10,6 +10,7 @@ import { visibleAreas } from "@/lib/bmk/areas";
 import { NexusLaunchpad, WorkspaceNavigation } from "@/components/erp/NexusLaunchpad";
 import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
+import { companyCurrency, isFunctionalCurrency, requireFunctionalCurrency, cashCurrency } from "@/lib/bmk/functionalCurrency";
 import { ThemePicker } from "@/components/erp/ThemePicker";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
@@ -86,6 +87,37 @@ async function request(path: string, body: unknown, token?: string, signal?: Abo
   return response.status === 204 ? null : ((await response.json()) as unknown);
 }
 
+/** Current admin-scoped settings RPC is authoritative; fail closed if inaccessible.
+ * Key and abort guard keep currency metadata from leaking across scopes/sessions.
+ */
+function useFunctionalCurrency(scope: {tenant_id: string; company_id: string}, token: string) {
+  const [state, setState] = useState<{key: string; currency: string | null; failed: boolean} | null>(null);
+  const [retry, setRetry] = useState(0);
+  const key = JSON.stringify([token, scope.tenant_id, scope.company_id, retry]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_company_settings_get", {t: scope.tenant_id, c: scope.company_id}, token, controller.signal)
+      .then(payload => {
+        const currency = companyCurrency(payload, scope.company_id);
+        if (!controller.signal.aborted) setState({key,currency,failed:false});
+      }).catch(() => {
+        if (!controller.signal.aborted) setState({key,currency:null,failed:true});
+      });
+    return () => controller.abort();
+  }, [key, scope.tenant_id, scope.company_id, token]);
+  const current = state?.key === key ? state : null;
+  return {currency: current?.currency ?? null, failed: current?.failed ?? false, retry: () => setRetry(n=>n+1)};
+}
+
+function FunctionalCurrencyNotice({ state, arabic }: {state: ReturnType<typeof useFunctionalCurrency>; arabic: boolean}) {
+  const label = (en: string, ar: string) => arabic ? ar : en;
+  return <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm">
+    {state.currency ? <><bdi dir="ltr" className="font-semibold">{state.currency}</bdi> {label("Company functional currency. Foreign-currency posting requires verified FX accounting.", "العملة الوظيفية للشركة. الترحيل بالعملات الأجنبية يتطلب معالجة صرف محاسبية معتمدة.")}</> :
+      <>{state.failed ? label("Company currency could not be verified. Financial entry is disabled.", "تعذر التحقق من عملة الشركة. الإدخال المالي معطل.") : label("Checking company currency…", "جارٍ التحقق من عملة الشركة…")}
+        {state.failed && <Button type="button" variant="outline" size="sm" onClick={state.retry}>{label("Retry","إعادة المحاولة")}</Button>}</>}
+  </div>;
+}
+
 type ActiveSession = {
   token: string;
   expiresAt: number;
@@ -146,6 +178,7 @@ export function ManagedWorkspace() {
     if (!session || !activeScope || !entitlementKey) return;
     const controller = new AbortController();
     setEntitlementErrorKey(null);
+    setEntitlementState(null);
     void request(
       "/rest/v1/rpc/bmk_my_entitlements",
       { t: activeScope.tenant_id, c: activeScope.company_id },
@@ -164,7 +197,10 @@ export function ManagedWorkspace() {
         active: parsed.data.subscription_active, managed: parsed.data.managed,
       });
     }).catch(() => {
-      if (!controller.signal.aborted) setEntitlementErrorKey(entitlementKey);
+      if (!controller.signal.aborted) {
+        setEntitlementState(null);
+        setEntitlementErrorKey(entitlementKey);
+      }
     });
     return () => controller.abort();
   }, [session, activeScope, entitlementKey]);
@@ -1956,6 +1992,8 @@ function Receivables({
   const [lines, setLines] = useState<ArLine[]>([{ account_id: "", description: "", amount: "" }]);
   const { tenant_id, company_id, branch_id } = scope;
   const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const currencyState = useFunctionalCurrency(scope, token);
+  const baseCurrency = currencyState.currency;
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -2022,7 +2060,7 @@ function Receivables({
           p_customer_id: String(f.get("customer")),
           p_number: String(f.get("number")),
           p_date: String(f.get("date")),
-          p_currency: String(f.get("currency") || "").trim().toUpperCase(),
+          p_currency: requireFunctionalCurrency(f.get("currency"), baseCurrency),
           p_tax_account_id: taxAccount === "" ? null : taxAccount,
           p_tax_amount: decimalText(String(f.get("tax_amount") || "0"), "nonnegative"),
           p_lines: used.map((l) => ({
@@ -2040,6 +2078,7 @@ function Receivables({
 
   return (
     <section className="grid gap-4">
+      <FunctionalCurrencyNotice state={currencyState} arabic={arabic} />
       {failed && (
         <p role="alert">
           {label(
@@ -2050,14 +2089,14 @@ function Receivables({
       )}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold">{label("Customer invoices", "فواتير العملاء")}</h3>
-        {data.can_manage && (
+        {data.can_manage && baseCurrency && (
           <Button variant={creating ? "outline" : "default"} onClick={() => setCreating(!creating)}>
             {creating ? label("Close", "إغلاق") : label("New invoice", "فاتورة جديدة")}
           </Button>
         )}
       </div>
 
-      {creating && data.can_manage && (
+      {creating && data.can_manage && baseCurrency && (
         <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
           <div className="grid gap-2 sm:grid-cols-2">
             <select
@@ -2088,7 +2127,8 @@ function Receivables({
             />
             <Input
               name="currency"
-              defaultValue="AED"
+              value={baseCurrency}
+              readOnly
               dir="ltr"
               maxLength={3}
               aria-label={label("Currency", "العملة")}
@@ -2210,15 +2250,17 @@ function Receivables({
                 {data.can_post && inv.status === "DRAFT" && (
                   <Button
                     size="sm"
-                    disabled={pending}
+                    disabled={pending || !isFunctionalCurrency(inv.currency, baseCurrency)}
+                    title={!isFunctionalCurrency(inv.currency, baseCurrency) ? label("Currency not verified or FX posting unsupported", "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم") : undefined}
                     onClick={() =>
-                      void act(() =>
-                        request(
+                      void act(() => {
+                        requireFunctionalCurrency(inv.currency, baseCurrency);
+                        return request(
                           "/rest/v1/rpc/bmk_post_ar_invoice",
                           { ...ctx, p_invoice_id: inv.id },
                           token,
-                        ),
-                      )
+                        );
+                      })
                     }
                   >
                     {label("Post", "ترحيل")}
@@ -2296,6 +2338,8 @@ function Payables({
   const [lines, setLines] = useState<ArLine[]>([{ account_id: "", description: "", amount: "" }]);
   const { tenant_id, company_id, branch_id } = scope;
   const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const currencyState = useFunctionalCurrency(scope, token);
+  const baseCurrency = currencyState.currency;
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -2362,7 +2406,7 @@ function Payables({
           p_supplier_id: String(f.get("supplier")),
           p_number: String(f.get("number")),
           p_date: String(f.get("date")),
-          p_currency: String(f.get("currency") || "").trim().toUpperCase(),
+          p_currency: requireFunctionalCurrency(f.get("currency"), baseCurrency),
           p_tax_account_id: taxAccount === "" ? null : taxAccount,
           p_tax_amount: decimalText(String(f.get("tax_amount") || "0"), "nonnegative"),
           p_lines: used.map((l) => ({
@@ -2380,6 +2424,7 @@ function Payables({
 
   return (
     <section className="grid gap-4">
+      <FunctionalCurrencyNotice state={currencyState} arabic={arabic} />
       {failed && (
         <p role="alert">
           {label(
@@ -2390,14 +2435,14 @@ function Payables({
       )}
       <div className="flex items-center justify-between">
         <h3 className="font-semibold">{label("Supplier invoices", "فواتير الموردين")}</h3>
-        {data.can_manage && (
+        {data.can_manage && baseCurrency && (
           <Button variant={creating ? "outline" : "default"} onClick={() => setCreating(!creating)}>
             {creating ? label("Close", "إغلاق") : label("New invoice", "فاتورة جديدة")}
           </Button>
         )}
       </div>
 
-      {creating && data.can_manage && (
+      {creating && data.can_manage && baseCurrency && (
         <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
           <div className="grid gap-2 sm:grid-cols-2">
             <select
@@ -2428,7 +2473,8 @@ function Payables({
             />
             <Input
               name="currency"
-              defaultValue="AED"
+              value={baseCurrency}
+              readOnly
               dir="ltr"
               maxLength={3}
               aria-label={label("Currency", "العملة")}
@@ -2550,15 +2596,17 @@ function Payables({
                 {data.can_post && inv.status === "DRAFT" && (
                   <Button
                     size="sm"
-                    disabled={pending}
+                    disabled={pending || !isFunctionalCurrency(inv.currency, baseCurrency)}
+                    title={!isFunctionalCurrency(inv.currency, baseCurrency) ? label("Currency not verified or FX posting unsupported", "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم") : undefined}
                     onClick={() =>
-                      void act(() =>
-                        request(
+                      void act(() => {
+                        requireFunctionalCurrency(inv.currency, baseCurrency);
+                        return request(
                           "/rest/v1/rpc/bmk_post_ap_invoice",
                           { ...ctx, p_invoice_id: inv.id },
                           token,
-                        ),
-                      )
+                        );
+                      })
                     }
                   >
                     {label("Post", "ترحيل")}
@@ -2644,6 +2692,8 @@ function Treasury({
   const [payVendor, setPayVendor] = useState("");
   const { tenant_id, company_id, branch_id } = scope;
   const ctx = { t: tenant_id, c: company_id, b: branch_id };
+  const currencyState = useFunctionalCurrency(scope, token);
+  const baseCurrency = currencyState.currency;
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -2696,6 +2746,7 @@ function Treasury({
 
   return (
     <section className="grid gap-6">
+      <FunctionalCurrencyNotice state={currencyState} arabic={arabic} />
       {failed && (
         <p role="alert">
           {label(
@@ -2715,6 +2766,7 @@ function Treasury({
               <th className={th}>{label("Code", "الرمز")}</th>
               <th className={th}>{label("Name", "الاسم")}</th>
               <th className={th}>{label("GL account", "حساب الأستاذ")}</th>
+              <th className={th}>{label("Currency", "العملة")}</th>
             </tr>
           </thead>
           <tbody>
@@ -2729,24 +2781,26 @@ function Treasury({
                     {a.gl_account_id ? nameOf(data.accounts, a.gl_account_id) : "—"}
                   </bdi>
                 </td>
+                <td className={td}><bdi dir="ltr">{a.currency ?? "—"}</bdi></td>
               </tr>
             ))}
             {data.cash_accounts.length === 0 && (
               <tr>
-                <td className={td} colSpan={3}>
+                <td className={td} colSpan={4}>
                   {label("No cash accounts yet.", "لا توجد حسابات نقدية بعد.")}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
-        {data.can_manage && (
+        {data.can_manage && baseCurrency && (
           <form
             className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const gl = String(f.get("gl") || "");
+              const form = e.currentTarget;
               void act(() =>
                 request(
                   "/rest/v1/rpc/bmk_save_cash_account",
@@ -2756,11 +2810,11 @@ function Treasury({
                     p_code: String(f.get("code")),
                     p_name: String(f.get("name")),
                     p_gl_account_id: gl === "" ? null : gl,
-                    p_currency: "AED",
+                    p_currency: requireFunctionalCurrency(baseCurrency, baseCurrency),
                     p_active: true,
                   },
                   token,
-                ).then(() => (e.currentTarget as HTMLFormElement | null)?.reset?.()),
+                ).then(() => form.reset()),
               );
             }}
           >
@@ -2787,7 +2841,7 @@ function Treasury({
 
       <div className="grid gap-2">
         <h3 className="font-semibold">{label("Customer receipts", "سندات قبض العملاء")}</h3>
-        {data.can_manage && (
+        {data.can_manage && baseCurrency && (
           <form
             className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
             onSubmit={(e) => {
@@ -2797,6 +2851,14 @@ function Treasury({
               const form = e.currentTarget;
               void act(async () => {
                 const amount = decimalText(f.get("amount"), "positive");
+                const currency = cashCurrency(data.cash_accounts, String(f.get("cash")), baseCurrency);
+                // Treasury's legacy open-item response omits currency. Verify the
+                // selected invoice through its scoped workspace before allocating.
+                if (inv) {
+                  const invoiceData = arShape.parse(await request("/rest/v1/rpc/bmk_ar_workspace", ctx, token));
+                  const selected = invoiceData.invoices.find(i => i.id === inv && i.customer_id === String(f.get("customer")) && i.status === "POSTED");
+                  requireFunctionalCurrency(selected?.currency, currency);
+                }
                 await request(
                   "/rest/v1/rpc/bmk_save_ar_receipt",
                   {
@@ -2806,7 +2868,7 @@ function Treasury({
                     p_number: String(f.get("number")),
                     p_date: String(f.get("date")),
                     p_cash_account_id: String(f.get("cash")),
-                    p_currency: "AED",
+                    p_currency: currency,
                     p_amount: amount,
                     p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
                   },
@@ -2838,9 +2900,9 @@ function Treasury({
               aria-label={label("Cash account", "الحساب النقدي")}
             >
               <option value="">{label("Cash account", "الحساب النقدي")}</option>
-              {data.cash_accounts.map((a) => (
+              {data.cash_accounts.filter(a => isFunctionalCurrency(a.currency, baseCurrency)).map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.code} · {a.name}
+                  {a.code} · {a.name} · {a.currency}
                 </option>
               ))}
             </select>
@@ -2873,7 +2935,7 @@ function Treasury({
             >
               <option value="">{label("On account", "على الحساب")}</option>
               {data.open_ar
-                .filter((i) => !rcCustomer || i.customer_id === rcCustomer)
+                .filter((i) => rcCustomer && i.customer_id === rcCustomer)
                 .map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.number} · {fmt2(i.outstanding)}
@@ -2917,7 +2979,7 @@ function Treasury({
                   {data.can_post && r.status === "DRAFT" && (
                     <Button
                       size="sm"
-                      disabled={pending}
+                      disabled={pending || !baseCurrency}
                       onClick={() =>
                         void act(() =>
                           request(
@@ -2947,7 +3009,7 @@ function Treasury({
 
       <div className="grid gap-2">
         <h3 className="font-semibold">{label("Supplier payments", "سندات دفع الموردين")}</h3>
-        {data.can_manage && (
+        {data.can_manage && baseCurrency && (
           <form
             className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
             onSubmit={(e) => {
@@ -2957,6 +3019,14 @@ function Treasury({
               const form = e.currentTarget;
               void act(async () => {
                 const amount = decimalText(f.get("amount"), "positive");
+                const currency = cashCurrency(data.cash_accounts, String(f.get("cash")), baseCurrency);
+                // Treasury's legacy open-item response omits currency. Verify the
+                // selected invoice through its scoped workspace before allocating.
+                if (inv) {
+                  const invoiceData = apShape.parse(await request("/rest/v1/rpc/bmk_ap_workspace", ctx, token));
+                  const selected = invoiceData.invoices.find(i => i.id === inv && i.supplier_id === String(f.get("supplier")) && i.status === "POSTED");
+                  requireFunctionalCurrency(selected?.currency, currency);
+                }
                 await request(
                   "/rest/v1/rpc/bmk_save_ap_payment",
                   {
@@ -2966,7 +3036,7 @@ function Treasury({
                     p_number: String(f.get("number")),
                     p_date: String(f.get("date")),
                     p_cash_account_id: String(f.get("cash")),
-                    p_currency: "AED",
+                    p_currency: currency,
                     p_amount: amount,
                     p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
                   },
@@ -2998,9 +3068,9 @@ function Treasury({
               aria-label={label("Cash account", "الحساب النقدي")}
             >
               <option value="">{label("Cash account", "الحساب النقدي")}</option>
-              {data.cash_accounts.map((a) => (
+              {data.cash_accounts.filter(a => isFunctionalCurrency(a.currency, baseCurrency)).map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.code} · {a.name}
+                  {a.code} · {a.name} · {a.currency}
                 </option>
               ))}
             </select>
@@ -3033,7 +3103,7 @@ function Treasury({
             >
               <option value="">{label("On account", "على الحساب")}</option>
               {data.open_ap
-                .filter((i) => !payVendor || i.supplier_id === payVendor)
+                .filter((i) => payVendor && i.supplier_id === payVendor)
                 .map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.number} · {fmt2(i.outstanding)}
@@ -3077,7 +3147,7 @@ function Treasury({
                   {data.can_post && p.status === "DRAFT" && (
                     <Button
                       size="sm"
-                      disabled={pending}
+                      disabled={pending || !baseCurrency}
                       onClick={() =>
                         void act(() =>
                           request(
