@@ -12,6 +12,20 @@ Multi-Tax-Jurisdiction, Multi-Fiscal-Calendar, Multi-Warehouse, Financial
 Consolidation, Intercompany, AI-Native, API-First, Modular, Enterprise Security,
 Commercial SaaS readiness, Mobile responsive.
 
+## Approved visual identity and user appearance freedom (2026-12-11)
+
+BMK Nexus — Cloud ERP. The reference-inspired globe and teal/gold design is the
+default sign-in identity, not a mandatory user appearance. Preserve all 21
+existing appearance presets, stable theme IDs and the shared ThemePicker on
+sign-in and authenticated workspaces. A saved valid choice takes precedence
+over the default, survives reload and sign-in/sign-out on the same browser,
+and remains freely changeable, including light and dark presets. New UI uses
+shared semantic color tokens, never forces a theme or resets user preferences.
+The product name, logo and accessible functional controls remain consistent
+across themes. Internal ERP screens prioritize legible, efficient business
+workflows over decorative effects. Test all existing presets, mobile and
+Arabic RTL/English LTR; appearance cannot affect data, permissions or accounting.
+
 ## Enterprise model (flexible, not one fixed hierarchy)
 Platform → Tenants → Groups → (Holding/Legal Entities/Companies) → Branches →
 Business Units → Departments → Cost/Profit Centers → Warehouses → Projects.

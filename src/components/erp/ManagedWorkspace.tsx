@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
+import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
@@ -99,6 +100,7 @@ export function ManagedWorkspace() {
   const [recovery, setRecovery] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
@@ -268,6 +270,7 @@ export function ManagedWorkspace() {
       setError("signin");
     } finally {
       form.reset();
+      setShowPassword(false);
       setBusy(false);
     }
   }
@@ -284,14 +287,26 @@ export function ManagedWorkspace() {
   return (
     <main className={session ? "bmk-shell bmk-workspace" : "bmk-shell bmk-access"}>
       <header className="bmk-header">
-        <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
-          <span className="bmk-mini-mark">BMK</span><span className="text-sm">Nexus</span>
-        </h1>
+        {session ? (
+          <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
+            <span className="bmk-mini-mark">BMK</span><span className="text-sm">Nexus</span>
+          </h1>
+        ) : (
+          <label className="nexus-language">
+            <Globe2 size={18} aria-hidden="true" />
+            <select aria-label={label("Language", "اللغة")} value={arabic ? "ar" : "en"} onChange={(event) => setArabic(event.target.value === "ar")}>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+            <ChevronDown size={15} aria-hidden="true" />
+          </label>
+        )}
+        {!session && <p className="nexus-header-slogan">{label("Smarter Business · Better Decisions · Greater Growth", "أعمال أذكى · قرارات أفضل · نمو أكبر")}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <ThemePicker arabic={arabic} />
-          <Button variant="outline" onClick={() => setArabic(!arabic)}>
+          {session && <Button variant="outline" onClick={() => setArabic(!arabic)}>
             {label("العربية", "English")}
-          </Button>
+          </Button>}
           {session && isPlatformAdmin && (
             <Button
               variant={platformOpen ? "default" : "outline"}
@@ -354,15 +369,20 @@ export function ManagedWorkspace() {
       {recovery ? null : !session ? (
         <form
           onSubmit={signIn}
-          className="bmk-access-card mx-auto grid w-full max-w-md gap-4 rounded-lg border bg-card p-6 sm:p-8"
+          className="bmk-access-card nexus-login-card mx-auto grid w-full gap-4 rounded-lg border bg-card p-6 sm:p-8"
         >
           <h2 className="text-xl font-semibold">
             {mode === "signup"
               ? label("Create account", "إنشاء حساب")
               : mode === "forgot"
                 ? label("Reset password", "إعادة تعيين كلمة المرور")
-                : label("Sign in", "تسجيل الدخول")}
+                : label("Welcome Back", "مرحبًا بعودتك")}
           </h2>
+          <p className="nexus-login-subtitle">{mode === "forgot"
+            ? label("Enter your email to receive a reset link.", "أدخل بريدك الإلكتروني لاستلام رابط إعادة التعيين.")
+            : mode === "signup"
+              ? label("Create your BMK Nexus Cloud ERP account.", "أنشئ حسابك في BMK Nexus Cloud ERP.")
+              : label("Sign in to your BMK Nexus Cloud ERP account", "سجّل الدخول إلى حسابك في BMK Nexus Cloud ERP")}</p>
           {notice && (
             <p role="status" className="text-sm">
               {label(
@@ -371,21 +391,35 @@ export function ManagedWorkspace() {
               )}
             </p>
           )}
-          <label>
-            {label("Email address", "البريد الإلكتروني")}
-            <Input name="email" type="email" autoComplete="username" required dir="ltr" />
+          <label className="nexus-field">
+            <Mail aria-hidden="true" className="nexus-field-icon" />
+            <span>{label("Email address", "البريد الإلكتروني")}</span>
+            <Input name="email" type="email" autoComplete="username" placeholder="user@company.com" required dir="ltr" />
           </label>
-          {mode !== "forgot" && <label>
-            {label("Password", "كلمة المرور")}
-            <Input
-              name="password"
-              type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              minLength={mode === "signup" ? 8 : undefined}
-              required
-              dir="ltr"
-            />
-          </label>}
+          {mode !== "forgot" && <div className="nexus-password-field">
+            <label className="nexus-field">
+              <LockKeyhole aria-hidden="true" className="nexus-field-icon" />
+              <span>{label("Password", "كلمة المرور")}</span>
+              <Input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                minLength={mode === "signup" ? 8 : undefined}
+                required
+                dir="ltr"
+              />
+            </label>
+            <button type="button" className="nexus-password-toggle" aria-label={showPassword ? label("Hide password", "إخفاء كلمة المرور") : label("Show password", "إظهار كلمة المرور")} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>
+              {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+            </button>
+          </div>}
+          {mode === "signin" && (
+            <div className="nexus-login-options">
+              <Button type="button" variant="link" className="nexus-forgot" onClick={() => { setMode("forgot"); setShowPassword(false); setError(null); setNotice(false); }}>
+                {label("Forgot your password?", "نسيت كلمة المرور؟")}
+              </Button>
+            </div>
+          )}
           {error && (
             <p role="alert">
               {error === "expired"
@@ -397,22 +431,25 @@ export function ManagedWorkspace() {
                   : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
             </p>
           )}
-          <Button variant="gold" className="h-11" disabled={busy}>
+          <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>
             {busy
               ? label("Please wait…", "يرجى الانتظار…")
               : mode === "signup"
                 ? label("Create account", "إنشاء حساب")
                 : mode === "forgot"
                   ? label("Send reset link", "إرسال رابط إعادة التعيين")
-                  : label("Continue", "متابعة")}
+                  : label("Sign In", "تسجيل الدخول")}
+            {!busy && mode === "signin" && <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />}
           </Button>
+          <div className="nexus-social-divider">{label("Or continue with", "أو تابع باستخدام")}</div>
+          <div className="nexus-social-buttons">
           <Button
             type="button"
             onClick={() => void signInWithProvider("google")}
             variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-            {label("Continue with Google", "المتابعة باستخدام Google")}
+            <span dir="ltr">Google</span>
           </Button>
           <Button
             type="button"
@@ -420,7 +457,7 @@ export function ManagedWorkspace() {
             variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
-            {label("Continue with Microsoft", "المتابعة باستخدام Microsoft")}
+            <span dir="ltr">Microsoft</span>
           </Button>
           <Button
             type="button"
@@ -428,18 +465,15 @@ export function ManagedWorkspace() {
             variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <LovableMark className="size-[18px]" />
-            {label("Continue with Lovable", "المتابعة باستخدام Lovable")}
+            <span dir="ltr">Lovable</span>
           </Button>
-          {mode === "signin" && (
-            <Button type="button" variant="link" onClick={() => { setMode("forgot"); setError(null); setNotice(false); }}>
-              {label("Forgot your password?", "نسيت كلمة المرور؟")}
-            </Button>
-          )}
+          </div>
           <Button
             type="button"
             variant="link"
             onClick={() => {
               setMode(mode === "signin" ? "signup" : "signin");
+              setShowPassword(false);
               setError(null);
               setNotice(false);
             }}
@@ -649,7 +683,12 @@ export function ManagedWorkspace() {
       )}
       </div>
       </div>
-      <footer className="bmk-footer"><span dir="ltr">BMK Nexus</span><span dir="ltr">Cloud ERP</span></footer>
+      <footer className="bmk-footer">
+        {session ? <><span dir="ltr">BMK Nexus</span><span dir="ltr">Cloud ERP</span></> : <>
+          <span>{label("One platform · Connected business", "منصة واحدة · أعمال مترابطة")}</span>
+          <span dir="ltr">Powered by <strong>BMK Nexus</strong> · Cloud ERP</span>
+        </>}
+      </footer>
     </main>
   );
 }
