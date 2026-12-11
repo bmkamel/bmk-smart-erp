@@ -8,6 +8,7 @@ import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/
 import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 
 type L = (en: string, ar: string) => string;
+const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
@@ -136,7 +137,11 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
   const [action, setAction] = useState<RpcName | null>(null);
   const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
-  const { actions: genericActions, destinations: financeDestinations } = genericActionPlan(area.actions, area.id);
+  const {
+    actions: genericActions,
+    destinations: financeDestinations,
+    blockedActions,
+  } = genericActionPlan(area.actions, area.id, yearCloseMigrationVerified);
   const needsInput = userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -155,6 +160,16 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
   async function runAction(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!action || busy) return;
+    if (!genericActions.includes(action)) {
+      setActionMsg({
+        ok: false,
+        text: label(
+          "This action is unavailable until its server controls are verified.",
+          "هذا الإجراء غير متاح حتى التحقق من ضوابط الخادم.",
+        ),
+      });
+      return;
+    }
     setBusy(true); setActionMsg(null);
     try {
       const data = await callRpc(action, scopedArgs(action, scope, readArgs(action, e.currentTarget)), token);
@@ -207,6 +222,14 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
           </Button>
         </div>
       ))}
+      {blockedActions.includes("bmk_close_fiscal_year") && (
+        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          {label(
+            "Year close is unavailable until deployment confirms migration 0051 is applied. Existing historical carry-forwards still need review.",
+            "إقفال السنة غير متاح حتى يؤكد النشر تطبيق الترحيل 0051. كما تتطلب الأرصدة المرحلة تاريخيًا مراجعة منفصلة.",
+          )}
+        </p>
+      )}
       {genericActions.length > 0 && (
         <div className="grid gap-3 rounded-xl border bg-card p-4">
           <label className="grid gap-1 text-sm font-medium">
