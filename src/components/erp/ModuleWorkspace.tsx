@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
 import { rpcTitle, type Area } from "@/lib/bmk/areas";
+import { companyModuleSelection, type ModuleCatalog, type CompanyEntitlements } from "@/lib/bmk/moduleActivation";
 import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 
 type L = (en: string, ar: string) => string;
@@ -224,44 +225,70 @@ export function ModuleWorkspace({ area, scope, token, arabic }: { area: Area; sc
   );
 }
 
-/** Group-admin module activation: reads bmk_module_catalog and saves via bmk_set_company_modules. */
+/** Group subscription and actual company activation are different sets. */
 export function ModuleAdmin({ scope, token, arabic, onSaved }: { scope: Scope; token: string; arabic: boolean; onSaved: () => void }) {
   const label: L = (en, ar) => (arabic ? ar : en);
-  type Cat = { is_trial: boolean; modules: { code: string; name: string; category: string; enabled: boolean }[] };
-  const [cat, setCat] = useState<Cat | null>(null);
+  const [cat, setCat] = useState<ModuleCatalog | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const scopeKey = JSON.stringify([scope.tenant_id, scope.company_id, token]);
+  const ready = loadedScope === scopeKey && cat !== null;
   useEffect(() => {
-    callRpc<Cat>("bmk_module_catalog", { t: scope.tenant_id }, token)
-      .then((d) => { setCat(d); setPicked(d.modules.filter((m) => m.enabled).map((m) => m.code)); })
-      .catch((e: unknown) => setErr(describeError(e, label)));
+    const controller = new AbortController();
+    setCat(null); setLoadedScope(null); setPicked([]); setErr(null);
+    const args = { t: scope.tenant_id, c: scope.company_id };
+    Promise.all([
+      callRpc<ModuleCatalog>("bmk_module_catalog", { t: scope.tenant_id }, token, controller.signal),
+      callRpc<CompanyEntitlements>("bmk_my_entitlements", args, token, controller.signal),
+    ]).then(([catalog, entitlements]) => {
+      if (controller.signal.aborted) return;
+      const selected = companyModuleSelection(catalog, entitlements);
+      setPicked(selected); setCat(catalog); setLoadedScope(scopeKey);
+    }).catch((e: unknown) => {
+      if (!controller.signal.aborted) setErr(describeError(e, label));
+    });
+    return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope.tenant_id, token]);
-  if (err) return <p role="alert" className="rounded-xl border p-4 text-sm text-destructive">{err}</p>;
-  if (!cat) return <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>;
+  }, [scopeKey, reload]);
+  if (err) return <div role="alert" className="grid gap-2 rounded-xl border p-4 text-sm text-destructive">
+    <p>{err}</p><Button type="button" variant="outline" onClick={() => setReload((n) => n + 1)}>{label("Retry", "إعادة المحاولة")}</Button>
+  </div>;
+  if (!ready || !cat) return <p aria-busy="true" className="text-sm text-muted-foreground">{label("Loading company activations…", "جارٍ تحميل تفعيلات الشركة…")}</p>;
   return (
-    <form className="grid gap-4 rounded-xl border bg-card p-4" onSubmit={(e) => {
-      e.preventDefault(); setMsg(null);
-      callRpc("bmk_set_company_modules", { t: scope.tenant_id, c: scope.company_id, p_enabled: picked }, token)
-        .then(() => { setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة.")); onSaved(); })
-        .catch((x: unknown) => setMsg(describeError(x, label)));
+    <form className="grid gap-4 rounded-xl border bg-card p-4" onSubmit={async (e) => {
+      e.preventDefault();
+      if (!ready || busy) return;
+      setBusy(true); setMsg(null);
+      try {
+        const allowed = new Set(cat.modules.filter((m) => m.enabled).map((m) => m.code));
+        await callRpc("bmk_set_company_modules", { t: scope.tenant_id, c: scope.company_id, p_enabled: picked.filter((code) => allowed.has(code)) }, token);
+        setLoadedScope(null);
+        setReload((n) => n + 1);
+        setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة."));
+        onSaved();
+      } catch (x: unknown) {
+        setMsg(describeError(x, label));
+      } finally { setBusy(false); }
     }}>
       <h2 className="text-xl font-semibold">{label("Modules for this company", "وحدات هذه الشركة")}</h2>
-      <p className="text-sm text-muted-foreground">{label("Only modules included in your subscription can be switched on.", "يمكن تفعيل الوحدات المشمولة في اشتراكك فقط.")}</p>
-      <fieldset className="grid gap-2 sm:grid-cols-2">
+      <p className="text-sm text-muted-foreground">{label("Only modules included in your group subscription can be switched on. Current selections are for this company.", "يمكن تفعيل الوحدات المشمولة في اشتراك المجموعة فقط. الاختيارات الحالية تخص هذه الشركة.")}</p>
+      <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-2">
         <legend className="sr-only">{label("Modules", "الوحدات")}</legend>
         {cat.modules.map((m) => (
           <label key={m.code} className="flex items-center gap-2 rounded-md border p-2 text-sm">
-            <input type="checkbox" checked={picked.includes(m.code)}
-              onChange={(e) => setPicked((p) => e.target.checked ? [...p, m.code] : p.filter((x) => x !== m.code))} />
+            <input type="checkbox" disabled={!m.enabled} checked={m.enabled && picked.includes(m.code)}
+              onChange={(e) => setPicked((p) => e.target.checked ? [...new Set([...p, m.code])] : p.filter((x) => x !== m.code))} />
             <span className="min-w-0 flex-1">{m.name}</span>
-            <span className="text-xs text-muted-foreground">{m.category}</span>
+            <span className="text-xs text-muted-foreground">{m.enabled ? m.category : label("Not subscribed", "غير مشمولة بالاشتراك")}</span>
           </label>
         ))}
       </fieldset>
       {msg && <p role="status" className="text-sm">{msg}</p>}
-      <Button className="w-fit">{label("Save modules", "حفظ الوحدات")}</Button>
+      <Button disabled={busy} className="w-fit">{busy ? label("Saving…", "جارٍ الحفظ…") : label("Save modules", "حفظ الوحدات")}</Button>
     </form>
   );
 }
