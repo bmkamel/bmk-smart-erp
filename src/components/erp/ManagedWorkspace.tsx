@@ -270,6 +270,7 @@ export function ManagedWorkspace() {
       setError("signin");
     } finally {
       form.reset();
+      setShowPassword(false);
       setBusy(false);
     }
   }
