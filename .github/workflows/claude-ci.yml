@@ -41,3 +41,32 @@ jobs:
       - name: TypeScript type-check
         run: bunx tsc --noEmit
         continue-on-error: true
+
+  db-reproducibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      # Prove the bmk database is reproducible from repo files (DB-001): load the committed
+      # foundation fixture, apply the full migration chain in journal order, then re-apply for idempotency.
+      - name: Apply + re-apply migration chain
+        run: bash scripts/ci/apply_chain.sh
