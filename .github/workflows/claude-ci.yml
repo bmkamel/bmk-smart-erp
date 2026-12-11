@@ -1,0 +1,43 @@
+name: Claude CI (static + migration integrity)
+
+# Complements release-1-verification.yml (which runs tests + build).
+# Adds lint, TypeScript type-check, and a DB-less migration integrity guard.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Migration integrity: file<->journal consistency + additive-only (no DB needed). Blocking.
+      - name: Migration integrity guard
+        run: python3 -I scripts/ci/check_migrations.py
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      # Advisory for now (flip continue-on-error to false once the tree is clean) so pre-existing
+      # issues don't block the parallel engineering work.
+      - name: Lint
+        run: bun run lint
+        continue-on-error: true
+      - name: TypeScript type-check
+        run: bunx tsc --noEmit
+        continue-on-error: true
