@@ -7,6 +7,8 @@ import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import { AREAS, SECTIONS, visibleAreas } from "@/lib/bmk/areas";
+import { ThemePicker } from "@/components/erp/ThemePicker";
+import { BrandPanel } from "@/components/erp/BrandPanel";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const publicKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
@@ -280,12 +282,13 @@ export function ManagedWorkspace() {
 
   const activeScope = session?.workspace.scopes[scopeIndex];
   return (
-    <main className="mx-auto grid min-h-screen max-w-5xl content-start gap-6 px-4 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold" dir="ltr">
-          BMK Smart ERP
+    <main className={session ? "bmk-shell bmk-workspace" : "bmk-shell bmk-access"}>
+      <header className="bmk-header">
+        <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
+          <span className="bmk-mini-mark">BMK</span><span className="text-sm">SMART ERP</span>
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ThemePicker arabic={arabic} />
           <Button variant="outline" onClick={() => setArabic(!arabic)}>
             {label("العربية", "English")}
           </Button>
@@ -306,9 +309,12 @@ export function ManagedWorkspace() {
           )}
         </div>
       </header>
+      <div className="bmk-body">
+      {!session && <BrandPanel arabic={arabic} />}
+      <div className="bmk-content">
       {recovery && (
         <form
-          className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
+          className="bmk-access-card mx-auto grid w-full max-w-md gap-4 rounded-lg border bg-card p-6 sm:p-8"
           onSubmit={(event) => {
             event.preventDefault();
             const password = String(new FormData(event.currentTarget).get("password"));
@@ -348,7 +354,7 @@ export function ManagedWorkspace() {
       {recovery ? null : !session ? (
         <form
           onSubmit={signIn}
-          className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
+          className="bmk-access-card mx-auto grid w-full max-w-md gap-4 rounded-lg border bg-card p-6 sm:p-8"
         >
           <h2 className="text-xl font-semibold">
             {mode === "signup"
@@ -391,7 +397,7 @@ export function ManagedWorkspace() {
                   : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
             </p>
           )}
-          <Button disabled={busy}>
+          <Button variant="gold" className="h-11" disabled={busy}>
             {busy
               ? label("Please wait…", "يرجى الانتظار…")
               : mode === "signup"
@@ -403,7 +409,7 @@ export function ManagedWorkspace() {
           <Button
             type="button"
             onClick={() => void signInWithProvider("google")}
-            className="h-10 gap-2.5 border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2]"
+            variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
             {label("Continue with Google", "المتابعة باستخدام Google")}
@@ -411,7 +417,7 @@ export function ManagedWorkspace() {
           <Button
             type="button"
             onClick={() => void signInWithProvider("microsoft")}
-            className="h-10 gap-2.5 border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2]"
+            variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
             {label("Continue with Microsoft", "المتابعة باستخدام Microsoft")}
@@ -419,7 +425,7 @@ export function ManagedWorkspace() {
           <Button
             type="button"
             onClick={() => void signInWithProvider("lovable")}
-            className="h-10 gap-2.5 border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2]"
+            variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
           >
             <LovableMark className="size-[18px]" />
             {label("Continue with Lovable", "المتابعة باستخدام Lovable")}
@@ -466,7 +472,7 @@ export function ManagedWorkspace() {
               ))}
             </select>
           </label>
-          <nav className="flex flex-wrap gap-2">
+          <nav className="bmk-module-nav flex flex-wrap gap-2" aria-label={label("Workspace modules", "وحدات مساحة العمل")}>
             <Button
               variant={view === "journal" ? "default" : "outline"}
               onClick={() => setView("journal")}
@@ -641,6 +647,9 @@ export function ManagedWorkspace() {
           </details>
         </div>
       )}
+      </div>
+      </div>
+      <footer className="bmk-footer"><span dir="ltr">BMK SMART ERP</span><span>{label("Business · Management · Knowledge", "الأعمال · الإدارة · المعرفة")}</span></footer>
     </main>
   );
 }

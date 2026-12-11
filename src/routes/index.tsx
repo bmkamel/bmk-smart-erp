@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ManagedWorkspace, managedWorkspaceEnabled } from "@/components/erp/ManagedWorkspace";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "BMK Smart ERP — Release 1" }] }),
+  head: () => ({ meta: [
+    { title: "BMK SMART ERP — Enterprise Workspace" },
+    { name: "description", content: "BMK SMART ERP: bilingual financial, commercial and education workspaces for your companies." },
+    { property: "og:title", content: "BMK SMART ERP — Enterprise Workspace" },
+    { property: "og:description", content: "Your bilingual enterprise workspace for finance, commerce and education." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: ReleaseWorkspace,
 });
 

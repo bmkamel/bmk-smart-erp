@@ -39,3 +39,6 @@ use the editor.
 - The Financial Core UI uses in-tab demo books until real sign-in replaces the demo SessionProvider; then it must read/write the Cloud ledger tables.
 - New ERP screens call public.bmk_* RPCs only through src/lib/bmk/rpc.ts; src/lib/bmk/contract.ts mirrors the live RPC signatures (regenerate it from pg_proc when the backend changes) so forms are driven by the contract, not by duplicated logic.
 - Module areas (src/lib/bmk/areas.ts) are shown only when bmk_my_entitlements lists their module code; denied (42501/401/403) responses are shown, never bypassed.
+
+- All appearance presets override the same semantic CSS tokens; stable IDs and the shared ThemePicker persist presentation locally without changing account scope or business logic.
+- Keep reference-image interface text out of app imagery; BrandPanel uses only a globe crop and live HTML so authentication remains accessible and bilingual.

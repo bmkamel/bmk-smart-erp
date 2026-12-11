@@ -1,5 +1,11 @@
 export type Lang = "en" | "ar";
 const dict = {
+  appearance: { en: "Appearance", ar: "المظهر" },
+  brandFinance: { en: "Finance", ar: "المالية" },
+  brandPeople: { en: "People", ar: "الموارد البشرية" },
+  brandSupply: { en: "Supply chain", ar: "سلسلة الإمداد" },
+  brandEducation: { en: "Education", ar: "التعليم" },
+  brandOperations: { en: "Operations", ar: "العمليات" },
   appName: { en: "BMK Smart ERP", ar: "BMK Smart ERP" },
   demo: { en: "Demo preview", ar: "معاينة تجريبية" },
   demoNote: { en: "Synthetic sessions and organizations. No real sign-in, no credentials collected, no server or database isolation in this preview.", ar: "جلسات ومؤسسات تجريبية فقط. لا يوجد تسجيل دخول حقيقي ولا تُجمع أي بيانات اعتماد، ولا عزل على مستوى الخادم أو قاعدة البيانات في هذه المعاينة." },

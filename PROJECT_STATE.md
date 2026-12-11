@@ -116,3 +116,8 @@ CI: static + migration-integrity guard (scripts/ci/check_migrations.py) + DB rep
 ## Tooling
 Local validation harness as above; per-batch report format (CLAUDE.md): Completed / Verified /
 Current / Next / Blockers.
+
+## BMK appearance batch (2026-12-11)
+- Shared teal/gold workspace and live sign-in presentation based on the supplied reference; image contains only the globe crop.
+- Default BMK appearance plus twenty bilingual presets, selectable from the header and saved locally. No backend, authorization, or accounting changes.
+- Verified: 29 tests pass; preview build OK; 21 choices, persistence and keyboard selection work; 390px sign-in and authenticated onboarding show no horizontal overflow in Arabic. Existing signed-in account has no company scope, so populated ledger/module screens were not exercised.
