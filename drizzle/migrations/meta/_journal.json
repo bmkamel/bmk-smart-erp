@@ -246,6 +246,20 @@
       "when": 1796974574004,
       "tag": "0033_bmk_tax_vat",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796981177169,
+      "tag": "0034_bmk_recurring_journals",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796981177169,
+      "tag": "0035_bmk_cost_allocations",
+      "breakpoints": true
     }
   ]
 }
