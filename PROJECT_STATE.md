@@ -101,9 +101,17 @@ Independent verification of ChatGPT's audit (full log + task ownership in `AI_CO
 - CLD-ARCH-001: split `ManagedWorkspace.tsx` (~4141 lines) incrementally.
 - CGP-FIN-001 (ChatGPT): Universal Posting Engine spec (posting logic duplicated across AR/AP/stock/asset/lease).
 
-## Migration ledger (repo record; applied directly to live)
+## Migration ledger (repo record; applied directly to live) — head 0045
 Phase 1 financials 0029–0035 (budgeting, fixed assets IAS 16, leases IFRS 16, cash flow + BS fix, tax/VAT,
-recurring journals, cost allocations). Phase 2: 0036 Procurement P2P, 0037 Sales O2C. Security: 0038, 0039.
+recurring journals, cost allocations). Phase 2: 0036 Procurement P2P, 0037 Sales O2C.
+Security/SaaS/audit: 0038 (SEC-001/FIN-002/SEC-002), 0039 (SaaS gate in journal_actor + require_module),
+0040 + 0041 (per-module entitlement gates on create + action/read RPCs — SaaS-001 complete).
+Accounting engine (FIN-001): 0042 universal posting primitive bmk.post_balanced_journal + retrofit
+recurring/allocation + fix BUG-ALLOC-001; 0043 route depreciation/disposal/lease-period through the primitive
+(adds audit records). Phase 3 (Education): 0044 academic structure + students + guardians + enrollment;
+0045 fees via shared AR engine + academic-year promotion/rollover.
+CI: static + migration-integrity guard (scripts/ci/check_migrations.py) + DB reproducibility job
+(scripts/ci/apply_chain.sh + bmk_foundation.test.sql) — see .github/workflows/claude-ci.yml.
 
 ## Tooling
 Local validation harness as above; per-batch report format (CLAUDE.md): Completed / Verified /
