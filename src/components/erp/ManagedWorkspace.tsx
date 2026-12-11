@@ -4,7 +4,6 @@ import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, LockKeyhole, Mail } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import { AREAS, SECTIONS, visibleAreas } from "@/lib/bmk/areas";
@@ -201,7 +200,7 @@ export function ManagedWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signInWithProvider(provider: "google" | "microsoft" | "lovable") {
+  async function signInWithProvider(provider: "google" | "microsoft") {
     setError(null);
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
@@ -460,14 +459,6 @@ export function ManagedWorkspace() {
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
             <span dir="ltr">Microsoft</span>
-          </Button>
-          <Button
-            type="button"
-            onClick={() => void signInWithProvider("lovable")}
-            variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
-          >
-            <LovableMark className="size-[18px]" />
-            <span dir="ltr">Lovable</span>
           </Button>
           </div>
           <Button
