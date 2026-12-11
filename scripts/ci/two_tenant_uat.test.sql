@@ -11,7 +11,7 @@ DECLARE
   a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
   a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid();
   cash uuid; capital uuid; fy uuid; p uuid; j uuid; po uuid;
-  rec record; result jsonb; denied boolean; amount numeric; n integer;
+  rec record; result jsonb; denied boolean; amount numeric; n integer; insecure_rpc text;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
     (t1,'UAT-'||t1::text,'Synthetic tenant one'),(t2,'UAT-'||t2::text,'Synthetic tenant two');
@@ -103,6 +103,15 @@ BEGIN
     OR has_function_privilege('anon','public.bmk_trial_balance_report(uuid,uuid,date,date)','EXECUTE') THEN
     RAISE EXCEPTION 'Trial balance RPC grants incorrect';
   END IF;
+  SELECT string_agg(proname||'('||pg_get_function_identity_arguments(p.oid)||')', ', ')
+    INTO insecure_rpc
+    FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+    WHERE ns.nspname='public' AND p.proname LIKE 'bmk_%'
+      AND (NOT p.prosecdef
+        OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) cfg WHERE cfg IN ('search_path=','search_path=""'))
+        OR (has_function_privilege('anon',p.oid,'EXECUTE')
+          AND p.proname NOT IN ('bmk_reference_lists','bmk_public_signup_enabled')));
+  IF insecure_rpc IS NOT NULL THEN RAISE EXCEPTION 'Unsafe public RPC catalog: %',insecure_rpc; END IF;
   RAISE NOTICE 'PASS: 2 tenants, 4 companies, branch writes, GL reconciliation, module/subscription gates, RPC grants';
 END $uat$;
 ROLLBACK;
