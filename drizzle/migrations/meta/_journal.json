@@ -295,6 +295,13 @@
       "when": 1796985569488,
       "tag": "0040_bmk_module_entitlement_gates",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796985922543,
+      "tag": "0041_bmk_module_gates_complete",
+      "breakpoints": true
     }
   ]
 }
