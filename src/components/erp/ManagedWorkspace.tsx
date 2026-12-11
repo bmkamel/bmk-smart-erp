@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,11 @@ import { ConfigurationCenter } from "@/components/erp/ConfigurationCenter";
 import { FinancialReports } from "@/components/erp/FinancialReports";
 import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
+import {
+  checkedJournalDate,
+  checkedJournalLines,
+  nextJournalCursor,
+} from "@/lib/bmk/journalControl";
 import { companyCurrency, isFunctionalCurrency, requireFunctionalCurrency, cashCurrency } from "@/lib/bmk/functionalCurrency";
 import { ThemePicker } from "@/components/erp/ThemePicker";
 import { BrandPanel } from "@/components/erp/BrandPanel";
@@ -38,7 +43,15 @@ const workspaceShape = z.object({
   can_create: z.boolean(),
   can_read_ledger: z.boolean(),
   accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
-  periods: z.array(z.object({ id: z.uuid(), code: z.string(), is_open: z.boolean() })),
+  periods: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      starts_on: z.string(),
+      ends_on: z.string(),
+      is_open: z.boolean(),
+    }),
+  ),
   entries: z.array(
     z.object({
       id: z.uuid(),
@@ -774,6 +787,8 @@ function JournalList({
   const [period, setPeriod] = useState("");
   const [revision, refresh] = useState(0);
   const [pending, setPending] = useState(false);
+  const [pagePending, setPagePending] = useState(false);
+  const pageController = useRef<AbortController | null>(null);
   const [failedAction, setFailedAction] = useState(false);
   const [form, setForm] = useState<{ original?: string; requestId: string } | null>(null);
   const [report, setReport] = useState<{ title: string; ledger: boolean; rows: string[][] } | null>(
@@ -792,6 +807,7 @@ function JournalList({
         c: company_id,
         b: branch_id,
         period: period || null,
+        page_size: 30,
       },
       token,
       controller.signal,
@@ -806,10 +822,59 @@ function JournalList({
           );
         }
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      pageController.current?.abort();
+      pageController.current = null;
+      setPagePending(false);
+    };
   }, [tenant_id, company_id, branch_id, token, period, revision]);
 
   const context = { t: tenant_id, c: company_id, b: branch_id };
+
+  async function loadOlderEntries() {
+    if (!workspace || pagePending) return;
+    let cursor: ReturnType<typeof nextJournalCursor>;
+    try {
+      cursor = nextJournalCursor(workspace.entries, workspace.has_more);
+    } catch {
+      setFailedAction(true);
+      return;
+    }
+    if (!cursor) return;
+
+    const controller = new AbortController();
+    pageController.current?.abort();
+    pageController.current = controller;
+    setPagePending(true);
+    setFailedAction(false);
+    try {
+      const page = workspaceShape.parse(
+        await request(
+          "/rest/v1/rpc/bmk_journal_workspace",
+          { ...context, period: period || null, ...cursor, page_size: 30 },
+          token,
+          controller.signal,
+        ),
+      );
+      if (controller.signal.aborted) return;
+      setWorkspace((current) => {
+        if (!current) return current;
+        const seen = new Set(current.entries.map((entry) => entry.id));
+        return {
+          ...page,
+          entries: [...current.entries, ...page.entries.filter((entry) => !seen.has(entry.id))],
+        };
+      });
+    } catch {
+      if (!controller.signal.aborted) setFailedAction(true);
+    } finally {
+      if (pageController.current === controller) {
+        pageController.current = null;
+        setPagePending(false);
+      }
+    }
+  }
 
   async function applyJournal(rpc: string, values: Record<string, unknown>) {
     if (pending) return;
@@ -894,9 +959,10 @@ function JournalList({
           <select
             className="rounded-md border bg-card p-2"
             value={period}
-            disabled={pending || reportPending}
+            disabled={pending || reportPending || pagePending}
             onChange={(event) => {
               setPeriod(event.target.value);
+              setWorkspace(null);
               setReport(null);
             }}
           >
@@ -920,7 +986,7 @@ function JournalList({
       {workspace?.can_create && !form && (
         <Button
           type="button"
-          disabled={pending || reportPending}
+          disabled={pending || reportPending || pagePending}
           onClick={() => setForm({ requestId: crypto.randomUUID() })}
         >
           {label("New journal", "قيد جديد")}
@@ -946,14 +1012,14 @@ function JournalList({
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
-            disabled={reportPending || pending}
+            disabled={reportPending || pending || pagePending}
             onClick={() => void readReport("ledger")}
           >
             {label("General ledger", "دفتر الأستاذ")}
           </Button>
           <Button
             variant="outline"
-            disabled={reportPending || pending}
+            disabled={reportPending || pending || pagePending}
             onClick={() => void readReport("trial")}
           >
             {label("Trial balance movements", "حركة ميزان المراجعة")}
@@ -1034,7 +1100,7 @@ function JournalList({
               .map(([operation, , caption]) => (
                 <Button
                   key={operation}
-                  disabled={pending || reportPending}
+                  disabled={pending || reportPending || pagePending}
                   onClick={() =>
                     void applyJournal("bmk_transition_journal", { entry_id: entry.id, operation })
                   }
@@ -1045,7 +1111,7 @@ function JournalList({
             {workspace.can_create && !form && entry.status === "POSTED" && !entry.reverses_id && (
               <Button
                 variant="outline"
-                disabled={pending || reportPending}
+                disabled={pending || reportPending || pagePending}
                 onClick={() => setForm({ original: entry.id, requestId: crypto.randomUUID() })}
               >
                 {label("Create reversal", "إنشاء قيد عكسي")}
@@ -1055,12 +1121,16 @@ function JournalList({
         </details>
       ))}
       {workspace?.has_more && (
-        <p>
-          {label(
-            "Showing the latest 30 entries. Select a period to narrow the list.",
-            "تُعرض أحدث 30 قيدًا. اختر فترة لتضييق نطاق القائمة.",
-          )}
-        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pagePending || pending || reportPending}
+          onClick={() => void loadOlderEntries()}
+        >
+          {pagePending
+            ? label("Loading…", "جارٍ التحميل…")
+            : label("Load older entries", "تحميل القيود الأقدم")}
+        </Button>
       )}
     </section>
   );
@@ -1082,27 +1152,42 @@ function JournalForm({
   onCancel: () => void;
 }) {
   const [lineCount, setLineCount] = useState(2);
+  const [validationError, setValidationError] = useState(false);
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    const common = { period: fields.get("period"), entry_day: fields.get("date") };
+    let common: ReturnType<typeof checkedJournalDate>;
+    try {
+      common = checkedJournalDate(
+        workspace.periods,
+        String(fields.get("period")),
+        String(fields.get("date")),
+      );
+    } catch {
+      setValidationError(true);
+      return;
+    }
     const memo = String(fields.get("memo")).trim();
+    setValidationError(false);
     if (original) {
       onSave({ ...common, original_id: original, reason: memo });
       return;
     }
-    const lines = Array.from({ length: lineCount }, (_, index) => {
-      const side = fields.get(`side-${index}`);
-      const amount = String(fields.get(`amount-${index}`));
-      return {
-        account_id: fields.get(`account-${index}`),
-        debit: side === "debit" ? amount : "0",
-        credit: side === "credit" ? amount : "0",
-      };
-    });
-    onSave({ ...common, memo, lines });
+    try {
+      const lines = checkedJournalLines(
+        Array.from({ length: lineCount }, (_, index) => ({
+          account_id: String(fields.get(`account-${index}`)),
+          side: String(fields.get(`side-${index}`)),
+          amount: String(fields.get(`amount-${index}`)),
+        })),
+        workspace.accounts,
+      );
+      onSave({ ...common, memo, lines });
+    } catch {
+      setValidationError(true);
+    }
   }
 
   return (
@@ -1110,6 +1195,14 @@ function JournalForm({
       <h3 className="font-semibold">
         {original ? label("Reversal draft", "مسودة قيد عكسي") : label("Journal draft", "مسودة قيد")}
       </h3>
+      {validationError && (
+        <p role="alert">
+          {label(
+            "Choose a date in an open period and enter at least two valid, balanced lines.",
+            "اختر تاريخًا ضمن فترة مفتوحة وأدخل سطرين صحيحين ومتوازنين على الأقل.",
+          )}
+        </p>
+      )}
       <fieldset disabled={busy} className="grid gap-3">
         <label>
           {label("Open fiscal period", "الفترة المالية المفتوحة")}
