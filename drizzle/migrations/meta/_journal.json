@@ -358,6 +358,13 @@
       "when": 1796988113186,
       "tag": "0049_bmk_period_close_readiness",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796988113187,
+      "tag": "0050_bmk_posting_integrity",
+      "breakpoints": true
     }
   ]
 }
