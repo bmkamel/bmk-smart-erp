@@ -38,5 +38,20 @@ describe("generic financial action routing", () => {
     );
     expect(plan.actions).toEqual(["bmk_save_customer"]);
     expect(plan.destinations).toEqual(["ar"]);
+    expect(plan.blockedActions).toEqual([]);
+  });
+
+  it("blocks year close by default until the corrected server migration is verified", () => {
+    const actions = ["bmk_setup_fiscal_year", "bmk_close_fiscal_year"] as const;
+    expect(genericActionPlan(actions, "reports")).toEqual({
+      actions: ["bmk_setup_fiscal_year"],
+      destinations: [],
+      blockedActions: ["bmk_close_fiscal_year"],
+    });
+    expect(genericActionPlan(actions, "reports", true)).toEqual({
+      actions,
+      destinations: [],
+      blockedActions: [],
+    });
   });
 });
