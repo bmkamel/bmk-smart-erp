@@ -10,7 +10,7 @@ describe("financial report input and output integrity",()=>{
   it("retains exact amounts in cash report",()=>{
     const d={from:"2026-01-01",to:"2026-01-31",operating:"9007199254740993.1234",investing:"0",financing:"0",net_change:"9007199254740993.1234",opening_cash:"0",closing_cash:"9007199254740993.1234",reconciles:true,lines:[]};
     expect(cashFlowSchema.parse(d).closing_cash).toBe(d.closing_cash);
-    expect(()=>cashFlowSchema.parse({...d,closing_cash:9007199254740993})).toThrow();
+    expect(()=>cashFlowSchema.parse({...d,closing_cash:Number("9007199254740993")})).toThrow();
   });
   it("rejects missing reconciliation metadata",()=>expect(()=>statementSchema.parse({from:"2026-01-01",to:"2026-01-31"})).toThrow());
   it("preserves unassigned dimensions",()=>expect(dimensionSchema.parse({from:"2026-01-01",to:"2026-01-31",dimension:"cost_center",rows:[{key:null,debit:"12.345",credit:"0",balance:"12.345"}]}).rows[0]?.key).toBeNull());
