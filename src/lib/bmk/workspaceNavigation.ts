@@ -10,6 +10,8 @@ export type WorkspaceItem = {
 type AreaSummary = { id: string; en: string; ar: string; section: Exclude<WorkspaceSection, "administration">; module: string };
 
 const DEDICATED: WorkspaceItem[] = [
+  {id:"configuration",en:"Configuration center",ar:"مركز التهيئة",section:"administration",kind:"dedicated"},
+  {id:"financial-reports",en:"Financial reports",ar:"التقارير المالية",section:"financials",module:"gl",kind:"dedicated"},
   {id:"journal",en:"Journal entries",ar:"القيود المحاسبية",section:"financials",module:"gl",kind:"dedicated"},
   {id:"ar",en:"Customer invoices",ar:"فواتير العملاء",section:"financials",module:"ar",kind:"dedicated"},
   {id:"ap",en:"Supplier invoices",ar:"فواتير الموردين",section:"financials",module:"ap",kind:"dedicated"},
