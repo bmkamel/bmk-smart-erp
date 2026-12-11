@@ -20,6 +20,15 @@ const area: Area = {
   views: ["bmk_reference_lists"],
   actions: ["bmk_save_customer", "bmk_save_ar_invoice", "bmk_post_ar_invoice", "bmk_clear_items"],
 };
+const reportArea: Area = {
+  id: "reports",
+  module: "gl",
+  section: "financials",
+  en: "Reports",
+  ar: "التقارير",
+  views: ["bmk_financial_statements"],
+  actions: ["bmk_setup_fiscal_year", "bmk_close_fiscal_year"],
+};
 
 describe("generic finance workspace safeguards", () => {
   beforeEach(() => callRpcMock.mockResolvedValue([]));
@@ -55,5 +64,26 @@ describe("generic finance workspace safeguards", () => {
         expect.any(AbortSignal),
       ),
     );
+  });
+
+  it("does not offer legacy year close until migration 0051 is explicitly verified", () => {
+    render(
+      <ModuleWorkspace
+        area={reportArea}
+        scope={scope}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+    const action = screen.getByRole("combobox", { name: "Action" });
+    const options = within(action)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    expect(options).toContain("Setup fiscal year");
+    expect(options).not.toContain("Close fiscal year");
+    expect(
+      screen.getByText(/year close is unavailable until deployment confirms migration 0051/i),
+    ).toBeInTheDocument();
   });
 });
