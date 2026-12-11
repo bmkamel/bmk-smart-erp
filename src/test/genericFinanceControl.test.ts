@@ -48,10 +48,30 @@ describe("generic financial action routing", () => {
       destinations: [],
       blockedActions: ["bmk_close_fiscal_year"],
     });
-    expect(genericActionPlan(actions, "reports", true)).toEqual({
+    expect(genericActionPlan(actions, "reports", { yearCloseMigrationVerified: true })).toEqual({
       actions,
       destinations: [],
       blockedActions: [],
     });
+  });
+
+  it("blocks commercial approval and fulfillment until quantity guards are verified", () => {
+    const actions = [
+      "bmk_save_po",
+      "bmk_approve_po",
+      "bmk_receive_po",
+      "bmk_invoice_po",
+      "bmk_confirm_so",
+      "bmk_deliver_so",
+      "bmk_invoice_so",
+    ] as const;
+    expect(genericActionPlan(actions, "procurement")).toEqual({
+      actions: ["bmk_save_po"],
+      destinations: [],
+      blockedActions: actions.slice(1),
+    });
+    expect(
+      genericActionPlan(actions, "procurement", { commercialQuantityMigrationVerified: true }),
+    ).toEqual({ actions, destinations: [], blockedActions: [] });
   });
 });
