@@ -21,11 +21,15 @@ Economy First: no Lovable AI agent calls for implementation; changes applied dir
 | QA-001 CI/CD accounting+security gates | — | **CONFIRMED** | no GitHub Actions on latest commits | Claude: add CI (typecheck/lint/build + migration-chain apply + accounting assertions) |
 
 ## Task ownership
-- **CLD-0038** Security hardening SEC-001/FIN-002/SEC-002 — Claude — DONE (live + merged).
-- **CLD-SAAS-001** Verify + enforce subscription/module gates in journal_actor path — Claude — NEXT.
-- **CLD-QA-001** CI workflow (typecheck/lint/build + local migration-chain + accounting checks) — Claude — queued.
-- **CLD-ARCH-001** Split ManagedWorkspace.tsx into modules — Claude — queued (low priority).
-- **CGP-FIN-001** Universal Posting Engine architecture spec — ChatGPT — open.
-- **CGP-SEC-003** Formal RLS policy design (if direct grants ever needed) — ChatGPT — open.
+- **CLD-0038** Security hardening SEC-001/FIN-002/SEC-002 — Claude — DONE (0038, PR #35, live).
+- **CLD-SAAS-001** Subscription gate in journal_actor + require_module — Claude — DONE (0039, PR #36, live).
+- **CLD-0040** Per-module entitlement gates at create entry (save_po/so/asset) — Claude — DONE (0040, PR #39, live).
+- **CLD-QA-001** CI: static + migration-integrity guard (file<->journal, additive-only; lint/typecheck advisory) — Claude — DONE (PR #38). Follow-up: DB-service job applying the chain + accounting asserts (needs bmk foundation in repo — DB-001).
+- **CLD-SAAS-001b** Wire require_module into remaining module action + workspace-read RPCs (receive/deliver/invoice/depreciate/dispose; *_workspace reads) — Claude — OPEN.
+- **CLD-FIN-003** Send money as decimal strings from client (no client-side money arithmetic today) — Claude — OPEN (low; pairs with ARCH-001).
+- **CLD-ARCH-001** Split ManagedWorkspace.tsx (~4141 lines) into modules — Claude — OPEN (low priority).
+- **CGP-FIN-001** Universal Posting Engine architecture spec — ChatGPT — OPEN.
+- **CGP-SEC-003** Formal RLS policy design (only if direct table grants are ever introduced) — ChatGPT — OPEN.
+- **CGP/CLD-DB-001** Commit a reproducible bmk foundation to the repo so the chain is re-creatable in CI — OPEN.
 
 Rule: do not rewrite files/functions another agent owns without coordination here. Code/tables/screens existing ≠ feature complete.
