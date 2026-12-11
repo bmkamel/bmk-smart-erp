@@ -7,7 +7,7 @@
     "verified": 60,
     "owner_name_matches": 10,
     "not_listed": 50,
-    "pinned": 38
+    "pinned": 50
   },
   "registries": [
     "registry-sap-core.json",
@@ -461,7 +461,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/vbcs-samples/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "5f42ad0020869fbcd545a28afa80e9c5cf88f98e"
     },
     {
       "upstream": "oracle-livelabs/developer",
@@ -473,7 +474,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-livelabs/developer/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "3513dda0d803077ac3a6b0c4f208ed05d7564094"
     },
     {
       "upstream": "microsoft/dynamics365patternspractices",
@@ -503,7 +505,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/microsoft/fluentui/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "986bf2cb33b915b776f95de1cc3f1db5158dd35a"
     },
     {
       "upstream": "apache/ofbiz-framework",
@@ -593,7 +596,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/tryton/tryton/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "5286711ea97b2afa548564bf0b86f69205312716"
     },
     {
       "upstream": "metasfresh/metasfresh",
@@ -608,7 +612,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/metasfresh/metasfresh/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "2667e9f57b80b59c2a399178b08dc9cf3bceed8b"
     },
     {
       "upstream": "adempiere/adempiere",
@@ -623,7 +628,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/adempiere/adempiere/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "a38062c9319707c826518040104c9a438e364e91"
     },
     {
       "upstream": "Dolibarr/dolibarr",
@@ -638,7 +644,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/Dolibarr/dolibarr/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "73e183a077ccd5d27d03d6c54540e42bcd7f4094"
     },
     {
       "upstream": "axelor/axelor-open-suite",
@@ -653,7 +660,8 @@
       "fork_status": "not listed",
       "fork_url": "https://github.com/axelor/axelor-open-suite/fork",
       "reviewed_commit": null,
-      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse"
+      "license_status": "see sources.json for previously reviewed ERP licenses; review component before reuse",
+      "discovery_commit": "e7cbea53bae88d2540f59a70b09bf0f326f1022e"
     },
     {
       "upstream": "apache/superset",
@@ -665,7 +673,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/apache/superset/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "765400d13415afff5190a024b1cae2a23d7d8a40"
     },
     {
       "upstream": "keycloak/keycloak",
@@ -677,7 +686,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/keycloak/keycloak/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "8e7f0ca5fe7ff65e724d0ac5ce2cd1a0d2ecefdc"
     },
     {
       "upstream": "flowable/flowable-engine",
@@ -689,7 +699,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/flowable/flowable-engine/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "0342499b19ba03457fb6746b8cab583fc1b2fa05"
     },
     {
       "upstream": "moodle/moodle",
@@ -701,7 +712,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/moodle/moodle/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "f9d73c4aefc3c3b0b47f422a9148673476a76976"
     },
     {
       "upstream": "opf/openproject",
