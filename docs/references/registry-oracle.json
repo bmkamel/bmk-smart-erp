@@ -1,0 +1,159 @@
+{
+  "as_of": "2026-12-11",
+  "group": "Oracle",
+  "repositories": [
+    {
+      "upstream": "oracle/Fusion-Setup-Configuration-Registry",
+      "priority": "P0",
+      "purpose": "Configuration task catalog and skills",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle/Fusion-Setup-Configuration-Registry/fork",
+      "license_status": "UPL-1.0 text inspected at pinned commit",
+      "reviewed_commit": "7cc94a6c93e5178f90e29dede61b661e67ea63da",
+      "reviewed_paths": [
+        "README.md",
+        "SKILLS_TAXONOMY.md",
+        "LICENSE.txt",
+        "pillars/scm/procurement/procurement-foundation/manage-purchasing-line-types/SKILL.md",
+        "knowledge/setup-task-catalog/effective/setupTasksAll.json (lines 1–35)"
+      ]
+    },
+    {
+      "upstream": "oracle/fusion-ai-studio",
+      "priority": "P1",
+      "purpose": "Governed agent examples",
+      "default_branch": "release-26D",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle/fusion-ai-studio/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/db-sample-schemas",
+      "priority": "P1",
+      "purpose": "Sample data models",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/db-sample-schemas/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/oracle-db-examples",
+      "priority": "P2",
+      "purpose": "Database examples",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/oracle-db-examples/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/sample-serverless-saas-erp-dataload",
+      "priority": "P1",
+      "purpose": "Data loading",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/sample-serverless-saas-erp-dataload/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle/cloud-asset-erp-dataloading-using-java",
+      "priority": "P2",
+      "purpose": "Bulk load",
+      "default_branch": "master",
+      "visibility": "public",
+      "archived": true,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle/cloud-asset-erp-dataloading-using-java/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/saas-snowflake-replication",
+      "priority": "P2",
+      "purpose": "Data replication",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/saas-snowflake-replication/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/ofs-sample-plugins",
+      "priority": "P2",
+      "purpose": "Field service",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/ofs-sample-plugins/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/oracle-aidp-samples",
+      "priority": "P1",
+      "purpose": "Analytics and agents",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/oracle-aidp-samples/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle/oraclejet",
+      "priority": "P1",
+      "purpose": "Enterprise UX",
+      "default_branch": "master",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle/oraclejet/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-samples/vbcs-samples",
+      "priority": "P2",
+      "purpose": "Business UI",
+      "default_branch": "master",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-samples/vbcs-samples/fork",
+      "license_status": "review before reuse"
+    },
+    {
+      "upstream": "oracle-livelabs/developer",
+      "priority": "P2",
+      "purpose": "Development labs",
+      "default_branch": "main",
+      "visibility": "public",
+      "archived": false,
+      "owned_repo": null,
+      "fork_status": "not listed",
+      "fork_url": "https://github.com/oracle-livelabs/developer/fork",
+      "license_status": "review before reuse"
+    }
+  ],
+  "unavailable": []
+}
