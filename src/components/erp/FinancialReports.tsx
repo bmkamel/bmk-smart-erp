@@ -18,6 +18,7 @@ import {
 import { displayDecimal } from "@/lib/bmk/decimalText";
 
 type Kind = "statements" | "cash" | "dimensions" | "trial-balance";
+const trialBalanceEnabled = import.meta.env["VITE_BMK_TRIAL_BALANCE_0052_APPLIED"] === "true";
 type Table = {
   title: [string, string];
   columns: [string, string][];
@@ -417,12 +418,19 @@ export function FinancialReports({
     [key],
   );
   const current = state?.key === key ? state : null;
+  const availableChoices = trialBalanceEnabled
+    ? choices
+    : choices.filter(([id]) => id !== "trial-balance");
   async function run(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     controller.current?.abort();
     const ctrl = new AbortController();
     controller.current = ctrl;
     setState({ key, loading: true });
+    if (kind === "trial-balance" && !trialBalanceEnabled) {
+      setState({ key, loading: false, error: "invalid" });
+      return;
+    }
     try {
       const dates = validateRange(from, to),
         rpc =
@@ -461,8 +469,12 @@ export function FinancialReports({
       </header>
       <div role="note" className="rounded-lg border p-3 text-sm">
         {l(
-          "Provisional operational reports. Trial balance uses the posted-only, in-range report RPC and verifies its totals. Ledger, closing, FX and statutory classification still require verification. Do not use these reports for statutory filing.",
-          "تقارير تشغيلية أولية. يستخدم ميزان المراجعة دالة تقارير تقصر النتائج على القيود المرحلة ضمن الفترة وتتحقق الواجهة من الإجماليات. لا تزال الدفاتر والإقفال والعملات والتصنيفات النظامية بحاجة إلى التحقق؛ لا تستخدم هذه التقارير للإيداعات النظامية.",
+          trialBalanceEnabled
+            ? "Provisional operational reports. Trial balance uses the posted-only, in-range report RPC and verifies its totals. Ledger, closing, FX and statutory classification still require verification. Do not use these reports for statutory filing."
+            : "Provisional operational reports. Trial balance stays unavailable until deployment confirms the posted-only migration is applied. Ledger, closing, FX and statutory classification still require verification. Do not use these reports for statutory filing.",
+          trialBalanceEnabled
+            ? "تقارير تشغيلية أولية. يستخدم ميزان المراجعة دالة تقارير تقصر النتائج على القيود المرحلة ضمن الفترة وتتحقق الواجهة من الإجماليات. لا تزال الدفاتر والإقفال والعملات والتصنيفات النظامية بحاجة إلى التحقق؛ لا تستخدم هذه التقارير للإيداعات النظامية."
+            : "تقارير تشغيلية أولية. يظل ميزان المراجعة غير متاح إلى أن يؤكد إعداد النشر تطبيق الترحيل الذي يقصر النتائج على القيود المرحلة ضمن الفترة. لا تزال الدفاتر والإقفال والعملات والتصنيفات النظامية بحاجة إلى التحقق؛ لا تستخدم هذه التقارير للإيداعات النظامية.",
         )}
       </div>
       <form
@@ -476,7 +488,7 @@ export function FinancialReports({
             onChange={(e) => setKind(e.target.value as Kind)}
             className="rounded-md border bg-background p-2"
           >
-            {choices.map(([id, en, ar]) => (
+            {availableChoices.map(([id, en, ar]) => (
               <option key={id} value={id}>
                 {l(en, ar)}
               </option>
