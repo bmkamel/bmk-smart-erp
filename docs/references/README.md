@@ -15,3 +15,6 @@ Read PROJECT_VISION.md and PROJECT_STATE.md, then this manifest and docs/referen
 
 ## Fork status
 The current connector cannot create forks. Existing names are matched by account listing, not proof of ancestry. Upstream URLs and explicit fork links are in the manifest. Do not duplicate repositories. Use upstream directly even when fork is absent. Review licenses before reuse; default branch snapshots are not vetted production releases.
+
+## Current engineering blueprint (2026-12-11)
+Before changing runtime code, read [NEXUS_MASTER_BLUEPRINT.md](../architecture/NEXUS_MASTER_BLUEPRINT.md) and [NEXUS_CAPABILITY_MAP.json](../architecture/NEXUS_CAPABILITY_MAP.json). They distinguish the observed baseline from target architecture and map the existing 106 RTM requirements; they do not establish acceptance, replace PKG-001 or alter release scope.
