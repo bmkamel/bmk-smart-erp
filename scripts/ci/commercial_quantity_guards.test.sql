@@ -4,7 +4,7 @@ DECLARE
  t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random_uuid(); b uuid:=gen_random_uuid();
  u uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); supplier uuid:=gen_random_uuid(); customer uuid:=gen_random_uuid();
  item uuid:=gen_random_uuid(); other_t uuid:=gen_random_uuid(); other_c uuid:=gen_random_uuid(); other_item uuid:=gen_random_uuid();
- po uuid; so uuid; pl uuid; sl uuid; empty_po uuid; empty_so uuid; denied boolean;
+ po uuid; so uuid; pl uuid; sl uuid; gr uuid:=gen_random_uuid(); dl uuid:=gen_random_uuid(); empty_po uuid; empty_so uuid; denied boolean;
 BEGIN
  INSERT INTO bmk.tenants(id,code,name) VALUES(t,'COMM-'||t::text,'Commercial test'),(other_t,'OTHER-'||other_t::text,'Other tenant');
  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t,g,'G','Group');
@@ -61,6 +61,22 @@ BEGIN
  denied:=false;
  BEGIN UPDATE bmk.purchase_order_lines SET quantity=3 WHERE id=pl; EXCEPTION WHEN check_violation THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'approved PO line mutable'; END IF;
+ denied:=false;
+ BEGIN DELETE FROM bmk.sales_order_lines WHERE id=sl;
+ EXCEPTION WHEN check_violation THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'approved SO line deleted'; END IF;
+ INSERT INTO bmk.goods_receipts(tenant_id,company_id,id,po_id,receipt_date) VALUES(t,c,gr,po,current_date);
+ INSERT INTO bmk.deliveries(tenant_id,company_id,id,so_id,delivery_date) VALUES(t,c,dl,so,current_date);
+ denied:=false;
+ BEGIN INSERT INTO bmk.goods_receipt_lines(tenant_id,company_id,receipt_id,po_line_id,item_id,quantity,unit_cost)
+   VALUES(t,c,gr,pl,item,1,10);
+ EXCEPTION WHEN check_violation THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'tracked receipt without stock posting accepted'; END IF;
+ denied:=false;
+ BEGIN INSERT INTO bmk.delivery_lines(tenant_id,company_id,delivery_id,so_line_id,item_id,quantity)
+   VALUES(t,c,dl,sl,item,1);
+ EXCEPTION WHEN check_violation THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'tracked delivery without stock posting accepted'; END IF;
  IF (SELECT received_qty FROM bmk.purchase_order_lines WHERE id=pl)<>1 OR (SELECT delivered_qty FROM bmk.sales_order_lines WHERE id=sl)<>1 THEN RAISE EXCEPTION 'valid progress lost'; END IF;
  denied:=false;
  BEGIN PERFORM public.bmk_save_po(other_t,other_c,NULL,NULL,supplier,'CROSS',current_date,'AED',NULL,'[]');
