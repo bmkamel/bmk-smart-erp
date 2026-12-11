@@ -344,6 +344,27 @@
       "when": 1796988113184,
       "tag": "0047_bmk_education_timetable_attendance",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796988113185,
+      "tag": "0048_bmk_fx_revaluation_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796988113186,
+      "tag": "0049_bmk_period_close_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796988113187,
+      "tag": "0050_bmk_posting_integrity",
+      "breakpoints": true
     }
   ]
 }
