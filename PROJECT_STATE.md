@@ -1,94 +1,84 @@
 # PROJECT_STATE.md
 
-_Updated: 2026-12-10_
+_Updated: 2026-12-11_
 
 ## Current phase
-Phase 1–2 on the **canonical `bmk` schema** (decision A). Live app already runs on
-`bmk` via `bmk_*` RPCs (`ManagedWorkspace`).
+**Phase 1 (advanced financials) COMPLETE** on the canonical `bmk` schema. Moving into
+**Phase 2 (operational cycles: Procurement / Sales / Inventory)**. Live app runs on `bmk`
+via `public.bmk_*` RPCs (`ManagedWorkspace`).
 
-## Decision log
-- **2026-12-10 — Schema canonicalization = `bmk` (A).** The live enterprise backend
-  is the `bmk` schema (24 tables) + `public.bmk_*` RPCs with RBAC, separation of
-  duties, idempotency, period/currency validation. All new modules target `bmk`.
-- The earlier `public`-schema module migrations `0002`–`0022` are **retired**: removed
-  from `main` before Lovable synced them (live `public` was still 14 tables, so
-  nothing to drop). Repo migrations are back to `0000`,`0001`.
+## How schema ships (IMPORTANT — confirmed behaviour)
+- **Lovable does NOT auto-apply Drizzle migrations on deploy in this project.** Every
+  schema change is applied **directly to the live DB** via `mcp__Lovable__query_database`
+  (the Lovable tool warns it isn't recorded as a migration — expected; the migration file
+  is the **repo record only**).
+- All migrations are **additive & idempotent** (IF NOT EXISTS / CREATE OR REPLACE /
+  ON CONFLICT / `to_regclass` guards / add-nullable→backfill→set-default).
+- Ship via **GitHub branch → PR → squash-merge** (`gh api ... /merge`); direct push to
+  `main` is blocked by auto-mode. **Standing authorization: Claude reads/reviews/merges
+  its own PRs.**
+- Local validation harness: Postgres 16 on socket `/tmp` port **54329**, user **pguser**,
+  data dir `/home/claude/pgcheck/data2`; mirror `/home/claude/pgcheck/bmk_harness.sql`
+  (a SUBSET of the live `bmk` foundation). Server stops between turns — restart each time.
+  Apply chain in `_journal.json` order, skipping `0000`/`0001` (public demo).
 
-## Live DB facts (read-only, 2026-12-10)
-- `public`: 14 tables (legacy demo foundation) + `bmk_*` wrapper RPCs.
-- `bmk`: present, 24 tables incl. tenants, companies, branches, chart_of_accounts,
-  journal_entries, fiscal_years, fiscal_periods, currencies, role_assignments,
-  role_permissions.
+## Platform / tenancy (wired + verified)
+- Platform owner is exclusively **Bmkamel@ymail.com** (`bmk.platform_admins`,
+  `is_platform_admin=true`), plus any admin the owner adds. Passwords live in Supabase Auth
+  (never handled by Claude).
+- Visitors: public signup (email confirmation required) → create a company group → pick
+  modules → auto-activated trial → act as **group admin for their own tenant only**; any
+  users they create live inside their own group/companies. Platform console + claim-ownership
+  path restricted to owners (`ManagedWorkspace` lines ~261/365).
+- Bilingual (AR/EN) via language-keyed `bmk.translations` (SAP MAKT / Oracle _TL style),
+  not fixed name_ar/name_en on tenant entities. Dual codes: immutable `code` +
+  auto-generated `display_code` (numbering schemes).
 
-## Completed
-- Live financial workspace build fixed (`ManagedWorkspace.tsx`, PR #5): real auth +
-  `bmk_*` journal workspace, create/reverse, submit→approve→post (SoD), GL + trial
-  balance. Typecheck/lint/build/tests green.
-- Project memory files (this branch).
+## Migrations shipped (live + merged) — repo record 0010–0035
+- 0010–0018 — P0 foundation extensions.
+- 0019 bilingual codes/numbering + platform_settings; 0020 reference data (59 countries,
+  45 currencies) + FX workspace; 0021 GL dimensions (cost/profit center, dept, segment,
+  txn currency) on journal_lines; 0022 gapless document numbering; 0023 open items/clearing;
+  0024 parallel ledgers; 0025 document splitting; 0026 effective dating; 0027/0028 signup+trial
+  wiring (12-arg `bmk_signup_group` + 8-arg compat wrapper) + module lists.
+- **Phase 1 advanced financials:**
+  - 0029 Budgeting (budgets + lines + `bmk_budget_vs_actual` variance).
+  - 0030 Fixed Assets IAS 16 (categories, register, straight-line/declining depreciation
+    posting, disposal gain/loss).
+  - 0031 Leases IFRS 16 (ROU asset + liability at PV, amortization schedule, period posting).
+  - 0032 Cash Flow Statement (indirect/contra-classified, exact reconciliation) + Balance
+    Sheet fixed to cumulative as-of + account cash-flow flags.
+  - 0033 Tax line tagging (tax_code_id/tax_base on journal_lines) + `bmk_vat_return`
+    (builds on existing 0003/0015 tax codes: kind OUTPUT/INPUT/WITHHOLDING, rate_percent).
+  - 0034 Recurring/template journals (balanced templates → period generation, next_run advance).
+  - 0035 Cost allocations (percentage distribution across cost centers, last-target rounding
+    true-up, nets to zero on the account).
 
-## Completed (bmk port)
-- **Onboarding/provisioning on `bmk`** (PR #8, migration `0002_bmk_provisioning`):
-  `bmk_provision_company`, `bmk_seed_accounts`, `bmk_setup_fiscal_year` RPCs +
-  `ManagedWorkspace` onboarding form. Validated on a local `bmk` mirror
-  (`/home/claude/pgcheck/bmk_harness.sql`). A new user can now sign up → create a
-  company → COA → fiscal year → run the journal workspace.
+## Accounting engine conventions (for new modules)
+- `chart_of_accounts(tenant_id, company_id, id, parent_id, code, name, active, is_postable,
+  account_category ∈ {ASSET,LIABILITY,EQUITY,REVENUE,EXPENSE}, normal_side ∈ {D,C},
+  display_code, open_item_managed, cash_equivalent, cash_flow_section, valid_from/to)`.
+- Posting journals directly: insert `bmk.journal_entries` (status POSTED, request_key,
+  approved_by/posted_by) + balanced `bmk.journal_lines` (carry cost_center_id/profit_center_id/
+  segment); category accounts must be **postable leaves** (enforce_postable_leaf trigger).
+- RPCs are `public.bmk_*` SECURITY DEFINER, `search_path=''`, REVOKE from public/anon +
+  GRANT to authenticated; authorize via `bmk.journal_actor(t,c,b,'<perm>')` /
+  `bmk.can_admin_company`; money = numeric; round to company currency `decimals` (coalesce 2).
+- Period posting guarded by `bmk.fiscal_periods(is_open, starts_on, ends_on)`.
 
-## Current
-Financial backbone COMPLETE on `bmk` + first operational module (Inventory):
-- Masterdata (PR #9, `0003`), Partners (PR #10, `0004`), AR (PR #11, `0005`),
-  AP (PR #12, `0006`), Treasury/receipts+payments (PR #13, `0007`),
-  Inventory/moving-average (PR #14, `0008`). Each: bmk tables + `bmk_*` RPCs
-  authorized via `journal_actor` + audited, UI view in `ManagedWorkspace`, validated
-  on the local bmk harness, shipped via PR. Merge order: #11→#12→#13→#14.
-**SaaS control plane** (PR #15, `0009`): platform-owner tier + subscriptions (renewable
-windows + status) + module entitlements (group) + per-company activation + admin invites +
-Platform console UI + entitlement-gated module tabs. Access = subscription window AND group
-entitlement AND company activation; unmanaged tenants (no subscription row) unchanged.
-Auth/passwords remain in the Supabase auth layer (invite claimed on first sign-in).
-Continue the `bmk` port module by module, each validated on the harness and shipped via PR.
+## Next (priority) — Phase 2
+1. **Procurement (P2P):** purchase requisition → PO → goods receipt (stock RECEIPT) →
+   vendor invoice (3-way match) → AP. Reuse items/warehouses/suppliers + tax tagging (0033).
+2. **Sales (O2C):** sales order → delivery (stock ISSUE at moving avg → COGS) → AR invoice.
+3. **Inventory/WMS** deepening (valuation layers, transfers, counts).
+Then HR/Payroll, Projects/PSA, Manufacturing/QM, Verticals, BI/API/mobile, AI layer
+(AI accountant/auditor, document-to-journal capture, assistant) per the roadmap doc.
 
-## Next (priority)
-1. Procurement (P2P): purchase orders → goods receipt (into inventory via stock RECEIPT)
-   → AP invoice matching. Reuses items/warehouses/suppliers.
-2. Sales (O2C): sales orders → delivery (stock ISSUE at moving avg → COGS) → AR invoice.
-3. Fixed assets (register + depreciation schedules posting to GL).
-4. Then HR/payroll, projects, manufacturing, consolidation, CRM, POS.
-Pattern per module: `bmk.<tables>` + SECURITY DEFINER `bmk_<module>_(list|save|…)` RPCs
-that authorize via `bmk.journal_actor(t,c,b,'<perm>')` and write `bmk.audit_events`;
-add permission codes to `bmk.permissions`/`role_permissions` as needed.
-
-## Live `bmk` internals (read-only, 2026-12-10) — SHAPES THE PORT
-The live Lovable `bmk` is a **lighter/different** implementation than the dossier's
-bmk (which was the paused `sikkyanfesooqbapvrrv` project):
-- 24 tables: audit_events, branches, business_groups, chart_of_accounts, companies,
-  cost_centers, currencies, departments, fiscal_periods, fiscal_years,
-  journal_entries, journal_lines, languages, permissions, profit_centers,
-  role_assignments, role_permissions, roles, tenant_currencies, tenant_languages,
-  tenant_memberships, tenants, user_identities, users.
-- Conventions: PK `id uuid` (not `<entity>_id`); single `name` (not name_en/ar);
-  `active` (not is_active); scope `tenant_id` + `company_id`. e.g.
-  `chart_of_accounts(tenant_id, company_id, id, parent_id, code, name, active)`;
-  `currencies(code, decimals)`.
-- **No `private` schema.** Authorization is `bmk.journal_actor(t,c,b,permission)` +
-  `roles`/`role_permissions`/`permissions`/`role_assignments`. Audit is written
-  explicitly inside RPCs to `bmk.audit_events` (not per-table triggers).
-- **Client access is via `bmk_*` RPCs only** — the frontend never reads `bmk.*`
-  tables directly. So each module = bmk tables + its own SECURITY DEFINER RPCs
-  (list/create/transition) that enforce authz via `journal_actor` and write audit.
-- TODO before authoring module RPCs: read `bmk.journal_actor` body + the
-  `bmk.permissions` catalog to reuse the right permission codes.
-
-## Blockers / dependencies
-- `bmk` schema is managed on the live DB (created outside the repo migrations). New
-  `bmk` tables will be added via repo Drizzle migrations (`CREATE TABLE bmk.…`);
-  confirm no conflict with how Lovable manages the schema before the first live sync.
-- Recommend a Lovable restore point before the first `bmk` migration sync.
-
-## Open PRs
-- #5 — ManagedWorkspace build fix (merge).
-- #6 — superseded (public `0022` RPCs); close in favor of the `bmk` path.
-- (this branch) — retire public `0002`–`0021` + bmk-canonical memory files.
+## Reference docs (in project library)
+- `claude/BMK_SMART_ERP_Master_Specification_AR.md` — exhaustive master spec.
+- `claude/BMK_SMART_ERP_Assessment_and_Roadmap_AR.md` — assessment + phased roadmap + AI layer
+  + standards/policies.
 
 ## Tooling
-Local validation: `/home/claude/pgcheck/validate.sh` (applies repo migrations to a
-throwaway Postgres with Supabase `auth`/role stubs).
+Local validation harness as above; per-batch report format (CLAUDE.md): Completed / Verified /
+Current / Next / Blockers.
