@@ -1117,92 +1117,92 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Nexus sign-in: reference-inspired composition; workspace and theme tokens stay intact. */
+/* Reference login: decorative layers only; all controls and themes remain live. */
 .bmk-access {
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
+  --login-glow: color-mix(in oklab, var(--primary) 55%, transparent);
+  --google-background: #ffffff;
+  --google-foreground: #1f1f1f;
+  --google-border: #747775;
+  position: relative; isolation: isolate; overflow-x: clip;
   color: var(--auth-foreground);
-  background:
-    radial-gradient(ellipse at 26% 35%, var(--auth-glow), transparent 42%),
-    radial-gradient(ellipse at 85% 15%, var(--auth-glow), transparent 38%),
-    linear-gradient(128deg, var(--auth-background), color-mix(in oklab, var(--auth-background) 77%, var(--auth-border)) 48%, var(--auth-background));
+  background: radial-gradient(ellipse at 48% 0%, var(--auth-glow), transparent 58%), var(--auth-background);
 }
-.bmk-access::before, .bmk-access::after {
-  position: absolute; content: ""; pointer-events: none; z-index: -1;
-  border-radius: 50%; border: 1px solid var(--auth-border);
-  box-shadow: 0 0 28px var(--auth-glow), inset 0 0 22px var(--auth-glow);
-}
-.bmk-access::before { width: 125%; height: 38%; inset-inline-start: -13%; bottom: -23%; transform: rotate(-4deg); }
-.bmk-access::after { width: 140%; height: 33%; inset-inline-start: -20%; bottom: -21%; transform: rotate(3deg); border-color: color-mix(in oklab, var(--gold) 65%, transparent); }
-.bmk-access .bmk-header {
-  position: relative; min-height: 62px; padding-block: 10px;
-  background: color-mix(in oklab, var(--auth-card) 70%, transparent);
-  border-color: var(--auth-border); color: var(--auth-foreground);
-}
-.nexus-language { display: flex; align-items: center; gap: 8px; border: 1px solid var(--auth-border); border-radius: 10px; padding: 8px 12px; }
+.nexus-scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.nexus-skyline { position: absolute; left: 0; top: 18%; height: 64%; width: 12%; object-fit: cover; object-position: right; border-radius: 0 80% 80% 0; border-right: 3px solid var(--auth-border); opacity: .85; mask-image: linear-gradient(to right, var(--foreground) 68%, transparent); }
+.nexus-office { position: absolute; right: 0; top: 8%; height: 76%; width: 10%; object-fit: cover; opacity: .65; mask-image: linear-gradient(to left, var(--foreground) 55%, transparent); }
+.nexus-floor-light { position: absolute; width: 130%; height: 22%; left: -15%; bottom: 7%; border-radius: 50%; border-bottom: 2px solid var(--primary); box-shadow: 0 9px 20px -9px var(--primary); transform: rotate(-4deg); }
+.nexus-floor-gold { bottom: 9%; transform: rotate(7deg); border-color: var(--gold); box-shadow: 0 9px 20px -9px var(--gold); }
+.bmk-access .bmk-header { position: relative; min-height: 62px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; padding: 10px 3.5%; gap: 16px; background: color-mix(in oklab, var(--auth-card) 60%, transparent); border-color: var(--auth-border); color: var(--auth-foreground); }
+.nexus-language { display: flex; align-items: center; gap: 8px; border: 1px solid var(--auth-border); border-radius: 10px; padding: 8px 12px; min-height: 44px; }
 .nexus-language > svg:first-child { color: var(--gold); }
-.nexus-language select { appearance: none; background: transparent; color: inherit; font-size: 14px; cursor: pointer; min-width: 65px; }
+.nexus-language select { appearance: none; background: transparent; color: inherit; font-size: 14px; cursor: pointer; min-width: 65px; outline-offset: 5px; }
 .nexus-language option { background: var(--background); color: var(--foreground); }
-.nexus-header-slogan { margin-inline-start: auto; font-size: 13px; color: var(--auth-muted); text-align: center; }
-.bmk-access .bmk-body { max-width: 1440px; gap: clamp(24px, 4vw, 72px); padding: clamp(24px, 4vw, 54px) clamp(20px, 6vw, 88px); }
-.nexus-brand { text-align: center; color: var(--auth-foreground); }
+.nexus-header-slogan { font-size: 13px; color: var(--auth-foreground); text-align: end; min-width: 0; }
+.bmk-access .bmk-header button { color: var(--auth-foreground); background: var(--auth-card); border-color: var(--auth-border); min-height: 44px; min-width: 44px; }
+.bmk-access .bmk-body { max-width: 1536px; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 5.5%; padding: 32px 9% 40px; }
+.nexus-brand { text-align: center; color: var(--auth-foreground); padding: 0; }
 .nexus-globe-stage { position: relative; display: grid; place-items: center; }
-.nexus-globe { width: 100%; max-width: 520px; aspect-ratio: 479 / 326; object-fit: contain; }
-.nexus-logo { display: flex; justify-content: center; align-items: center; gap: clamp(10px, 2vw, 20px); }
-.nexus-logo-icon { width: clamp(42px, 7vw, 92px); height: auto; color: var(--gold); filter: drop-shadow(0 0 12px var(--auth-glow)); flex-shrink: 0; }
-.nexus-brand .bmk-wordmark { font-size: clamp(54px, 7vw, 96px); color: var(--auth-foreground); line-height: 0.95; letter-spacing: -0.055em; }
-.nexus-product-name { font-size: clamp(15px, 2vw, 28px); font-weight: 500; letter-spacing: .12em; margin-top: 9px; white-space: nowrap; }
-.nexus-product-name span { color: var(--gold); }
-.nexus-brand-values { font-size: clamp(10px, 1.1vw, 14px); letter-spacing: .17em; margin-top: 20px; color: var(--auth-muted); }
-[dir="rtl"] .nexus-brand-values { letter-spacing: normal; }
-.nexus-brand-modules { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 24px; }
-.nexus-brand-modules > div { min-width: 0; display: flex; align-items: center; flex-direction: column; gap: 7px; padding-inline: 5px; font-size: 12px; color: var(--auth-foreground); }
+.nexus-globe { width: 100%; max-width: 460px; aspect-ratio: 473 / 317; object-fit: contain; filter: drop-shadow(0 0 16px var(--auth-glow)); }
+.nexus-logo { display: grid; justify-content: center; text-align: center; margin-top: 8px; }
+.nexus-brand .bmk-wordmark { font-family: Arial, sans-serif; font-size: 76px; font-weight: 900; font-style: italic; color: var(--auth-foreground); line-height: .98; letter-spacing: 0; text-shadow: 0 2px 2px var(--auth-glow); }
+.nexus-product-name { font-size: 26px; font-weight: 500; letter-spacing: 0; margin-top: 0; white-space: nowrap; }
+.nexus-brand-values { font-size: 13px; letter-spacing: 0; margin-top: 20px; color: var(--auth-foreground); }
+.nexus-brand-modules { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); margin-top: 30px; }
+.nexus-brand-modules > div { min-width: 0; display: flex; align-items: center; flex-direction: column; gap: 7px; padding-inline: 4px; font-size: 12px; color: var(--auth-foreground); }
 .nexus-brand-modules > div + div { border-inline-start: 1px solid var(--auth-border); }
-.nexus-brand-modules svg { width: 25px; height: 25px; color: var(--gold); }
-.bmk-access .bmk-access-card {
-  background: linear-gradient(145deg, color-mix(in oklab, var(--auth-card) 90%, var(--auth-border)), var(--auth-card) 42%);
-  color: var(--auth-foreground); border: 1px solid var(--auth-border);
-  border-radius: 24px; box-shadow: 0 0 0 1px var(--auth-glow), 0 20px 64px var(--auth-glow);
-}
-.nexus-login-card { max-width: 600px; padding: clamp(24px, 4vw, 60px); gap: 16px; }
-.bmk-access .nexus-login-card h2 { font-size: clamp(27px, 2.6vw, 39px); line-height: 1.12; margin: 0; }
-.nexus-login-subtitle { font-size: 15px; line-height: 1.5; color: var(--auth-muted); margin: -5px 0 12px; }
-.bmk-access .nexus-field { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 9px 14px 9px 50px; border-radius: 11px; border: 1px solid var(--auth-border); background: color-mix(in oklab, var(--auth-card) 80%, var(--auth-border)); color: var(--auth-muted); direction: ltr; }
+.nexus-brand-modules svg { width: 28px; height: 28px; color: var(--gold); }
+.bmk-access .bmk-access-card { background: linear-gradient(135deg, color-mix(in oklab, var(--auth-card) 92%, var(--auth-border)), var(--auth-card) 65%); color: var(--auth-foreground); border: 1px solid var(--auth-border); border-radius: 22px; box-shadow: -5px -5px 15px -10px var(--primary), 5px 5px 14px -10px var(--gold), var(--shadow-auth-card); backdrop-filter: blur(20px); }
+.bmk-access .nexus-login-card { max-width: 580px; padding: 36px 44px 24px; gap: 14px; }
+.bmk-access .nexus-login-card h2 { font-size: 32px; line-height: 1.12; margin: 0; }
+.nexus-login-subtitle { font-size: 15px; line-height: 1.5; color: var(--auth-foreground); margin: -7px 0 10px; }
+.bmk-access .nexus-field { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 14px 8px 50px; min-height: 56px; border-radius: 10px; border: 1px solid var(--auth-border); background: color-mix(in oklab, var(--auth-card) 85%, var(--auth-border)); color: var(--auth-muted); direction: ltr; }
 .bmk-access .nexus-field:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 [dir="rtl"] .nexus-field > span { text-align: right; }
-.nexus-field-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 21px; height: 21px; color: var(--auth-foreground); }
-.bmk-access .nexus-field input { height: 26px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--auth-foreground); box-shadow: none; font-size: 15px; }
+.nexus-field-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--auth-foreground); }
+.bmk-access .nexus-field input { height: 24px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--auth-foreground); box-shadow: none; font-size: 15px; }
 .bmk-access .nexus-field input:focus-visible { outline: none; box-shadow: none; }
-.bmk-access .nexus-field input::placeholder { color: var(--auth-muted); opacity: .9; }
+.bmk-access .nexus-field input::placeholder { color: var(--auth-muted); opacity: 1; }
 .nexus-password-field { position: relative; }
 .bmk-access .nexus-password-field .nexus-field { padding-right: 49px; }
-.nexus-password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--auth-foreground); border-radius: 8px; cursor: pointer; }
-.nexus-password-toggle:focus-visible { outline: 2px solid var(--gold); }
+.nexus-password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-width: 44px; min-height: 44px; color: var(--auth-foreground); }
 .nexus-login-options { display: flex; justify-content: flex-end; }
-.nexus-forgot { color: var(--gold); padding-inline: 0; }
-.bmk-access .nexus-signin-button { min-height: 54px; font-size: 17px; font-weight: 700; border-radius: 11px; background-image: var(--gradient-gold); color: var(--gold-foreground); }
-.nexus-social-divider { display: flex; align-items: center; gap: 12px; margin-top: 9px; color: var(--auth-muted); font-size: 13px; }
+.nexus-forgot { color: var(--gold); padding: 0; min-height: 32px; }
+.bmk-access .nexus-signin-button { min-height: 50px; font-size: 18px; font-weight: 700; border-radius: 9px; background-image: var(--gradient-gold); color: var(--gold-foreground); border: 1px solid var(--gold-highlight); }
+.nexus-social-divider { display: flex; align-items: center; gap: 18px; margin-top: 6px; color: var(--auth-foreground); font-size: 12px; }
 .nexus-social-divider::before, .nexus-social-divider::after { content: ""; flex: 1; height: 1px; background: var(--auth-border); }
-.nexus-social-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
-.nexus-social-buttons > button { min-width: 0; min-height: 44px; padding: 7px 5px; color: var(--auth-foreground); background: transparent; border-color: var(--auth-border); border-radius: 10px; font-size: 12px; }
-.nexus-social-buttons > button:hover { background: color-mix(in oklab, var(--auth-card) 80%, var(--auth-border)); color: var(--auth-foreground); }
-.bmk-access .bmk-footer { position: relative; border-color: var(--auth-border); color: var(--auth-muted); }
-.bmk-access .bmk-footer strong { color: var(--gold); }
+.nexus-social-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.nexus-social-buttons > button { min-width: 0; min-height: 46px; padding: 7px 8px; color: var(--auth-foreground); background: transparent; border-color: var(--auth-border); border-radius: 10px; font-size: 12px; }
+.nexus-social-buttons > button:nth-child(2) { order: -1; }
+.nexus-social-buttons > button:hover { background: var(--auth-card); color: var(--auth-foreground); }
+.nexus-social-buttons > .nexus-google, .nexus-social-buttons > .nexus-google:hover { background: var(--google-background); color: var(--google-foreground); border-color: var(--google-border); }
+.bmk-access .bmk-footer { position: relative; border-color: var(--auth-border); color: var(--auth-foreground); padding: 18px 3%; gap: 16px; }
+.bmk-access .bmk-footer strong { color: var(--gold); font-style: italic; }
+@media (min-width: 1600px) { .bmk-access .bmk-body { padding-inline: 60px; gap: 80px; } .nexus-globe { max-width: 620px; } .bmk-access .nexus-login-card { padding: 48px 54px 36px; } }
+@media (max-width: 1100px) and (min-width: 981px) { .bmk-access .bmk-body { padding-inline: 5%; gap: 4%; } .bmk-access .nexus-login-card { padding: 32px; } }
 @media (max-width: 980px) {
   .bmk-access .bmk-body { grid-template-columns: minmax(0,1fr); gap: 24px; padding: 22px 16px 32px; }
-  .nexus-header-slogan { display: none; }
-  .nexus-brand { padding: 0; }
+  .bmk-access .bmk-header { grid-template-columns: minmax(0,1fr) auto; }
+  .nexus-header-slogan { grid-column: 1 / -1; grid-row: 2; text-align: center; font-size: 11px; }
   .nexus-brand .nexus-globe { max-width: 250px; }
-  .nexus-brand-modules { max-width: 480px; margin-inline: auto; }
-  .nexus-brand .bmk-wordmark { font-size: 54px; }
-  .nexus-login-card { padding: 24px; }
+  .nexus-brand-modules { max-width: 480px; margin-inline: auto; margin-top: 16px; }
+  .nexus-brand .bmk-wordmark { font-size: 48px; }
+  .nexus-product-name { font-size: 19px; }
+  .nexus-brand-values { margin-top: 10px; font-size: 11px; }
+  .bmk-access .nexus-login-card { padding: 28px; }
+  .nexus-skyline, .nexus-office { opacity: .2; width: 15%; }
 }
 @media (max-width: 480px) {
-  .nexus-brand .nexus-globe { max-width: 164px; }
-  .nexus-brand-values { margin-top: 12px; }
-  .nexus-brand-modules { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px 0; }
-  .nexus-brand-modules > div:nth-child(4) { border-inline-start: 0; }
-  .nexus-login-card { padding: 19px; }
-  .nexus-social-buttons { grid-template-columns: 1fr; }
+  .bmk-access .bmk-header { padding: 10px 16px; gap: 8px; }
+  .bmk-access .bmk-body { gap: 20px; padding-top: 14px; }
+  .nexus-brand .nexus-globe { max-width: 156px; }
+  .nexus-brand .bmk-wordmark { font-size: 40px; }
+  .nexus-product-name { font-size: 16px; }
+  .nexus-brand-values { font-size: 10px; }
+  .nexus-brand-modules { display: none; }
+  .bmk-access .nexus-login-card { padding: 22px 18px; gap: 14px; }
+  .bmk-access .nexus-login-card h2 { font-size: 27px; }
+  .nexus-login-subtitle { font-size: 13px; }
+  .nexus-social-buttons { gap: 6px; }
+  .nexus-social-buttons > button { padding-inline: 5px; gap: 5px; font-size: 10px; }
+  .bmk-access .bmk-footer { justify-content: center; text-align: center; }
 }

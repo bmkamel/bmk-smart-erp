@@ -42,5 +42,6 @@ use the editor.
 
 - All appearance presets override the same semantic CSS tokens; stable IDs and the shared ThemePicker persist presentation locally without changing account scope or business logic.
 - Keep reference-image interface text out of app imagery; BrandPanel uses only a globe crop and live HTML so authentication remains accessible and bilingual.
+- Login scenery uses separate decorative media layers beneath live controls; scope its styles to signed-out presentation so ERP workflows remain unchanged.
 
 - Owner-approved appearance policy (2026-12-11): preserve all 21 existing presets, the stable `bmk` default and `bmk-appearance` local storage key. The reference login is the default visual layout, not a forced theme. Keep ThemePicker available before and after authentication; never reset a valid saved choice on session, language, company or branch changes. Use semantic theme tokens for all new UI and verify light/dark, RTL and mobile contrast/legibility. No theme-dependent business logic. See PROJECT_VISION.md.

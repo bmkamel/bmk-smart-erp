@@ -12,7 +12,7 @@ describe("Nexus login brand", () => {
     expect(screen.getByText("BMK")).toBeTruthy();
     expect(screen.getByText("NEXUS")).toBeTruthy();
     expect(screen.getByText(/CLOUD ERP/)).toBeTruthy();
-    for (const label of ["Finance", "HR", "Supply chain", "CRM", "Operations", "Education"]) {
+    for (const label of ["Finance", "HR", "Supply chain", "CRM", "Operations"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
   });
@@ -22,7 +22,6 @@ describe("Nexus login brand", () => {
     expect(screen.getByText("المالية")).toBeTruthy();
     expect(screen.getByText("الموارد البشرية")).toBeTruthy();
     expect(screen.getByText("علاقات العملاء")).toBeTruthy();
-    expect(screen.getByText("التعليم")).toBeTruthy();
     expect(container.querySelector(".nexus-brand-modules")?.getAttribute("dir")).toBe("rtl");
     expect(container.querySelector(".nexus-logo")?.getAttribute("dir")).toBe("ltr");
   });

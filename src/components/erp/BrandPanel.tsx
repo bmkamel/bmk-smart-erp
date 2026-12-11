@@ -1,5 +1,5 @@
-import { BarChart3, Boxes, Globe2, GraduationCap, Handshake, Settings2, Users } from "lucide-react";
-import globe from "@/assets/bmk-brand-globe.png.asset.json";
+import { BarChart3, Boxes, Handshake, Settings2, Users } from "lucide-react";
+import globe from "@/assets/nexus-earth-clean.png.asset.json";
 import { t } from "@/lib/i18n";
 
 export function BrandPanel({ arabic }: { arabic: boolean }) {
@@ -10,7 +10,6 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
     { icon: Boxes, key: "brandSupply" },
     { icon: Handshake, key: "brandCrm" },
     { icon: Settings2, key: "brandOperations" },
-    { icon: GraduationCap, key: "brandEducation" },
   ] as const;
   return (
     <section className="bmk-brand nexus-brand" aria-label="BMK Nexus Cloud ERP">
@@ -18,9 +17,8 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
         <img src={globe.url} alt="" className="auth-globe nexus-globe" fetchPriority="high" />
       </div>
       <div className="nexus-logo" dir="ltr">
-        <Globe2 aria-hidden="true" className="nexus-logo-icon" strokeWidth={1} />
         <div>
-          <p className="bmk-wordmark">BMK</p>
+          <h1 className="bmk-wordmark">BMK</h1>
           <p className="nexus-product-name"><span>NEXUS</span> CLOUD ERP</p>
         </div>
       </div>

@@ -124,3 +124,8 @@ Current / Next / Blockers.
 
 ## Product identity update (2026-12-11)
 - Product renamed to BMK Nexus with description Cloud ERP across sign-in, workspace, and page metadata. No financial, permission, or database changes.
+
+## Reference login refinement (2026-12-11)
+- Reused merged PR #64; corrected to one centered globe/wordmark, five module icons, separate clean office scenery, theme-safe glass and existing functional providers.
+- Verified 31 tests, all 21 choices, light/dark rendering, five viewport sizes, Arabic RTL, password visibility/recovery view, real authenticated reload and sign-out preserving appearance; build log OK.
+- No database or auth protocol changes, publishing or generated imagery. Full third-party OAuth and email-delivery flows were not exercised. No configured application version exists to display.
