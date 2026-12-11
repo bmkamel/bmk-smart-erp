@@ -204,6 +204,13 @@
       "when": 1796961426658,
       "tag": "0028_bmk_signup_compat_and_module_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796972422745,
+      "tag": "0029_bmk_budgeting",
+      "breakpoints": true
     }
   ]
 }
