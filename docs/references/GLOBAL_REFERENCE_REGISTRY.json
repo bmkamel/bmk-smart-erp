@@ -7,7 +7,7 @@
     "verified": 60,
     "owner_name_matches": 10,
     "not_listed": 50,
-    "pinned": 14
+    "pinned": 26
   },
   "registries": [
     "registry-sap-core.json",
@@ -57,7 +57,8 @@
       "owned_branch": "main",
       "fork_status": "matching owner repository exists; ancestry unverified",
       "fork_url": "https://github.com/SAP-archive/sap-btp-reference-architectures/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "9b309dde605daa1c9dac7f72fd33b4851b9985f4"
     },
     {
       "upstream": "SAP-samples/byd-api-samples",
@@ -112,7 +113,8 @@
       "owned_branch": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/abap-platform-fiori-feature-showcase/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "a14f6661fa3a664e811a4c2051f8e6ba8cf33a70"
     },
     {
       "upstream": "UI5/webcomponents-react",
@@ -139,7 +141,8 @@
       "owned_branch": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/UI5/webcomponents/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "1d0fbd383537c3dc2407209f85610d61ade32364"
     },
     {
       "upstream": "SAP/business-partner-sample-app-s4hana-cloud",
@@ -165,7 +168,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-archive/cloud-extension-s4hana-business-process/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "f240ef16046cb9a6fcdba7928f170e633e9cd6e3"
     },
     {
       "upstream": "SAP-samples/commerce-cloud-erp-extensibility-samples",
@@ -177,7 +181,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/commerce-cloud-erp-extensibility-samples/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "bebee596ef7fd660136920f48911c41893b6cda0"
     },
     {
       "upstream": "SAP-samples/concur-invoice-apis",
@@ -189,7 +194,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/concur-invoice-apis/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "f161a2b03123d2cd58903f6b8fea267a0e2c38da"
     },
     {
       "upstream": "SAP-samples/cross-stack-partner-reference-extension",
@@ -201,7 +207,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/cross-stack-partner-reference-extension/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "be8ebe2963a91891c604b8ef7813c263767eeb03"
     },
     {
       "upstream": "SAP-samples/teched2026-AS260",
@@ -213,7 +220,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/teched2026-AS260/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "7d83aa2960096061c161ca60434a4be2799768d4"
     },
     {
       "upstream": "SAP-samples/analytics-cloud-datasphere-community-content",
@@ -225,7 +233,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/analytics-cloud-datasphere-community-content/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "357b8bff98ad37ba4cba4f739b40dc165d4589c2"
     },
     {
       "upstream": "SAP-archive/analytics-cloud-custom-widget",
@@ -237,7 +246,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-archive/analytics-cloud-custom-widget/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "9f37ee1012681e6121a668038e97c9d021eaacd6"
     },
     {
       "upstream": "SAP-archive/joule-a2a-agent-toolkit",
@@ -249,7 +259,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-archive/joule-a2a-agent-toolkit/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "7d284bd6d6e83f2ce9e3bf164689adc9db9ad4f1"
     },
     {
       "upstream": "SAP-samples/btp-agentic-ai-use-cases",
@@ -261,7 +272,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/btp-agentic-ai-use-cases/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "1798207d2c38242b3146bed0cda446351f9481f6"
     },
     {
       "upstream": "SAP-samples/joule-gui-automation-and-integration",
