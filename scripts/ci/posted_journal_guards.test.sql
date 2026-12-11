@@ -1,0 +1,113 @@
+-- Disposable PostgreSQL 16 fixture. The first DO commits so the second
+-- statement can test changes attempted after the posted journal's transaction.
+\set ON_ERROR_STOP on
+DO $seed$
+DECLARE
+  t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
+  fy uuid:=gen_random_uuid(); p1 uuid:=gen_random_uuid(); p2 uuid:=gen_random_uuid();
+  cash uuid:=gen_random_uuid(); capital uuid:=gen_random_uuid(); j uuid:=gen_random_uuid(); bad_j uuid;
+  draft_j uuid:=gen_random_uuid(); denied boolean;
+BEGIN
+  INSERT INTO bmk.tenants(id,code,name) VALUES(t,'GUARD-'||t::text,'Disposable journal guard test');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t,g,'G','Group');
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES(t,c,g,'C','Company','AED');
+  INSERT INTO bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on,closed)
+    VALUES(t,c,fy,'2026',DATE '2026-01-01',DATE '2026-12-31',false);
+  INSERT INTO bmk.fiscal_periods(tenant_id,company_id,id,fiscal_year_id,code,starts_on,ends_on,is_open)
+    VALUES(t,c,p1,fy,'01',DATE '2026-01-01',DATE '2026-01-31',true),
+          (t,c,p2,fy,'02',DATE '2026-02-01',DATE '2026-02-28',false);
+  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+    VALUES(t,c,cash,'1000','Cash',true,true,'ASSET','D'),
+          (t,c,capital,'3000','Capital',true,true,'EQUITY','C');
+  denied:=false;
+  BEGIN INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,gen_random_uuid(),p1,DATE '2026-02-01','POSTED',gen_random_uuid());
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Out-of-period direct posting accepted'; END IF;
+  denied:=false;
+  BEGIN INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,gen_random_uuid(),p2,DATE '2026-02-15','POSTED',gen_random_uuid());
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Closed-period direct posting accepted'; END IF;
+  denied:=false;
+  BEGIN INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,gen_random_uuid(),gen_random_uuid(),DATE '2026-01-15','POSTED',gen_random_uuid());
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Foreign period direct posting accepted'; END IF;
+  bad_j:=gen_random_uuid(); denied:=false;
+  BEGIN
+    INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+      VALUES(t,c,bad_j,p1,DATE '2026-01-15','POSTED',gen_random_uuid());
+    INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+      VALUES(t,c,bad_j,1,cash,10,0),(t,c,bad_j,2,capital,0,9);
+    SET CONSTRAINTS bmk.bmk_posted_journal_balanced IMMEDIATE;
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Unbalanced direct posting accepted'; END IF;
+  bad_j:=gen_random_uuid(); denied:=false;
+  BEGIN
+    INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+      VALUES(t,c,bad_j,p1,DATE '2026-01-15','POSTED',gen_random_uuid());
+    INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+      VALUES(t,c,bad_j,1,cash,10.001,0),(t,c,bad_j,2,capital,0,10.001);
+    SET CONSTRAINTS bmk.bmk_posted_journal_balanced IMMEDIATE;
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Sub-cent direct posting accepted'; END IF;
+  INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,j,p1,DATE '2026-01-15','POSTED',gen_random_uuid());
+  INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+    VALUES(t,c,j,1,cash,10,0),(t,c,j,2,capital,0,10);
+  INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,draft_j,p1,DATE '2026-02-15','DRAFT',gen_random_uuid());
+  INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+    VALUES(t,c,draft_j,1,cash,5,0),(t,c,draft_j,2,capital,0,5);
+  denied:=false;
+  BEGIN UPDATE bmk.journal_entries SET status='POSTED' WHERE id=draft_j;
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Invalid draft transition accepted'; END IF;
+  UPDATE bmk.journal_entries SET entry_date=DATE '2026-01-20',status='POSTED' WHERE id=draft_j;
+  PERFORM set_config('test.guard_t',t::text,false);
+  PERFORM set_config('test.guard_c',c::text,false);
+  PERFORM set_config('test.guard_j',j::text,false);
+  RAISE NOTICE 'PASS: valid direct posting and draft transition; invalid period/date, balance and precision blocked';
+END $seed$;
+
+DO $verify$
+DECLARE
+  t uuid:=current_setting('test.guard_t')::uuid; c uuid:=current_setting('test.guard_c')::uuid;
+  j uuid:=current_setting('test.guard_j')::uuid; denied boolean; n int;
+BEGIN
+  denied:=false;
+  BEGIN UPDATE bmk.journal_entries SET description='Changed' WHERE id=j;
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Posted journal update accepted'; END IF;
+  denied:=false;
+  BEGIN DELETE FROM bmk.journal_entries WHERE id=j;
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Posted journal delete accepted'; END IF;
+  denied:=false;
+  BEGIN UPDATE bmk.journal_lines SET debit=11 WHERE journal_id=j AND line_no=1;
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Posted line update accepted'; END IF;
+  denied:=false;
+  BEGIN DELETE FROM bmk.journal_lines WHERE journal_id=j AND line_no=1;
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Posted line delete accepted'; END IF;
+  denied:=false;
+  BEGIN INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+    SELECT t,c,j,3,account_id,1,0 FROM bmk.journal_lines WHERE journal_id=j AND line_no=1;
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Posted line append after commit accepted'; END IF;
+  SELECT count(*) INTO n FROM bmk.journal_lines WHERE journal_id=j;
+  IF n<>2 THEN RAISE EXCEPTION 'Posted journal lines changed'; END IF;
+  denied:=false;
+  BEGIN EXECUTE 'TRUNCATE bmk.journal_lines';
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Journal line truncate accepted'; END IF;
+  denied:=false;
+  BEGIN EXECUTE 'TRUNCATE bmk.journal_entries';
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Journal entry truncate accepted'; END IF;
+  RAISE NOTICE 'PASS: posted entry and lines immutable after commit, including truncate';
+END $verify$;
