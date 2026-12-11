@@ -316,6 +316,13 @@
       "when": 1796986976225,
       "tag": "0043_bmk_posting_unification",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796987301745,
+      "tag": "0044_bmk_education_core",
+      "breakpoints": true
     }
   ]
 }
