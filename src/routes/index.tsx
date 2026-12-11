@@ -2,14 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ManagedWorkspace, managedWorkspaceEnabled } from "@/components/erp/ManagedWorkspace";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "BMK Nexus — Cloud ERP" },
-    { name: "description", content: "Cloud ERP" },
-    { property: "og:title", content: "BMK Nexus — Cloud ERP" },
-    { property: "og:description", content: "Cloud ERP" },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "BMK Nexus — Cloud ERP" },
+      { name: "description", content: "Cloud ERP" },
+      { property: "og:title", content: "BMK Nexus — Cloud ERP" },
+      { property: "og:description", content: "Cloud ERP" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ReleaseWorkspace,
 });
 

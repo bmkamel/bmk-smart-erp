@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
 import { rpcTitle, type Area } from "@/lib/bmk/areas";
-import { companyModuleSelection, type ModuleCatalog, type CompanyEntitlements } from "@/lib/bmk/moduleActivation";
+import {
+  companyModuleSelection,
+  type ModuleCatalog,
+  type CompanyEntitlements,
+} from "@/lib/bmk/moduleActivation";
 import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 
@@ -17,8 +21,12 @@ const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
 
 function describeError(e: unknown, label: L) {
   if (e instanceof RpcError && e.denied)
-    return label("You do not have permission for this action in the selected company.", "ليست لديك صلاحية لهذا الإجراء في الشركة المحددة.");
-  if (e instanceof SyntaxError) return label("A JSON field is not valid.", "أحد حقول JSON غير صالح.");
+    return label(
+      "You do not have permission for this action in the selected company.",
+      "ليست لديك صلاحية لهذا الإجراء في الشركة المحددة.",
+    );
+  if (e instanceof SyntaxError)
+    return label("A JSON field is not valid.", "أحد حقول JSON غير صالح.");
   return e instanceof Error ? e.message : label("Request failed.", "تعذّر تنفيذ الطلب.");
 }
 
@@ -39,30 +47,72 @@ function collectRefs(data: unknown, arabic: boolean, out = new Map<string, strin
 }
 
 function Cell({ v }: { v: unknown }) {
-  if (v === null || v === undefined || v === "") return <span className="text-muted-foreground">—</span>;
+  if (v === null || v === undefined || v === "")
+    return <span className="text-muted-foreground">—</span>;
   if (typeof v === "boolean") return <span>{v ? "✓" : "✗"}</span>;
-  if (typeof v === "object") return <span className="text-muted-foreground">{Array.isArray(v) ? `[${v.length}]` : "{…}"}</span>;
+  if (typeof v === "object")
+    return (
+      <span className="text-muted-foreground">{Array.isArray(v) ? `[${v.length}]` : "{…}"}</span>
+    );
   const s = String(v);
-  return /^[0-9a-f-]{36}$/i.test(s) ? <bdi dir="ltr" className="font-mono text-xs">{s.slice(0, 8)}</bdi> : <bdi>{s}</bdi>;
+  return /^[0-9a-f-]{36}$/i.test(s) ? (
+    <bdi dir="ltr" className="font-mono text-xs">
+      {s.slice(0, 8)}
+    </bdi>
+  ) : (
+    <bdi>{s}</bdi>
+  );
 }
 
 /** Renders whatever the RPC returns: arrays of records as tables, scalars as a summary. */
-function Payload({ data, arabic, label, depth = 0 }: { data: unknown; arabic: boolean; label: L; depth?: number }) {
+function Payload({
+  data,
+  arabic,
+  label,
+  depth = 0,
+}: {
+  data: unknown;
+  arabic: boolean;
+  label: L;
+  depth?: number;
+}) {
   if (Array.isArray(data)) {
-    if (data.length === 0) return <p className="text-sm text-muted-foreground">{label("No records yet.", "لا توجد سجلات بعد.")}</p>;
-    if (typeof data[0] !== "object" || data[0] === null) return <p className="text-sm">{data.map(String).join(", ")}</p>;
+    if (data.length === 0)
+      return (
+        <p className="text-sm text-muted-foreground">
+          {label("No records yet.", "لا توجد سجلات بعد.")}
+        </p>
+      );
+    if (typeof data[0] !== "object" || data[0] === null)
+      return <p className="text-sm">{data.map(String).join(", ")}</p>;
     const hide = arabic ? "name_en" : "name_ar";
-    const cols = Object.keys(data[0] as object).filter((k) => k !== hide && k !== "id").slice(0, 9);
+    const cols = Object.keys(data[0] as object)
+      .filter((k) => k !== hide && k !== "id")
+      .slice(0, 9);
     return (
       <div className="overflow-x-auto rounded-md border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
-            <tr>{cols.map((c) => <th key={c} scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">{argLabel(c)}</th>)}</tr>
+            <tr>
+              {cols.map((c) => (
+                <th
+                  key={c}
+                  scope="col"
+                  className="px-3 py-2 text-start font-medium whitespace-nowrap"
+                >
+                  {argLabel(c)}
+                </th>
+              ))}
+            </tr>
           </thead>
           <tbody>
             {data.slice(0, 200).map((row, i) => (
               <tr key={i} className="border-t">
-                {cols.map((c) => <td key={c} className="px-3 py-2 align-top whitespace-nowrap"><Cell v={(row as Record<string, unknown>)[c]} /></td>)}
+                {cols.map((c) => (
+                  <td key={c} className="px-3 py-2 align-top whitespace-nowrap">
+                    <Cell v={(row as Record<string, unknown>)[c]} />
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -81,7 +131,9 @@ function Payload({ data, arabic, label, depth = 0 }: { data: unknown; arabic: bo
             {scalars.map(([k, v]) => (
               <div key={k} className="min-w-0 rounded-md border p-2">
                 <dt className="text-xs text-muted-foreground">{argLabel(k)}</dt>
-                <dd className="truncate font-medium"><Cell v={v} /></dd>
+                <dd className="truncate font-medium">
+                  <Cell v={v} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -95,28 +147,62 @@ function Payload({ data, arabic, label, depth = 0 }: { data: unknown; arabic: bo
       </div>
     );
   }
-  return <p className="text-sm"><Cell v={data} /></p>;
+  return (
+    <p className="text-sm">
+      <Cell v={data} />
+    </p>
+  );
 }
 
 function ArgFields({ name, refs, label }: { name: RpcName; refs: Map<string, string>; label: L }) {
   const listId = `refs-${name}`;
   return (
     <>
-      <datalist id={listId}>{[...refs].map(([id, l]) => <option key={id} value={id}>{l}</option>)}</datalist>
+      <datalist id={listId}>
+        {[...refs].map(([id, l]) => (
+          <option key={id} value={id}>
+            {l}
+          </option>
+        ))}
+      </datalist>
       {userArgs(name).map(([a, type]) => (
         <label key={a} className="grid gap-1 text-sm">
-          <span>{argLabel(a)} <span className="text-xs text-muted-foreground" dir="ltr">({type})</span></span>
+          <span>
+            {argLabel(a)}{" "}
+            <span className="text-xs text-muted-foreground" dir="ltr">
+              ({type})
+            </span>
+          </span>
           {type === "jsonb" ? (
-            <textarea name={a} rows={3} dir="ltr" className="rounded-md border bg-background p-2 font-mono text-xs" placeholder='[{"…": "…"}]' />
+            <textarea
+              name={a}
+              rows={3}
+              dir="ltr"
+              className="rounded-md border bg-background p-2 font-mono text-xs"
+              placeholder='[{"…": "…"}]'
+            />
           ) : type === "boolean" ? (
             <select name={a} className="rounded-md border bg-background p-2" defaultValue="">
-              <option value="">—</option><option value="true">{label("Yes", "نعم")}</option><option value="false">{label("No", "لا")}</option>
+              <option value="">—</option>
+              <option value="true">{label("Yes", "نعم")}</option>
+              <option value="false">{label("No", "لا")}</option>
             </select>
           ) : (
-            <Input name={a} dir="ltr"
-              type={type === "date" ? "date" : type.startsWith("time") ? "time" : type === "integer" || type === "bigint" ? "number" : "text"}
+            <Input
+              name={a}
+              dir="ltr"
+              type={
+                type === "date"
+                  ? "date"
+                  : type.startsWith("time")
+                    ? "time"
+                    : type === "integer" || type === "bigint"
+                      ? "number"
+                      : "text"
+              }
               inputMode={type === "numeric" ? "decimal" : undefined}
-              list={type === "uuid" ? listId : undefined} />
+              list={type === "uuid" ? listId : undefined}
+            />
           )}
         </label>
       ))}
@@ -131,13 +217,31 @@ function readArgs(name: RpcName, form: HTMLFormElement) {
   return out;
 }
 
-export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { area: Area; scope: Scope; token: string; arabic: boolean; onNavigate: (id: string) => void }) {
+export function ModuleWorkspace({
+  area,
+  scope,
+  token,
+  arabic,
+  onNavigate,
+}: {
+  area: Area;
+  scope: Scope;
+  token: string;
+  arabic: boolean;
+  onNavigate: (id: string) => void;
+}) {
   const label: L = (en, ar) => (arabic ? ar : en);
   const [view, setView] = useState<RpcName>(area.views[0]!);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
-  const [state, setState] = useState<{ status: "loading" | "ready" | "error"; data?: unknown; error?: string }>({ status: "loading" });
+  const [state, setState] = useState<{
+    status: "loading" | "ready" | "error";
+    data?: unknown;
+    error?: string;
+  }>({ status: "loading" });
   const [action, setAction] = useState<RpcName | null>(null);
-  const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(null);
+  const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const {
     actions: genericActions,
@@ -150,16 +254,28 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
   const needsInput = userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
-  const load = useCallback((signal?: AbortSignal) => {
-    if (!ready) { setState({ status: "ready" }); return; }
-    setState((s) => ({ status: "loading", data: s.data }));
-    callRpc(view, scopedArgs(view, scope, viewArgs), token, signal)
-      .then((data) => setState({ status: "ready", data }))
-      .catch((e: unknown) => { if (!signal?.aborted) setState({ status: "error", error: describeError(e, label) }); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, viewArgs, scope, token, ready, arabic]);
+  const load = useCallback(
+    (signal?: AbortSignal) => {
+      if (!ready) {
+        setState({ status: "ready" });
+        return;
+      }
+      setState((s) => ({ status: "loading", data: s.data }));
+      callRpc(view, scopedArgs(view, scope, viewArgs), token, signal)
+        .then((data) => setState({ status: "ready", data }))
+        .catch((e: unknown) => {
+          if (!signal?.aborted) setState({ status: "error", error: describeError(e, label) });
+        });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [view, viewArgs, scope, token, ready, arabic],
+  );
 
-  useEffect(() => { const c = new AbortController(); load(c.signal); return () => c.abort(); }, [load]);
+  useEffect(() => {
+    const c = new AbortController();
+    load(c.signal);
+    return () => c.abort();
+  }, [load]);
   const refs = useMemo(() => collectRefs(state.data, arabic), [state.data, arabic]);
 
   async function runAction(e: FormEvent<HTMLFormElement>) {
@@ -175,55 +291,115 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
       });
       return;
     }
-    setBusy(true); setActionMsg(null);
+    setBusy(true);
+    setActionMsg(null);
     try {
-      const data = await callRpc(action, scopedArgs(action, scope, readArgs(action, e.currentTarget)), token);
-      setActionMsg({ ok: true, text: label("Saved. The workspace has been refreshed.", "تم الحفظ وتحديث مساحة العمل."), data });
+      const data = await callRpc(
+        action,
+        scopedArgs(action, scope, readArgs(action, e.currentTarget)),
+        token,
+      );
+      setActionMsg({
+        ok: true,
+        text: label("Saved. The workspace has been refreshed.", "تم الحفظ وتحديث مساحة العمل."),
+        data,
+      });
       load();
     } catch (err) {
       setActionMsg({ ok: false, text: describeError(err, label) });
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <section className="grid gap-4" aria-labelledby={`area-${area.id}`}>
-      <h2 id={`area-${area.id}`} className="text-xl font-semibold">{label(area.en, area.ar)}</h2>
+      <h2 id={`area-${area.id}`} className="text-xl font-semibold">
+        {label(area.en, area.ar)}
+      </h2>
       {area.views.length > 1 && (
         <div role="tablist" className="flex flex-wrap gap-2">
           {area.views.map((v) => (
-            <Button key={v} role="tab" aria-selected={v === view} size="sm" variant={v === view ? "default" : "outline"}
-              onClick={() => { setView(v); setViewArgs({}); }}>{rpcTitle(v)}</Button>
+            <Button
+              key={v}
+              role="tab"
+              aria-selected={v === view}
+              size="sm"
+              variant={v === view ? "default" : "outline"}
+              onClick={() => {
+                setView(v);
+                setViewArgs({});
+              }}
+            >
+              {rpcTitle(v)}
+            </Button>
           ))}
         </div>
       )}
       {needsInput && (
-        <form key={view} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3"
-          onSubmit={(e) => { e.preventDefault(); try { setViewArgs(readArgs(view, e.currentTarget)); } catch (err) { setState({ status: "error", error: describeError(err, label) }); } }}>
+        <form
+          key={view}
+          className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            try {
+              setViewArgs(readArgs(view, e.currentTarget));
+            } catch (err) {
+              setState({ status: "error", error: describeError(err, label) });
+            }
+          }}
+        >
           <ArgFields name={view} refs={refs} label={label} />
-          <div className="flex items-end"><Button type="submit">{label("Run report", "عرض التقرير")}</Button></div>
+          <div className="flex items-end">
+            <Button type="submit">{label("Run report", "عرض التقرير")}</Button>
+          </div>
         </form>
       )}
-      <div className="rounded-xl border bg-card p-4" aria-live="polite" aria-busy={state.status === "loading"}>
+      <div
+        className="rounded-xl border bg-card p-4"
+        aria-live="polite"
+        aria-busy={state.status === "loading"}
+      >
         {state.status === "loading" && !state.data ? (
           <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>
         ) : state.status === "error" ? (
           <div role="alert" className="grid gap-3">
             <p className="text-sm text-destructive">{state.error}</p>
-            <Button variant="outline" size="sm" className="w-fit" onClick={() => load()}>{label("Try again", "إعادة المحاولة")}</Button>
+            <Button variant="outline" size="sm" className="w-fit" onClick={() => load()}>
+              {label("Try again", "إعادة المحاولة")}
+            </Button>
           </div>
         ) : !ready ? (
-          <p className="text-sm text-muted-foreground">{label("Fill in the fields above to run this report.", "املأ الحقول أعلاه لعرض التقرير.")}</p>
+          <p className="text-sm text-muted-foreground">
+            {label(
+              "Fill in the fields above to run this report.",
+              "املأ الحقول أعلاه لعرض التقرير.",
+            )}
+          </p>
         ) : (
           <Payload data={state.data} arabic={arabic} label={label} />
         )}
       </div>
       {financeDestinations.map((destination) => (
-        <div key={destination} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm">
-          <p>{destination === "ar"
-            ? label("Customer invoices, receipts and clearing use the typed workspace for currency and allocation checks.", "تستخدم فواتير العملاء والقبوضات والتسويات مساحة العمل المخصصة للتحقق من العملة والتخصيصات.")
-            : label("Supplier invoices, payments and clearing use the typed workspace for currency and account checks.", "تستخدم فواتير الموردين والمدفوعات والتسويات مساحة العمل المخصصة للتحقق من العملة والحسابات.")}</p>
+        <div
+          key={destination}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm"
+        >
+          <p>
+            {destination === "ar"
+              ? label(
+                  "Customer invoices, receipts and clearing use the typed workspace for currency and allocation checks.",
+                  "تستخدم فواتير العملاء والقبوضات والتسويات مساحة العمل المخصصة للتحقق من العملة والتخصيصات.",
+                )
+              : label(
+                  "Supplier invoices, payments and clearing use the typed workspace for currency and account checks.",
+                  "تستخدم فواتير الموردين والمدفوعات والتسويات مساحة العمل المخصصة للتحقق من العملة والحسابات.",
+                )}
+          </p>
           <Button type="button" variant="outline" onClick={() => onNavigate(destination)}>
-            {destination === "ar" ? label("Open customer invoices", "فتح فواتير العملاء") : label("Open supplier invoices", "فتح فواتير الموردين")}
+            {destination === "ar"
+              ? label("Open customer invoices", "فتح فواتير العملاء")
+              : label("Open supplier invoices", "فتح فواتير الموردين")}
           </Button>
         </div>
       ))}
@@ -247,23 +423,41 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
         <div className="grid gap-3 rounded-xl border bg-card p-4">
           <label className="grid gap-1 text-sm font-medium">
             {label("Action", "الإجراء")}
-            <select className="rounded-md border bg-background p-2" value={action ?? ""}
-              onChange={(e) => { setAction((e.target.value || null) as RpcName | null); setActionMsg(null); }}>
+            <select
+              className="rounded-md border bg-background p-2"
+              value={action ?? ""}
+              onChange={(e) => {
+                setAction((e.target.value || null) as RpcName | null);
+                setActionMsg(null);
+              }}
+            >
               <option value="">{label("Choose an action…", "اختر إجراءً…")}</option>
-              {genericActions.map((a) => <option key={a} value={a}>{rpcTitle(a)}</option>)}
+              {genericActions.map((a) => (
+                <option key={a} value={a}>
+                  {rpcTitle(a)}
+                </option>
+              ))}
             </select>
           </label>
           {action && (
             <form key={action} onSubmit={runAction} className="grid gap-3 sm:grid-cols-2">
               <ArgFields name={action} refs={refs} label={label} />
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                {label("Leave id empty to create a new record. Choose existing records from the suggestions.", "اترك المعرّف فارغاً لإنشاء سجل جديد، واختر السجلات الموجودة من الاقتراحات.")}
+                {label(
+                  "Leave id empty to create a new record. Choose existing records from the suggestions.",
+                  "اترك المعرّف فارغاً لإنشاء سجل جديد، واختر السجلات الموجودة من الاقتراحات.",
+                )}
               </p>
-              <Button disabled={busy} className="sm:col-span-2 sm:w-fit">{busy ? label("Please wait…", "يرجى الانتظار…") : rpcTitle(action)}</Button>
+              <Button disabled={busy} className="sm:col-span-2 sm:w-fit">
+                {busy ? label("Please wait…", "يرجى الانتظار…") : rpcTitle(action)}
+              </Button>
             </form>
           )}
           {actionMsg && (
-            <div role={actionMsg.ok ? "status" : "alert"} className={actionMsg.ok ? "text-sm" : "text-sm text-destructive"}>
+            <div
+              role={actionMsg.ok ? "status" : "alert"}
+              className={actionMsg.ok ? "text-sm" : "text-sm text-destructive"}
+            >
               {actionMsg.text}
             </div>
           )}
@@ -274,7 +468,17 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
 }
 
 /** Group subscription and actual company activation are different sets. */
-export function ModuleAdmin({ scope, token, arabic, onSaved }: { scope: Scope; token: string; arabic: boolean; onSaved: () => void }) {
+export function ModuleAdmin({
+  scope,
+  token,
+  arabic,
+  onSaved,
+}: {
+  scope: Scope;
+  token: string;
+  arabic: boolean;
+  onSaved: () => void;
+}) {
   const label: L = (en, ar) => (arabic ? ar : en);
   const [cat, setCat] = useState<ModuleCatalog | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -287,56 +491,116 @@ export function ModuleAdmin({ scope, token, arabic, onSaved }: { scope: Scope; t
   const ready = loadedScope === scopeKey && cat !== null;
   useEffect(() => {
     const controller = new AbortController();
-    setCat(null); setLoadedScope(null); setPicked([]); setErr(null);
+    setCat(null);
+    setLoadedScope(null);
+    setPicked([]);
+    setErr(null);
     const args = { t: scope.tenant_id, c: scope.company_id };
     Promise.all([
-      callRpc<ModuleCatalog>("bmk_module_catalog", { t: scope.tenant_id }, token, controller.signal),
+      callRpc<ModuleCatalog>(
+        "bmk_module_catalog",
+        { t: scope.tenant_id },
+        token,
+        controller.signal,
+      ),
       callRpc<CompanyEntitlements>("bmk_my_entitlements", args, token, controller.signal),
-    ]).then(([catalog, entitlements]) => {
-      if (controller.signal.aborted) return;
-      const selected = companyModuleSelection(catalog, entitlements);
-      setPicked(selected); setCat(catalog); setLoadedScope(scopeKey);
-    }).catch((e: unknown) => {
-      if (!controller.signal.aborted) setErr(describeError(e, label));
-    });
+    ])
+      .then(([catalog, entitlements]) => {
+        if (controller.signal.aborted) return;
+        const selected = companyModuleSelection(catalog, entitlements);
+        setPicked(selected);
+        setCat(catalog);
+        setLoadedScope(scopeKey);
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted) setErr(describeError(e, label));
+      });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scopeKey, reload]);
-  if (err) return <div role="alert" className="grid gap-2 rounded-xl border p-4 text-sm text-destructive">
-    <p>{err}</p><Button type="button" variant="outline" onClick={() => setReload((n) => n + 1)}>{label("Retry", "إعادة المحاولة")}</Button>
-  </div>;
-  if (!ready || !cat) return <p aria-busy="true" className="text-sm text-muted-foreground">{label("Loading company activations…", "جارٍ تحميل تفعيلات الشركة…")}</p>;
+  if (err)
+    return (
+      <div role="alert" className="grid gap-2 rounded-xl border p-4 text-sm text-destructive">
+        <p>{err}</p>
+        <Button type="button" variant="outline" onClick={() => setReload((n) => n + 1)}>
+          {label("Retry", "إعادة المحاولة")}
+        </Button>
+      </div>
+    );
+  if (!ready || !cat)
+    return (
+      <p aria-busy="true" className="text-sm text-muted-foreground">
+        {label("Loading company activations…", "جارٍ تحميل تفعيلات الشركة…")}
+      </p>
+    );
   return (
-    <form className="grid gap-4 rounded-xl border bg-card p-4" onSubmit={async (e) => {
-      e.preventDefault();
-      if (!ready || busy) return;
-      setBusy(true); setMsg(null);
-      try {
-        const allowed = new Set(cat.modules.filter((m) => m.enabled).map((m) => m.code));
-        await callRpc("bmk_set_company_modules", { t: scope.tenant_id, c: scope.company_id, p_enabled: picked.filter((code) => allowed.has(code)) }, token);
-        setLoadedScope(null);
-        setReload((n) => n + 1);
-        setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة."));
-        onSaved();
-      } catch (x: unknown) {
-        setMsg(describeError(x, label));
-      } finally { setBusy(false); }
-    }}>
-      <h2 className="text-xl font-semibold">{label("Modules for this company", "وحدات هذه الشركة")}</h2>
-      <p className="text-sm text-muted-foreground">{label("Only modules included in your group subscription can be switched on. Current selections are for this company.", "يمكن تفعيل الوحدات المشمولة في اشتراك المجموعة فقط. الاختيارات الحالية تخص هذه الشركة.")}</p>
+    <form
+      className="grid gap-4 rounded-xl border bg-card p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!ready || busy) return;
+        setBusy(true);
+        setMsg(null);
+        try {
+          const allowed = new Set(cat.modules.filter((m) => m.enabled).map((m) => m.code));
+          await callRpc(
+            "bmk_set_company_modules",
+            {
+              t: scope.tenant_id,
+              c: scope.company_id,
+              p_enabled: picked.filter((code) => allowed.has(code)),
+            },
+            token,
+          );
+          setLoadedScope(null);
+          setReload((n) => n + 1);
+          setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة."));
+          onSaved();
+        } catch (x: unknown) {
+          setMsg(describeError(x, label));
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2 className="text-xl font-semibold">
+        {label("Modules for this company", "وحدات هذه الشركة")}
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        {label(
+          "Only modules included in your group subscription can be switched on. Current selections are for this company.",
+          "يمكن تفعيل الوحدات المشمولة في اشتراك المجموعة فقط. الاختيارات الحالية تخص هذه الشركة.",
+        )}
+      </p>
       <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-2">
         <legend className="sr-only">{label("Modules", "الوحدات")}</legend>
         {cat.modules.map((m) => (
           <label key={m.code} className="flex items-center gap-2 rounded-md border p-2 text-sm">
-            <input type="checkbox" disabled={!m.enabled} checked={m.enabled && picked.includes(m.code)}
-              onChange={(e) => setPicked((p) => e.target.checked ? [...new Set([...p, m.code])] : p.filter((x) => x !== m.code))} />
+            <input
+              type="checkbox"
+              disabled={!m.enabled}
+              checked={m.enabled && picked.includes(m.code)}
+              onChange={(e) =>
+                setPicked((p) =>
+                  e.target.checked ? [...new Set([...p, m.code])] : p.filter((x) => x !== m.code),
+                )
+              }
+            />
             <span className="min-w-0 flex-1">{m.name}</span>
-            <span className="text-xs text-muted-foreground">{m.enabled ? m.category : label("Not subscribed", "غير مشمولة بالاشتراك")}</span>
+            <span className="text-xs text-muted-foreground">
+              {m.enabled ? m.category : label("Not subscribed", "غير مشمولة بالاشتراك")}
+            </span>
           </label>
         ))}
       </fieldset>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      <Button disabled={busy} className="w-fit">{busy ? label("Saving…", "جارٍ الحفظ…") : label("Save modules", "حفظ الوحدات")}</Button>
+      {msg && (
+        <p role="status" className="text-sm">
+          {msg}
+        </p>
+      )}
+      <Button disabled={busy} className="w-fit">
+        {busy ? label("Saving…", "جارٍ الحفظ…") : label("Save modules", "حفظ الوحدات")}
+      </Button>
     </form>
   );
 }

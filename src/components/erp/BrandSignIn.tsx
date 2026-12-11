@@ -42,10 +42,17 @@ export function BrandSignIn({
             onChange={(event) => onLangChange(event.target.value as Lang)}
             className="cursor-pointer appearance-none bg-transparent pe-5 text-sm font-medium outline-none"
           >
-            <option value="en" className="bg-auth text-auth-foreground">{t("english", lang)}</option>
-            <option value="ar" className="bg-auth text-auth-foreground">{t("arabic", lang)}</option>
+            <option value="en" className="bg-auth text-auth-foreground">
+              {t("english", lang)}
+            </option>
+            <option value="ar" className="bg-auth text-auth-foreground">
+              {t("arabic", lang)}
+            </option>
           </select>
-          <ChevronDown className="pointer-events-none absolute end-3 size-3.5 text-auth-muted" aria-hidden="true" />
+          <ChevronDown
+            className="pointer-events-none absolute end-3 size-3.5 text-auth-muted"
+            aria-hidden="true"
+          />
         </label>
       </header>
 
@@ -64,7 +71,9 @@ export function BrandSignIn({
               {t("release", lang)}
             </p>
             <h1 id="brand-wordmark" dir="ltr" className="font-sans leading-none tracking-tight">
-              <span className="block text-5xl font-black italic text-gold sm:text-6xl lg:text-7xl">BMK</span>
+              <span className="block text-5xl font-black italic text-gold sm:text-6xl lg:text-7xl">
+                BMK
+              </span>
               <span className="mt-2 block text-xl font-semibold tracking-[0.22em] text-auth-foreground sm:text-2xl lg:text-3xl">
                 Nexus
               </span>
@@ -83,8 +92,12 @@ export function BrandSignIn({
           aria-labelledby="access-title"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{t("demoWorkspace", lang)}</p>
-            <h2 id="access-title" className="mt-2 text-2xl font-bold sm:text-3xl">{t("accessTitle", lang)}</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+              {t("demoWorkspace", lang)}
+            </p>
+            <h2 id="access-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              {t("accessTitle", lang)}
+            </h2>
             <p className="mt-2 text-sm leading-6 text-auth-muted">{t("accessSubtitle", lang)}</p>
           </div>
 
@@ -113,13 +126,18 @@ export function BrandSignIn({
                           <UserRound className="size-4" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">{persona.session.displayName[lang]}</span>
+                          <span className="block truncate text-sm font-semibold">
+                            {persona.session.displayName[lang]}
+                          </span>
                           <span className="mt-0.5 block truncate text-xs text-auth-muted">
                             {t(`role_${persona.session.role}`, lang)} · {persona.note[lang]}
                           </span>
                         </span>
                         <Check
-                          className={cn("size-4 shrink-0 text-gold", isSelected ? "opacity-100" : "opacity-0")}
+                          className={cn(
+                            "size-4 shrink-0 text-gold",
+                            isSelected ? "opacity-100" : "opacity-0",
+                          )}
                           aria-hidden="true"
                         />
                       </span>
@@ -129,7 +147,13 @@ export function BrandSignIn({
               </div>
             </fieldset>
 
-            <Button type="submit" variant="gold" size="lg" className="mt-5 h-12 w-full text-base font-bold" disabled={!selected}>
+            <Button
+              type="submit"
+              variant="gold"
+              size="lg"
+              className="mt-5 h-12 w-full text-base font-bold"
+              disabled={!selected}
+            >
               {t("continue", lang)}
               <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
             </Button>

@@ -10,9 +10,27 @@ describe("Appearance presets", () => {
   it("preserves every existing saved appearance choice and the storage key", () => {
     expect(THEME_STORAGE_KEY).toBe("bmk-appearance");
     expect(THEMES.map((theme) => theme.id)).toEqual([
-      "bmk", "onyx", "sapphire", "emerald", "platinum", "amethyst", "navy",
-      "sand", "nordic", "crimson", "titanium", "forest", "cobalt", "amber",
-      "graphite", "steel", "burgundy", "bronze", "sunset", "carbon", "pearl",
+      "bmk",
+      "onyx",
+      "sapphire",
+      "emerald",
+      "platinum",
+      "amethyst",
+      "navy",
+      "sand",
+      "nordic",
+      "crimson",
+      "titanium",
+      "forest",
+      "cobalt",
+      "amber",
+      "graphite",
+      "steel",
+      "burgundy",
+      "bronze",
+      "sunset",
+      "carbon",
+      "pearl",
     ]);
     for (const theme of THEMES) expect(resolveTheme(theme.id)).toBe(theme.id);
     expect(THEMES.some((theme) => theme.light)).toBe(true);
