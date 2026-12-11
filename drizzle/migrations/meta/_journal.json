@@ -239,6 +239,13 @@
       "when": 1796974376391,
       "tag": "0032_bmk_cashflow_and_bs_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796974574004,
+      "tag": "0033_bmk_tax_vat",
+      "breakpoints": true
     }
   ]
 }
