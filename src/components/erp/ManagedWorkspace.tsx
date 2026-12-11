@@ -1283,8 +1283,8 @@ function MasterData({
     setPending(true);
     setFailed(false);
     try {
-      if (rpc === "bmk_save_tax_code") values.p_rate = decimalText(values.p_rate, "nonnegative");
-      if (rpc === "bmk_save_exchange_rate") values.p_rate = decimalText(values.p_rate, "positive");
+      if (rpc === "bmk_save_tax_code") values["p_rate"] = decimalText(values["p_rate"], "nonnegative");
+      if (rpc === "bmk_save_exchange_rate") values["p_rate"] = decimalText(values["p_rate"], "positive");
       await request(`/rest/v1/rpc/${rpc}`, { ...ctx, ...values }, token);
       form?.reset();
       refresh((v) => v + 1);
