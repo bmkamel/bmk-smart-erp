@@ -1,6 +1,14 @@
 # AI_COLLABORATION.md — BMK SMART ERP
 
-Shared coordination ledger for parallel engineering (Claude = implementation; ChatGPT = architecture/review).
+Shared coordination ledger for parallel engineering.
+
+## Role split (decided 2026-12-11)
+- **ChatGPT Code** — implements P1→P4 + all industry packs (backend `bmk` modules) via GitHub PRs.
+- **Lovable** — finishes P0 platform/infra + builds the full user interface (frontend; calls `bmk_*` RPCs only).
+- **Claude** — REVIEW + FIX + QA/tests; applies merged migrations to the live `bmk` DB (Lovable does not
+  auto-apply); merges PRs. Every incoming PR passes Claude's review gate (architecture conformance, migration
+  additive/idempotent + chain validation, end-to-end RPC tests not math-only, accounting correctness, security,
+  then live apply). Full prompts + the review gate: project doc `claude/AI_PROMPTS_HANDOFF.md`.
 GitHub is the single source of coordination. Branch naming: `claude/...`, `chatgpt/...`, `shared/...`.
 Economy First: no Lovable AI agent calls for implementation; changes applied directly to the live Lovable DB
 (migration files are the repo record) and shipped via branch → PR → squash-merge.
