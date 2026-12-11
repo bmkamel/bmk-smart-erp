@@ -137,9 +137,11 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
   const [action, setAction] = useState<RpcName | null>(null);
   const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
-  const { actions: genericActions, destinations: financeDestinations, blockedActions } = genericActionPlan(
-    area.actions, area.id, yearCloseMigrationVerified,
-  );
+  const {
+    actions: genericActions,
+    destinations: financeDestinations,
+    blockedActions,
+  } = genericActionPlan(area.actions, area.id, yearCloseMigrationVerified);
   const needsInput = userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -159,7 +161,13 @@ export function ModuleWorkspace({ area, scope, token, arabic, onNavigate }: { ar
     e.preventDefault();
     if (!action || busy) return;
     if (!genericActions.includes(action)) {
-      setActionMsg({ ok: false, text: label("This action is unavailable until its server controls are verified.", "هذا الإجراء غير متاح حتى التحقق من ضوابط الخادم.") });
+      setActionMsg({
+        ok: false,
+        text: label(
+          "This action is unavailable until its server controls are verified.",
+          "هذا الإجراء غير متاح حتى التحقق من ضوابط الخادم.",
+        ),
+      });
       return;
     }
     setBusy(true); setActionMsg(null);
