@@ -932,7 +932,7 @@
       "tests": "verified",
       "ui": "partial",
       "live": "partial",
-      "evidence": "0036 purchase_orders/goods_receipts; 0054 commercial quantity/fulfillment guards. Generic procurement UI leaves PO draft save available but blocks approval, receipt and invoicing until VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED=true after deployment verification. Unit and rendered tests cover the default gate. Live deployment remains unverified.",
+      "evidence": "0036 purchase_orders/goods_receipts; 0054 quantity guards and scripts/ci/commercial_quantity_guards.test.sql (including tracked invoice requires receipt and order-line quantity caps). ProcurementWorkspace provides scoped PO draft entry, receipt quantity plus warehouse for tracked items, supplier invoice line amounts, and the approval→receipt→invoice flow; values remain decimal strings. Purchasing is limited to company functional currency pending FX-aware posting. src/test/procurementWorkspace.test.tsx covers exact payloads, tracked warehouse requirement, invoice completeness, UI draft save, and default fail-closed gate. Approval/fulfillment/invoicing remain disabled until VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED=true. Behavioral reference: frappe/erpnext/erpnext/buying/doctype/purchase_order/purchase_order.py and erpnext/stock/doctype/purchase_receipt/purchase_receipt.py at 835041c951e2b8e33c6c8c7362a16b704d6232ec (GPL-3.0; reference only, no code reused). Requisition/RFQ/payment trace and live migration deployment remain unverified.",
       "acceptance": "Requisition/RFQ/quotes/PO approvals, 3-way match, supplier invoice and payment trace",
       "accepted": false,
       "pkg001_id": null,

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
+import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
 import { visibleAreas } from "@/lib/bmk/areas";
 import { NexusLaunchpad, WorkspaceNavigation } from "@/components/erp/NexusLaunchpad";
 import { ConfigurationCenter } from "@/components/erp/ConfigurationCenter";
@@ -832,16 +833,33 @@ export function ManagedWorkspace() {
               )}
               {visibleAreas(entMods).map((a) =>
                 "area:" + a.id === view ? (
-                  <ModuleWorkspace
-                    key={
-                      a.id + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
-                    }
-                    area={a}
-                    scope={activeScope}
-                    token={session.token}
-                    arabic={arabic}
-                    onNavigate={setView}
-                  />
+                  a.id === "procurement" ? (
+                    <ProcurementWorkspace
+                      key={
+                        a.id +
+                        activeScope.tenant_id +
+                        activeScope.company_id +
+                        activeScope.branch_id
+                      }
+                      scope={activeScope}
+                      token={session.token}
+                      arabic={arabic}
+                    />
+                  ) : (
+                    <ModuleWorkspace
+                      key={
+                        a.id +
+                        activeScope.tenant_id +
+                        activeScope.company_id +
+                        activeScope.branch_id
+                      }
+                      area={a}
+                      scope={activeScope}
+                      token={session.token}
+                      arabic={arabic}
+                      onNavigate={setView}
+                    />
+                  )
                 ) : null,
               )}
               {entMods?.includes("gl") && view === "journal" && (

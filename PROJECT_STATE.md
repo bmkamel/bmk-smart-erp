@@ -2,14 +2,23 @@
 
 _Updated: 2026-12-11_
 
+## Verified execution delta (2026-12-11)
+
+- Latest `main`: `224e6ae719e3c78aef6f5d9db5faccc48dd9d08d` (PR #76; PR #75 immediately precedes it).
+- Lint and TypeScript are blocking CI checks. PR #75 passed lint, typecheck, migration integrity/replay, accounting/security SQL suites, tests, and build; ESLint reported 0 errors and 10 warnings.
+- PR #76 preserves exact numeric/bigint strings in the shared RPC form boundary. Local verification: 112/112 tests, lint 0 errors, typecheck, migration integrity, and build passed.
+- Repository migration ledger is at 0054. Deployment of 0051–0054 on the live database remains unverified; guarded year-close and commercial fulfillment stay disabled until deployment is confirmed.
+
 > **Architecture baseline review (2026-12-11):** see [NEXUS_MASTER_BLUEPRINT.md](docs/architecture/NEXUS_MASTER_BLUEPRINT.md) and [NEXUS_CAPABILITY_MAP.json](docs/architecture/NEXUS_CAPABILITY_MAP.json). The historical Phase 1 COMPLETE label below is not independent release acceptance. At inspected commit 4c1c5306, RTM accepted 0/106; live close/FX tables absent, repo journal 56 entries vs recorded ledger 31 (out-of-band history), and client decimal/server entitlement authorization require further review. Prior state retained for history. No live changes in this architecture batch.
 
 ## Current phase
+
 **Phase 1 (advanced financials) COMPLETE** on the canonical `bmk` schema. Moving into
 **Phase 2 (operational cycles: Procurement / Sales / Inventory)**. Live app runs on `bmk`
 via `public.bmk_*` RPCs (`ManagedWorkspace`).
 
 ## How schema ships (IMPORTANT — confirmed behaviour)
+
 - **Lovable does NOT auto-apply Drizzle migrations on deploy in this project.** Every
   schema change is applied **directly to the live DB** via `mcp__Lovable__query_database`
   (the Lovable tool warns it isn't recorded as a migration — expected; the migration file
@@ -25,6 +34,7 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
   Apply chain in `_journal.json` order, skipping `0000`/`0001` (public demo).
 
 ## Platform / tenancy (wired + verified)
+
 - Platform owner is exclusively **Bmkamel@ymail.com** (`bmk.platform_admins`,
   `is_platform_admin=true`), plus any admin the owner adds. Passwords live in Supabase Auth
   (never handled by Claude).
@@ -37,6 +47,7 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
   auto-generated `display_code` (numbering schemes).
 
 ## Migrations shipped (live + merged) — repo record 0010–0035
+
 - 0010–0018 — P0 foundation extensions.
 - 0019 bilingual codes/numbering + platform_settings; 0020 reference data (59 countries,
   45 currencies) + FX workspace; 0021 GL dimensions (cost/profit center, dept, segment,
@@ -57,9 +68,10 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
     true-up, nets to zero on the account).
 
 ## Accounting engine conventions (for new modules)
+
 - `chart_of_accounts(tenant_id, company_id, id, parent_id, code, name, active, is_postable,
-  account_category ∈ {ASSET,LIABILITY,EQUITY,REVENUE,EXPENSE}, normal_side ∈ {D,C},
-  display_code, open_item_managed, cash_equivalent, cash_flow_section, valid_from/to)`.
+account_category ∈ {ASSET,LIABILITY,EQUITY,REVENUE,EXPENSE}, normal_side ∈ {D,C},
+display_code, open_item_managed, cash_equivalent, cash_flow_section, valid_from/to)`.
 - Posting journals directly: insert `bmk.journal_entries` (status POSTED, request_key,
   approved_by/posted_by) + balanced `bmk.journal_lines` (carry cost_center_id/profit_center_id/
   segment); category accounts must be **postable leaves** (enforce_postable_leaf trigger).
@@ -69,20 +81,24 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
 - Period posting guarded by `bmk.fiscal_periods(is_open, starts_on, ends_on)`.
 
 ## Next (priority) — Phase 2
+
 1. **Procurement (P2P):** purchase requisition → PO → goods receipt (stock RECEIPT) →
    vendor invoice (3-way match) → AP. Reuse items/warehouses/suppliers + tax tagging (0033).
 2. **Sales (O2C):** sales order → delivery (stock ISSUE at moving avg → COGS) → AR invoice.
 3. **Inventory/WMS** deepening (valuation layers, transfers, counts).
-Then HR/Payroll, Projects/PSA, Manufacturing/QM, Verticals, BI/API/mobile, AI layer
-(AI accountant/auditor, document-to-journal capture, assistant) per the roadmap doc.
+   Then HR/Payroll, Projects/PSA, Manufacturing/QM, Verticals, BI/API/mobile, AI layer
+   (AI accountant/auditor, document-to-journal capture, assistant) per the roadmap doc.
 
 ## Reference docs (in project library)
+
 - `claude/BMK_SMART_ERP_Master_Specification_AR.md` — exhaustive master spec.
 - `claude/BMK_SMART_ERP_Assessment_and_Roadmap_AR.md` — assessment + phased roadmap + AI layer
-  + standards/policies.
+  - standards/policies.
 
 ## Security/audit batch (2026-12-11) — migrations head now 0039
+
 Independent verification of ChatGPT's audit (full log + task ownership in `AI_COLLABORATION.md`):
+
 - **0038 (PR #35)** SEC-001 **CONFIRMED+FIXED**: `bmk.is_group_admin` now recognizes only true
   `group_admin` (was conflating `company_admin`, ignoring company_id → cross-company escalation via
   `can_admin_company`). FIN-002 **CONFIRMED+FIXED**: `bmk.audit_events` append-only triggers
@@ -97,6 +113,7 @@ Independent verification of ChatGPT's audit (full log + task ownership in `AI_CO
 - Also merged **PR #34**: PROJECT_VISION education suite + global enterprise scope (additive).
 
 ## Open follow-up tasks (see AI_COLLABORATION.md)
+
 - CLD-SAAS-001b: wire `bmk.require_module` into each module workspace/entry RPC.
 - CLD-QA-001: GitHub Actions CI (typecheck/lint/build + local migration-chain apply + accounting asserts).
 - FIN-003 (Low): send money as decimal strings from the client (no client-side money arithmetic today).
@@ -104,6 +121,7 @@ Independent verification of ChatGPT's audit (full log + task ownership in `AI_CO
 - CGP-FIN-001 (ChatGPT): Universal Posting Engine spec (posting logic duplicated across AR/AP/stock/asset/lease).
 
 ## Migration ledger (repo record; applied directly to live) — head 0045
+
 Phase 1 financials 0029–0035 (budgeting, fixed assets IAS 16, leases IFRS 16, cash flow + BS fix, tax/VAT,
 recurring journals, cost allocations). Phase 2: 0036 Procurement P2P, 0037 Sales O2C.
 Security/SaaS/audit: 0038 (SEC-001/FIN-002/SEC-002), 0039 (SaaS gate in journal_actor + require_module),
@@ -116,21 +134,26 @@ CI: static + migration-integrity guard (scripts/ci/check_migrations.py) + DB rep
 (scripts/ci/apply_chain.sh + bmk_foundation.test.sql) — see .github/workflows/claude-ci.yml.
 
 ## Tooling
+
 Local validation harness as above; per-batch report format (CLAUDE.md): Completed / Verified /
 Current / Next / Blockers.
 
 ## BMK appearance batch (2026-12-11)
+
 - Shared teal/gold workspace and live sign-in presentation based on the supplied reference; image contains only the globe crop.
 - Default BMK appearance plus twenty bilingual presets, selectable from the header and saved locally. No backend, authorization, or accounting changes.
 - Verified: 29 tests pass; preview build OK; 21 choices, persistence and keyboard selection work; 390px sign-in and authenticated onboarding show no horizontal overflow in Arabic. Existing signed-in account has no company scope, so populated ledger/module screens were not exercised.
 
 ## Product identity update (2026-12-11)
+
 - Product renamed to BMK Nexus with description Cloud ERP across sign-in, workspace, and page metadata. No financial, permission, or database changes.
 
 ## Reference login refinement (2026-12-11)
+
 - Reused merged PR #64; corrected to one centered globe/wordmark, five module icons, separate clean office scenery, theme-safe glass and existing functional providers.
 - Verified 31 tests, all 21 choices, light/dark rendering, five viewport sizes, Arabic RTL, password visibility/recovery view, real authenticated reload and sign-out preserving appearance; build log OK.
 - No database or auth protocol changes, publishing or generated imagery. Full third-party OAuth and email-delivery flows were not exercised. No configured application version exists to display.
 
 ## Login options update (2026-12-11)
+
 - Removed the Lovable sign-in button only; email, Google, Microsoft, registration and password recovery remain unchanged. No provider configuration changes.
