@@ -31,7 +31,8 @@ describe("decimal transport and invoice validation", () => {
 
 describe("workspace navigation", () => {
   it("fails closed during entitlement loading", () => expect(workspaceItems(null,areas)).toEqual([]));
-  it("does not expose disabled module items", () => expect(workspaceItems(["gl"],areas).filter(x=>x.module).map(x=>x.id)).toEqual(["journal","area:reports"]));
+  it("offers configuration independently of GL", () => expect(workspaceItems([],areas).map(x=>x.id)).toContain("configuration"));
+  it("does not expose disabled module items", () => expect(workspaceItems(["gl"],areas).filter(x=>x.module).map(x=>x.id)).toEqual(["financial-reports","journal","area:reports"]));
   it("separates generic and dedicated destinations", () => {
     const ids=workspaceItems(["treasury","inventory"],areas).map(x=>x.id);
     expect(new Set(ids).size).toBe(ids.length);
