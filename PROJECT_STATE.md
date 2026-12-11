@@ -79,6 +79,32 @@ Then HR/Payroll, Projects/PSA, Manufacturing/QM, Verticals, BI/API/mobile, AI la
 - `claude/BMK_SMART_ERP_Assessment_and_Roadmap_AR.md` — assessment + phased roadmap + AI layer
   + standards/policies.
 
+## Security/audit batch (2026-12-11) — migrations head now 0039
+Independent verification of ChatGPT's audit (full log + task ownership in `AI_COLLABORATION.md`):
+- **0038 (PR #35)** SEC-001 **CONFIRMED+FIXED**: `bmk.is_group_admin` now recognizes only true
+  `group_admin` (was conflating `company_admin`, ignoring company_id → cross-company escalation via
+  `can_admin_company`). FIN-002 **CONFIRMED+FIXED**: `bmk.audit_events` append-only triggers
+  (BEFORE UPDATE/DELETE row + BEFORE TRUNCATE stmt). SEC-002 **PARTIALLY**: `bmk.platform_lock`
+  permanently closes the first-user claim window (seeded locked; owner exists).
+- **0039 (PR #36)** SaaS-001 **CONFIRMED+FIXED**: `bmk.journal_actor` now also requires
+  `bmk.subscription_active(t)` (tenants with no subscription row unaffected); added
+  `bmk.require_module(t,c,module)` entitlement guard for module entry RPCs.
+- SEC-003 **FALSE POSITIVE (exploitability)**: bmk has RLS on all tables, 0 policies, but **no direct
+  grants** to authenticated/anon → direct API denied; RPC-only path holds. Do NOT blanket-enable FORCE
+  RLS without policies (breaks SECURITY DEFINER RPCs).
+- Also merged **PR #34**: PROJECT_VISION education suite + global enterprise scope (additive).
+
+## Open follow-up tasks (see AI_COLLABORATION.md)
+- CLD-SAAS-001b: wire `bmk.require_module` into each module workspace/entry RPC.
+- CLD-QA-001: GitHub Actions CI (typecheck/lint/build + local migration-chain apply + accounting asserts).
+- FIN-003 (Low): send money as decimal strings from the client (no client-side money arithmetic today).
+- CLD-ARCH-001: split `ManagedWorkspace.tsx` (~4141 lines) incrementally.
+- CGP-FIN-001 (ChatGPT): Universal Posting Engine spec (posting logic duplicated across AR/AP/stock/asset/lease).
+
+## Migration ledger (repo record; applied directly to live)
+Phase 1 financials 0029–0035 (budgeting, fixed assets IAS 16, leases IFRS 16, cash flow + BS fix, tax/VAT,
+recurring journals, cost allocations). Phase 2: 0036 Procurement P2P, 0037 Sales O2C. Security: 0038, 0039.
+
 ## Tooling
 Local validation harness as above; per-batch report format (CLAUDE.md): Completed / Verified /
 Current / Next / Blockers.
