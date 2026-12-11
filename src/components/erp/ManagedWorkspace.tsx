@@ -3957,14 +3957,58 @@ function TrialSignup({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [countries, setCountries] = useState<
+    Array<{ code: string; name_en: string; name_ar: string; default_currency: string | null }>
+  >([]);
+  const [currencies, setCurrencies] = useState<
+    Array<{ code: string; name_en: string; name_ar: string }>
+  >([]);
+  const [modules, setModules] = useState<Array<{ code: string; name: string }>>([]);
+  const [country, setCountry] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
   const label = (en: string, ar: string) => (arabic ? ar : en);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void request("/rest/v1/rpc/bmk_reference_lists", {}, token, controller.signal)
+      .then((raw: unknown) => {
+        const r = (raw ?? {}) as {
+          countries?: unknown[];
+          currencies?: unknown[];
+          modules?: Array<{ code: string }>;
+        };
+        setCountries((r.countries ?? []) as never);
+        setCurrencies((r.currencies ?? []) as never);
+        const mods = (r.modules ?? []) as Array<{ code: string }>;
+        setModules(mods as never);
+        setPicked(Object.fromEntries(mods.map((m) => [m.code, true])));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [token]);
+
+  function onCountry(code: string) {
+    setCountry(code);
+    const c = countries.find((x) => x.code === code);
+    if (c?.default_currency) setCurrency(c.default_currency);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const f = new FormData(event.currentTarget);
-    const name = String(f.get("group")).trim();
+    const nameEn = String(f.get("name_en") || "").trim();
+    const nameAr = String(f.get("name_ar") || "").trim();
+    const display = nameEn || nameAr;
+    if (!display) {
+      setError(true);
+      return;
+    }
     const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+    const chosen = Object.entries(picked)
+      .filter(([, v]) => v)
+      .map(([k]) => k);
     setBusy(true);
     setError(false);
     try {
@@ -3972,13 +4016,17 @@ function TrialSignup({
         "/rest/v1/rpc/bmk_signup_group",
         {
           p_tenant_code: "T-" + suffix,
-          p_tenant_name: name,
+          p_tenant_name: display,
           p_group_code: "G-" + suffix,
-          p_group_name: name,
-          p_country: String(f.get("country") || "").trim(),
+          p_group_name: display,
+          p_name_ar: nameAr || null,
+          p_name_en: nameEn || null,
+          p_country: country || null,
+          p_currency: currency || null,
           p_email: String(f.get("email") || "").trim(),
           p_phone: String(f.get("phone") || "").trim(),
           p_trial_days: 90,
+          p_modules: chosen.length ? chosen : null,
         },
         token,
       );
@@ -4006,16 +4054,44 @@ function TrialSignup({
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
-          {label("Group name", "اسم المجموعة")}
-          <Input
-            name="group"
-            required
-            placeholder={label("e.g. ACME Holding", "مثال: مجموعة أكمي")}
-          />
+          {label("Group name (English)", "اسم المجموعة (إنجليزي)")}
+          <Input name="name_en" dir="ltr" placeholder="e.g. ACME Holding" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          {label("Group name (Arabic)", "اسم المجموعة (عربي)")}
+          <Input name="name_ar" dir="rtl" placeholder="مثال: مجموعة أكمي" />
         </label>
         <label className="grid gap-1 text-sm">
           {label("Country", "الدولة")}
-          <Input name="country" placeholder={label("e.g. AE", "مثال: AE")} dir="ltr" />
+          <select
+            className="rounded-md border bg-background px-3 py-2 text-sm"
+            value={country}
+            onChange={(e) => onCountry(e.target.value)}
+            dir="ltr"
+          >
+            <option value="">{label("Select country", "اختر الدولة")}</option>
+            {countries.map((c) => (
+              <option key={c.code} value={c.code}>
+                {arabic ? c.name_ar : c.name_en}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm">
+          {label("Base currency", "العملة الأساسية")}
+          <select
+            className="rounded-md border bg-background px-3 py-2 text-sm"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            dir="ltr"
+          >
+            <option value="">{label("Select currency", "اختر العملة")}</option>
+            {currencies.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} — {arabic ? c.name_ar : c.name_en}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="grid gap-1 text-sm">
           {label("Contact email", "البريد الإلكتروني")}
@@ -4026,6 +4102,27 @@ function TrialSignup({
           <Input name="phone" dir="ltr" />
         </label>
       </div>
+      {modules.length > 0 && (
+        <div className="grid gap-2">
+          <span className="text-sm font-medium">
+            {label("Systems to try", "الأنظمة للتجربة")}
+          </span>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {modules.map((m) => (
+              <label key={m.code} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={picked[m.code] ?? false}
+                  onChange={(e) =>
+                    setPicked((p) => ({ ...p, [m.code]: e.target.checked }))
+                  }
+                />
+                {m.name}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       {error && (
         <p role="alert">
           {label(

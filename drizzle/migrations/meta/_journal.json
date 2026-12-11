@@ -197,6 +197,13 @@
       "when": 1796934137861,
       "tag": "0027_bmk_signup_trial_wiring",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796961426658,
+      "tag": "0028_bmk_signup_compat_and_module_lists",
+      "breakpoints": true
     }
   ]
 }
