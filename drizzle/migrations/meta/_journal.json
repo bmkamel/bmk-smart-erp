@@ -372,6 +372,13 @@
       "when": 1796988113188,
       "tag": "0051_bmk_year_close_cumulative",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796988113189,
+      "tag": "0052_bmk_trial_balance_posted_scope",
+      "breakpoints": true
     }
   ]
 }
