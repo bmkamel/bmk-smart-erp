@@ -48,7 +48,7 @@ export function ConfigurationCenter({scope,token,arabic,onNavigate,destinations}
     catch(err){if(mounted.current)setMessage(err instanceof RpcError&&err.denied?l("Access denied.","تم رفض الوصول."):l("Save failed or configuration changed. Reload and check the values.","تعذر الحفظ أو تغيرت الإعدادات. أعد التحميل وتحقق من القيم."));}
     finally{lock.current=false;if(mounted.current)setBusy(false);}
   }
-  const shortcuts=[["masterdata","Master data, taxes and exchange rates","البيانات الرئيسية والضرائب وأسعار الصرف"],["partners","Business partners","شركاء الأعمال"],["modules","Module activation","تفعيل الوحدات"],["journal","Journal workspace and periods","القيود والفترات المالية"],["financial-reports","Financial reports","التقارير المالية"]].filter(([id])=>destinations.includes(id));
+  const shortcuts: [string,string,string][] = ([["masterdata","Master data, taxes and exchange rates","البيانات الرئيسية والضرائب وأسعار الصرف"],["partners","Business partners","شركاء الأعمال"],["modules","Module activation","تفعيل الوحدات"],["journal","Journal workspace and periods","القيود والفترات المالية"],["financial-reports","Financial reports","التقارير المالية"]] as [string,string,string][]).filter(([id])=>destinations.includes(id));
   return <section className="grid gap-4">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
       <div><h2 className="text-xl font-semibold">{l("Nexus Configuration Center","مركز تهيئة Nexus")}</h2><p className="text-sm text-muted-foreground">{scope.company_name}</p></div>
