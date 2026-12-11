@@ -1,0 +1,31 @@
+# AI_COLLABORATION.md — BMK SMART ERP
+
+Shared coordination ledger for parallel engineering (Claude = implementation; ChatGPT = architecture/review).
+GitHub is the single source of coordination. Branch naming: `claude/...`, `chatgpt/...`, `shared/...`.
+Economy First: no Lovable AI agent calls for implementation; changes applied directly to the live Lovable DB
+(migration files are the repo record) and shipped via branch → PR → squash-merge.
+
+## Independent audit verification (2026-12-11, Claude, against live DB `xazmhnpvaayybgfexxui`)
+
+| Finding | Severity | Verdict | Evidence | Action |
+|---|---|---|---|---|
+| SEC-001 is_group_admin conflates group/company admin | Critical | **CONFIRMED** | `bmk.is_group_admin` had `role_code IN ('group_admin','company_admin')` ignoring company_id → `can_admin_company` true for every company in tenant | **FIXED** 0038: is_group_admin = group_admin only |
+| FIN-002 audit trail not append-only | High | **CONFIRMED** | no triggers on `bmk.audit_events` (pg_trigger = none) | **FIXED** 0038: BEFORE UPDATE/DELETE/TRUNCATE block triggers |
+| SEC-002 first-user platform claim | Medium | **PARTIALLY CONFIRMED** (window closed; owner set) | `bmk_claim_platform_admin` allowed claim when table empty | **FIXED** 0038: permanent `bmk.platform_lock`, seeded locked (owner exists) |
+| SEC-003 RLS enabled, 0 policies, 24/86 FORCE | — | **FALSE POSITIVE (exploitability)** | `pg_policies(bmk)=0`; **no direct grants** to authenticated/anon on bmk tables → direct API denied; RPC-only path | No RLS change (blanket FORCE RLS without policies would break SECURITY DEFINER RPCs). Added as CI guard task CLD-SEC-CI. |
+| SaaS-001 subscription/entitlement enforcement in all paths | — | **NOT YET VERIFIED** | pending read of subscription_active/company_module_enabled/journal_actor | Claude next batch |
+| FIN-001 multiple posting paths / unify engine | — | **PARTIALLY CONFIRMED** | AR/AP/stock/asset/lease each post directly; shared guards (balance, period, SoD) exist but logic duplicated | Design: Universal Posting Engine — ChatGPT to spec, Claude to implement |
+| FIN-003 JS Number for money | — | **NOT YET VERIFIED** | server amounts are `numeric`; client `ManagedWorkspace.tsx` formatting pending review | Claude next batch |
+| DB-001 repo vs DB migration drift | — | **CONFIRMED (by design)** | Lovable does not auto-apply migrations here; applied directly, files are repo record | Documented in PROJECT_STATE; CI reproducibility task |
+| ARCH-001 ManagedWorkspace.tsx > 4000 lines | Medium | **CONFIRMED** | single file ~3935+ lines | Incremental split — Claude, low priority |
+| QA-001 CI/CD accounting+security gates | — | **CONFIRMED** | no GitHub Actions on latest commits | Claude: add CI (typecheck/lint/build + migration-chain apply + accounting assertions) |
+
+## Task ownership
+- **CLD-0038** Security hardening SEC-001/FIN-002/SEC-002 — Claude — DONE (live + merged).
+- **CLD-SAAS-001** Verify + enforce subscription/module gates in journal_actor path — Claude — NEXT.
+- **CLD-QA-001** CI workflow (typecheck/lint/build + local migration-chain + accounting checks) — Claude — queued.
+- **CLD-ARCH-001** Split ManagedWorkspace.tsx into modules — Claude — queued (low priority).
+- **CGP-FIN-001** Universal Posting Engine architecture spec — ChatGPT — open.
+- **CGP-SEC-003** Formal RLS policy design (if direct grants ever needed) — ChatGPT — open.
+
+Rule: do not rewrite files/functions another agent owns without coordination here. Code/tables/screens existing ≠ feature complete.
