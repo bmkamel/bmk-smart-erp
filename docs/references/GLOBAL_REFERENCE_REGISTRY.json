@@ -7,7 +7,7 @@
     "verified": 60,
     "owner_name_matches": 10,
     "not_listed": 50,
-    "pinned": 26
+    "pinned": 38
   },
   "registries": [
     "registry-sap-core.json",
@@ -285,7 +285,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/joule-gui-automation-and-integration/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "599e1422dc1af6682a1d4d29c338e6c2c16f7b2d"
     },
     {
       "upstream": "SAP-samples/on-stack-partner-reference-extension",
@@ -297,7 +298,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/on-stack-partner-reference-extension/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "0b979a0ff839495af0041eedf27d42d4db3564b4"
     },
     {
       "upstream": "SAP-samples/fiori-tools-samples",
@@ -309,7 +311,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/SAP-samples/fiori-tools-samples/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "152f387b8fea3bfdbb0e9b08ff824a9c9cb13797"
     },
     {
       "upstream": "oracle/Fusion-Setup-Configuration-Registry",
@@ -341,7 +344,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle/fusion-ai-studio/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "e60b14fa19590809bcf15c706d17e9ea1e1a9cba"
     },
     {
       "upstream": "oracle-samples/db-sample-schemas",
@@ -353,7 +357,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/db-sample-schemas/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "6660bad68c07bd143430ace58565b3f727e17263"
     },
     {
       "upstream": "oracle-samples/oracle-db-examples",
@@ -365,7 +370,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/oracle-db-examples/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "39e65492e850178739db529d30ab8059ed5ec4e1"
     },
     {
       "upstream": "oracle-samples/sample-serverless-saas-erp-dataload",
@@ -377,7 +383,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/sample-serverless-saas-erp-dataload/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "063670f17a24e07e768bda749f445ecd5f72a173"
     },
     {
       "upstream": "oracle/cloud-asset-erp-dataloading-using-java",
@@ -389,7 +396,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle/cloud-asset-erp-dataloading-using-java/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "b69d09db5f8296123a25e54a7595bec0a7ab85a7"
     },
     {
       "upstream": "oracle-samples/saas-snowflake-replication",
@@ -401,7 +409,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/saas-snowflake-replication/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "bd1d19f5705405aa6c437b5bf585f77ce68a7e32"
     },
     {
       "upstream": "oracle-samples/ofs-sample-plugins",
@@ -413,7 +422,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/ofs-sample-plugins/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "99d79f20a65ff924211adfc07776715bc0602c13"
     },
     {
       "upstream": "oracle-samples/oracle-aidp-samples",
@@ -425,7 +435,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle-samples/oracle-aidp-samples/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "d8a81b08b1a0c5247ba7a91b19136acb077cc027"
     },
     {
       "upstream": "oracle/oraclejet",
@@ -437,7 +448,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/oracle/oraclejet/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "69dd9e0b1ba505522ed8bc69e326429f98bd0b0e"
     },
     {
       "upstream": "oracle-samples/vbcs-samples",
