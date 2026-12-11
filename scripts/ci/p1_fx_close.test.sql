@@ -49,6 +49,30 @@ BEGIN
     OR has_table_privilege('authenticated','bmk.period_close_cases','SELECT')
     THEN RAISE EXCEPTION 'Private function/table grant regression'; END IF;
 
+  -- Shared posting primitive: reject invalid dates, hidden rounding differences and caller spoofing.
+  PERFORM set_config('test.uid',ap::text,true);
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,p1,DATE '2026-02-02','Out of period',p,'test',NULL,
+    jsonb_build_array(jsonb_build_object('account_id',a_cash,'debit',10,'credit',0),
+                      jsonb_build_object('account_id',a_eq,'debit',0,'credit',10)));
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Out-of-period journal accepted'; END IF;
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,p1,DATE '2026-01-20','Rounding gap',p,'test',NULL,
+    jsonb_build_array(jsonb_build_object('account_id',a_cash,'debit',10.001,'credit',0),
+                      jsonb_build_object('account_id',a_eq,'debit',0,'credit',10)));
+    EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Sub-cent imbalance accepted'; END IF;
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,p1,DATE '2026-01-20','Spoofed actor',m,'test',NULL,
+    jsonb_build_array(jsonb_build_object('account_id',a_cash,'debit',10,'credit',0),
+                      jsonb_build_object('account_id',a_eq,'debit',0,'credit',10)));
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Spoofed posting actor accepted'; END IF;
+  IF has_function_privilege('authenticated','bmk.post_balanced_journal(uuid,uuid,uuid,uuid,date,text,uuid,text,uuid,jsonb)','EXECUTE')
+    THEN RAISE EXCEPTION 'Shared posting function exposed to authenticated'; END IF;
+  RAISE NOTICE 'PASS: shared posting date, precision, actor and private grants';
+
   PERFORM set_config('test.uid',am::text,true);
   r:=public.bmk_prepare_fx_revaluation(t,c,bank,DATE '2026-01-31',a_gain,a_loss);
   q:=public.bmk_fx_revaluation_workspace(t,c);
