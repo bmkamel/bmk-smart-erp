@@ -61,3 +61,9 @@ Rule: do not rewrite files/functions another agent owns without coordination her
 | Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CGP-FIN-FX-001 / CGP-FIN-CLOSE-001 / FIN-001 | Codex | Validated on isolated PostgreSQL 16; awaiting Claude review | codex/fix/p1-posting-integrity | a60bbbf | #53 | Chain 0002–0050 applied and reapplied; P1 RPC test PASS; migration guard PASS | Live DB untouched; FX cash GL only; readiness does not lock; legacy year-close duplication unresolved | Claude reviews PR and controlled migration application after acceptance |
+
+## Codex year close correction (2026-12-11)
+
+| Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| #54 / FIN year close | Codex | Validated on isolated PostgreSQL 16; awaiting Claude review | codex/fix/year-close-cumulative | 972864b | #55 (depends on #53) | 0002–0051 applied and reapplied; year close RPC and P1 RPC PASS; migration guard PASS | Historical carried-forward journals need separately reviewed correction; legacy posting paths still need common lock | Claude reviews #53, then #55; controlled migration only after acceptance |
