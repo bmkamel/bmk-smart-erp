@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { dedicatedFinanceDestination, genericActionPlan } from "@/lib/bmk/genericFinanceControl";
+
+describe("generic financial action routing", () => {
+  it("routes AR posting and receipts to the typed receivables workspace", () => {
+    for (const action of [
+      "bmk_save_ar_invoice",
+      "bmk_post_ar_invoice",
+      "bmk_save_ar_receipt",
+      "bmk_post_ar_receipt",
+    ] as const) {
+      expect(dedicatedFinanceDestination(action, "receivables")).toBe("ar");
+    }
+  });
+
+  it("routes AP posting and payments to the typed payables workspace", () => {
+    for (const action of [
+      "bmk_save_ap_invoice",
+      "bmk_post_ap_invoice",
+      "bmk_save_ap_payment",
+      "bmk_post_ap_payment",
+    ] as const) {
+      expect(dedicatedFinanceDestination(action, "payables")).toBe("ap");
+    }
+  });
+
+  it("keeps unrelated generic actions and scopes item clearing by area", () => {
+    expect(dedicatedFinanceDestination("bmk_save_customer", "receivables")).toBeNull();
+    expect(dedicatedFinanceDestination("bmk_clear_items", "receivables")).toBe("ar");
+    expect(dedicatedFinanceDestination("bmk_clear_items", "payables")).toBe("ap");
+    expect(dedicatedFinanceDestination("bmk_clear_items", "school")).toBeNull();
+  });
+
+  it("removes routed actions from generic JSON forms and offers the dedicated destination", () => {
+    const plan = genericActionPlan(
+      ["bmk_save_customer", "bmk_save_ar_invoice", "bmk_post_ar_invoice", "bmk_clear_items"],
+      "receivables",
+    );
+    expect(plan.actions).toEqual(["bmk_save_customer"]);
+    expect(plan.destinations).toEqual(["ar"]);
+  });
+});
