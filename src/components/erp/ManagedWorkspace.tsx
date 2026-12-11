@@ -258,7 +258,7 @@ export function ManagedWorkspace() {
           <Button variant="outline" onClick={() => setArabic(!arabic)}>
             {label("العربية", "English")}
           </Button>
-          {session && (isPlatformAdmin || !activeScope) && (
+          {session && isPlatformAdmin && (
             <Button
               variant={platformOpen ? "default" : "outline"}
               onClick={() => setPlatformOpen((v) => !v)}
@@ -362,7 +362,7 @@ export function ManagedWorkspace() {
               : label("New here? Create an account", "مستخدم جديد؟ أنشئ حسابًا")}
           </Button>
         </form>
-      ) : platformOpen && (isPlatformAdmin || !activeScope) ? (
+      ) : platformOpen && isPlatformAdmin ? (
         <PlatformConsole token={session.token} arabic={arabic} />
       ) : activeScope ? (
         <>
