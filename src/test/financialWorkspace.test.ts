@@ -17,8 +17,28 @@ import {
   decimalTextSubtract,
 } from "@/lib/bmk/financialWorkspace";
 import { financialReportModel } from "@/components/erp/FinancialReports";
+import { FinancialReports } from "@/components/erp/FinancialReports";
+import { render, screen } from "@testing-library/react";
+import { createElement } from "react";
 
 describe("financial report input and output integrity", () => {
+  it("keeps trial balance unavailable until migration 0052 is explicitly confirmed", () => {
+    render(
+      createElement(FinancialReports, {
+        scope: {
+          tenant_id: "tenant",
+          company_id: "company",
+          branch_id: "branch",
+          company_name: "Demo",
+        },
+        token: "token",
+        arabic: false,
+      }),
+    );
+    expect(screen.queryByRole("option", { name: "Trial balance" })).not.toBeInTheDocument();
+    expect(screen.getByText(/stays unavailable until deployment confirms/)).toBeInTheDocument();
+  });
+
   it("accepts leap day", () => expect(validDate("2028-02-29")).toBe(true));
   it("rejects invalid or noncanonical dates", () => {
     for (const v of ["2026-02-29", "2026-04-31", "2026-13-01", "2026-1-01", "0000-01-01", ""])
