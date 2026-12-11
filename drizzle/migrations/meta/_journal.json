@@ -211,6 +211,13 @@
       "when": 1796972422745,
       "tag": "0029_bmk_budgeting",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796973222534,
+      "tag": "0030_static_balances_by_dimension",
+      "breakpoints": true
     }
   ]
 }
