@@ -45,3 +45,6 @@ change, moving sensitive data out, or high-risk production deploys.
 
 ## Reporting
 Terse per batch: **Completed / Verified / Current / Next / Blockers.**
+
+## Mandatory shared reference workflow (2026-12-11)
+At session start read `docs/references/README.md` and `docs/references/GLOBAL_REFERENCE_REGISTRY.json` alongside `PROJECT_VISION.md` and `PROJECT_STATE.md`. The canonical private repository is bmkamel/bmk-smart-erp, main branch. Use pinned source revisions for relevant business capabilities and verify licenses before reuse. SAP/Oracle/Microsoft references provide enterprise behavior; open ERP references provide implementation evidence. Inspect existing BMK code and record reference, gap and acceptance evidence in RTM; implement tested business workflows, not documentation alone. Read public upstream directly when no fork exists. Never import third-party runtime code wholesale or transmit confidential uploads. Existing accounting/security/appearance rules and no-unapproved-cost policy remain binding.
