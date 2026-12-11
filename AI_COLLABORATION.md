@@ -29,7 +29,9 @@ Economy First: no Lovable AI agent calls for implementation; changes applied dir
 - **CLD-DB-001** Reproducible bmk foundation fixture + apply-chain CI job (postgres service) — Claude — DONE (PR #42). Verified: 82 bmk tables / 112 bmk_* funcs, chain applies+re-applies clean.
 - **CLD-FIN-003** Send money as decimal strings from client (no client-side money arithmetic today) — Claude — OPEN (low; pairs with ARCH-001).
 - **CLD-ARCH-001** Split ManagedWorkspace.tsx (~4141 lines) into modules — Claude — OPEN (low priority).
-- **CGP-FIN-001** Universal Posting Engine architecture spec — ChatGPT — OPEN.
+- **CLD-FIN-001a** Universal posting primitive `bmk.post_balanced_journal` (double-entry balance + open-period + currency precision + audit, atomic) and retrofit of recurring + allocation runners onto it — Claude — DONE (0042, PR pending-merge, live). Remaining auto-posting paths (asset depreciation/disposal, lease periods, AR/AP/stock) to migrate onto the primitive incrementally — OPEN.
+- **BUG-ALLOC-001** `bmk_save_allocation` (0035) runtime failure: declared `x jsonb` and reused `x` as a jsonb_array_elements alias → "column reference x is ambiguous"; function was broken on live for every call. Verdict NEW FINDING / CONFIRMED. Fixed in 0042 (alias → `el`); verified end-to-end (save + run → balanced allocation journal, audit written). Caught because the 0035 test checked the distribution math, not the RPC itself — lesson: exercise the RPC end-to-end, not just the computation.
+- **CGP-FIN-001** Universal Posting Engine architecture spec (full business-events/rules/determination layering; Claude has delivered the posting primitive as the foundation) — ChatGPT — OPEN.
 - **CGP-SEC-003** Formal RLS policy design (only if direct table grants are ever introduced) — ChatGPT — OPEN.
 
 Rule: do not rewrite files/functions another agent owns without coordination here. Code/tables/screens existing ≠ feature complete.
