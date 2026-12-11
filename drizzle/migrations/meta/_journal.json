@@ -134,6 +134,69 @@
       "when": 1796913625004,
       "tag": "0018_bmk_fx",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796930777416,
+      "tag": "0019_bmk_bilingual_codes_numbering",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796931517364,
+      "tag": "0020_bmk_reference_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796932446945,
+      "tag": "0021_bmk_gl_dimensions_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796933084555,
+      "tag": "0022_bmk_document_numbering",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796933218478,
+      "tag": "0023_bmk_open_items_clearing",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796933295411,
+      "tag": "0024_bmk_parallel_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796933415048,
+      "tag": "0025_bmk_document_splitting",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796933501561,
+      "tag": "0026_bmk_effective_dating",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796934137861,
+      "tag": "0027_bmk_signup_trial_wiring",
+      "breakpoints": true
     }
   ]
 }
