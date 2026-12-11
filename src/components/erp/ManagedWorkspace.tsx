@@ -95,7 +95,8 @@ export function ManagedWorkspace() {
   const [scopeIndex, setScopeIndex] = useState(0);
   const [view, setView] = useState<string>("journal");
   const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
-  const [subStatus, setSubStatus] = useState<{ active: boolean; managed: boolean } | null>(null);
+  const [entitlementState, setEntitlementState] = useState<{ key: string; modules: string[]; active: boolean; managed: boolean } | null>(null);
+  const [entitlementErrorKey, setEntitlementErrorKey] = useState<string | null>(null);
   const [entTick, setEntTick] = useState(0);
   const [recovery, setRecovery] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -104,7 +105,13 @@ export function ManagedWorkspace() {
   const [notice, setNotice] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
-  const [entMods, setEntMods] = useState<string[] | null>(null);
+  const activeScope = session?.workspace.scopes[scopeIndex];
+  const entitlementKey = session && activeScope
+    ? JSON.stringify([session.token, activeScope.tenant_id, activeScope.company_id, activeScope.branch_id, entTick])
+    : null;
+  const currentEntitlement = entitlementState?.key === entitlementKey ? entitlementState : null;
+  const subStatus = currentEntitlement;
+  const entMods = currentEntitlement?.active ? currentEntitlement.modules : null;
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -130,41 +137,33 @@ export function ManagedWorkspace() {
     return () => controller.abort();
   }, [session]);
 
-  // Entitlements for the active company gate which module tabs are shown.
+  // Bind results to the exact session and company/branch. Do not reuse stale permissions.
   useEffect(() => {
-    const scope = session?.workspace.scopes[scopeIndex];
-    if (!session || !scope) {
-      setEntMods(null);
-      return;
-    }
+    if (!session || !activeScope || !entitlementKey) return;
     const controller = new AbortController();
+    setEntitlementErrorKey(null);
     void request(
       "/rest/v1/rpc/bmk_my_entitlements",
-      { t: scope.tenant_id, c: scope.company_id },
+      { t: activeScope.tenant_id, c: activeScope.company_id },
       session.token,
       controller.signal,
-    )
-      .then((d) => {
-        if (controller.signal.aborted) return;
-        const parsed = z
-          .object({
-            enabled_modules: z.array(z.string()),
-            subscription_active: z.boolean().optional(),
-            managed: z.boolean().optional(),
-          })
-          .safeParse(d);
-        setEntMods(parsed.success ? parsed.data.enabled_modules : null);
-        setSubStatus(
-          parsed.success
-            ? { active: parsed.data.subscription_active ?? true, managed: parsed.data.managed ?? false }
-            : null,
-        );
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setEntMods(null);
+    ).then((d) => {
+      if (controller.signal.aborted) return;
+      const parsed = z.object({
+        enabled_modules: z.array(z.string()),
+        subscription_active: z.boolean(),
+        managed: z.boolean(),
+      }).safeParse(d);
+      if (!parsed.success) throw new Error("Invalid entitlement response");
+      setEntitlementState({
+        key: entitlementKey, modules: parsed.data.enabled_modules,
+        active: parsed.data.subscription_active, managed: parsed.data.managed,
       });
+    }).catch(() => {
+      if (!controller.signal.aborted) setEntitlementErrorKey(entitlementKey);
+    });
     return () => controller.abort();
-  }, [session, scopeIndex, entTick]);
+  }, [session, activeScope, entitlementKey]);
 
   useEffect(() => {
     if (!session) return;
@@ -283,7 +282,6 @@ export function ManagedWorkspace() {
     setError(null);
   }
 
-  const activeScope = session?.workspace.scopes[scopeIndex];
   return (
     <main className={session ? "bmk-shell bmk-workspace" : "bmk-shell bmk-access"}>
       {!session && <LoginScenery />}
@@ -499,13 +497,16 @@ export function ManagedWorkspace() {
               ))}
             </select>
           </label>
-          <nav className="bmk-module-nav flex flex-wrap gap-2" aria-label={label("Workspace modules", "وحدات مساحة العمل")}>
-            <Button
+          {!currentEntitlement && <div role="status" className="rounded-md border p-3 text-sm">
+            {entitlementErrorKey === entitlementKey ? <><p>{label("Unable to verify company access.", "تعذّر التحقق من صلاحيات الشركة.")}</p><Button type="button" variant="outline" onClick={() => setEntTick((n) => n + 1)}>{label("Retry", "إعادة المحاولة")}</Button></> : label("Checking company access…", "جارٍ التحقق من صلاحيات الشركة…")}
+          </div>}
+          {entMods && <nav className="bmk-module-nav flex flex-wrap gap-2" aria-label={label("Workspace modules", "وحدات مساحة العمل")}>
+            {entMods.includes("gl") && <Button
               variant={view === "journal" ? "default" : "outline"}
               onClick={() => setView("journal")}
             >
               {label("Journal entries", "القيود المحاسبية")}
-            </Button>
+            </Button>}
             <Button
               variant={view === "masterdata" ? "default" : "outline"}
               onClick={() => setView("masterdata")}
@@ -518,17 +519,17 @@ export function ManagedWorkspace() {
             >
               {label("Partners", "الشركاء")}
             </Button>
-            {(!entMods || entMods.includes("ar")) && (
+            {entMods.includes("ar") && (
               <Button variant={view === "ar" ? "default" : "outline"} onClick={() => setView("ar")}>
                 {label("Receivables", "الذمم المدينة")}
               </Button>
             )}
-            {(!entMods || entMods.includes("ap")) && (
+            {entMods.includes("ap") && (
               <Button variant={view === "ap" ? "default" : "outline"} onClick={() => setView("ap")}>
                 {label("Payables", "الذمم الدائنة")}
               </Button>
             )}
-            {(!entMods || entMods.includes("treasury")) && (
+            {entMods.includes("treasury") && (
               <Button
                 variant={view === "treasury" ? "default" : "outline"}
                 onClick={() => setView("treasury")}
@@ -536,7 +537,7 @@ export function ManagedWorkspace() {
                 {label("Treasury", "الخزينة")}
               </Button>
             )}
-            {(!entMods || entMods.includes("inventory")) && (
+            {entMods.includes("inventory") && (
               <Button
                 variant={view === "inventory" ? "default" : "outline"}
                 onClick={() => setView("inventory")}
@@ -544,7 +545,7 @@ export function ManagedWorkspace() {
                 {label("Inventory", "المخزون")}
               </Button>
             )}
-          </nav>
+          </nav>}
           {entMods && (
             <label className="grid gap-1 text-sm">
               {label("More modules", "وحدات أخرى")}
@@ -570,7 +571,7 @@ export function ManagedWorkspace() {
               </select>
             </label>
           )}
-          {view === "modules" && (
+          {entMods && view === "modules" && (
             <ModuleAdmin
               key={"mods" + activeScope.tenant_id + activeScope.company_id}
               scope={activeScope}
@@ -578,6 +579,9 @@ export function ManagedWorkspace() {
               arabic={arabic}
               onSaved={() => setEntTick((n) => n + 1)}
             />
+          )}
+          {entMods && view !== "modules" && !["masterdata", "partners"].includes(view) && !((view === "journal" && entMods.includes("gl")) || entMods.includes(view) || visibleAreas(entMods).some((a) => a.id === view)) && (
+            <p className="rounded-md border p-3 text-sm">{label("Choose an available module for this company.", "اختر وحدة متاحة لهذه الشركة.")}</p>
           )}
           {visibleAreas(entMods).map((a) =>
             a.id === view ? (
@@ -590,7 +594,7 @@ export function ManagedWorkspace() {
               />
             ) : null,
           )}
-          {view === "journal" && (
+          {entMods?.includes("gl") && view === "journal" && (
             <JournalList
               key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -598,7 +602,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "masterdata" && (
+          {entMods && view === "masterdata" && (
             <MasterData
               key={"md" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -606,7 +610,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "partners" && (
+          {entMods && view === "partners" && (
             <Partners
               key={"pt" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -614,7 +618,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "ar" && (
+          {entMods?.includes("ar") && view === "ar" && (
             <Receivables
               key={"ar" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -622,7 +626,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "ap" && (
+          {entMods?.includes("ap") && view === "ap" && (
             <Payables
               key={"ap" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -630,7 +634,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "treasury" && (
+          {entMods?.includes("treasury") && view === "treasury" && (
             <Treasury
               key={"tr" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
@@ -638,7 +642,7 @@ export function ManagedWorkspace() {
               arabic={arabic}
             />
           )}
-          {view === "inventory" && (
+          {entMods?.includes("inventory") && view === "inventory" && (
             <Inventory
               key={"iv" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
               scope={activeScope}
