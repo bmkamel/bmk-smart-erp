@@ -558,7 +558,7 @@
       "tests": "verified",
       "ui": "partial",
       "live": "partial",
-      "evidence": "0052; PR #58; the dedicated FinancialReports screen now routes trial balance requests to bmk_trial_balance_report and validates the posted-only period, exact debit/credit totals and row balances. Local financialWorkspace test suite exercises response validation and rejects mismatched totals/row balances. Live migration application and deployed RPC remain unverified; legacy callers still require server remediation.",
+      "evidence": "0052; PR #58; the dedicated FinancialReports screen routes trial balance requests to bmk_trial_balance_report only when VITE_BMK_TRIAL_BALANCE_0052_APPLIED=true. Default is fail-closed until deployment confirms the posted-only migration. Exact decimal period totals and row balances are validated; local tests cover response integrity and disabled-by-default UI. Live migration application and deployed RPC remain unverified; legacy callers still require server remediation.",
       "acceptance": "Only posted in-range transactions; zero and opening balances correct, debit=credit and ties GL",
       "accepted": false,
       "pkg001_id": null,
