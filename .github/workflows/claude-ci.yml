@@ -75,3 +75,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci/p1_fx_close.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/year_close_repro.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/trial_balance_report.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/posted_journal_guards.test.sql
