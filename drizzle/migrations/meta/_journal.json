@@ -386,6 +386,13 @@
       "when": 1796988113190,
       "tag": "0053_bmk_posted_journal_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796988113191,
+      "tag": "0054_bmk_commercial_quantity_guards",
+      "breakpoints": true
     }
   ]
 }

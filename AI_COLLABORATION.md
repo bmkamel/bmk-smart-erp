@@ -79,3 +79,9 @@ Rule: do not rewrite files/functions another agent owns without coordination her
 | Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #59 / FIN posting controls | Codex | Isolated PG16 validated; Claude review pending | codex/fix/posted-journal-guards | cbb8c92 | #60 | 0002–0053 applied and reapplied; four RPC suites PASS; migration guard PASS | Live 0048–0053 unapplied; historical posted data and older backfill replay need review | Review CI and transaction marker; apply in controlled order after acceptance |
+
+## Codex shared commercial integrity (2026-12-11)
+
+| Task ID | Owner | Status | Branch | Commit | PR | Tests | Blockers | Next Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMM-001 / procurement + sales quantity guards | Codex | Isolated PG16 validated; Claude review pending | codex/fix/commercial-quantity-guards | fd8de82 | #61 | 0002–0054 applied and reapplied; five RPC suites PASS; migration guard PASS | Live 0048–0054 unapplied; historical invalid order lines require review; invoice amount matching remains | Claude reviews PR and historical rows; controlled application after acceptance; Lovable uses unchanged RPC signatures |
