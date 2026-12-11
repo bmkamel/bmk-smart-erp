@@ -100,3 +100,25 @@ Build real, tested, functional software — not documentation. Autonomous on rou
 engineering; ask approval only for destructive/irreversible actions, unapproved
 cost, fundamental DB/hosting change, vision change, moving sensitive data out,
 high-risk production deploy, or exceeding granted scope.
+
+## Education and global enterprise scope extension (2026-12-11)
+
+Product scope requirement, not an implementation-status claim. Preserve the existing canonical backend and security/financial gates. Each package must have a module catalog entry, dependencies, feature entitlements, role/scope matrix, data model, workflows, API contracts, acceptance tests and traceability to PKG-001. Build shared services once; no per-industry forks.
+
+### BMK Education Suite
+Three independently entitled, interoperable packages:
+- **EDU-SCH — School ERP:** K-12 student information system, admissions and enrollment, campus/grade/class/section, guardians and custody/access rules, student affairs, attendance, behavior, safeguarding, special education, health (restricted), transport, library, canteen, activities, school supplies, fees and payment plans, transfers, progression and certificates, parent/student portals.
+- **EDU-UNI — University ERP:** faculties/departments/campuses, academic programs/degrees, course catalog, admissions, credit hours, registration/add-drop/waitlists, prerequisites, academic advising, GPA/CGPA, degree audit, scholarships/aid, student accounts, faculty workload, research/grants/ethics, postgraduate theses, internship/career services, housing, alumni, accreditation, graduation and transcripts.
+- **EDU-ACM — Academic Management:** academic calendars/terms, curriculum and study plans, courses/subjects, sections, teacher assignment and workload, constraint-based timetabling, lessons and substitutions, attendance, assignments, question banks, examinations, invigilation, marking, gradebook, moderation and approval, grading scales, results publication, retakes/appeals, promotion/repetition/transfers, learning outcomes, teacher evaluation, quality assurance, LMS, virtual classroom integrations and teacher portal.
+
+Education invariants: tenant/group/campus and role-specific access; guardian and student privacy, age-appropriate access, no cross-tenant disclosure; grade/result version history and approved publication; configurable grading/promotion policies and academic calendars; no schedule conflicts (teacher/room/cohort); simulated and approved academic-year rollover preserving prior records; distinct academic enrollment vs. finance status. Fees, scholarships, discounts, collections, refunds and revenue recognition use the shared AR and posting engine (not a second ledger). Link teachers to HCM, assets/rooms to facilities, supplies to inventory, and procurement to the common P2P flow. No automatic high-stakes AI grading, admission or progression decisions without authorized review.
+
+Interoperability targets (not certifications): 1EdTech OneRoster (rosters/grades), LTI (learning tool integration), QTI (assessment), CASE (competencies), Edu-API (higher education), Open Badges/CLR (credentials), Ed-Fi for school data where applicable. Benchmark Oracle PeopleSoft Campus Solutions, PowerSchool SIS, Ellucian, Moodle/Canvas and specialist timetabling solutions. Local education regulatory reporting and privacy must be validated by jurisdiction.
+
+### Global enterprise systems (shared capabilities)
+ERP/financials and controlling, EPM/FP&A, GRC, HCM/payroll/WFM, CRM/CX, SCM/S&OP, MRP/MES/QMS/PLM, WMS/TMS, EAM/CMMS/FSM, procurement/SRM, order management/CPQ/commerce/POS, project portfolio and professional services, enterprise content/DMS/records, BPM/workflow/RPA, MDM/data governance, BI/analytics, integration/API/EDI, IAM/SSO, ITSM/ITAM, cybersecurity/BCM/DR, ESG/sustainability, revenue/subscription/billing, and enterprise AI. Integrate mature specialist systems where preferable to building everything natively, via governed adapters.
+
+Industry packs extend the shared core: education, healthcare, real estate/property/facilities, construction/contracting, retail/e-commerce, manufacturing, wholesale/distribution/logistics, hospitality, agriculture, automotive/fleet, professional services, nonprofit/grants, public sector, energy/utilities. Banking/insurance/clinical core systems are distinct regulated products requiring separate risk and compliance assessment; integrate before considering native implementations.
+
+### Delivery priorities
+First security and tenancy remediation, database reproducibility, common financial posting engine and accounting acceptance gates. Then shared master data, AR/AP and P2P/O2C; education pilot with student/guardian records, admissions, enrollment, academic calendars, timetabling, attendance, gradebook/results and promotion, fee integration. Next school operations, university credit/degree lifecycle, LMS interoperability, advanced research and sector features. Scope is not a commitment to simultaneous delivery. No Lovable AI agent calls for implementation; use GitHub branches/PRs and tests.
