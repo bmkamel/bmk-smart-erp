@@ -19,7 +19,9 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
       <div className="nexus-logo" dir="ltr">
         <div>
           <h1 className="bmk-wordmark">BMK</h1>
-          <p className="nexus-product-name"><span>NEXUS</span> CLOUD ERP</p>
+          <p className="nexus-product-name">
+            <span>NEXUS</span> CLOUD ERP
+          </p>
         </div>
       </div>
       <p className="nexus-brand-values" dir={arabic ? "rtl" : "ltr"}>

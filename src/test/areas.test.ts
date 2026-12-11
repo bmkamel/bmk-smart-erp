@@ -11,10 +11,15 @@ describe("module areas", () => {
     expect(visibleAreas(null)).toEqual([]);
   });
   it("only reference RPCs in the live contract", () => {
-    for (const a of AREAS) for (const r of [...a.views, ...a.actions]) expect(RPC_SIGNATURES[r]).toBeDefined();
+    for (const a of AREAS)
+      for (const r of [...a.views, ...a.actions]) expect(RPC_SIGNATURES[r]).toBeDefined();
   });
   it("fills scope arguments from the active scope", () => {
-    const args = scopedArgs("bmk_approve_po", { tenant_id: "T", company_id: "C", branch_id: "B" }, { p_po: "P" });
+    const args = scopedArgs(
+      "bmk_approve_po",
+      { tenant_id: "T", company_id: "C", branch_id: "B" },
+      { p_po: "P" },
+    );
     expect(args).toEqual({ t: "T", c: "C", b: "B", p_po: "P" });
   });
   it("coerces form values to argument types", () => {

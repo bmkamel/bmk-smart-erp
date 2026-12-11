@@ -10,8 +10,13 @@ export function currencyCode(value: unknown): string {
 }
 
 export function companyCurrency(payload: unknown, companyId: string): string {
-  if (!payload || typeof payload !== "object" || !("company_id" in payload)
-    || payload.company_id !== companyId || !("base_currency" in payload)) {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !("company_id" in payload) ||
+    payload.company_id !== companyId ||
+    !("base_currency" in payload)
+  ) {
     throw new Error("Company currency not verified");
   }
   return currencyCode(payload.base_currency);
@@ -26,11 +31,16 @@ export function isFunctionalCurrency(value: unknown, functional: string | null):
 }
 
 export function requireFunctionalCurrency(value: unknown, functional: string | null): string {
-  if (!isFunctionalCurrency(value, functional)) throw new Error("Foreign or unverified currency is not supported by this posting path");
+  if (!isFunctionalCurrency(value, functional))
+    throw new Error("Foreign or unverified currency is not supported by this posting path");
   return currencyCode(value);
 }
 
-export function cashCurrency(accounts: readonly { id: string; currency: string | null }[], id: string, functional: string | null): string {
-  const account = accounts.find(a => a.id === id);
+export function cashCurrency(
+  accounts: readonly { id: string; currency: string | null }[],
+  id: string,
+  functional: string | null,
+): string {
+  const account = accounts.find((a) => a.id === id);
   return requireFunctionalCurrency(account?.currency, functional);
 }

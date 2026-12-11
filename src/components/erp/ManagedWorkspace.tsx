@@ -17,7 +17,12 @@ import {
   checkedJournalLines,
   nextJournalCursor,
 } from "@/lib/bmk/journalControl";
-import { companyCurrency, isFunctionalCurrency, requireFunctionalCurrency, cashCurrency } from "@/lib/bmk/functionalCurrency";
+import {
+  companyCurrency,
+  isFunctionalCurrency,
+  requireFunctionalCurrency,
+  cashCurrency,
+} from "@/lib/bmk/functionalCurrency";
 import { ThemePicker } from "@/components/erp/ThemePicker";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
@@ -105,32 +110,79 @@ async function request(path: string, body: unknown, token?: string, signal?: Abo
 /** Current admin-scoped settings RPC is authoritative; fail closed if inaccessible.
  * Key and abort guard keep currency metadata from leaking across scopes/sessions.
  */
-function useFunctionalCurrency(scope: {tenant_id: string; company_id: string}, token: string) {
-  const [state, setState] = useState<{key: string; currency: string | null; failed: boolean} | null>(null);
+function useFunctionalCurrency(scope: { tenant_id: string; company_id: string }, token: string) {
+  const [state, setState] = useState<{
+    key: string;
+    currency: string | null;
+    failed: boolean;
+  } | null>(null);
   const [retry, setRetry] = useState(0);
   const key = JSON.stringify([token, scope.tenant_id, scope.company_id, retry]);
   useEffect(() => {
     const controller = new AbortController();
-    void request("/rest/v1/rpc/bmk_company_settings_get", {t: scope.tenant_id, c: scope.company_id}, token, controller.signal)
-      .then(payload => {
+    void request(
+      "/rest/v1/rpc/bmk_company_settings_get",
+      { t: scope.tenant_id, c: scope.company_id },
+      token,
+      controller.signal,
+    )
+      .then((payload) => {
         const currency = companyCurrency(payload, scope.company_id);
-        if (!controller.signal.aborted) setState({key,currency,failed:false});
-      }).catch(() => {
-        if (!controller.signal.aborted) setState({key,currency:null,failed:true});
+        if (!controller.signal.aborted) setState({ key, currency, failed: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ key, currency: null, failed: true });
       });
     return () => controller.abort();
   }, [key, scope.tenant_id, scope.company_id, token]);
   const current = state?.key === key ? state : null;
-  return {currency: current?.currency ?? null, failed: current?.failed ?? false, retry: () => setRetry(n=>n+1)};
+  return {
+    currency: current?.currency ?? null,
+    failed: current?.failed ?? false,
+    retry: () => setRetry((n) => n + 1),
+  };
 }
 
-function FunctionalCurrencyNotice({ state, arabic }: {state: ReturnType<typeof useFunctionalCurrency>; arabic: boolean}) {
-  const label = (en: string, ar: string) => arabic ? ar : en;
-  return <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm">
-    {state.currency ? <><bdi dir="ltr" className="font-semibold">{state.currency}</bdi> {label("Company functional currency. Foreign-currency posting requires verified FX accounting.", "العملة الوظيفية للشركة. الترحيل بالعملات الأجنبية يتطلب معالجة صرف محاسبية معتمدة.")}</> :
-      <>{state.failed ? label("Company currency could not be verified. Financial entry is disabled.", "تعذر التحقق من عملة الشركة. الإدخال المالي معطل.") : label("Checking company currency…", "جارٍ التحقق من عملة الشركة…")}
-        {state.failed && <Button type="button" variant="outline" size="sm" onClick={state.retry}>{label("Retry","إعادة المحاولة")}</Button>}</>}
-  </div>;
+function FunctionalCurrencyNotice({
+  state,
+  arabic,
+}: {
+  state: ReturnType<typeof useFunctionalCurrency>;
+  arabic: boolean;
+}) {
+  const label = (en: string, ar: string) => (arabic ? ar : en);
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm"
+    >
+      {state.currency ? (
+        <>
+          <bdi dir="ltr" className="font-semibold">
+            {state.currency}
+          </bdi>{" "}
+          {label(
+            "Company functional currency. Foreign-currency posting requires verified FX accounting.",
+            "العملة الوظيفية للشركة. الترحيل بالعملات الأجنبية يتطلب معالجة صرف محاسبية معتمدة.",
+          )}
+        </>
+      ) : (
+        <>
+          {state.failed
+            ? label(
+                "Company currency could not be verified. Financial entry is disabled.",
+                "تعذر التحقق من عملة الشركة. الإدخال المالي معطل.",
+              )
+            : label("Checking company currency…", "جارٍ التحقق من عملة الشركة…")}
+          {state.failed && (
+            <Button type="button" variant="outline" size="sm" onClick={state.retry}>
+              {label("Retry", "إعادة المحاولة")}
+            </Button>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
 
 type ActiveSession = {
@@ -145,7 +197,12 @@ export function ManagedWorkspace() {
   const [scopeIndex, setScopeIndex] = useState(0);
   const [view, setView] = useState<string>("home");
   const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
-  const [entitlementState, setEntitlementState] = useState<{ key: string; modules: string[]; active: boolean; managed: boolean } | null>(null);
+  const [entitlementState, setEntitlementState] = useState<{
+    key: string;
+    modules: string[];
+    active: boolean;
+    managed: boolean;
+  } | null>(null);
   const [entitlementErrorKey, setEntitlementErrorKey] = useState<string | null>(null);
   const [entTick, setEntTick] = useState(0);
   const [recovery, setRecovery] = useState(false);
@@ -156,9 +213,16 @@ export function ManagedWorkspace() {
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
   const activeScope = session?.workspace.scopes[scopeIndex];
-  const entitlementKey = session && activeScope
-    ? JSON.stringify([session.token, activeScope.tenant_id, activeScope.company_id, activeScope.branch_id, entTick])
-    : null;
+  const entitlementKey =
+    session && activeScope
+      ? JSON.stringify([
+          session.token,
+          activeScope.tenant_id,
+          activeScope.company_id,
+          activeScope.branch_id,
+          entTick,
+        ])
+      : null;
   const currentEntitlement = entitlementState?.key === entitlementKey ? entitlementState : null;
   const subStatus = currentEntitlement;
   const entMods = currentEntitlement?.active ? currentEntitlement.modules : null;
@@ -199,24 +263,30 @@ export function ManagedWorkspace() {
       { t: activeScope.tenant_id, c: activeScope.company_id },
       session.token,
       controller.signal,
-    ).then((d) => {
-      if (controller.signal.aborted) return;
-      const parsed = z.object({
-        enabled_modules: z.array(z.string()),
-        subscription_active: z.boolean(),
-        managed: z.boolean(),
-      }).safeParse(d);
-      if (!parsed.success) throw new Error("Invalid entitlement response");
-      setEntitlementState({
-        key: entitlementKey, modules: parsed.data.enabled_modules,
-        active: parsed.data.subscription_active, managed: parsed.data.managed,
+    )
+      .then((d) => {
+        if (controller.signal.aborted) return;
+        const parsed = z
+          .object({
+            enabled_modules: z.array(z.string()),
+            subscription_active: z.boolean(),
+            managed: z.boolean(),
+          })
+          .safeParse(d);
+        if (!parsed.success) throw new Error("Invalid entitlement response");
+        setEntitlementState({
+          key: entitlementKey,
+          modules: parsed.data.enabled_modules,
+          active: parsed.data.subscription_active,
+          managed: parsed.data.managed,
+        });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setEntitlementState(null);
+          setEntitlementErrorKey(entitlementKey);
+        }
       });
-    }).catch(() => {
-      if (!controller.signal.aborted) {
-        setEntitlementState(null);
-        setEntitlementErrorKey(entitlementKey);
-      }
-    });
     return () => controller.abort();
   }, [session, activeScope, entitlementKey]);
 
@@ -344,24 +414,38 @@ export function ManagedWorkspace() {
       <header className="bmk-header">
         {session ? (
           <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
-            <span className="bmk-mini-mark">BMK</span><span className="text-sm">Nexus</span>
+            <span className="bmk-mini-mark">BMK</span>
+            <span className="text-sm">Nexus</span>
           </h1>
         ) : (
           <label className="nexus-language">
             <Globe2 size={18} aria-hidden="true" />
-            <select aria-label={label("Language", "اللغة")} value={arabic ? "ar" : "en"} onChange={(event) => setArabic(event.target.value === "ar")}>
+            <select
+              aria-label={label("Language", "اللغة")}
+              value={arabic ? "ar" : "en"}
+              onChange={(event) => setArabic(event.target.value === "ar")}
+            >
               <option value="en">English</option>
               <option value="ar">العربية</option>
             </select>
             <ChevronDown size={15} aria-hidden="true" />
           </label>
         )}
-        {!session && <p className="nexus-header-slogan">{label("Smarter Business · Better Decisions · Greater Growth", "أعمال أذكى · قرارات أفضل · نمو أكبر")}</p>}
+        {!session && (
+          <p className="nexus-header-slogan">
+            {label(
+              "Smarter Business · Better Decisions · Greater Growth",
+              "أعمال أذكى · قرارات أفضل · نمو أكبر",
+            )}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <ThemePicker arabic={arabic} />
-          {session && <Button variant="outline" onClick={() => setArabic(!arabic)}>
-            {label("العربية", "English")}
-          </Button>}
+          {session && (
+            <Button variant="outline" onClick={() => setArabic(!arabic)}>
+              {label("العربية", "English")}
+            </Button>
+          )}
           {session && isPlatformAdmin && (
             <Button
               variant={platformOpen ? "default" : "outline"}
@@ -380,283 +464,458 @@ export function ManagedWorkspace() {
         </div>
       </header>
       <div className="bmk-body">
-      {!session && <BrandPanel arabic={arabic} />}
-      <div className="bmk-content">
-      {recovery && (
-        <form
-          className="bmk-access-card mx-auto grid w-full max-w-md gap-4 rounded-lg border bg-card p-6 sm:p-8"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const password = String(new FormData(event.currentTarget).get("password"));
-            void supabase.auth.updateUser({ password }).then(({ error: e }) => {
-              if (e) setError("reset");
-              else {
-                setRecovery(false);
-                setError(null);
-              }
-            });
-          }}
-        >
-          <h2 className="text-xl font-semibold">{label("Set a new password", "تعيين كلمة مرور جديدة")}</h2>
-          <label>
-            {label("New password", "كلمة المرور الجديدة")}
-            <Input name="password" type="password" autoComplete="new-password" minLength={8} required dir="ltr" />
-          </label>
-          {error === "reset" && (
-            <p role="alert">{label("Could not update the password.", "تعذّر تحديث كلمة المرور.")}</p>
+        {!session && <BrandPanel arabic={arabic} />}
+        <div className="bmk-content">
+          {recovery && (
+            <form
+              className="bmk-access-card mx-auto grid w-full max-w-md gap-4 rounded-lg border bg-card p-6 sm:p-8"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const password = String(new FormData(event.currentTarget).get("password"));
+                void supabase.auth.updateUser({ password }).then(({ error: e }) => {
+                  if (e) setError("reset");
+                  else {
+                    setRecovery(false);
+                    setError(null);
+                  }
+                });
+              }}
+            >
+              <h2 className="text-xl font-semibold">
+                {label("Set a new password", "تعيين كلمة مرور جديدة")}
+              </h2>
+              <label>
+                {label("New password", "كلمة المرور الجديدة")}
+                <Input
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  dir="ltr"
+                />
+              </label>
+              {error === "reset" && (
+                <p role="alert">
+                  {label("Could not update the password.", "تعذّر تحديث كلمة المرور.")}
+                </p>
+              )}
+              <Button>{label("Save password", "حفظ كلمة المرور")}</Button>
+            </form>
           )}
-          <Button>{label("Save password", "حفظ كلمة المرور")}</Button>
-        </form>
-      )}
-      {session && subStatus?.managed && !subStatus.active && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
-          {label(
-            "This company's subscription or trial has ended. Records stay read-only until it is renewed.",
-            "انتهى اشتراك هذه الشركة أو فترتها التجريبية. تبقى السجلات للقراءة فقط حتى التجديد.",
-          )}
-        </p>
-      )}
-      {session && subStatus?.managed && subStatus.active && (
-        <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">
-          {label("Subscription active for this company.", "الاشتراك فعّال لهذه الشركة.")}
-        </p>
-      )}
-      {recovery ? null : !session ? (
-        <form
-          onSubmit={signIn}
-          className="bmk-access-card nexus-login-card mx-auto grid w-full gap-4 rounded-lg border bg-card p-6 sm:p-8"
-        >
-          <h2 className="text-xl font-semibold">
-            {mode === "signup"
-              ? label("Create account", "إنشاء حساب")
-              : mode === "forgot"
-                ? label("Reset password", "إعادة تعيين كلمة المرور")
-                : label("Welcome Back", "مرحبًا بعودتك")}
-          </h2>
-          <p className="nexus-login-subtitle">{mode === "forgot"
-            ? label("Enter your email to receive a reset link.", "أدخل بريدك الإلكتروني لاستلام رابط إعادة التعيين.")
-            : mode === "signup"
-              ? label("Create your BMK Nexus Cloud ERP account.", "أنشئ حسابك في BMK Nexus Cloud ERP.")
-              : label("Sign in to your BMK Nexus Cloud ERP account", "سجّل الدخول إلى حسابك في BMK Nexus Cloud ERP")}</p>
-          {notice && (
-            <p role="status" className="text-sm">
+          {session && subStatus?.managed && !subStatus.active && (
+            <p
+              role="alert"
+              className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
+            >
               {label(
-                "Check your email for the link we sent, then sign in.",
-                "تحقق من بريدك الإلكتروني واتبع الرابط المرسل، ثم سجّل الدخول.",
+                "This company's subscription or trial has ended. Records stay read-only until it is renewed.",
+                "انتهى اشتراك هذه الشركة أو فترتها التجريبية. تبقى السجلات للقراءة فقط حتى التجديد.",
               )}
             </p>
           )}
-          <label className="nexus-field">
-            <Mail aria-hidden="true" className="nexus-field-icon" />
-            <span>{label("Email address", "البريد الإلكتروني")}</span>
-            <Input name="email" type="email" autoComplete="username" placeholder="user@company.com" required dir="ltr" />
-          </label>
-          {mode !== "forgot" && <div className="nexus-password-field">
-            <label className="nexus-field">
-              <LockKeyhole aria-hidden="true" className="nexus-field-icon" />
-              <span>{label("Password", "كلمة المرور")}</span>
-              <Input
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                minLength={mode === "signup" ? 8 : undefined}
-                required
-                dir="ltr"
-              />
-            </label>
-            <Button variant="ghost" size="icon" type="button" className="nexus-password-toggle" aria-label={showPassword ? label("Hide password", "إخفاء كلمة المرور") : label("Show password", "إظهار كلمة المرور")} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>
-              {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
-            </Button>
-          </div>}
-          {mode === "signin" && (
-            <div className="nexus-login-options">
-              <Button type="button" variant="link" className="nexus-forgot" onClick={() => { setMode("forgot"); setShowPassword(false); setError(null); setNotice(false); }}>
-                {label("Forgot your password?", "نسيت كلمة المرور؟")}
-              </Button>
-            </div>
-          )}
-          {error && (
-            <p role="alert">
-              {error === "expired"
-                ? label("Your session expired. Sign in again.", "انتهت الجلسة. سجّل الدخول مجددًا.")
-                : error === "reset"
-                  ? label("Could not send the reset email.", "تعذّر إرسال رسالة إعادة التعيين.")
-                  : error === "signup"
-                  ? label("Could not create the account.", "تعذّر إنشاء الحساب.")
-                  : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
+          {session && subStatus?.managed && subStatus.active && (
+            <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">
+              {label("Subscription active for this company.", "الاشتراك فعّال لهذه الشركة.")}
             </p>
           )}
-          <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>
-            {busy
-              ? label("Please wait…", "يرجى الانتظار…")
-              : mode === "signup"
-                ? label("Create account", "إنشاء حساب")
-                : mode === "forgot"
-                  ? label("Send reset link", "إرسال رابط إعادة التعيين")
-                  : label("Sign In", "تسجيل الدخول")}
-            {!busy && mode === "signin" && <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />}
-          </Button>
-          <div className="nexus-social-divider">{label("Or continue with", "أو تابع باستخدام")}</div>
-          <div className="nexus-social-buttons">
-          <Button
-            type="button"
-            onClick={() => void signInWithProvider("google")}
-            variant="outline" className="nexus-google h-10 gap-2.5 px-3 text-sm font-medium"
-          >
-            <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-            <span dir="ltr">Google</span>
-          </Button>
-          <Button
-            type="button"
-            onClick={() => void signInWithProvider("microsoft")}
-            variant="outline" className="h-10 gap-2.5 px-3 text-sm font-medium"
-          >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
-            <span dir="ltr">Microsoft</span>
-          </Button>
-          </div>
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => {
-              setMode(mode === "signin" ? "signup" : "signin");
-              setShowPassword(false);
-              setError(null);
-              setNotice(false);
-            }}
-          >
-            {mode !== "signin"
-              ? label("Already have an account? Sign in", "لديك حساب؟ سجّل الدخول")
-              : label("New here? Create an account", "مستخدم جديد؟ أنشئ حسابًا")}
-          </Button>
-        </form>
-      ) : platformOpen && isPlatformAdmin ? (
-        <PlatformConsole token={session.token} arabic={arabic} />
-      ) : activeScope ? (
-        <>
-          <label className="grid gap-2">
-            {label("Company and branch", "الشركة والفرع")}
-            <select
-              className="w-full rounded-md border bg-card p-2"
-              value={scopeIndex}
-              onChange={(event) => { setScopeIndex(Number(event.target.value)); setView("home"); }}
+          {recovery ? null : !session ? (
+            <form
+              onSubmit={signIn}
+              className="bmk-access-card nexus-login-card mx-auto grid w-full gap-4 rounded-lg border bg-card p-6 sm:p-8"
             >
-              {session.workspace.scopes.map((scope, index) => (
-                <option key={scope.branch_id + scope.company_id + scope.tenant_id} value={index}>
-                  {[
-                    scope.tenant_name,
-                    scope.group_name,
-                    scope.company_name,
-                    scope.branch_name,
-                  ].join(" / ")}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!currentEntitlement && <div role="status" className="rounded-md border p-3 text-sm">
-            {entitlementErrorKey === entitlementKey ? <><p>{label("Unable to verify company access.", "تعذّر التحقق من صلاحيات الشركة.")}</p><Button type="button" variant="outline" onClick={() => setEntTick((n) => n + 1)}>{label("Retry", "إعادة المحاولة")}</Button></> : label("Checking company access…", "جارٍ التحقق من صلاحيات الشركة…")}
-          </div>}
-          {entMods && <WorkspaceNavigation items={navigationItems} view={view} arabic={arabic} onNavigate={setView}/>}
-          {entMods && view === "home" && <NexusLaunchpad items={navigationItems} scope={activeScope} arabic={arabic} onNavigate={setView}/>}
-          {entMods && view === "configuration" && <ConfigurationCenter key={"config"+activeScope.tenant_id+activeScope.company_id+activeScope.branch_id} scope={activeScope} token={session.token} arabic={arabic} onNavigate={setView} destinations={navigationItems.map(x=>x.id)}/>}
-          {entMods?.includes("gl") && view === "financial-reports" && <FinancialReports key={"reports"+activeScope.tenant_id+activeScope.company_id+activeScope.branch_id} scope={activeScope} token={session.token} arabic={arabic}/>}
-          {entMods && view === "modules" && (
-            <ModuleAdmin
-              key={"mods" + activeScope.tenant_id + activeScope.company_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-              onSaved={() => setEntTick((n) => n + 1)}
-            />
-          )}
-          {entMods && view !== "home" && !navigationItems.some(item => item.id === view) && (
-            <p className="rounded-md border p-3 text-sm">{label("Choose an available module for this company.", "اختر وحدة متاحة لهذه الشركة.")}</p>
-          )}
-          {visibleAreas(entMods).map((a) =>
-            "area:" + a.id === view ? (
-              <ModuleWorkspace
-                key={a.id + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-                area={a}
-                scope={activeScope}
-                token={session.token}
-                arabic={arabic}
-                onNavigate={setView}
-              />
-            ) : null,
-          )}
-          {entMods?.includes("gl") && view === "journal" && (
-            <JournalList
-              key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods && view === "masterdata" && (
-            <MasterData
-              key={"md" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods && view === "partners" && (
-            <Partners
-              key={"pt" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods?.includes("ar") && view === "ar" && (
-            <Receivables
-              key={"ar" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods?.includes("ap") && view === "ap" && (
-            <Payables
-              key={"ap" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods?.includes("treasury") && view === "treasury" && (
-            <Treasury
-              key={"tr" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-          {entMods?.includes("inventory") && view === "inventory" && (
-            <Inventory
-              key={"iv" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
-              scope={activeScope}
-              token={session.token}
-              arabic={arabic}
-            />
-          )}
-        </>
-      ) : (
-        <div className="grid gap-6">
-          <TrialSignup
-            token={session.token}
-            arabic={arabic}
-            onDone={(scopes) => {
-              setScopeIndex(0);
-              setSession({ ...session, workspace: { ...session.workspace, scopes } });
-            }}
-          />
-          <details className="rounded-xl border p-4">
-            <summary className="cursor-pointer text-sm text-muted-foreground">
-              {label("Or create a single company directly", "أو أنشئ شركة واحدة مباشرة")}
-            </summary>
-            <div className="pt-4">
-              <Onboarding
+              <h2 className="text-xl font-semibold">
+                {mode === "signup"
+                  ? label("Create account", "إنشاء حساب")
+                  : mode === "forgot"
+                    ? label("Reset password", "إعادة تعيين كلمة المرور")
+                    : label("Welcome Back", "مرحبًا بعودتك")}
+              </h2>
+              <p className="nexus-login-subtitle">
+                {mode === "forgot"
+                  ? label(
+                      "Enter your email to receive a reset link.",
+                      "أدخل بريدك الإلكتروني لاستلام رابط إعادة التعيين.",
+                    )
+                  : mode === "signup"
+                    ? label(
+                        "Create your BMK Nexus Cloud ERP account.",
+                        "أنشئ حسابك في BMK Nexus Cloud ERP.",
+                      )
+                    : label(
+                        "Sign in to your BMK Nexus Cloud ERP account",
+                        "سجّل الدخول إلى حسابك في BMK Nexus Cloud ERP",
+                      )}
+              </p>
+              {notice && (
+                <p role="status" className="text-sm">
+                  {label(
+                    "Check your email for the link we sent, then sign in.",
+                    "تحقق من بريدك الإلكتروني واتبع الرابط المرسل، ثم سجّل الدخول.",
+                  )}
+                </p>
+              )}
+              <label className="nexus-field">
+                <Mail aria-hidden="true" className="nexus-field-icon" />
+                <span>{label("Email address", "البريد الإلكتروني")}</span>
+                <Input
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="user@company.com"
+                  required
+                  dir="ltr"
+                />
+              </label>
+              {mode !== "forgot" && (
+                <div className="nexus-password-field">
+                  <label className="nexus-field">
+                    <LockKeyhole aria-hidden="true" className="nexus-field-icon" />
+                    <span>{label("Password", "كلمة المرور")}</span>
+                    <Input
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      minLength={mode === "signup" ? 8 : undefined}
+                      required
+                      dir="ltr"
+                    />
+                  </label>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    className="nexus-password-toggle"
+                    aria-label={
+                      showPassword
+                        ? label("Hide password", "إخفاء كلمة المرور")
+                        : label("Show password", "إظهار كلمة المرور")
+                    }
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((value) => !value)}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={19} aria-hidden="true" />
+                    ) : (
+                      <Eye size={19} aria-hidden="true" />
+                    )}
+                  </Button>
+                </div>
+              )}
+              {mode === "signin" && (
+                <div className="nexus-login-options">
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="nexus-forgot"
+                    onClick={() => {
+                      setMode("forgot");
+                      setShowPassword(false);
+                      setError(null);
+                      setNotice(false);
+                    }}
+                  >
+                    {label("Forgot your password?", "نسيت كلمة المرور؟")}
+                  </Button>
+                </div>
+              )}
+              {error && (
+                <p role="alert">
+                  {error === "expired"
+                    ? label(
+                        "Your session expired. Sign in again.",
+                        "انتهت الجلسة. سجّل الدخول مجددًا.",
+                      )
+                    : error === "reset"
+                      ? label("Could not send the reset email.", "تعذّر إرسال رسالة إعادة التعيين.")
+                      : error === "signup"
+                        ? label("Could not create the account.", "تعذّر إنشاء الحساب.")
+                        : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
+                </p>
+              )}
+              <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>
+                {busy
+                  ? label("Please wait…", "يرجى الانتظار…")
+                  : mode === "signup"
+                    ? label("Create account", "إنشاء حساب")
+                    : mode === "forgot"
+                      ? label("Send reset link", "إرسال رابط إعادة التعيين")
+                      : label("Sign In", "تسجيل الدخول")}
+                {!busy && mode === "signin" && (
+                  <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />
+                )}
+              </Button>
+              <div className="nexus-social-divider">
+                {label("Or continue with", "أو تابع باستخدام")}
+              </div>
+              <div className="nexus-social-buttons">
+                <Button
+                  type="button"
+                  onClick={() => void signInWithProvider("google")}
+                  variant="outline"
+                  className="nexus-google h-10 gap-2.5 px-3 text-sm font-medium"
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                    />
+                  </svg>
+                  <span dir="ltr">Google</span>
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => void signInWithProvider("microsoft")}
+                  variant="outline"
+                  className="h-10 gap-2.5 px-3 text-sm font-medium"
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 21 21"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+                    <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+                    <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+                    <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+                  </svg>
+                  <span dir="ltr">Microsoft</span>
+                </Button>
+              </div>
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => {
+                  setMode(mode === "signin" ? "signup" : "signin");
+                  setShowPassword(false);
+                  setError(null);
+                  setNotice(false);
+                }}
+              >
+                {mode !== "signin"
+                  ? label("Already have an account? Sign in", "لديك حساب؟ سجّل الدخول")
+                  : label("New here? Create an account", "مستخدم جديد؟ أنشئ حسابًا")}
+              </Button>
+            </form>
+          ) : platformOpen && isPlatformAdmin ? (
+            <PlatformConsole token={session.token} arabic={arabic} />
+          ) : activeScope ? (
+            <>
+              <label className="grid gap-2">
+                {label("Company and branch", "الشركة والفرع")}
+                <select
+                  className="w-full rounded-md border bg-card p-2"
+                  value={scopeIndex}
+                  onChange={(event) => {
+                    setScopeIndex(Number(event.target.value));
+                    setView("home");
+                  }}
+                >
+                  {session.workspace.scopes.map((scope, index) => (
+                    <option
+                      key={scope.branch_id + scope.company_id + scope.tenant_id}
+                      value={index}
+                    >
+                      {[
+                        scope.tenant_name,
+                        scope.group_name,
+                        scope.company_name,
+                        scope.branch_name,
+                      ].join(" / ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!currentEntitlement && (
+                <div role="status" className="rounded-md border p-3 text-sm">
+                  {entitlementErrorKey === entitlementKey ? (
+                    <>
+                      <p>
+                        {label(
+                          "Unable to verify company access.",
+                          "تعذّر التحقق من صلاحيات الشركة.",
+                        )}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setEntTick((n) => n + 1)}
+                      >
+                        {label("Retry", "إعادة المحاولة")}
+                      </Button>
+                    </>
+                  ) : (
+                    label("Checking company access…", "جارٍ التحقق من صلاحيات الشركة…")
+                  )}
+                </div>
+              )}
+              {entMods && (
+                <WorkspaceNavigation
+                  items={navigationItems}
+                  view={view}
+                  arabic={arabic}
+                  onNavigate={setView}
+                />
+              )}
+              {entMods && view === "home" && (
+                <NexusLaunchpad
+                  items={navigationItems}
+                  scope={activeScope}
+                  arabic={arabic}
+                  onNavigate={setView}
+                />
+              )}
+              {entMods && view === "configuration" && (
+                <ConfigurationCenter
+                  key={
+                    "config" +
+                    activeScope.tenant_id +
+                    activeScope.company_id +
+                    activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                  onNavigate={setView}
+                  destinations={navigationItems.map((x) => x.id)}
+                />
+              )}
+              {entMods?.includes("gl") && view === "financial-reports" && (
+                <FinancialReports
+                  key={
+                    "reports" +
+                    activeScope.tenant_id +
+                    activeScope.company_id +
+                    activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods && view === "modules" && (
+                <ModuleAdmin
+                  key={"mods" + activeScope.tenant_id + activeScope.company_id}
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                  onSaved={() => setEntTick((n) => n + 1)}
+                />
+              )}
+              {entMods && view !== "home" && !navigationItems.some((item) => item.id === view) && (
+                <p className="rounded-md border p-3 text-sm">
+                  {label(
+                    "Choose an available module for this company.",
+                    "اختر وحدة متاحة لهذه الشركة.",
+                  )}
+                </p>
+              )}
+              {visibleAreas(entMods).map((a) =>
+                "area:" + a.id === view ? (
+                  <ModuleWorkspace
+                    key={
+                      a.id + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                    }
+                    area={a}
+                    scope={activeScope}
+                    token={session.token}
+                    arabic={arabic}
+                    onNavigate={setView}
+                  />
+                ) : null,
+              )}
+              {entMods?.includes("gl") && view === "journal" && (
+                <JournalList
+                  key={activeScope.tenant_id + activeScope.company_id + activeScope.branch_id}
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods && view === "masterdata" && (
+                <MasterData
+                  key={
+                    "md" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods && view === "partners" && (
+                <Partners
+                  key={
+                    "pt" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods?.includes("ar") && view === "ar" && (
+                <Receivables
+                  key={
+                    "ar" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods?.includes("ap") && view === "ap" && (
+                <Payables
+                  key={
+                    "ap" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods?.includes("treasury") && view === "treasury" && (
+                <Treasury
+                  key={
+                    "tr" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+              {entMods?.includes("inventory") && view === "inventory" && (
+                <Inventory
+                  key={
+                    "iv" + activeScope.tenant_id + activeScope.company_id + activeScope.branch_id
+                  }
+                  scope={activeScope}
+                  token={session.token}
+                  arabic={arabic}
+                />
+              )}
+            </>
+          ) : (
+            <div className="grid gap-6">
+              <TrialSignup
                 token={session.token}
                 arabic={arabic}
                 onDone={(scopes) => {
@@ -664,17 +923,39 @@ export function ManagedWorkspace() {
                   setSession({ ...session, workspace: { ...session.workspace, scopes } });
                 }}
               />
+              <details className="rounded-xl border p-4">
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  {label("Or create a single company directly", "أو أنشئ شركة واحدة مباشرة")}
+                </summary>
+                <div className="pt-4">
+                  <Onboarding
+                    token={session.token}
+                    arabic={arabic}
+                    onDone={(scopes) => {
+                      setScopeIndex(0);
+                      setSession({ ...session, workspace: { ...session.workspace, scopes } });
+                    }}
+                  />
+                </div>
+              </details>
             </div>
-          </details>
+          )}
         </div>
-      )}
-      </div>
       </div>
       <footer className="bmk-footer">
-        {session ? <><span dir="ltr">BMK Nexus</span><span dir="ltr">Cloud ERP</span></> : <>
-          <span>{label("Secure · Reliable · Integrated", "آمن · موثوق · متكامل")}</span>
-          <span dir="ltr">Powered by <strong>BMK</strong> NEXUS CLOUD ERP</span>
-        </>}
+        {session ? (
+          <>
+            <span dir="ltr">BMK Nexus</span>
+            <span dir="ltr">Cloud ERP</span>
+          </>
+        ) : (
+          <>
+            <span>{label("Secure · Reliable · Integrated", "آمن · موثوق · متكامل")}</span>
+            <span dir="ltr">
+              Powered by <strong>BMK</strong> NEXUS CLOUD ERP
+            </span>
+          </>
+        )}
       </footer>
     </main>
   );
@@ -1377,8 +1658,10 @@ function MasterData({
     setPending(true);
     setFailed(false);
     try {
-      if (rpc === "bmk_save_tax_code") values["p_rate"] = decimalText(values["p_rate"], "nonnegative");
-      if (rpc === "bmk_save_exchange_rate") values["p_rate"] = decimalText(values["p_rate"], "positive");
+      if (rpc === "bmk_save_tax_code")
+        values["p_rate"] = decimalText(values["p_rate"], "nonnegative");
+      if (rpc === "bmk_save_exchange_rate")
+        values["p_rate"] = decimalText(values["p_rate"], "positive");
       await request(`/rest/v1/rpc/${rpc}`, { ...ctx, ...values }, token);
       form?.reset();
       refresh((v) => v + 1);
@@ -2139,8 +2422,7 @@ function Receivables({
     const x = data.customers.find((k) => k.id === id);
     return x ? `${x.code} · ${x.name}` : "—";
   };
-  const fmt2 = (s: string) =>
-    displayDecimal(s, 2);
+  const fmt2 = (s: string) => displayDecimal(s, 2);
   const setLine = (i: number, p: Partial<ArLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
 
@@ -2349,7 +2631,14 @@ function Receivables({
                   <Button
                     size="sm"
                     disabled={pending || !isFunctionalCurrency(inv.currency, baseCurrency)}
-                    title={!isFunctionalCurrency(inv.currency, baseCurrency) ? label("Currency not verified or FX posting unsupported", "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم") : undefined}
+                    title={
+                      !isFunctionalCurrency(inv.currency, baseCurrency)
+                        ? label(
+                            "Currency not verified or FX posting unsupported",
+                            "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم",
+                          )
+                        : undefined
+                    }
                     onClick={() =>
                       void act(() => {
                         requireFunctionalCurrency(inv.currency, baseCurrency);
@@ -2485,8 +2774,7 @@ function Payables({
     const x = data.suppliers.find((k) => k.id === id);
     return x ? `${x.code} · ${x.name}` : "—";
   };
-  const fmt2 = (s: string) =>
-    displayDecimal(s, 2);
+  const fmt2 = (s: string) => displayDecimal(s, 2);
   const setLine = (i: number, p: Partial<ArLine>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
 
@@ -2695,7 +2983,14 @@ function Payables({
                   <Button
                     size="sm"
                     disabled={pending || !isFunctionalCurrency(inv.currency, baseCurrency)}
-                    title={!isFunctionalCurrency(inv.currency, baseCurrency) ? label("Currency not verified or FX posting unsupported", "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم") : undefined}
+                    title={
+                      !isFunctionalCurrency(inv.currency, baseCurrency)
+                        ? label(
+                            "Currency not verified or FX posting unsupported",
+                            "العملة غير مؤكدة أو الترحيل بالعملة الأجنبية غير مدعوم",
+                          )
+                        : undefined
+                    }
                     onClick={() =>
                       void act(() => {
                         requireFunctionalCurrency(inv.currency, baseCurrency);
@@ -2835,8 +3130,7 @@ function Treasury({
   const th = "p-2 text-start font-medium text-muted-foreground";
   const td = "p-2";
   const sel = "h-9 rounded-md border bg-card px-2 text-sm";
-  const fmt2 = (s: string) =>
-    displayDecimal(s, 2);
+  const fmt2 = (s: string) => displayDecimal(s, 2);
   const nameOf = (list: { id: string; code: string; name: string }[], id: string) => {
     const x = list.find((k) => k.id === id);
     return x ? `${x.code} · ${x.name}` : "—";
@@ -2879,7 +3173,9 @@ function Treasury({
                     {a.gl_account_id ? nameOf(data.accounts, a.gl_account_id) : "—"}
                   </bdi>
                 </td>
-                <td className={td}><bdi dir="ltr">{a.currency ?? "—"}</bdi></td>
+                <td className={td}>
+                  <bdi dir="ltr">{a.currency ?? "—"}</bdi>
+                </td>
               </tr>
             ))}
             {data.cash_accounts.length === 0 && (
@@ -2949,12 +3245,23 @@ function Treasury({
               const form = e.currentTarget;
               void act(async () => {
                 const amount = decimalText(f.get("amount"), "positive");
-                const currency = cashCurrency(data.cash_accounts, String(f.get("cash")), baseCurrency);
+                const currency = cashCurrency(
+                  data.cash_accounts,
+                  String(f.get("cash")),
+                  baseCurrency,
+                );
                 // Treasury's legacy open-item response omits currency. Verify the
                 // selected invoice through its scoped workspace before allocating.
                 if (inv) {
-                  const invoiceData = arShape.parse(await request("/rest/v1/rpc/bmk_ar_workspace", ctx, token));
-                  const selected = invoiceData.invoices.find(i => i.id === inv && i.customer_id === String(f.get("customer")) && i.status === "POSTED");
+                  const invoiceData = arShape.parse(
+                    await request("/rest/v1/rpc/bmk_ar_workspace", ctx, token),
+                  );
+                  const selected = invoiceData.invoices.find(
+                    (i) =>
+                      i.id === inv &&
+                      i.customer_id === String(f.get("customer")) &&
+                      i.status === "POSTED",
+                  );
                   requireFunctionalCurrency(selected?.currency, currency);
                 }
                 await request(
@@ -2998,11 +3305,13 @@ function Treasury({
               aria-label={label("Cash account", "الحساب النقدي")}
             >
               <option value="">{label("Cash account", "الحساب النقدي")}</option>
-              {data.cash_accounts.filter(a => isFunctionalCurrency(a.currency, baseCurrency)).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} · {a.name} · {a.currency}
-                </option>
-              ))}
+              {data.cash_accounts
+                .filter((a) => isFunctionalCurrency(a.currency, baseCurrency))
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} · {a.name} · {a.currency}
+                  </option>
+                ))}
             </select>
             <Input
               name="number"
@@ -3117,12 +3426,23 @@ function Treasury({
               const form = e.currentTarget;
               void act(async () => {
                 const amount = decimalText(f.get("amount"), "positive");
-                const currency = cashCurrency(data.cash_accounts, String(f.get("cash")), baseCurrency);
+                const currency = cashCurrency(
+                  data.cash_accounts,
+                  String(f.get("cash")),
+                  baseCurrency,
+                );
                 // Treasury's legacy open-item response omits currency. Verify the
                 // selected invoice through its scoped workspace before allocating.
                 if (inv) {
-                  const invoiceData = apShape.parse(await request("/rest/v1/rpc/bmk_ap_workspace", ctx, token));
-                  const selected = invoiceData.invoices.find(i => i.id === inv && i.supplier_id === String(f.get("supplier")) && i.status === "POSTED");
+                  const invoiceData = apShape.parse(
+                    await request("/rest/v1/rpc/bmk_ap_workspace", ctx, token),
+                  );
+                  const selected = invoiceData.invoices.find(
+                    (i) =>
+                      i.id === inv &&
+                      i.supplier_id === String(f.get("supplier")) &&
+                      i.status === "POSTED",
+                  );
                   requireFunctionalCurrency(selected?.currency, currency);
                 }
                 await request(
@@ -3166,11 +3486,13 @@ function Treasury({
               aria-label={label("Cash account", "الحساب النقدي")}
             >
               <option value="">{label("Cash account", "الحساب النقدي")}</option>
-              {data.cash_accounts.filter(a => isFunctionalCurrency(a.currency, baseCurrency)).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} · {a.name} · {a.currency}
-                </option>
-              ))}
+              {data.cash_accounts
+                .filter((a) => isFunctionalCurrency(a.currency, baseCurrency))
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} · {a.name} · {a.currency}
+                  </option>
+                ))}
             </select>
             <Input
               name="number"
@@ -3382,8 +3704,7 @@ function Inventory({
   const th = "p-2 text-start font-medium text-muted-foreground";
   const td = "p-2";
   const sel = "h-9 rounded-md border bg-card px-2 text-sm";
-  const fmt = (s: string) =>
-    displayDecimal(s, 2);
+  const fmt = (s: string) => displayDecimal(s, 2);
   const codeName = (list: { id: string; code: string; name: string }[], id: string | null) => {
     if (!id) return "—";
     const x = list.find((k) => k.id === id);
@@ -3656,7 +3977,10 @@ function Inventory({
                     p_warehouse_id: String(f.get("warehouse")),
                     p_date: String(f.get("date")),
                     p_type: String(f.get("type")),
-                    p_quantity: decimalText(f.get("quantity"), f.get("type") === "ADJUST" ? "signed" : "positive"),
+                    p_quantity: decimalText(
+                      f.get("quantity"),
+                      f.get("type") === "ADJUST" ? "signed" : "positive",
+                    ),
                     p_unit_cost: decimalText(String(f.get("unit_cost") || "0"), "nonnegative"),
                     p_offset_account_id: String(f.get("offset")),
                     p_number: String(f.get("number")),
@@ -4377,18 +4701,14 @@ function TrialSignup({
       </div>
       {modules.length > 0 && (
         <div className="grid gap-2">
-          <span className="text-sm font-medium">
-            {label("Systems to try", "الأنظمة للتجربة")}
-          </span>
+          <span className="text-sm font-medium">{label("Systems to try", "الأنظمة للتجربة")}</span>
           <div className="grid gap-2 sm:grid-cols-3">
             {modules.map((m) => (
               <label key={m.code} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={picked[m.code] ?? false}
-                  onChange={(e) =>
-                    setPicked((p) => ({ ...p, [m.code]: e.target.checked }))
-                  }
+                  onChange={(e) => setPicked((p) => ({ ...p, [m.code]: e.target.checked }))}
                 />
                 {m.name}
               </label>

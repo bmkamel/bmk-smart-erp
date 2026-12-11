@@ -33,14 +33,10 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      # Advisory for now (flip continue-on-error to false once the tree is clean) so pre-existing
-      # issues don't block the parallel engineering work.
       - name: Lint
         run: bun run lint
-        continue-on-error: true
       - name: TypeScript type-check
         run: bunx tsc --noEmit
-        continue-on-error: true
 
   db-reproducibility:
     runs-on: ubuntu-latest

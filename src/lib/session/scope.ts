@@ -1,6 +1,9 @@
 import type { Company, Session, Tenant } from "./types";
 
-export interface ActiveScope { companyId: string | null; branchId: string | null }
+export interface ActiveScope {
+  companyId: string | null;
+  branchId: string | null;
+}
 
 export function isExpired(s: Session, now: number): boolean {
   return s.expiresAt <= now;
@@ -33,7 +36,12 @@ export function selectCompany(s: Session, t: Tenant, companyId: string | null): 
   return { companyId, branchId: permittedBranches(s, t, companyId)[0]?.id ?? null };
 }
 
-export function selectBranch(s: Session, t: Tenant, scope: ActiveScope, branchId: string): ActiveScope {
+export function selectBranch(
+  s: Session,
+  t: Tenant,
+  scope: ActiveScope,
+  branchId: string,
+): ActiveScope {
   const ok = permittedBranches(s, t, scope.companyId).some((b) => b.id === branchId);
   return ok ? { ...scope, branchId } : scope;
 }

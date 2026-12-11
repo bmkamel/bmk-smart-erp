@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { demoSessionProvider as p } from "@/lib/session/demo-provider";
-import { initialScope, isExpired, permittedBranches, permittedCompanies, selectBranch, selectCompany } from "@/lib/session/scope";
+import {
+  initialScope,
+  isExpired,
+  permittedBranches,
+  permittedCompanies,
+  selectBranch,
+  selectCompany,
+} from "@/lib/session/scope";
 
 const tenant = p.getTenant("t-demo")!;
 const grp = { ...p.listPersonas().find((x) => x.id === "grp")!.session, expiresAt: 10 };

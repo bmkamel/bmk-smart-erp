@@ -44,7 +44,11 @@ export async function callRpc<T = unknown>(
     method: "POST",
     redirect: "error",
     signal: signal ?? null,
-    headers: { apikey: publicKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: {
+      apikey: publicKey,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(args),
   });
   if (!res.ok) {
@@ -66,9 +70,14 @@ export async function callRpc<T = unknown>(
 export function coerceArg(type: string, raw: string): unknown {
   const v = raw.trim();
   if (v === "") return null;
-  if (type === "numeric" || type === "integer" || type === "bigint") return type === "numeric" ? v : Number(v);
+  if (type === "numeric" || type === "integer" || type === "bigint")
+    return type === "numeric" ? v : Number(v);
   if (type === "boolean") return v === "true";
   if (type === "jsonb") return JSON.parse(v) as unknown;
-  if (type.endsWith("[]")) return v.split(",").map((x) => x.trim()).filter(Boolean);
+  if (type.endsWith("[]"))
+    return v
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean);
   return v;
 }
