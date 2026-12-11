@@ -7,7 +7,7 @@
     "verified": 60,
     "owner_name_matches": 10,
     "not_listed": 50,
-    "pinned": 50
+    "pinned": 60
   },
   "registries": [
     "registry-sap-core.json",
@@ -725,7 +725,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/opf/openproject/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "ee4b77ae9187cb8d636e2db695de35d4356d36b4"
     },
     {
       "upstream": "openmrs/openmrs-core",
@@ -737,7 +738,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/openmrs/openmrs-core/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "a08f1a04da8c48467833d666cc77358f07d23525"
     },
     {
       "upstream": "grokability/snipe-it",
@@ -749,7 +751,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/grokability/snipe-it/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "0f5e16862deff429218750c3aee8817c80c2a97e"
     },
     {
       "upstream": "apache/camel",
@@ -761,7 +764,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/apache/camel/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "f35b09ddd39407d98432fdb9ccebf84a80f5a096"
     },
     {
       "upstream": "frappe/education",
@@ -773,7 +777,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/frappe/education/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "e02f404c9c911a49a334ce50f0af7e801dc8524f"
     },
     {
       "upstream": "openedx/openedx-platform",
@@ -785,7 +790,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/openedx/openedx-platform/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "49a8fe73c1e66a9cefe6931d6bd0a016a76f4f82"
     },
     {
       "upstream": "metabase/metabase",
@@ -797,7 +803,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/metabase/metabase/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "13250b8c810243581e43de0d1e14732a6ba6a05f"
     },
     {
       "upstream": "prometheus/prometheus",
@@ -809,7 +816,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/prometheus/prometheus/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "d1b193ef81573662daefb7d03f52f08eb9f25d11"
     },
     {
       "upstream": "grafana/grafana",
@@ -821,7 +829,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/grafana/grafana/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "2c73224c24d18b9c53f16fb5ba93b6cd7dbc1048"
     },
     {
       "upstream": "open-telemetry/opentelemetry-collector",
@@ -833,7 +842,8 @@
       "owned_repo": null,
       "fork_status": "not listed",
       "fork_url": "https://github.com/open-telemetry/opentelemetry-collector/fork",
-      "license_status": "review before reuse"
+      "license_status": "review before reuse",
+      "discovery_commit": "e13c5f55ef805c52973d1909406d4edcf508bfd0"
     }
   ],
   "unavailable": [
