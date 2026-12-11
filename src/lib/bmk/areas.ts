@@ -11,8 +11,9 @@ export type Area = {
 };
 
 export const AREAS: Area[] = [
-  { id: "reports", module: "gl", section: "financials", en: "Financial reports", ar: "التقارير المالية",
-    views: ["bmk_trial_balance_report", "bmk_financial_statements", "bmk_cash_flow_statement", "bmk_balances_by_dimension"],
+  { id: "reports", module: "gl", section: "financials", en: "Fiscal year and legacy report tools", ar: "السنة المالية وأدوات التقارير السابقة",
+    // Legacy live trial-balance RPC currently sums unposted/out-of-period rows. Do not offer until corrected server version is verified.
+    views: ["bmk_financial_statements", "bmk_cash_flow_statement", "bmk_balances_by_dimension"],
     actions: ["bmk_setup_fiscal_year", "bmk_close_fiscal_year"] },
   { id: "budgets", module: "gl", section: "financials", en: "Budgets", ar: "الموازنات",
     views: ["bmk_budget_workspace", "bmk_budget_vs_actual"], actions: ["bmk_save_budget"] },
