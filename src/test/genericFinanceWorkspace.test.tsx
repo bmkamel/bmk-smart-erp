@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import type { Area } from "@/lib/bmk/areas";
@@ -71,6 +71,48 @@ describe("generic finance workspace safeguards", () => {
 
     expect(screen.queryByText("Company A private record")).not.toBeInTheDocument();
     expect(screen.getByText("Loading…")).toBeInTheDocument();
+  });
+
+  it("ignores a late response from the previous company after the new scope loads", async () => {
+    const companyA = { tenant_id: "tenant", company_id: "company-a", branch_id: "branch-a" };
+    const companyB = { tenant_id: "tenant", company_id: "company-b", branch_id: "branch-b" };
+    let resolveCompanyA!: (data: unknown) => void;
+    const oldScopeResponse = new Promise<unknown>((resolve) => {
+      resolveCompanyA = resolve;
+    });
+    callRpcMock.mockImplementation((_name, args) =>
+      args?.company_id === "company-a"
+        ? oldScopeResponse
+        : Promise.resolve([{ name_en: "Company B private record" }]),
+    );
+
+    const { rerender } = render(
+      <ModuleWorkspace
+        area={area}
+        scope={companyA}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+    await waitFor(() => expect(callRpcMock).toHaveBeenCalled());
+
+    rerender(
+      <ModuleWorkspace
+        area={area}
+        scope={companyB}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText("Company B private record")).toBeInTheDocument();
+
+    await act(async () => {
+      resolveCompanyA([{ name_en: "Company A late private record" }]);
+    });
+    expect(screen.getByText("Company B private record")).toBeInTheDocument();
+    expect(screen.queryByText("Company A late private record")).not.toBeInTheDocument();
   });
 
   it("keeps financial posting actions out of JSON forms and routes to AR", async () => {
