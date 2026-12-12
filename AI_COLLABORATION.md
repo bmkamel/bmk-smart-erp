@@ -1,3 +1,13 @@
+## Owner-approved standing execution policy (2026-12-12)
+
+This owner-approved policy supersedes historical role assignments below wherever they conflict. Codex may autonomously execute authorized P0–P4 engineering from the latest `main`, inspect open PRs and incomplete branches first, continue unfinished work without duplication, and deliver the largest coherent dependency-safe functional batch. Use the approved vision, architecture, RTM, and registered references; prefer shared engines and established components. Preserve tenant and authorization boundaries, accounting/data integrity, the 21 themes, Arabic RTL/English LTR, responsive behavior, and product independence.
+
+Do not use Lovable AI, send it prompts, consume its credits, or incur additional paid services. Do not bypass managed database ownership, edit historical/applied migrations or generated contracts, write live data, or claim deployment based on a merge. Use additive, compatible changes only where authorized; validate migrations in isolation and report live deployment as unverified unless directly evidenced. Never weaken security or accounting controls to pass tests.
+
+For each functional batch, inspect the exact diff and head SHA; run applicable focused and integrated tests, type checks, lint, build, migration/accounting/security gates as applicable; report actual results. Create/review/merge a PR only when all repository governance and quality gates pass. After merge, verify `main` synchronization and continue with an independent next batch when possible. Update existing project/RTM records only with concise evidence; do not mark requirements accepted, deployed, or verified without their criteria and evidence. Finish each execution report in Arabic with the commit SHA, tests, PR/merge/deployment status, blockers, and exact resume point.
+
+Scheduled execution is paused at the owner's request. Do not recreate or resume scheduled tasks unless the owner explicitly requests it.
+
 # AI_COLLABORATION.md — BMK SMART ERP
 
 Shared coordination ledger for parallel engineering.
