@@ -48,7 +48,9 @@ describe("company configuration scope", () => {
       />,
     );
 
-    expect(await screen.findByText("Configuration could not be loaded. Retry.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Configuration could not be loaded. Retry."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Company localization")).not.toBeInTheDocument();
   });
 });
