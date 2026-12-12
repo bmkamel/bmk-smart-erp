@@ -87,7 +87,7 @@ export const AREAS: Area[] = [
     en: "Foreign exchange",
     ar: "العملات الأجنبية",
     views: ["bmk_fx_workspace"],
-    actions: ["bmk_save_exchange_rate", "bmk_fx_revalue"],
+    actions: ["bmk_save_exchange_rate"],
   },
   {
     id: "reference",
