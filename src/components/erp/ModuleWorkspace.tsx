@@ -230,7 +230,7 @@ export function ModuleWorkspace({
   arabic: boolean;
   onNavigate: (id: string) => void;
 }) {
-  const label: L = (en, ar) => (arabic ? ar : en);
+  const label = useCallback<L>((en, ar) => (arabic ? ar : en), [arabic]);
   const [view, setView] = useState<RpcName>(area.views[0]!);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
   const [state, setState] = useState<{
@@ -266,9 +266,8 @@ export function ModuleWorkspace({
         .catch((e: unknown) => {
           if (!signal?.aborted) setState({ status: "error", error: describeError(e, label) });
         });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [view, viewArgs, scope, token, ready, arabic],
+    [view, viewArgs, scope, token, ready, label],
   );
 
   useEffect(() => {
