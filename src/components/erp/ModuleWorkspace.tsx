@@ -233,7 +233,15 @@ export function ModuleWorkspace({
   const label = useCallback<L>((en, ar) => (arabic ? ar : en), [arabic]);
   const [view, setView] = useState<RpcName>(area.views[0]!);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
-  const requestKey = JSON.stringify([area.id, view, scope.tenant_id, scope.company_id, scope.branch_id, token, viewArgs]);
+  const requestKey = JSON.stringify([
+    area.id,
+    view,
+    scope.tenant_id,
+    scope.company_id,
+    scope.branch_id,
+    token,
+    viewArgs,
+  ]);
   const activeRequestKey = useRef(requestKey);
   activeRequestKey.current = requestKey;
   const [state, setState] = useState<{
@@ -284,7 +292,10 @@ export function ModuleWorkspace({
     load(c.signal);
     return () => c.abort();
   }, [load]);
-  const visibleState = state.key === requestKey ? state : { status: "loading" as const };
+  const visibleState =
+    state.key === requestKey
+      ? state
+      : { status: "loading" as const, data: undefined, error: undefined, key: requestKey };
   const refs = useMemo(() => collectRefs(visibleState.data, arabic), [visibleState.data, arabic]);
 
   async function runAction(e: FormEvent<HTMLFormElement>) {
