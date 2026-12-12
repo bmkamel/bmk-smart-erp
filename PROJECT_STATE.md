@@ -157,3 +157,9 @@ Current / Next / Blockers.
 ## Login options update (2026-12-11)
 
 - Removed the Lovable sign-in button only; email, Google, Microsoft, registration and password recovery remain unchanged. No provider configuration changes.
+
+## Cross-platform header link (2026-12-12)
+
+- Added one header icon button (graduation cap) opening https://careersimulation.org in a new tab, bilingual label, visible signed-in and signed-out, icon-only under 480px. No auth, scope, permission or database changes.
+- Verified 117 tests, build OK, Playwright: correct href/target/aria-label in English and Arabic, 390px with zero horizontal overflow, no page errors.
+- Reciprocal link on careersimulation.org must be added in that project; it is outside this workspace's edit scope.

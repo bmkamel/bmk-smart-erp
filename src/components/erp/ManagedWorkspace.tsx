@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, GraduationCap, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
@@ -441,6 +441,17 @@ export function ManagedWorkspace() {
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://careersimulation.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nexus-cross-link"
+            aria-label={label("Career Simulation Platform", "منصة المحاكاة المهنية")}
+            title={label("Open Career Simulation Platform", "فتح منصة المحاكاة المهنية")}
+          >
+            <GraduationCap aria-hidden="true" />
+            <span>{label("Career", "المهنية")}</span>
+          </a>
           <ThemePicker arabic={arabic} />
           {session && (
             <Button variant="outline" onClick={() => setArabic(!arabic)}>
