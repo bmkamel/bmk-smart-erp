@@ -1,4 +1,4 @@
-// Generated from the live public.bmk_* RPC signatures. The backend is the contract.
+// Generated from live public.bmk_* signatures. Migration-gated RPC contracts are listed from their checked-in migration and must stay disabled until deployment is verified.
 export const RPC_SIGNATURES = {
   bmk_add_platform_admin: [
     ["p_auth_user_id", "uuid"],
@@ -219,9 +219,29 @@ export const RPC_SIGNATURES = {
     ["p_gain_account", "uuid"],
     ["p_loss_account", "uuid"],
   ],
+  // Migration 0048 — keep UI disabled until deployment evidence confirms this contract is live.
+  bmk_fx_revaluation_action: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_run", "uuid"],
+    ["p_action", "text"],
+    ["p_reason", "text"],
+  ],
+  bmk_fx_revaluation_workspace: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+  ],
   bmk_fx_workspace: [
     ["t", "uuid"],
     ["c", "uuid"],
+  ],
+  bmk_prepare_fx_revaluation: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_cash_account", "uuid"],
+    ["p_as_of", "date"],
+    ["p_gain_account", "uuid"],
+    ["p_loss_account", "uuid"],
   ],
   bmk_general_ledger: [
     ["t", "uuid"],
