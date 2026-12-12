@@ -10,6 +10,7 @@ import {
 } from "@/lib/bmk/moduleActivation";
 import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
+import { OpenItemsWorkspace } from "@/components/erp/OpenItemsWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -263,12 +264,13 @@ export function ModuleWorkspace({
     yearCloseMigrationVerified,
     commercialQuantityMigrationVerified,
   });
-  const needsInput = userArgs(view).length > 0;
+  const isOpenItemsView = view === "bmk_open_items_workspace";
+  const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
   const load = useCallback(
     (signal?: AbortSignal) => {
-      if (!ready) {
+      if (isOpenItemsView || !ready) {
         setState({ status: "ready", key: requestKey });
         return;
       }
@@ -284,7 +286,7 @@ export function ModuleWorkspace({
             setState({ status: "error", error: describeError(e, label), key });
         });
     },
-    [view, viewArgs, scope, token, ready, label],
+    [view, viewArgs, scope, token, ready, label, isOpenItemsView, requestKey],
   );
 
   useEffect(() => {
@@ -378,9 +380,19 @@ export function ModuleWorkspace({
       <div
         className="rounded-xl border bg-card p-4"
         aria-live="polite"
-        aria-busy={visibleState.status === "loading"}
+        aria-busy={!isOpenItemsView && visibleState.status === "loading"}
       >
-        {visibleState.status === "loading" && !visibleState.data ? (
+        {isOpenItemsView ? (
+          <OpenItemsWorkspace
+            key={`${area.id}:${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+            scope={scope}
+            token={token}
+            arabic={arabic}
+            partnerKind={
+              area.id === "receivables" ? "customer" : area.id === "payables" ? "supplier" : null
+            }
+          />
+        ) : visibleState.status === "loading" && !visibleState.data ? (
           <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>
         ) : visibleState.status === "error" ? (
           <div role="alert" className="grid gap-3">
