@@ -81,7 +81,7 @@ export function UecoaPreview({
       {result && !result.errors.length && (
         <>
           <p role="status">
-            {label("Validated accounts", "الحسابات التي اجتازت التحقق")}: {rows.length}  {"· "}
+            {label("Validated accounts", "الحسابات التي اجتازت التحقق")}: {rows.length} {"· "}
             {label("Postable candidates", "مرشحة للترحيل")}:{" "}
             {rows.filter((r) => r.is_postable).length}
           </p>
