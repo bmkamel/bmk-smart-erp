@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  beginSessionEpoch,
+  commitSessionEpochResult,
+  isSessionEpochCurrent,
+} from "@/lib/bmk/sessionEpoch";
 import { z } from "zod";
 import {
   ArrowRight,
@@ -215,6 +220,7 @@ type ActiveSession = {
 export function ManagedWorkspace() {
   const [arabic, setArabic] = useState(false);
   const [session, setSession] = useState<ActiveSession | null>(null);
+  const authEpoch = useRef({ current: 0 });
   const [scopeIndex, setScopeIndex] = useState(0);
   const [tabState, setTabState] = useState<{ key: string; tabs: WorkspaceTabs } | null>(null);
   const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
@@ -332,32 +338,62 @@ export function ManagedWorkspace() {
   useEffect(() => {
     if (!session) return;
     const expiry = window.setTimeout(
-      () => {
-        setSession(null);
-        setError("expired");
-      },
+      () => invalidateSession("expired"),
       Math.max(0, session.expiresAt - Date.now()),
     );
     return () => window.clearTimeout(expiry);
   }, [session]);
 
-  async function openSession(token: string, expiresAt: number) {
-    const workspace = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
+  function invalidateSession(error: "expired" | null = null) {
+    beginSessionEpoch(authEpoch.current);
+    setSession(null);
     setScopeIndex(0);
-    setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+    setTabState(null);
+    setEntitlementState(null);
+    setEntitlementErrorKey(null);
+    setError(error);
+  }
+
+  async function openSession(token: string, expiresAt: number, epoch: number) {
+    await commitSessionEpochResult(
+      authEpoch.current,
+      epoch,
+      async () => sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token)),
+      (workspace) => {
+        setScopeIndex(0);
+        setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+      },
+    );
   }
 
   // Picks up a Google sign-in session (popup in preview, redirect on the published site).
   useEffect(() => {
     const adopt = (s: { access_token: string; expires_at?: number } | null) => {
       if (!s) return;
+      const epoch = beginSessionEpoch(authEpoch.current);
+      setSession(null);
+      setScopeIndex(0);
+      setTabState(null);
+      setEntitlementState(null);
+      setEntitlementErrorKey(null);
+      setError(null);
       const expiresAt = s.expires_at ? s.expires_at * 1000 : Date.now() + 3600_000;
-      void openSession(s.access_token, expiresAt).catch(() => setError("signin"));
+      void openSession(s.access_token, expiresAt, epoch).catch(() => {
+        if (isSessionEpochCurrent(authEpoch.current, epoch)) setError("signin");
+      });
     };
-    void supabase.auth.getSession().then(({ data }) => adopt(data.session));
+    const initialEpoch = authEpoch.current.current;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (isSessionEpochCurrent(authEpoch.current, initialEpoch)) adopt(data.session);
+    });
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
-      if (event === "SIGNED_IN") adopt(s);
+      if (event === "SIGNED_OUT") {
+        invalidateSession();
+        setRecovery(false);
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") adopt(s);
     });
     return () => data.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -412,6 +448,7 @@ export function ManagedWorkspace() {
       }
       return;
     }
+    const epoch = beginSessionEpoch(authEpoch.current);
     try {
       const issued = tokenShape.parse(
         await request("/auth/v1/token?grant_type=password", {
@@ -423,6 +460,7 @@ export function ManagedWorkspace() {
       const workspace = sessionShape.parse(
         await request("/rest/v1/rpc/bmk_session", {}, issued.access_token),
       );
+      if (!isSessionEpochCurrent(authEpoch.current, epoch)) return;
       setScopeIndex(0);
       setSession({
         token: issued.access_token,
@@ -430,7 +468,7 @@ export function ManagedWorkspace() {
         workspace: workspace ?? { display_name: "", scopes: [] },
       });
     } catch {
-      setError("signin");
+      if (isSessionEpochCurrent(authEpoch.current, epoch)) setError("signin");
     } finally {
       form.reset();
       setShowPassword(false);
@@ -441,10 +479,8 @@ export function ManagedWorkspace() {
   function signOut() {
     if (session)
       void request("/auth/v1/logout?scope=local", {}, session.token).catch(() => undefined);
-    void supabase.auth.signOut({ scope: "local" });
-    setSession(null);
-    setTabState(null);
-    setError(null);
+    void supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    invalidateSession();
   }
 
   const devNotice = (
