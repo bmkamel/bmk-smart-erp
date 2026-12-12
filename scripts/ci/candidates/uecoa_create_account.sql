@@ -32,7 +32,7 @@ END $fn$;
 -- Creation, reservation, translation and audit are one transaction.
 CREATE FUNCTION bmk.uecoa_create_account(t uuid,c uuid,p uuid,p_ar text,p_en text,p_postable boolean)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $fn$
-DECLARE actor uuid; generated text; aid uuid; parent_row bmk.chart_of_accounts%rowtype; side text;
+DECLARE actor uuid; generated text; aid uuid; parent_row bmk.chart_of_accounts%rowtype; side text; depth_count int; cyclic boolean;
 BEGIN
  actor:=bmk.uecoa_create_actor(t,c);
  IF p_ar IS NULL OR p_en IS NULL OR length(btrim(p_ar)) NOT BETWEEN 1 AND 160
@@ -40,6 +40,19 @@ BEGIN
  RAISE EXCEPTION 'Valid bilingual names and posting flag required' USING ERRCODE='22023'; END IF;
  generated:=bmk.uecoa_allocate_code(t,c,p);
  SELECT * INTO STRICT parent_row FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND id=p;
+ WITH RECURSIVE ancestry AS (
+ SELECT id,parent_id,ARRAY[id] AS visited,false AS cycle FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND id=p
+ UNION ALL
+ SELECT x.id,x.parent_id,an.visited||x.id,x.id=ANY(an.visited)
+ FROM ancestry an JOIN bmk.chart_of_accounts x ON x.id=an.parent_id AND x.tenant_id=t AND x.company_id=c
+ WHERE NOT an.cycle AND cardinality(an.visited)<6
+ ) SELECT count(*),coalesce(bool_or(cycle),false) INTO depth_count,cyclic FROM ancestry;
+ IF cyclic OR depth_count>=5 OR NOT EXISTS (
+ WITH RECURSIVE chain AS (
+ SELECT id,parent_id,1 AS d FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND id=p
+ UNION ALL SELECT x.id,x.parent_id,ch.d+1 FROM chain ch JOIN bmk.chart_of_accounts x ON x.id=ch.parent_id AND x.tenant_id=t AND x.company_id=c WHERE ch.d<5
+ ) SELECT 1 FROM chain WHERE parent_id IS NULL
+ ) THEN RAISE EXCEPTION 'Invalid parent hierarchy or maximum depth' USING ERRCODE='22023'; END IF;
  side:=CASE parent_row.account_category WHEN 'ASSET' THEN 'D' WHEN 'EXPENSE' THEN 'D'
  WHEN 'LIABILITY' THEN 'C' WHEN 'EQUITY' THEN 'C' WHEN 'REVENUE' THEN 'C' ELSE NULL END;
  IF side IS NULL THEN RAISE EXCEPTION 'Parent category invalid' USING ERRCODE='22023'; END IF;
@@ -55,4 +68,4 @@ BEGIN
 END $fn$;
 REVOKE ALL ON FUNCTION bmk.uecoa_create_actor(uuid,uuid),bmk.uecoa_create_account(uuid,uuid,uuid,text,text,boolean) FROM PUBLIC,anon,authenticated;
 -- Internal review candidate; no public RPC yet. Legacy save paths still require cutover.
--- Contra-account nature and parent depth/range validation require further review.
+-- Contra-account nature and exact workbook level/range mapping require further review.

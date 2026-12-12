@@ -11,11 +11,11 @@ SELECT r.code,p.code FROM (VALUES ('company_admin'),('group_admin')) r(code)
 CROSS JOIN (VALUES ('coa.update'),('coa.deactivate'),('coa.reactivate')) p(code)
 ON CONFLICT DO NOTHING;
 
-CREATE FUNCTION bmk.uecoa_lifecycle_actor(t uuid,c uuid,permission_code text)
+CREATE FUNCTION bmk.uecoa_lifecycle_actor(t uuid,c uuid,p_permission text)
 RETURNS uuid LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $fn$
 DECLARE actor uuid;
 BEGIN
- IF permission_code IS NULL OR permission_code NOT IN ('coa.update','coa.deactivate','coa.reactivate') THEN
+ IF p_permission IS NULL OR p_permission NOT IN ('coa.update','coa.deactivate','coa.reactivate') THEN
  RAISE EXCEPTION 'Unsupported lifecycle permission' USING ERRCODE='42501'; END IF;
  SELECT m.user_id INTO actor
  FROM bmk.user_identities i
@@ -23,7 +23,7 @@ BEGIN
  JOIN bmk.companies co ON co.tenant_id=t AND co.id=c
  WHERE i.auth_user_id=auth.uid() AND EXISTS (
  SELECT 1 FROM bmk.role_assignments a JOIN bmk.role_permissions rp
- ON rp.role_code=a.role_code AND rp.permission_code=uecoa_lifecycle_actor.permission_code
+ ON rp.role_code=a.role_code AND rp.permission_code=p_permission
  WHERE a.tenant_id=t AND a.user_id=m.user_id AND a.branch_id IS NULL
  AND (a.group_id IS NULL OR a.group_id=co.group_id)
  AND (a.company_id=c OR (a.company_id IS NULL AND a.group_id=co.group_id AND a.role_code='group_admin')));
@@ -50,13 +50,14 @@ END $fn$;
 
 -- Conservative status change: no cascading child changes. Block open items and
 -- operational dependencies until the dedicated dependency catalog is verified.
--- Historical GL usage alone is not a reason to prevent deactivation.
+-- Historical usage is temporarily a blocker pending typed operational review.
 CREATE FUNCTION bmk.uecoa_set_account_active(t uuid,c uuid,a uuid,p_active boolean)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $fn$
 DECLARE actor uuid; acct bmk.chart_of_accounts%rowtype;
 BEGIN
  IF p_active IS NULL THEN RAISE EXCEPTION 'Status required' USING ERRCODE='22023'; END IF;
  actor:=bmk.uecoa_lifecycle_actor(t,c,CASE WHEN p_active THEN 'coa.reactivate' ELSE 'coa.deactivate' END);
+ PERFORM 1 FROM bmk.companies WHERE tenant_id=t AND id=c FOR UPDATE;
  SELECT * INTO acct FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND id=a FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Account not found' USING ERRCODE='22023'; END IF;
  IF acct.active IS NOT DISTINCT FROM p_active THEN RETURN; END IF;
