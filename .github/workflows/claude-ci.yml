@@ -56,7 +56,6 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
       PGDATABASE: postgres
-      POSTGRES_SERVICE_ID: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@v4
         with:

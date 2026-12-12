@@ -2,7 +2,7 @@
 # Isolated GitHub Actions PostgreSQL 16 service only. Never points this smoke at production.
 set -euo pipefail
 
-service_id="${POSTGRES_SERVICE_ID:-}"
+service_id="$(docker ps --filter ancestor=postgres:16 --format "{{.ID}}" | head -n 1)"
 if [[ "${GITHUB_ACTIONS:-}" != "true" || -z "$service_id" || "$service_id" =~ [^a-fA-F0-9] ]]; then
   echo "Refusing backup/restore smoke outside the disposable GitHub Actions PostgreSQL service." >&2
   exit 2
