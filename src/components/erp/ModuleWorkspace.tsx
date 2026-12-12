@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
@@ -233,11 +233,23 @@ export function ModuleWorkspace({
   const label = useCallback<L>((en, ar) => (arabic ? ar : en), [arabic]);
   const [view, setView] = useState<RpcName>(area.views[0]!);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
+  const requestKey = JSON.stringify([
+    area.id,
+    view,
+    scope.tenant_id,
+    scope.company_id,
+    scope.branch_id,
+    token,
+    viewArgs,
+  ]);
+  const activeRequestKey = useRef(requestKey);
+  activeRequestKey.current = requestKey;
   const [state, setState] = useState<{
     status: "loading" | "ready" | "error";
     data?: unknown;
     error?: string;
-  }>({ status: "loading" });
+    key: string;
+  }>({ status: "loading", key: requestKey });
   const [action, setAction] = useState<RpcName | null>(null);
   const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(
     null,
@@ -257,14 +269,19 @@ export function ModuleWorkspace({
   const load = useCallback(
     (signal?: AbortSignal) => {
       if (!ready) {
-        setState({ status: "ready" });
+        setState({ status: "ready", key: requestKey });
         return;
       }
-      setState((s) => ({ status: "loading", data: s.data }));
+      const key = requestKey;
+      setState({ status: "loading", key });
       callRpc(view, scopedArgs(view, scope, viewArgs), token, signal)
-        .then((data) => setState({ status: "ready", data }))
+        .then((data) => {
+          if (!signal?.aborted && activeRequestKey.current === key)
+            setState({ status: "ready", data, key });
+        })
         .catch((e: unknown) => {
-          if (!signal?.aborted) setState({ status: "error", error: describeError(e, label) });
+          if (!signal?.aborted && activeRequestKey.current === key)
+            setState({ status: "error", error: describeError(e, label), key });
         });
     },
     [view, viewArgs, scope, token, ready, label],
@@ -275,7 +292,11 @@ export function ModuleWorkspace({
     load(c.signal);
     return () => c.abort();
   }, [load]);
-  const refs = useMemo(() => collectRefs(state.data, arabic), [state.data, arabic]);
+  const visibleState =
+    state.key === requestKey
+      ? state
+      : { status: "loading" as const, data: undefined, error: undefined, key: requestKey };
+  const refs = useMemo(() => collectRefs(visibleState.data, arabic), [visibleState.data, arabic]);
 
   async function runAction(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -344,7 +365,7 @@ export function ModuleWorkspace({
             try {
               setViewArgs(readArgs(view, e.currentTarget));
             } catch (err) {
-              setState({ status: "error", error: describeError(err, label) });
+              setState({ status: "error", error: describeError(err, label), key: requestKey });
             }
           }}
         >
@@ -357,13 +378,13 @@ export function ModuleWorkspace({
       <div
         className="rounded-xl border bg-card p-4"
         aria-live="polite"
-        aria-busy={state.status === "loading"}
+        aria-busy={visibleState.status === "loading"}
       >
-        {state.status === "loading" && !state.data ? (
+        {visibleState.status === "loading" && !visibleState.data ? (
           <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>
-        ) : state.status === "error" ? (
+        ) : visibleState.status === "error" ? (
           <div role="alert" className="grid gap-3">
-            <p className="text-sm text-destructive">{state.error}</p>
+            <p className="text-sm text-destructive">{visibleState.error}</p>
             <Button variant="outline" size="sm" className="w-fit" onClick={() => load()}>
               {label("Try again", "إعادة المحاولة")}
             </Button>
@@ -376,7 +397,7 @@ export function ModuleWorkspace({
             )}
           </p>
         ) : (
-          <Payload data={state.data} arabic={arabic} label={label} />
+          <Payload data={visibleState.data} arabic={arabic} label={label} />
         )}
       </div>
       {financeDestinations.map((destination) => (

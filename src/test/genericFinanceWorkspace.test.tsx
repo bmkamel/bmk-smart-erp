@@ -42,6 +42,37 @@ const procurementArea: Area = {
 describe("generic finance workspace safeguards", () => {
   beforeEach(() => callRpcMock.mockResolvedValue([]));
 
+  it("hides the previous company records while the new scope loads", async () => {
+    const companyA = { tenant_id: "tenant", company_id: "company-a", branch_id: "branch-a" };
+    const companyB = { tenant_id: "tenant", company_id: "company-b", branch_id: "branch-b" };
+    callRpcMock.mockResolvedValueOnce([{ name_en: "Company A private record" }]);
+    const { rerender } = render(
+      <ModuleWorkspace
+        area={area}
+        scope={companyA}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Company A private record")).toBeInTheDocument();
+
+    callRpcMock.mockReturnValueOnce(new Promise<unknown>(() => {}));
+    rerender(
+      <ModuleWorkspace
+        area={area}
+        scope={companyB}
+        token="token"
+        arabic={false}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("Company A private record")).not.toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+  });
+
   it("keeps financial posting actions out of JSON forms and routes to AR", async () => {
     const onNavigate = vi.fn();
     render(
