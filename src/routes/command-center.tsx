@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CommandCenter } from "@/components/erp/command-center/CommandCenter";
+import { ManagedWorkspace } from "@/components/erp/ManagedWorkspace";
 
 export const Route = createFileRoute("/command-center")({
   head: () => ({
@@ -18,5 +18,5 @@ export const Route = createFileRoute("/command-center")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: CommandCenter,
+  component: ManagedWorkspace,
 });

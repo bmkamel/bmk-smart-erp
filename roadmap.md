@@ -8,3 +8,8 @@
 
 - [x] BMK reference-based sign-in/workspace styling and default plus twenty appearance presets.
 - [x] Verify 21 appearance choices, local persistence, keyboard selection, mobile/RTL sign-in and authenticated onboarding; 29 tests passed.
+
+## Live enterprise workspace integration
+- [x] Apply the enterprise sidebar, command search, open tabs and compact layout to every existing live screen, preserving scope and entitlement checks.
+- [x] Replace the standalone demo entry with the real authenticated workspace; do not add synthetic financial indicators.
+- [x] Verify real signed-in navigation, themes, RTL/mobile, existing tests and preview; record unavailable modules without inventing backend support.

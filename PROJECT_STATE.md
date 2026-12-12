@@ -170,3 +170,11 @@ Current / Next / Blockers.
 - Added a typed bilingual Sales workspace for scoped sales order drafts, exact decimal quantities and prices, partial delivery, warehouse selection for tracked items, and AR invoice posting through existing `bmk_*` RPCs. Revenue and COGS use catalog item account mappings; invoices are tax-free only until a validated tax-account mapping is available.
 - Confirmation, delivery and invoicing remain disabled unless deployment explicitly verifies migration 0054; server remains authoritative for tenant, quantity, stock/COGS and ledger posting controls.
 - Local verification: 124 tests pass; TypeScript, ESLint (0 errors, 10 warnings) and production build pass. Quotations, pricing/credit checks, receipts, returns, GL trace and live deployment remain outside this slice.
+
+
+## Live enterprise shell integration (2026-12-12)
+- Incoming GitHub work at 60f235e preserved. Both `/` and `/command-center` now render the real ManagedWorkspace, not the synthetic CommandCenter.
+- Shared collapsible, grouped sidebar, mobile drawer, Ctrl/Cmd+K search and closable multi-screen tabs surround every existing authorized live screen, including owner console and onboarding. Company/branch changes discard local tabs; revoked modules are removed. Inactive authorized panels remain mounted to retain unsaved forms in the same scope.
+- No database/RPC/auth protocol changes, no fake KPIs, notifications or synchronization claims, and no publication. All 24 saved appearance IDs remain available.
+- Browser read-only verification with the requester's session: 29 existing screens opened, real account/period/reference data read back, empty transaction lists shown accurately, denied module activation surfaced, owner console shown; EN/AR and 390px zero page overflow. Clean Slate, Midnight Executive and Warm Redwood selected and persisted across reload/sign-out. No financial records created or changed.
+- Limitations: generic tools still contain technical fields; manufacturing/HCM and unsupported dashboards were not invented. Existing guarded report/fulfillment actions remain disabled until their backend deployment is verified. Module activation returned unavailable in the inspected scope. Formal end-to-end transaction acceptance is not claimed.

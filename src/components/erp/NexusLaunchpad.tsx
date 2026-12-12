@@ -95,12 +95,12 @@ export function NexusLaunchpad({
   }, [search, items]);
   return (
     <section className="grid gap-5" aria-labelledby="nexus-launchpad-title">
-      <header className="grid gap-3 rounded-xl border bg-card p-5">
+      <header className="grid gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
           <Building2 className="size-7 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
             <h2 id="nexus-launchpad-title" className="text-xl font-semibold">
-              {label("Nexus Launchpad", "مركز تطبيقات Nexus")}
+              {label("Global operations command center", "مركز قيادة العمليات")}
             </h2>
             <p className="break-words text-sm text-muted-foreground">
               {scope.group_name} / {scope.company_name} / {scope.branch_name}

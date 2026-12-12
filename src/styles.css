@@ -1266,3 +1266,23 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 .cc-shell[dir="ltr"] { font-family: var(--font-latin); }
 .cc-shell[dir="rtl"] { font-family: var(--font-sans); }
 .cc-num { font-variant-numeric: tabular-nums; }
+
+/* Shared live workspace: no accounting, scope or appearance overrides. */
+.enterprise-workspace .bmk-workspace { min-height: 100%; }
+.enterprise-workspace .bmk-body { max-width: none; padding: 16px; }
+.enterprise-workspace .bmk-content, .enterprise-screen:not([hidden]) { display: grid; align-content: start; gap: 16px; min-width: 0; }
+.enterprise-screen[hidden] { display: none; }
+.enterprise-header .bmk-header { position: static; min-height: 52px; padding: 8px 12px; gap: 8px; border: 0; background: transparent; }
+.enterprise-header .bmk-header h1 { display: none; }
+.enterprise-header .bmk-header > div { width: 100%; justify-content: flex-end; }
+.enterprise-header label { display: grid; gap: 2px; font-size: 11px; }
+.enterprise-header select { max-width: 100%; min-width: 0; padding: 6px 8px; font-size: 12px; }
+.enterprise-header button, .enterprise-header select { color: var(--foreground); background: var(--background); }
+.enterprise-header .nexus-cross-link { color: var(--chrome-foreground); }
+.enterprise-workspace table, .enterprise-workspace input { font-variant-numeric: tabular-nums; }
+.enterprise-workspace .bmk-footer { padding: 10px 16px; }
+@media (max-width: 767px) {
+  .enterprise-workspace .bmk-body { padding: 12px; }
+  .enterprise-header .bmk-header > div { justify-content: flex-start; gap: 6px; }
+  .enterprise-header .bmk-header button { font-size: 12px; }
+}
