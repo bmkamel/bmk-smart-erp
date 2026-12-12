@@ -3,6 +3,15 @@
 BEGIN;
 \ir candidates/uecoa_code_allocator.sql
 \ir candidates/uecoa_create_account.sql
+-- Inject a genuine downstream failure after allocation and account insertion.
+CREATE FUNCTION bmk.uecoa_test_reject_audit() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+ IF current_setting('test.uecoa_reject_audit',true)='yes' AND NEW.action='ledger.account.create' THEN
+ RAISE EXCEPTION 'Injected downstream audit failure' USING ERRCODE='22023'; END IF;
+ RETURN NEW;
+END $fn$;
+CREATE TRIGGER uecoa_test_reject_audit BEFORE INSERT ON bmk.audit_events
+FOR EACH ROW EXECUTE FUNCTION bmk.uecoa_test_reject_audit();
 DO $test$
 DECLARE t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
  p uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); u uuid:=gen_random_uuid();
@@ -29,12 +38,13 @@ BEGIN
  denied:=false;
  BEGIN PERFORM bmk.uecoa_create_account(t,c,p,'','Invalid',true); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Empty name accepted'; END IF;
- UPDATE bmk.chart_of_accounts SET account_category=NULL WHERE id=p;
+ PERFORM set_config('test.uecoa_reject_audit','yes',true);
  denied:=false;
  BEGIN PERFORM bmk.uecoa_create_account(t,c,p,'اختبار','Rollback',true); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'Invalid parent category accepted'; END IF;
+ IF NOT denied THEN RAISE EXCEPTION 'Injected audit failure did not abort creation'; END IF;
  IF EXISTS(SELECT 1 FROM bmk.uecoa_code_reservations WHERE tenant_id=t AND company_id=c AND code='110101002') THEN RAISE EXCEPTION 'Failed creation retained reservation'; END IF;
- UPDATE bmk.chart_of_accounts SET account_category='ASSET' WHERE id=p;
+ IF EXISTS(SELECT 1 FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND code='110101002') THEN RAISE EXCEPTION 'Failed creation retained account'; END IF;
+ PERFORM set_config('test.uecoa_reject_audit','no',true);
  result:=bmk.uecoa_create_account(t,c,p,'البنك الثاني','Bank Two',true);
  IF result->>'code' IS DISTINCT FROM '110101002' THEN RAISE EXCEPTION 'Failed creation consumed sequence'; END IF;
  denied:=false;
