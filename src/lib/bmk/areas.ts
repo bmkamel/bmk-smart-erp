@@ -81,6 +81,15 @@ export const AREAS: Area[] = [
     actions: ["bmk_save_allocation", "bmk_run_allocation"],
   },
   {
+    id: "period-close",
+    module: "gl",
+    section: "financials",
+    en: "Period-close readiness",
+    ar: "جاهزية إقفال الفترة",
+    views: ["bmk_period_close_workspace"],
+    actions: [],
+  },
+  {
     id: "fx",
     module: "gl",
     section: "financials",
