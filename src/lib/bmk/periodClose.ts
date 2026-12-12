@@ -13,8 +13,7 @@ export const PERIOD_CLOSE_TASKS = [
 
 export type PeriodCloseTaskCode = (typeof PERIOD_CLOSE_TASKS)[number];
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function requireUuid(value: string, field: string) {
   const normalized = value.trim();
@@ -34,17 +33,15 @@ export function startPeriodCloseArgs(periodId: string) {
   return periodCloseWorkspaceArgs(periodId);
 }
 
-export function attestPeriodCloseArgs(input: {
-  caseId: string;
-  task: string;
-  evidence: string;
-}) {
+export function attestPeriodCloseArgs(input: { caseId: string; task: string; evidence: string }) {
   const task = input.task.trim();
   if (!PERIOD_CLOSE_TASKS.includes(task as PeriodCloseTaskCode))
     throw new Error("Unknown period-close checklist task");
   const evidence = input.evidence.trim();
   if (!evidence || evidence.length > 4000)
-    throw new Error("Evidence or a justified not-applicable statement is required (max 4000 characters)");
+    throw new Error(
+      "Evidence or a justified not-applicable statement is required (max 4000 characters)",
+    );
   return {
     p_case: requireUuid(input.caseId, "close case"),
     p_task: task,
