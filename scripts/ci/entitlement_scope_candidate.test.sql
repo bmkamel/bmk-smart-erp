@@ -100,10 +100,10 @@ BEGIN
   END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_company_settings_get(t1,c2); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
-  IF NOT denied THEN RAISE EXCEPTION 'Group admin read another group's company settings'; END IF;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin read company settings outside the assigned group'; END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_set_company_settings(t1,c2,NULL,NULL,NULL); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
-  IF NOT denied THEN RAISE EXCEPTION 'Group admin changed another group's company settings'; END IF;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin changed company settings outside the assigned group'; END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_company_settings_get(t2,c3); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Group admin read another tenant company settings'; END IF;
