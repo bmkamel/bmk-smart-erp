@@ -51,10 +51,17 @@ BEGIN
      OR NOT (row_data->'enabled_modules' ? 'gl') THEN RAISE EXCEPTION 'Active subscribed module missing'; END IF;
   INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled) VALUES(t1,c1,'gl',false);
   IF public.bmk_my_entitlements(t1,c1)->'enabled_modules' ? 'gl' THEN RAISE EXCEPTION 'Disabled company module exposed'; END IF;
+  PERFORM set_config('test.uid',a2::text,true);
+  PERFORM public.bmk_set_company_modules(t1,c1,ARRAY['gl']);
+  denied:=false;
+  BEGIN PERFORM public.bmk_set_company_modules(t1,c2,ARRAY['gl']); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin changed another group company modules'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_set_company_modules(t2,c3,ARRAY['gl']); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin changed another tenant company modules'; END IF;
   UPDATE bmk.tenant_subscriptions SET ends_on=current_date-1, starts_on=current_date-2 WHERE tenant_id=t1;
   row_data:=public.bmk_my_entitlements(t1,c1);
   IF (row_data->>'subscription_active')::boolean IS DISTINCT FROM false OR jsonb_array_length(row_data->'enabled_modules')<>0 THEN RAISE EXCEPTION 'Expired entitlement active'; END IF;
-  PERFORM set_config('test.uid',a2::text,true);
   PERFORM public.bmk_my_entitlements(t1,c1);
   denied:=false;
   BEGIN PERFORM public.bmk_my_entitlements(t1,c2); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
