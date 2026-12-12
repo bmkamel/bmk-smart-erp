@@ -35,7 +35,7 @@ describe("company module administration", () => {
     callRpcMock.mockImplementation((name: string, args: Record<string, unknown>) => {
       if (name === "bmk_module_catalog") return Promise.resolve(catalog);
       return new Promise<CompanyEntitlements>((resolve) => {
-        resolveEntitlements.set(String(args.c), resolve);
+        resolveEntitlements.set(String(args["c"]), resolve);
       });
     });
 
