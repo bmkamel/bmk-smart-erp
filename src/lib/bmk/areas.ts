@@ -12,6 +12,15 @@ export type Area = {
 
 export const AREAS: Area[] = [
   {
+    id: "chart",
+    module: "gl",
+    section: "financials",
+    en: "Chart of accounts",
+    ar: "دليل الحسابات",
+    views: ["bmk_chart_workspace"],
+    actions: ["bmk_save_account"],
+  },
+  {
     id: "reports",
     module: "gl",
     section: "financials",

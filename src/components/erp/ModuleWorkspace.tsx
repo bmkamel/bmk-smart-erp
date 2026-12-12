@@ -18,6 +18,7 @@ import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace"
 import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
 import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWorkspace";
 import { FixedAssetsWorkspace } from "@/components/erp/FixedAssetsWorkspace";
+import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -283,6 +284,7 @@ export function ModuleWorkspace({
   const isSpecializedPeriodCloseArea = area.id === "period-close";
   const isSpecializedRecurringArea = area.id === "recurring";
   const isSpecializedAssetsArea = area.id === "assets";
+  const isSpecializedChartArea = area.id === "chart";
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -294,6 +296,7 @@ export function ModuleWorkspace({
         isSpecializedPeriodCloseArea ||
         isSpecializedRecurringArea ||
         isSpecializedAssetsArea ||
+        isSpecializedChartArea ||
         isOpenItemsView ||
         !ready
       ) {
@@ -325,6 +328,7 @@ export function ModuleWorkspace({
       isSpecializedPeriodCloseArea,
       isSpecializedRecurringArea,
       isSpecializedAssetsArea,
+      isSpecializedChartArea,
       requestKey,
     ],
   );
@@ -403,6 +407,15 @@ export function ModuleWorkspace({
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "inventory")
     return <InventoryWorkspace scope={scope} token={token} arabic={arabic} />;
+  if (area.id === "chart")
+    return (
+      <ChartOfAccountsWorkspace
+        tenantId={scope.tenant_id}
+        companyId={scope.company_id}
+        token={token}
+        arabic={arabic}
+      />
+    );
   return (
     <section className="grid gap-4" aria-labelledby={`area-${area.id}`}>
       <h2 id={`area-${area.id}`} className="text-xl font-semibold">

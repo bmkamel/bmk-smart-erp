@@ -1,0 +1,157 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OrganizationAdministrationWorkspace } from "@/components/erp/OrganizationAdministrationWorkspace";
+
+const { callRpcMock } = vi.hoisted(() => ({ callRpcMock: vi.fn() }));
+vi.mock("@/lib/bmk/rpc", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/bmk/rpc")>();
+  return { ...actual, callRpc: callRpcMock };
+});
+
+const tenantId = "11111111-aaaa-4111-8111-111111111111";
+const groupId = "22222222-aaaa-4222-8222-222222222222";
+const companyId = "33333333-aaaa-4333-8333-333333333333";
+const overview = {
+  subscription_active: true,
+  group_default_country: "AE",
+  presentation_currency: "AED",
+  groups: [{ id: groupId, code: "GRP", name: "Holding" }],
+  modules: [{ code: "gl", name: "General ledger", category: "Finance" }],
+  companies: [],
+};
+
+describe("organization administration workspace", () => {
+  beforeEach(() => {
+    callRpcMock.mockReset();
+    callRpcMock.mockImplementation((name: string) => {
+      if (name === "bmk_group_overview") return Promise.resolve(overview);
+      if (name === "bmk_group_create_company") return Promise.resolve(companyId);
+      if (name === "bmk_seed_accounts") return Promise.resolve(11);
+      if (name === "bmk_setup_fiscal_year")
+        return Promise.resolve("44444444-aaaa-4444-8444-444444444444");
+      return Promise.resolve(undefined);
+    });
+  });
+
+  it("provisions a company, seeds the starter chart, creates fiscal periods and saves legal settings", async () => {
+    render(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
+    );
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_group_overview",
+        { t: tenantId },
+        "token",
+        expect.any(AbortSignal),
+      ),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Group administration" }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
+    fireEvent.change(screen.getByLabelText("Company legal name"), {
+      target: { value: "Acme Trading" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create and continue setup" }));
+    await screen.findByText(new RegExp(`ACME-01 · ${companyId}`));
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_group_create_company",
+      {
+        t: tenantId,
+        p_group_id: groupId,
+        p_code: "ACME-01",
+        p_name: "Acme Trading",
+        p_currency: "AED",
+        p_branch_code: "MAIN",
+        p_branch_name: "Head Office",
+      },
+      "token",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Install starter chart" }));
+    await screen.findByText(/Starter chart setup completed/);
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_seed_accounts",
+      { t: tenantId, c: companyId },
+      "token",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Create fiscal year and periods" }));
+    await screen.findByText("Fiscal year and open monthly periods created.");
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_setup_fiscal_year",
+      expect.objectContaining({
+        t: tenantId,
+        c: companyId,
+        year_code: String(new Date().getFullYear()),
+      }),
+      "token",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Save company settings" }));
+    expect(await screen.findByText(/Company setup completed/)).toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_set_company_settings",
+      expect.objectContaining({
+        t: tenantId,
+        c: companyId,
+        p_country: "AE",
+      }),
+      "token",
+    );
+  });
+
+  it("shows company records and distinguishes user invitations from email delivery", async () => {
+    callRpcMock.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === "bmk_group_overview"
+          ? {
+              ...overview,
+              companies: [
+                {
+                  id: companyId,
+                  code: "ACME-01",
+                  name: "Acme Trading",
+                  base_currency: "AED",
+                  country_code: "AE",
+                  tax_regime: "VAT",
+                  disabled_modules: [],
+                },
+              ],
+            }
+          : name === "bmk_company_settings_get"
+            ? {
+                company_id: companyId,
+                country_code: "AE",
+                tax_regime: "VAT",
+                fiscal_calendar: "JAN-DEC",
+              }
+            : "invite-1",
+      ),
+    );
+    render(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
+    );
+    await screen.findByText("Acme Trading");
+    fireEvent.click(screen.getByRole("button", { name: "Company settings and access" }));
+    await screen.findByText(/current invite API records access and sends no email/i);
+    fireEvent.change(screen.getByLabelText("Invite by email"), {
+      target: { value: "finance@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create access invite" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_invite_admin",
+        {
+          t: tenantId,
+          p_email: "finance@example.com",
+          p_role: "company_admin",
+          p_company_id: companyId,
+        },
+        "token",
+      ),
+    );
+  });
+});

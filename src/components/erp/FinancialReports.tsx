@@ -16,6 +16,7 @@ import {
   decimalTextSubtract,
 } from "@/lib/bmk/financialWorkspace";
 import { displayDecimal } from "@/lib/bmk/decimalText";
+import { reportDocumentHtml } from "@/lib/bmk/reportExport";
 
 type Kind = "statements" | "cash" | "dimensions" | "trial-balance";
 const trialBalanceEnabled = import.meta.env["VITE_BMK_TRIAL_BALANCE_0052_APPLIED"] === "true";
@@ -261,7 +262,8 @@ function ReportTable({
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 50)),
     p = Math.min(page, pages - 1);
-  function download() {
+  const title = `${table.title[idx]} — ${report.from} — ${report.to}`;
+  function exportRows() {
     const headers = [
       l("Company", "الشركة"),
       l("From", "من"),
@@ -278,6 +280,10 @@ function ReportTable({
       l("Provisional", "أولي"),
       ...row,
     ]);
+    return { headers, rows };
+  }
+  function downloadCsv() {
+    const { headers, rows } = exportRows();
     const csv = reportCsv(
       headers,
       rows,
@@ -291,6 +297,29 @@ function ReportTable({
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function downloadWord() {
+    const { headers, rows } = exportRows();
+    const html = reportDocumentHtml(title, headers, rows, arabic ? "rtl" : "ltr");
+    const url = URL.createObjectURL(
+      new Blob(["\uFEFF", html], { type: "application/msword;charset=utf-8" }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `nexus-${report.kind}-${report.from}-${report.to}.doc`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function printPdf() {
+    const { headers, rows } = exportRows();
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.onload = () => printWindow.print();
+    printWindow.document.open();
+    printWindow.document.write(reportDocumentHtml(title, headers, rows, arabic ? "rtl" : "ltr"));
+    printWindow.document.close();
   }
   return (
     <section className="grid gap-3 rounded-lg border bg-card p-3">
@@ -307,8 +336,14 @@ function ReportTable({
           placeholder={l("Search rows", "بحث في السطور")}
           aria-label={l("Search report rows", "البحث في سطور التقرير")}
         />
-        <Button type="button" variant="outline" disabled={!filtered.length} onClick={download}>
-          {l("Export filtered CSV", "تصدير النتائج المصفاة CSV")}
+        <Button type="button" variant="outline" disabled={!filtered.length} onClick={downloadCsv}>
+          {l("Excel-compatible CSV", "CSV متوافق مع Excel")}
+        </Button>
+        <Button type="button" variant="outline" disabled={!filtered.length} onClick={downloadWord}>
+          {l("Export Word document", "تصدير مستند Word")}
+        </Button>
+        <Button type="button" variant="outline" disabled={!filtered.length} onClick={printPdf}>
+          {l("Print / save as PDF", "طباعة / حفظ PDF")}
         </Button>
       </div>
       <div className="overflow-x-auto">

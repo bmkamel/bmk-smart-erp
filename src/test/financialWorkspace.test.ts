@@ -21,6 +21,7 @@ import { FinancialReports } from "@/components/erp/FinancialReports";
 import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { decimalTextCompare } from "@/lib/bmk/decimalText";
+import { reportDocumentHtml } from "@/lib/bmk/reportExport";
 
 describe("financial report input and output integrity", () => {
   it("compares arbitrary precision decimals without IEEE-754 loss", () => {
@@ -178,6 +179,21 @@ describe("financial report input and output integrity", () => {
         [1],
       ),
     ).toBe('\uFEFF"A","B"\r\n"x","1.000"\r\n"y","2.000"'));
+  it("exports escaped bilingual report documents without interpreting report data as markup", () => {
+    const html = reportDocumentHtml(
+      "ميزان <تجريبي>",
+      ["الحساب", "الرصيد"],
+      [["<script>alert(1)</script>", "9007199254740993.1234"]],
+      "rtl",
+    );
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("9007199254740993.1234");
+    expect(html).not.toContain("<script>alert(1)</script>");
+  });
+  it("rejects malformed report rows before exporting documents", () => {
+    expect(() => reportDocumentHtml("Report", ["A", "B"], [["one"]], "ltr")).toThrow();
+  });
 });
 describe("configuration integrity", () => {
   it("rejects unsafe sequence numbers from JSON", () =>
