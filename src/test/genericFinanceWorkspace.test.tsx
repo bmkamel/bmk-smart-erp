@@ -189,7 +189,9 @@ describe("generic finance workspace safeguards", () => {
     await screen.findByLabelText("Supplier");
     expect(screen.queryByRole("combobox", { name: "Action" })).not.toBeInTheDocument();
     expect(
-      screen.getByText(/approval, receipt and invoicing are disabled until deployment confirms migration 0054/i),
+      screen.getByText(
+        /approval, receipt and invoicing are disabled until deployment confirms migration 0054/i,
+      ),
     ).toBeInTheDocument();
     expect(callRpcMock).toHaveBeenCalledWith(
       "bmk_procurement_workspace",

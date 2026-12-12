@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, ENTERPRISE_THEMES, resolveTheme, THEMES, THEME_STORAGE_KEY } from "@/lib/themes";
+import {
+  DEFAULT_THEME,
+  ENTERPRISE_THEMES,
+  resolveTheme,
+  THEMES,
+  THEME_STORAGE_KEY,
+} from "@/lib/themes";
 
 describe("Appearance presets", () => {
   it("provides the BMK default plus twenty additional choices", () => {
