@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UecoaPreview } from "./UecoaPreview";
 import {
   planChartCsvImport,
   CHART_CSV_TEMPLATE,
@@ -451,6 +452,7 @@ export function ChartOfAccountsWorkspace({
               {busy ? label("Saving…", "جارٍ الحفظ…") : label("Add account", "إضافة الحساب")}
             </Button>
           </form>
+          <UecoaPreview key={`${tenantId}:${companyId}:${token}`} arabic={arabic} existingCodes={accounts.map(a => a.code)} busy={busy} />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
             <label className="grid gap-1 text-sm">
               {label(
