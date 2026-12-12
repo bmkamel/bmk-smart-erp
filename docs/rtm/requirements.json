@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-12",
   "source_commit": "8482ba012e38af72791ffd9f86054b0a613c4a1c",
   "live_snapshot": {
     "tables": 105,
@@ -181,10 +181,10 @@
       "scope": "R1",
       "source": "Vision SaaS control plane",
       "code": "partial",
-      "tests": "unknown",
+      "tests": "verified",
       "ui": "partial",
       "live": "partial",
-      "evidence": "0038 is_group_admin; company role assignments",
+      "evidence": "Review-only candidate RPCs in scripts/ci/candidates/entitlement_scope.sql passed disposable PostgreSQL 16 scope regressions at PR #92 (run 48934561076), #93 (run 48934955268), and #94 (run 48937028862): company module writes, admin invitations, group overview and company creation enforce active session scope. Candidate fixtures only; production migrations and live behavior are unchanged and production acceptance remains unverified.",
       "acceptance": "Group admin creates allowed admins only; company admin cannot act outside company/branch",
       "accepted": false,
       "pkg001_id": null,
