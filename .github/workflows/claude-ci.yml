@@ -6,6 +6,8 @@ name: Claude CI (static + migration integrity)
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: ['chatgpt/feat/uecoa-preflight']
   workflow_dispatch:
 
 permissions:
@@ -77,5 +79,8 @@ jobs:
           # Apply review candidate only in disposable fixture and roll it back.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/entitlement_scope_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/legacy_provisioning_scope_candidate.test.sql
+          # UECOA candidates are rollback-only and guarded by disposable auth fixture.
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_usage_registry_candidate.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_delete_authorization_candidate.test.sql
       - name: Restore disposable PostgreSQL snapshot
         run: bash scripts/ci/backup_restore_smoke.sh
