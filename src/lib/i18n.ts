@@ -221,6 +221,62 @@ const dict = {
     en: "Template debits and credits must balance",
     ar: "يجب أن يتوازن مدين القالب ودائنه.",
   },
+  assetsWorkspaceTitle: { en: "Fixed assets", ar: "الأصول الثابتة" },
+  assetsRegisterCaveat: {
+    en: "Asset registration stores the subledger record. It does not post an acquisition journal or prove the register-to-GL balance.",
+    ar: "يسجل نموذج الأصل بيانات الدفتر الفرعي فقط؛ ولا ينشئ قيد اقتناء ولا يثبت مطابقة سجل الأصول مع دفتر الأستاذ.",
+  },
+  assetsLifecycleGate: {
+    en: "Depreciation and disposal posting remain unavailable here until server-side approval and cash-account controls are verified.",
+    ar: "يبقى ترحيل الإهلاك والاستبعاد غير متاح هنا حتى التحقق من اعتماد الخادم وضوابط حساب النقدية.",
+  },
+  assetsLifeMonths: { en: "Useful life (months)", ar: "العمر الإنتاجي (بالأشهر)" },
+  assetsRegisterTitle: { en: "Register an existing acquisition", ar: "تسجيل اقتناء قائم" },
+  assetsCategory: { en: "Asset category", ar: "فئة الأصل" },
+  assetsSelectCategory: { en: "Select a category", ar: "اختر فئة" },
+  assetsCode: { en: "Asset code", ar: "رمز الأصل" },
+  assetsName: { en: "Asset name", ar: "اسم الأصل" },
+  assetsNameEn: { en: "Name (English)", ar: "الاسم (الإنجليزية)" },
+  assetsNameAr: { en: "Name (Arabic)", ar: "الاسم (العربية)" },
+  assetsAcquisitionDate: { en: "Acquisition date", ar: "تاريخ الاقتناء" },
+  assetsCost: { en: "Acquisition cost", ar: "تكلفة الاقتناء" },
+  assetsSalvageValue: { en: "Salvage value", ar: "القيمة التخريدية" },
+  assetsRegisterAsset: { en: "Register asset", ar: "تسجيل الأصل" },
+  assetsSaved: {
+    en: "Asset registered. No acquisition journal was posted.",
+    ar: "تم تسجيل الأصل دون إنشاء قيد اقتناء.",
+  },
+  assetsRegisterList: { en: "Asset register", ar: "سجل الأصول" },
+  assetsSearch: { en: "Search assets", ar: "البحث في الأصول" },
+  assetsAccumulated: { en: "Accumulated depreciation", ar: "مجمع الإهلاك" },
+  assetsNbv: { en: "Net book value", ar: "صافي القيمة الدفترية" },
+  assetsStatus: { en: "Status", ar: "الحالة" },
+  assetsActive: { en: "Active", ar: "نشط" },
+  assetsFullyDepreciated: { en: "Fully depreciated", ar: "مستهلك بالكامل" },
+  assetsDisposed: { en: "Disposed", ar: "مستبعد" },
+  assetsNoRecords: { en: "No assets match this search.", ar: "لا توجد أصول تطابق البحث." },
+  assetsNoConfiguredCategory: {
+    en: "No asset category has a valid company-scoped posting account map. Ask the company administrator to review category accounts before registering an asset.",
+    ar: "لا توجد فئة أصول ذات ربط محاسبي صالح لحسابات الشركة. اطلب من مدير الشركة مراجعة حسابات الفئات قبل تسجيل أصل.",
+  },
+  assetsLoading: { en: "Loading fixed assets…", ar: "جارٍ تحميل الأصول الثابتة…" },
+  assetsLoadError: {
+    en: "Could not load fixed assets and company accounts.",
+    ar: "تعذّر تحميل الأصول الثابتة وحسابات الشركة.",
+  },
+  assetsDenied: {
+    en: "Ledger access is required for this company.",
+    ar: "يلزم توفر صلاحية دفتر الأستاذ لهذه الشركة.",
+  },
+  assetsRetry: { en: "Try again", ar: "إعادة المحاولة" },
+  assetsValidationError: {
+    en: "Check the required fields and company-scoped selections.",
+    ar: "تحقق من الحقول المطلوبة والاختيارات التابعة للشركة المحددة.",
+  },
+  assetsActionFailed: {
+    en: "The server could not complete this asset action.",
+    ar: "تعذّر على الخادم إكمال إجراء الأصل.",
+  },
 } as const;
 export type Key = keyof typeof dict;
 export const t = (k: Key, l: Lang) => dict[k][l];
