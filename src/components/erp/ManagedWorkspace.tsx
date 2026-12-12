@@ -45,6 +45,8 @@ import { t } from "@/lib/i18n";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
 import { EnterpriseWorkspaceShell } from "@/components/erp/EnterpriseWorkspaceShell";
+import { OrganizationAdministrationWorkspace } from "@/components/erp/OrganizationAdministrationWorkspace";
+import { requestWorkspaceAfterInviteClaim } from "@/lib/bmk/sessionBootstrap";
 import {
   closeWorkspaceTab,
   initialWorkspaceTabs,
@@ -239,7 +241,12 @@ export function ManagedWorkspace() {
   const [notice, setNotice] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [platformOpen, setPlatformOpen] = useState(false);
+  const [groupAdminScopeKey, setGroupAdminScopeKey] = useState<string | null>(null);
+  const [groupAdminOpen, setGroupAdminOpen] = useState(false);
   const activeScope = session?.workspace.scopes[scopeIndex];
+  const groupAdminTenant = activeScope?.tenant_id ?? null;
+  const groupAdminKey =
+    session && activeScope ? JSON.stringify([session.token, activeScope.tenant_id]) : null;
   const entitlementKey =
     session && activeScope
       ? JSON.stringify([
@@ -268,6 +275,7 @@ export function ManagedWorkspace() {
       : initialWorkspaceTabs();
   function setView(id: string) {
     setPlatformOpen(false);
+    setGroupAdminOpen(false);
     setTabState({ key: screenScopeKey, tabs: openWorkspaceTab(tabs, id, allowedScreens) });
   }
   function closeView(id: string) {
@@ -296,6 +304,27 @@ export function ManagedWorkspace() {
       });
     return () => controller.abort();
   }, [session]);
+
+  // Detect group-administration access using the same server authorization boundary as the data.
+  // Client state only controls navigation; every write below is re-authorized by its RPC.
+  useEffect(() => {
+    setGroupAdminScopeKey(null);
+    if (!session || !groupAdminTenant || isPlatformAdmin) return;
+    const controller = new AbortController();
+    void request(
+      "/rest/v1/rpc/bmk_group_overview",
+      { t: groupAdminTenant },
+      session.token,
+      controller.signal,
+    )
+      .then(() => {
+        if (!controller.signal.aborted) setGroupAdminScopeKey(groupAdminKey);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setGroupAdminScopeKey(null);
+      });
+    return () => controller.abort();
+  }, [session, groupAdminTenant, isPlatformAdmin, groupAdminKey]);
 
   // Bind results to the exact session and company/branch. Do not reuse stale permissions.
   useEffect(() => {
@@ -358,7 +387,7 @@ export function ManagedWorkspace() {
     await commitSessionEpochResult(
       authEpoch.current,
       epoch,
-      async () => sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token)),
+      async () => sessionShape.parse(await requestWorkspaceAfterInviteClaim(request, token)),
       (workspace) => {
         setScopeIndex(0);
         setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
@@ -458,7 +487,7 @@ export function ManagedWorkspace() {
       );
       const expiresAt = Date.now() + issued.expires_in * 1000;
       const workspace = sessionShape.parse(
-        await request("/rest/v1/rpc/bmk_session", {}, issued.access_token),
+        await requestWorkspaceAfterInviteClaim(request, issued.access_token),
       );
       if (!isSessionEpochCurrent(authEpoch.current, epoch)) return;
       setScopeIndex(0);
@@ -563,6 +592,19 @@ export function ManagedWorkspace() {
               : label("Platform console", "لوحة مالك المنصّة")}
           </Button>
         )}
+        {session && !isPlatformAdmin && activeScope && groupAdminScopeKey === groupAdminKey && (
+          <Button
+            variant={groupAdminOpen ? "default" : "outline"}
+            onClick={() => {
+              setPlatformOpen(false);
+              setGroupAdminOpen((current) => !current);
+            }}
+          >
+            {groupAdminOpen
+              ? label("Back to company", "العودة إلى الشركة")
+              : label("Group administration", "إدارة المجموعة")}
+          </Button>
+        )}
         {session && (
           <Button variant="outline" onClick={signOut}>
             {label("Sign out", "تسجيل الخروج")}
@@ -582,6 +624,7 @@ export function ManagedWorkspace() {
             setScopeIndex(Number(event.target.value));
             setTabState(null);
             setPlatformOpen(false);
+            setGroupAdminOpen(false);
           }}
         >
           {session.workspace.scopes.map((scope, index) => (
@@ -871,6 +914,12 @@ export function ManagedWorkspace() {
               </form>
             ) : platformOpen && isPlatformAdmin ? (
               <PlatformConsole token={session.token} arabic={arabic} />
+            ) : groupAdminOpen && activeScope && groupAdminScopeKey === groupAdminKey ? (
+              <OrganizationAdministrationWorkspace
+                tenantId={activeScope.tenant_id}
+                token={session.token}
+                arabic={arabic}
+              />
             ) : activeScope ? (
               <>
                 {!currentEntitlement && (
@@ -4358,6 +4407,7 @@ function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) 
   const [failed, setFailed] = useState(false);
   const [provMods, setProvMods] = useState<Record<string, boolean>>({});
   const [editMods, setEditMods] = useState<Record<string, Record<string, boolean>>>({});
+  const [detailsTenant, setDetailsTenant] = useState<string | null>(null);
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
@@ -4545,6 +4595,7 @@ function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) 
               <th className={th}>{label("Subscription", "الاشتراك")}</th>
               <th className={th}>{label("Companies", "الشركات")}</th>
               <th className={th}>{label("Modules", "البرامج")}</th>
+              <th className={th}>{label("Organization", "الهيكل")}</th>
             </tr>
           </thead>
           <tbody>
@@ -4706,12 +4757,29 @@ function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) 
                       </Button>
                     )}
                   </td>
+                  <td className={td}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-expanded={detailsTenant === tn.tenant_id}
+                      onClick={() =>
+                        setDetailsTenant((current) =>
+                          current === tn.tenant_id ? null : tn.tenant_id,
+                        )
+                      }
+                    >
+                      {detailsTenant === tn.tenant_id
+                        ? label("Hide details", "إخفاء التفاصيل")
+                        : label("View companies", "عرض الشركات")}
+                    </Button>
+                  </td>
                 </tr>
               );
             })}
             {data.tenants.length === 0 && (
               <tr>
-                <td className={td} colSpan={5}>
+                <td className={td} colSpan={6}>
                   {label("No subscriber groups yet.", "لا توجد مجموعات مشتركين بعد.")}
                 </td>
               </tr>
@@ -4719,6 +4787,15 @@ function PlatformConsole({ token, arabic }: { token: string; arabic: boolean }) 
           </tbody>
         </table>
       </div>
+      {detailsTenant && data.tenants.some((tenant) => tenant.tenant_id === detailsTenant) && (
+        <OrganizationAdministrationWorkspace
+          tenantId={detailsTenant}
+          token={token}
+          arabic={arabic}
+          access="platform"
+          onChanged={() => refresh((value) => value + 1)}
+        />
+      )}
     </section>
   );
 }

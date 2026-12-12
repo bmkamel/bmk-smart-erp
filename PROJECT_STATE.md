@@ -1,5 +1,11 @@
 # PROJECT_STATE.md
 
+## Organization setup, chart import and report export candidate (2026-12-12)
+- Branch `chatgpt/advance/2026-12-12-next`, based on `main` `09874a505c4f801d21263ec3dbc7f9a29bd2dd6d`: added bilingual platform/group organization administration using existing company/group-scoped RPCs, a reviewable company setup wizard, company chart editing/CSV import, scoped invitations to fixed roles, and invite-claim bootstrap. No DDL or live writes.
+- Financial report tables now export the current filtered result as formula-safe Excel-compatible CSV, escaped Word-openable `.doc`, or browser print/save-to-PDF; no report layout or screen designer is represented as available.
+- Candidate verification: 35 test files / 189 tests passed; TypeScript passed; ESLint 0 errors / 8 warnings; production build passed; `git diff --check` passed.
+- Still partial/unaccepted: group-shared chart template, legal/logo data, complete platform user directory and editable field/report permission matrix, custom reports/screens. The current backend has no persistent report/screen metadata or field-permission RPC; managed database schema changes remain outside this candidate. PR, merge, live deployment and acceptance pending.
+
 ## Fixed asset register UI candidate (2026-12-12)
 - On branch `chatgpt/advance/2026-12-12` from `0a075580e1dcc59053e7aaf09f16ca3255d6da67`, added a bilingual typed asset register using existing company-scoped RPCs. Category selection is validated against current-company postable account categories; values remain exact decimal strings. Registration is explicitly metadata-only and is not represented as an acquisition journal. Depreciation/disposal remain gated pending maker-checker posting and verified cash-account classification; FIN-018 remains partial/unaccepted.
 - Reference-only review: ERPNext `erpnext/assets/doctype/asset/asset.py` at `835041c951e2b8e33c6c8c7362a16b704d6232ec` (GPL-3.0; no source copied), which validates category, precision, purchase linkage, finance books and salvage. Read-only Lovable inspection verified the called RPCs and chart-account classifications; no database writes or migration changes.
