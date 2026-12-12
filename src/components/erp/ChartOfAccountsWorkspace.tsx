@@ -27,7 +27,8 @@ type Account = z.infer<typeof accountShape>;
 const categories = ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"] as const;
 
 function csvCell(value: string) {
-  return `"${value.replaceAll('"', '""')}"`;
+  const safe = /^\s*[=+\-@]/.test(value) ? "'" + value : value;
+  return `"${safe.replaceAll('"', '""')}"`;
 }
 
 function download(name: string, contents: string) {
@@ -453,7 +454,7 @@ export function ChartOfAccountsWorkspace({
             </Button>
           </form>
           <UecoaPreview
-            key={`${tenantId}:${companyId}:${token}`}
+            key={`${tenantId}:${companyId}`}
             arabic={arabic}
             existingCodes={accounts.map((a) => a.code)}
             busy={busy}

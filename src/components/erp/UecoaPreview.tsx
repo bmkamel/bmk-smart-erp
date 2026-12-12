@@ -85,6 +85,12 @@ export function UecoaPreview({
             {label("Postable candidates", "مرشحة للترحيل")}:{" "}
             {rows.filter((r) => r.is_postable).length}
           </p>
+          <p className="text-sm text-muted-foreground">
+            {label(
+              "Reference preview only. Group publication and company mapping require server approval.",
+              "معاينة مرجعية فقط. نشر دليل المجموعة وربط الشركات يتطلب اعتماد الخادم.",
+            )}
+          </p>
           <label className="grid gap-1 text-sm">
             {label("Search account names or code", "البحث بالاسم أو الكود")}
             <Input
