@@ -22,6 +22,8 @@ const commercialQuantityMigrationVerified =
   import.meta.env["VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED"] === "true";
 const fxRevaluationMigrationVerified =
   import.meta.env["VITE_BMK_FX_REVALUATION_0048_APPLIED"] === "true";
+const periodCloseMigrationVerified =
+  import.meta.env["VITE_BMK_PERIOD_CLOSE_0049_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
