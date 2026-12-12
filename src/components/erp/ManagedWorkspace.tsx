@@ -46,7 +46,10 @@ import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
 import { EnterpriseWorkspaceShell } from "@/components/erp/EnterpriseWorkspaceShell";
 import { OrganizationAdministrationWorkspace } from "@/components/erp/OrganizationAdministrationWorkspace";
-import { requestWorkspaceAfterInviteClaim } from "@/lib/bmk/sessionBootstrap";
+import {
+  requestWorkspaceAfterInviteClaim,
+  requestWorkspaceSignup,
+} from "@/lib/bmk/sessionBootstrap";
 import {
   closeWorkspaceTab,
   initialWorkspaceTabs,
@@ -1215,35 +1218,9 @@ function Onboarding({
     setBusy(true);
     setError(false);
     try {
-      await request(
-        "/rest/v1/rpc/bmk_provision_company",
-        {
-          tenant_code: "T-" + suffix,
-          tenant_name: name,
-          group_code: "G-" + suffix,
-          group_name: name,
-          company_code: "C-" + suffix,
-          company_name: name,
-          base_currency: currency,
-          branch_code: "B-" + suffix,
-          branch_name: label("Head Office", "المقر الرئيسي"),
-          display_name: name,
-        },
-        token,
-      );
-      const refreshed = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
+      const result = await requestWorkspaceSignup(request, token, { name, currency, suffix });
+      const refreshed = sessionShape.parse(result.workspace);
       const scopes = refreshed?.scopes ?? [];
-      const created = scopes[scopes.length - 1] ?? scopes[0];
-      if (created) {
-        const ctx = { t: created.tenant_id, c: created.company_id };
-        await request("/rest/v1/rpc/bmk_seed_accounts", ctx, token);
-        const year = new Date().getFullYear();
-        await request(
-          "/rest/v1/rpc/bmk_setup_fiscal_year",
-          { ...ctx, year_code: String(year), starts_on: `${year}-01-01`, ends_on: `${year}-12-31` },
-          token,
-        );
-      }
       onDone(scopes);
     } catch {
       setError(true);

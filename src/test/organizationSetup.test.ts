@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { validateCompanySetupInput, type CompanySetupInput } from "@/lib/bmk/organizationSetup";
 import { planChartCsvImport, CHART_CSV_TEMPLATE } from "@/lib/bmk/chartImport";
-import { requestWorkspaceAfterInviteClaim } from "@/lib/bmk/sessionBootstrap";
+import {
+  requestWorkspaceAfterInviteClaim,
+  requestWorkspaceSignup,
+} from "@/lib/bmk/sessionBootstrap";
 
 const validCompany: CompanySetupInput = {
   groupId: "11111111-1111-4111-8111-111111111111",
@@ -58,6 +61,77 @@ describe("invitation-aware session bootstrap", () => {
     await expect(requestWorkspaceAfterInviteClaim(request, "token")).rejects.toThrow(
       "claim unavailable",
     );
+  });
+});
+
+describe("safe onboarding bootstrap", () => {
+  it("uses the server-governed trial signup and resolves its company scope", async () => {
+    const calls: Array<{ path: string; body: unknown }> = [];
+    const request = async (path: string, body: unknown) => {
+      calls.push({ path, body });
+      return path.endsWith("bmk_signup_group")
+        ? "11111111-1111-4111-8111-111111111111"
+        : { scopes: ["created company"] };
+    };
+    const result = await requestWorkspaceSignup(request, "token", {
+      name: "Acme",
+      currency: "aed",
+      suffix: "A1B2C",
+    });
+    expect(result).toEqual({
+      tenantId: "11111111-1111-4111-8111-111111111111",
+      workspace: { scopes: ["created company"] },
+    });
+    expect(calls).toEqual([
+      {
+        path: "/rest/v1/rpc/bmk_signup_group",
+        body: {
+          p_tenant_code: "T-A1B2C",
+          p_tenant_name: "Acme",
+          p_group_code: "G-A1B2C",
+          p_group_name: "Acme",
+          p_name_ar: null,
+          p_name_en: "Acme",
+          p_country: null,
+          p_currency: "AED",
+          p_email: null,
+          p_phone: null,
+          p_trial_days: 90,
+          p_modules: null,
+        },
+      },
+      { path: "/rest/v1/rpc/bmk_session", body: {} },
+    ]);
+    expect(calls.map((call) => call.path)).not.toContain("/rest/v1/rpc/bmk_provision_company");
+  });
+
+  it("rejects malformed signup input before any RPC call", async () => {
+    const request = async () => {
+      throw new Error("The RPC must not be called");
+    };
+    await expect(
+      requestWorkspaceSignup(request, "token", {
+        name: "Acme",
+        currency: "USDX",
+        suffix: "A1B2C",
+      }),
+    ).rejects.toThrow("Invalid workspace signup input");
+  });
+
+  it("does not resolve a workspace if signup returns a malformed tenant id", async () => {
+    const calls: string[] = [];
+    const request = async (path: string) => {
+      calls.push(path);
+      return "not-a-tenant-id";
+    };
+    await expect(
+      requestWorkspaceSignup(request, "token", {
+        name: "Acme",
+        currency: "AED",
+        suffix: "A1B2C",
+      }),
+    ).rejects.toThrow("The server did not return a tenant identifier");
+    expect(calls).toEqual(["/rest/v1/rpc/bmk_signup_group"]);
   });
 });
 
