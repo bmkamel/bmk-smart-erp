@@ -13,6 +13,7 @@ const scope = {
   company_id: "00000000-0000-4000-8000-000000000011",
   branch_id: "00000000-0000-4000-8000-000000000012",
 };
+const otherCompany = "00000000-0000-4000-8000-000000000014";
 const cashId = "00000000-0000-4000-8000-000000000001";
 const gainId = "00000000-0000-4000-8000-000000000002";
 const lossId = "00000000-0000-4000-8000-000000000003";
@@ -126,5 +127,28 @@ describe("FX revaluation workspace", () => {
         "token",
       ),
     );
+  });
+
+  it("clears prior-company account choices while the next scope is loading", async () => {
+    const { rerender } = render(
+      <FxRevaluationWorkspace scope={scope} token="token" arabic={false} />,
+    );
+    expect(await screen.findByRole("option", { name: /Foreign bank/ })).toBeInTheDocument();
+    const previous = callRpcMock.getMockImplementation();
+    callRpcMock.mockImplementation((name: string, args?: { c?: string }) => {
+      if (name === "bmk_fx_revaluation_workspace" && args?.c === otherCompany)
+        return new Promise(() => {});
+      return previous?.(name, args);
+    });
+    rerender(
+      <FxRevaluationWorkspace
+        scope={{ ...scope, company_id: otherCompany }}
+        token="token"
+        arabic={false}
+      />,
+    );
+    expect(await screen.findByPlaceholderText("Cash account UUID")).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Foreign bank/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /FX gains/ })).not.toBeInTheDocument();
   });
 });
