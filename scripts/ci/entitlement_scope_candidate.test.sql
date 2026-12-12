@@ -20,7 +20,7 @@ DECLARE
   c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid(); c3 uuid:=gen_random_uuid();
   b1 uuid:=gen_random_uuid(); b2 uuid:=gen_random_uuid(); b3 uuid:=gen_random_uuid();
   a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
-  row_data jsonb; target record; denied boolean; invite_id uuid; invite_scope record;
+  row_data jsonb; target record; denied boolean; invite_id uuid; invite_scope record; new_company uuid;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES(t1,'TEST-'||t1,'Tenant A'),(t2,'TEST-'||t2,'Tenant B');
   INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t1,g1,'G1','Group A'),(t1,g2,'G2','Group B'),(t2,g3,'G3','Group C');
@@ -76,6 +76,20 @@ BEGIN
   BEGIN PERFORM public.bmk_invite_admin(t1,'other-tenant-'||t1||'@example.test','company_admin',c3);
   EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Group admin invited an admin into another tenant'; END IF;
+  row_data:=public.bmk_group_overview(t1);
+  IF jsonb_array_length(row_data->'groups')<>1 OR jsonb_array_length(row_data->'companies')<>1
+    OR NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(row_data->'companies') company WHERE company->>'id'=c1::text)
+    OR EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(row_data->'companies') company WHERE company->>'id'=c2::text) THEN
+    RAISE EXCEPTION 'Group overview exposed another group's data';
+  END IF;
+  new_company:=public.bmk_group_create_company(t1,g1,'OWN-'||t1,'Owned company','AED','OWN-B','Owned branch');
+  IF NOT EXISTS (SELECT 1 FROM bmk.companies WHERE id=new_company AND tenant_id=t1 AND group_id=g1) THEN
+    RAISE EXCEPTION 'Group admin could not create a company in its own group';
+  END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_group_create_company(t1,g2,'OTHER-'||t1,'Other company','AED','OTHER-B','Other branch');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin created a company in another group'; END IF;
   UPDATE bmk.tenant_subscriptions SET ends_on=current_date-1, starts_on=current_date-2 WHERE tenant_id=t1;
   row_data:=public.bmk_my_entitlements(t1,c1);
   IF (row_data->>'subscription_active')::boolean IS DISTINCT FROM false OR jsonb_array_length(row_data->'enabled_modules')<>0 THEN RAISE EXCEPTION 'Expired entitlement active'; END IF;
@@ -94,6 +108,6 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Anonymous lookup accepted'; END IF;
   IF has_function_privilege('anon','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') OR
     NOT has_function_privilege('authenticated','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'Incorrect RPC grants'; END IF;
-  RAISE NOTICE 'PASS entitlement candidate: scoped reads, module writes and admin invites; tenant/company/group, subscription, identity and grants';
+  RAISE NOTICE 'PASS entitlement candidate: group overview/create, module writes and admin invites; tenant/company/group, subscription, identity and grants';
 END $test$;
 ROLLBACK;

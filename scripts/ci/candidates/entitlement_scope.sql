@@ -111,3 +111,98 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.bmk_invite_admin(uuid,text,text,uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bmk_invite_admin(uuid,text,text,uuid) TO authenticated;
+
+-- REVIEW CANDIDATE ONLY. Scope group-admin metadata reads to active session groups.
+CREATE OR REPLACE FUNCTION public.bmk_group_overview(t uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE v_uid uuid := auth.uid(); v_platform boolean;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501'; END IF;
+  v_platform := bmk.is_platform_admin(v_uid);
+  IF NOT (v_platform OR bmk.is_group_admin(v_uid,t)) THEN
+    RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501';
+  END IF;
+  IF NOT v_platform AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.jsonb_array_elements(
+      coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+    ) AS permitted(scope)
+    WHERE permitted.scope->>'tenant_id'=t::text
+      AND permitted.scope->>'group_id' IS NOT NULL
+  ) THEN RAISE EXCEPTION 'Group access denied' USING ERRCODE='42501'; END IF;
+  RETURN jsonb_build_object(
+    'subscription_active', bmk.subscription_active(t),
+    'group_default_country', (SELECT country_code FROM bmk.tenant_settings WHERE tenant_id=t),
+    'presentation_currency', (SELECT presentation_currency FROM bmk.tenant_settings WHERE tenant_id=t),
+    'groups', coalesce((SELECT jsonb_agg(jsonb_build_object('id',g.id,'code',g.code,'name',g.name) ORDER BY g.name)
+      FROM bmk.business_groups g WHERE g.tenant_id=t AND (v_platform OR EXISTS (
+        SELECT 1 FROM pg_catalog.jsonb_array_elements(
+          coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+        ) AS permitted(scope)
+        WHERE permitted.scope->>'tenant_id'=t::text AND permitted.scope->>'group_id'=g.id::text
+      ))), '[]'::jsonb),
+    'modules', coalesce((SELECT jsonb_agg(jsonb_build_object('code',m.code,'name',m.name,'category',m.category) ORDER BY m.sort)
+      FROM bmk.modules m WHERE m.active AND EXISTS (
+        SELECT 1 FROM bmk.tenant_module_subscriptions ms WHERE ms.tenant_id=t AND ms.module_code=m.code AND ms.enabled
+      )), '[]'::jsonb),
+    'companies', coalesce((SELECT jsonb_agg(jsonb_build_object('id',co.id,'code',co.code,'name',co.name,
+        'base_currency',co.base_currency,
+        'country_code',(SELECT cs.country_code FROM bmk.company_settings cs WHERE cs.company_id=co.id),
+        'tax_regime',(SELECT cs.tax_regime FROM bmk.company_settings cs WHERE cs.company_id=co.id),
+        'disabled_modules',coalesce((SELECT jsonb_agg(a.module_code) FROM bmk.company_module_activations a
+          WHERE a.company_id=co.id AND NOT a.enabled),'[]'::jsonb)
+      ) ORDER BY co.name) FROM bmk.companies co WHERE co.tenant_id=t AND (v_platform OR EXISTS (
+        SELECT 1 FROM pg_catalog.jsonb_array_elements(
+          coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+        ) AS permitted(scope)
+        WHERE permitted.scope->>'tenant_id'=t::text AND permitted.scope->>'company_id'=co.id::text
+      ))), '[]'::jsonb)
+  );
+END
+$function$;
+REVOKE ALL ON FUNCTION public.bmk_group_overview(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_group_overview(uuid) TO authenticated;
+
+-- REVIEW CANDIDATE ONLY. A group admin may create companies only in its assigned group.
+CREATE OR REPLACE FUNCTION public.bmk_group_create_company(
+  t uuid, p_group_id uuid, p_code text, p_name text, p_currency text, p_branch_code text, p_branch_name text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE v_uid uuid := auth.uid(); v_user uuid; v_company uuid; v_branch uuid;
+        v_ccy text := upper(coalesce(nullif(p_currency,''),'AED')); v_platform boolean;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501'; END IF;
+  v_platform := bmk.is_platform_admin(v_uid);
+  IF NOT (v_platform OR bmk.is_group_admin(v_uid,t)) THEN
+    RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.business_groups WHERE id=p_group_id AND tenant_id=t) THEN
+    RAISE EXCEPTION 'Group not in tenant' USING ERRCODE='22023';
+  END IF;
+  IF NOT v_platform AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.jsonb_array_elements(
+      coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+    ) AS permitted(scope)
+    WHERE permitted.scope->>'tenant_id'=t::text AND permitted.scope->>'group_id'=p_group_id::text
+  ) THEN RAISE EXCEPTION 'Group access denied' USING ERRCODE='42501'; END IF;
+  SELECT user_id INTO v_user FROM bmk.user_identities WHERE auth_user_id=v_uid;
+  IF v_user IS NULL THEN
+    INSERT INTO bmk.users(id,display_name) VALUES (gen_random_uuid(),'Group Admin') RETURNING id INTO v_user;
+    INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES (v_uid,v_user);
+  END IF;
+  INSERT INTO bmk.currencies(code,decimals) VALUES (v_ccy,2) ON CONFLICT (code) DO NOTHING;
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency)
+    VALUES (t,gen_random_uuid(),p_group_id,p_code,p_name,v_ccy) RETURNING id INTO v_company;
+  INSERT INTO bmk.branches(tenant_id,company_id,id,code,name)
+    VALUES (t,v_company,gen_random_uuid(),coalesce(nullif(p_branch_code,''),'MAIN'),coalesce(nullif(p_branch_name,''),'Main'))
+    RETURNING id INTO v_branch;
+  INSERT INTO bmk.tenant_currencies(tenant_id,currency_code) VALUES (t,v_ccy) ON CONFLICT DO NOTHING;
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES (t,v_user,true) ON CONFLICT DO NOTHING;
+  INSERT INTO bmk.role_assignments(id,tenant_id,user_id,role_code,group_id,company_id,branch_id)
+    SELECT gen_random_uuid(),t,v_user,rc,NULL,v_company,NULL
+    FROM (VALUES ('company_admin'),('journal_maker'),('journal_checker'),('journal_poster'),('ledger_reader')) AS r(rc);
+  INSERT INTO bmk.audit_events(tenant_id,id,company_id,branch_id,actor_id,action,entity_type,entity_id,request_id,occurred_at)
+    VALUES (t,gen_random_uuid(),v_company,v_branch,v_user,'group.company.create','company',v_company,gen_random_uuid(),now());
+  RETURN v_company;
+END
+$function$;
+REVOKE ALL ON FUNCTION public.bmk_group_create_company(uuid,uuid,text,text,text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_group_create_company(uuid,uuid,text,text,text,text,text) TO authenticated;
