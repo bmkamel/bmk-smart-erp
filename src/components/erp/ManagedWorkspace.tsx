@@ -448,10 +448,7 @@ export function ManagedWorkspace() {
   }
 
   const devNotice = (
-    <span
-      className="nexus-dev-notice"
-      title={label("Under development", "قيد التطوير")}
-    >
+    <span className="nexus-dev-notice" title={label("Under development", "قيد التطوير")}>
       <bdi dir="ltr">{t("underDevelopment", "en")}</bdi>
     </span>
   );
