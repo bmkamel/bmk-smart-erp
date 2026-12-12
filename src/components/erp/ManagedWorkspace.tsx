@@ -464,7 +464,11 @@ export function ManagedWorkspace() {
             <GraduationCap aria-hidden="true" />
             <span>{label("Career", "المهنية")}</span>
           </a>
-          <Link to="/command-center" className="nexus-cross-link" title={label("Open Command Center", "فتح مركز القيادة")}>
+          <Link
+            to="/command-center"
+            className="nexus-cross-link"
+            title={label("Open Command Center", "فتح مركز القيادة")}
+          >
             <LayoutDashboard aria-hidden="true" />
             <span>{label("Command Center", "مركز القيادة")}</span>
           </Link>

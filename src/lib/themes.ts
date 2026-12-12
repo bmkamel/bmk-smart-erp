@@ -32,4 +32,8 @@ export function resolveTheme(value: string | null): ThemeId {
   return THEMES.find((theme) => theme.id === value)?.id ?? DEFAULT_THEME;
 }
 
-export const ENTERPRISE_THEMES = ["clean-slate", "midnight-executive", "warm-redwood"] as const satisfies readonly ThemeId[];
+export const ENTERPRISE_THEMES = [
+  "clean-slate",
+  "midnight-executive",
+  "warm-redwood",
+] as const satisfies readonly ThemeId[];

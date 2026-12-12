@@ -169,7 +169,14 @@ describe("generic finance workspace safeguards", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps PO draft creation but hides approval, receipt and invoice until migration 0054", async () => {
+  it("routes procurement to the typed workspace and fails closed for migration 0054 actions", async () => {
+    callRpcMock.mockResolvedValue({
+      purchase_orders: [],
+      suppliers: [{ id: "supplier-1", code: "SUP-1", name: "Supplier One" }],
+      items: [],
+      warehouses: [],
+      accounts: [],
+    });
     render(
       <ModuleWorkspace
         area={procurementArea}
@@ -179,24 +186,18 @@ describe("generic finance workspace safeguards", () => {
         onNavigate={vi.fn()}
       />,
     );
-    const action = screen.getByRole("combobox", { name: "Action" });
-    const options = within(action)
-      .getAllByRole("option")
-      .map((option) => option.textContent);
-    expect(options).toContain("Save po");
-    expect(options).not.toContain("Approve po");
-    expect(options).not.toContain("Receive po");
-    expect(options).not.toContain("Invoice po");
+    await screen.findByLabelText("Supplier");
+    expect(screen.queryByRole("combobox", { name: "Action" })).not.toBeInTheDocument();
     expect(
-      screen.getByText(/order approval, fulfillment, and invoicing are unavailable/i),
-    ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(callRpcMock).toHaveBeenCalledWith(
-        "bmk_procurement_workspace",
-        { t: "tenant", c: "company", b: "branch" },
-        "token",
-        expect.any(AbortSignal),
+      screen.getByText(
+        /approval, receipt and invoicing are disabled until deployment confirms migration 0054/i,
       ),
+    ).toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_procurement_workspace",
+      { t: "tenant", c: "company", b: "branch" },
+      "token",
+      expect.any(AbortSignal),
     );
   });
 });
