@@ -76,3 +76,5 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci/two_tenant_uat.test.sql
           # Apply review candidate only in disposable fixture and roll it back.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/entitlement_scope_candidate.test.sql
+      - name: Restore disposable PostgreSQL snapshot
+        run: bash scripts/ci/backup_restore_smoke.sh
