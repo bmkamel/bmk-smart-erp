@@ -206,3 +206,53 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.bmk_group_create_company(uuid,uuid,text,text,text,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bmk_group_create_company(uuid,uuid,text,text,text,text,text) TO authenticated;
+
+-- REVIEW CANDIDATE ONLY. Enforce active company scope for settings reads and writes.
+CREATE OR REPLACE FUNCTION public.bmk_set_company_settings(
+  t uuid, c uuid, p_country text, p_tax_regime text, p_fiscal_calendar text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL OR (NOT bmk.is_platform_admin(v_uid) AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.jsonb_array_elements(
+      coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+    ) AS permitted(scope)
+    WHERE permitted.scope->>'tenant_id'=t::text AND permitted.scope->>'company_id'=c::text
+  )) THEN RAISE EXCEPTION 'Company admin access denied' USING ERRCODE='42501'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.companies WHERE id=c AND tenant_id=t) THEN
+    RAISE EXCEPTION 'Company not in tenant' USING ERRCODE='22023';
+  END IF;
+  INSERT INTO bmk.company_settings(tenant_id,company_id,country_code,tax_regime,fiscal_calendar)
+    VALUES (t,c,nullif(p_country,''),nullif(p_tax_regime,''),nullif(p_fiscal_calendar,''))
+    ON CONFLICT (company_id) DO UPDATE SET country_code=excluded.country_code,
+      tax_regime=excluded.tax_regime,fiscal_calendar=excluded.fiscal_calendar,updated_at=now();
+  INSERT INTO bmk.audit_events(tenant_id,id,company_id,branch_id,actor_id,action,entity_type,entity_id,request_id,occurred_at)
+    VALUES (t,gen_random_uuid(),c,NULL,v_uid,'company.settings.save','company',c,gen_random_uuid(),now());
+END
+$function$;
+REVOKE ALL ON FUNCTION public.bmk_set_company_settings(uuid,uuid,text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_set_company_settings(uuid,uuid,text,text,text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.bmk_company_settings_get(t uuid, c uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL OR (NOT bmk.is_platform_admin(v_uid) AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.jsonb_array_elements(
+      coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+    ) AS permitted(scope)
+    WHERE permitted.scope->>'tenant_id'=t::text AND permitted.scope->>'company_id'=c::text
+  )) THEN RAISE EXCEPTION 'Access denied' USING ERRCODE='42501'; END IF;
+  RETURN jsonb_build_object(
+    'company_id',c,
+    'base_currency',(SELECT base_currency FROM bmk.companies WHERE id=c AND tenant_id=t),
+    'country_code',(SELECT country_code FROM bmk.company_settings WHERE company_id=c),
+    'tax_regime',(SELECT tax_regime FROM bmk.company_settings WHERE company_id=c),
+    'fiscal_calendar',(SELECT fiscal_calendar FROM bmk.company_settings WHERE company_id=c),
+    'group_default_country',(SELECT country_code FROM bmk.tenant_settings WHERE tenant_id=t),
+    'group_presentation_currency',(SELECT presentation_currency FROM bmk.tenant_settings WHERE tenant_id=t)
+  );
+END
+$function$;
+REVOKE ALL ON FUNCTION public.bmk_company_settings_get(uuid,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_company_settings_get(uuid,uuid) TO authenticated;
