@@ -28,10 +28,16 @@ describe("FX revaluation request guards", () => {
   });
 
   it("rejects malformed IDs, impossible dates, and duplicate gain/loss accounts", () => {
-    expect(() => fxPrepareArgs({ ...ids, cashAccountId: "x", asOf: "2026-12-31" })).toThrow();
+    expect(() =>
+      fxPrepareArgs({ ...ids, cashAccountId: "x", asOf: "2026-12-31" }),
+    ).toThrow();
     expect(() => fxPrepareArgs({ ...ids, asOf: "2026-02-30" })).toThrow();
     expect(() =>
-      fxPrepareArgs({ ...ids, lossAccountId: ids.gainAccountId, asOf: "2026-12-31" }),
+      fxPrepareArgs({
+        ...ids,
+        lossAccountId: ids.gainAccountId,
+        asOf: "2026-12-31",
+      }),
     ).toThrow(/different/);
   });
 
@@ -45,9 +51,21 @@ describe("FX revaluation request guards", () => {
     ).toThrow(/reason/);
     expect(
       fxActionArgs({ runId: ids.cashAccountId, action: "approve" }),
-    ).toEqual({ p_run: ids.cashAccountId, p_action: "approve", p_reason: null });
+    ).toEqual({
+      p_run: ids.cashAccountId,
+      p_action: "approve",
+      p_reason: null,
+    });
     expect(
-      fxActionArgs({ runId: ids.cashAccountId, action: "cancel", reason: "  stale rate " }),
-    ).toEqual({ p_run: ids.cashAccountId, p_action: "cancel", p_reason: "stale rate" });
+      fxActionArgs({
+        runId: ids.cashAccountId,
+        action: "cancel",
+        reason: "  stale rate ",
+      }),
+    ).toEqual({
+      p_run: ids.cashAccountId,
+      p_action: "cancel",
+      p_reason: "stale rate",
+    });
   });
 });
