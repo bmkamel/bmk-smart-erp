@@ -16,6 +16,7 @@ import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
 import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace";
 import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
+import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -25,6 +26,8 @@ const fxRevaluationMigrationVerified =
   import.meta.env["VITE_BMK_FX_REVALUATION_0048_APPLIED"] === "true";
 const periodCloseMigrationVerified =
   import.meta.env["VITE_BMK_PERIOD_CLOSE_0049_APPLIED"] === "true";
+const recurringTemplateMigrationVerified =
+  import.meta.env["VITE_BMK_RECURRING_TEMPLATE_0034_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
@@ -277,6 +280,7 @@ export function ModuleWorkspace({
   const isSpecializedCommercialArea = ["procurement", "sales", "inventory"].includes(area.id);
   const isSpecializedFxArea = area.id === "fx" && fxRevaluationMigrationVerified;
   const isSpecializedPeriodCloseArea = area.id === "period-close";
+  const isSpecializedRecurringArea = area.id === "recurring";
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -286,6 +290,7 @@ export function ModuleWorkspace({
         isSpecializedCommercialArea ||
         isSpecializedFxArea ||
         isSpecializedPeriodCloseArea ||
+        isSpecializedRecurringArea ||
         isOpenItemsView ||
         !ready
       ) {
@@ -315,6 +320,7 @@ export function ModuleWorkspace({
       isSpecializedCommercialArea,
       isSpecializedFxArea,
       isSpecializedPeriodCloseArea,
+      isSpecializedRecurringArea,
       requestKey,
     ],
   );
@@ -374,6 +380,16 @@ export function ModuleWorkspace({
         token={token}
         arabic={arabic}
         enabled={periodCloseMigrationVerified}
+      />
+    );
+  if (area.id === "recurring")
+    return (
+      <RecurringJournalWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}:${token}`}
+        scope={scope}
+        token={token}
+        arabic={arabic}
+        enabled={recurringTemplateMigrationVerified}
       />
     );
   if (area.id === "procurement")
