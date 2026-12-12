@@ -64,3 +64,50 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.bmk_set_company_modules(uuid,uuid,text[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bmk_set_company_modules(uuid,uuid,text[]) TO authenticated;
+
+-- REVIEW CANDIDATE ONLY. A tenant-level group-admin role is only issued when
+-- the caller is scoped to the selected company; its group is derived server-side.
+CREATE OR REPLACE FUNCTION public.bmk_invite_admin(t uuid, p_email text, p_role text, p_company_id uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+DECLARE v_uid uuid := auth.uid(); v_id uuid; v_group uuid; v_platform boolean;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501'; END IF;
+  v_platform := bmk.is_platform_admin(v_uid);
+  IF NOT (v_platform OR bmk.is_group_admin(v_uid,t)) THEN
+    RAISE EXCEPTION 'Group admin access denied' USING ERRCODE='42501';
+  END IF;
+  IF p_role NOT IN ('company_admin','group_admin','ledger_reader','journal_maker','journal_checker','journal_poster') THEN
+    RAISE EXCEPTION 'Invalid role' USING ERRCODE='22023';
+  END IF;
+  IF v_platform THEN
+    IF p_company_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM bmk.companies WHERE id=p_company_id AND tenant_id=t
+    ) THEN RAISE EXCEPTION 'Company not in tenant' USING ERRCODE='22023'; END IF;
+    INSERT INTO bmk.admin_invites(tenant_id,id,email,role_code,company_id,created_by)
+      VALUES (t,gen_random_uuid(),p_email,p_role,p_company_id,v_uid) RETURNING id INTO v_id;
+  ELSE
+    IF p_company_id IS NULL THEN RAISE EXCEPTION 'Company scope required' USING ERRCODE='42501'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM bmk.companies WHERE id=p_company_id AND tenant_id=t) THEN
+      RAISE EXCEPTION 'Company not in tenant' USING ERRCODE='22023';
+    END IF;
+    SELECT company.group_id INTO v_group
+    FROM bmk.companies company
+    WHERE company.id=p_company_id AND company.tenant_id=t
+      AND EXISTS (
+        SELECT 1 FROM pg_catalog.jsonb_array_elements(
+          coalesce(public.bmk_session()->'scopes', '[]'::jsonb)
+        ) AS permitted(scope)
+        WHERE permitted.scope->>'tenant_id'=t::text
+          AND permitted.scope->>'company_id'=p_company_id::text
+      );
+    IF v_group IS NULL THEN RAISE EXCEPTION 'Company access denied' USING ERRCODE='42501'; END IF;
+    INSERT INTO bmk.admin_invites(tenant_id,id,email,role_code,group_id,company_id,created_by)
+      VALUES (t,gen_random_uuid(),p_email,p_role,v_group,
+        CASE WHEN p_role='group_admin' THEN NULL ELSE p_company_id END,v_uid)
+      RETURNING id INTO v_id;
+  END IF;
+  RETURN v_id;
+END
+$function$;
+REVOKE ALL ON FUNCTION public.bmk_invite_admin(uuid,text,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_invite_admin(uuid,text,text,uuid) TO authenticated;
