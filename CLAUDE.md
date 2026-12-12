@@ -8,8 +8,7 @@ Enterprise, multi-tenant ERP. **Accounting is the backbone.** Build real, tested
 features — not documentation.
 
 ## Data path — canonical schema is `bmk` (decision A, 2026-12-10)
-- The live enterprise backend is the **`bmk` schema** on the Lovable DB (Supabase
-  project `xazmhnpvaayybgfexxui`), exposed to the app through SECURITY DEFINER
+- The live enterprise backend is the **`bmk` schema** on the Lovable-managed database, exposed to the app through SECURITY DEFINER
   `public.bmk_*` RPCs: `bmk_session`, `bmk_journal_workspace`, `bmk_trial_balance`,
   `bmk_general_ledger`, `bmk_create_journal` (idempotent), `bmk_transition_journal`
   (submit→approve→post with separation of duties), `bmk_create_reversal`.
@@ -18,7 +17,6 @@ features — not documentation.
   module migrations (`0002`–`0022`) were retired (not synced) in favor of `bmk`.
 - `public` still holds the pre-existing `0000`/`0001` demo foundation + the `bmk_*`
   wrapper functions; do not extend `public` with new ERP modules.
-- The paused Supabase project `sikkyanfesooqbapvrrv` is not the data path.
 
 ## How schema changes ship
 - Author as **Drizzle SQL migrations** in `drizzle/migrations/` (schema.ts is blank),

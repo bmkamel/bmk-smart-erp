@@ -43,8 +43,7 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
 ## Platform / tenancy (wired + verified)
 
 - Platform owner is exclusively **Bmkamel@ymail.com** (`bmk.platform_admins`,
-  `is_platform_admin=true`), plus any admin the owner adds. Passwords live in Supabase Auth
-  (never handled by Claude).
+  `is_platform_admin=true`), plus any admin the owner adds. Authentication credentials are managed by Lovable’s authentication service (never handled by the application).
 - Visitors: public signup (email confirmation required) → create a company group → pick
   modules → auto-activated trial → act as **group admin for their own tenant only**; any
   users they create live inside their own group/companies. Platform console + claim-ownership

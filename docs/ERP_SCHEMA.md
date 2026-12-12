@@ -61,7 +61,7 @@ changes.
 
 These migrations are committed for Lovable to apply via `LOVABLE_DB_MIGRATION_URL`
 on sync/deploy. They are additive and were validated end-to-end against a local
-Postgres 16 (with Supabase-style `auth`/role stubs). Writes remain governed by RLS
+PostgreSQL 16 (with local `auth`/role test stubs). Writes remain governed by RLS
 and the posting/locking guards; no `service_role` path is introduced.
 
 ---

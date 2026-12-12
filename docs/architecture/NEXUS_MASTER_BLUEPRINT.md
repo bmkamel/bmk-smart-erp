@@ -5,7 +5,7 @@ This document translates the approved product vision into an implementation map.
 
 ## 1. Source of truth and boundaries | مرجعية وحدود
 - Approved scope: [PROJECT_VISION.md](../../PROJECT_VISION.md), original November master dossier/architecture/roadmap, [RTM](../rtm/requirements.json), [RECOVERY_PLAN.md](../references/RECOVERY_PLAN.md).
-- Current system: React 19/TypeScript/TanStack Start/Tailwind/Radix, Lovable Cloud/Supabase Auth/PostgREST, PostgreSQL `bmk`, public bmk_* RPCs; GitHub CI. Preserve existing code and branding/21 themes; independent modular monolith, no premature microservices or third-party ERP runtime.
+- Current system: React 19/TypeScript/TanStack Start/Tailwind/Radix, Lovable-managed authentication and database APIs, PostgreSQL `bmk`, public bmk_* RPCs; GitHub CI. Preserve existing code and branding/21 themes; independent modular monolith, no premature microservices or third-party ERP runtime.
 - Reference library: [GLOBAL_REFERENCE_REGISTRY.json](../references/GLOBAL_REFERENCE_REGISTRY.json), 60 exact revisions (reviewed or discovery); inspect relevant source + license per slice, not a claim of full analysis. User-supplied private SAP scope/Analytics/Joule and Fiori catalogs remain private. Reference systems are research input only, not live dependencies.
 - Original November infrastructure is historical; December canonical Lovable DB takes precedence. BADP is a separate development platform, not the ERP runtime.
 - Evidence status: current code/database inspection is read-only and partial; no browser UAT, load/restore test, penetration test, migration application or new runtime modifications in this batch.
@@ -41,7 +41,7 @@ flowchart TB
     UI --> WS["Role workspaces • tasks • reports • search"]
   end
   subgraph Boundary["Trusted request boundary"]
-    AUTH["Supabase Auth • session / identity"]
+    AUTH["Lovable-managed auth • session / identity"]
     API["Typed bmk RPC gateway"]
     POLICY["Scope • RBAC • subscription • module • SoD"]
     AUTH --> API --> POLICY

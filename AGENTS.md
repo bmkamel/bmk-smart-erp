@@ -15,7 +15,7 @@ Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
 connected, `send_message` asks Lovable to do it; otherwise ask the user to
 use the editor.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+- **Database.** Do not add or edit managed database migration files under `drizzle/` or other provider-specific migration directories.
   Ask Lovable to change the schema.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Auth/scope goes through the `SessionProvider` interface in src/lib/session/types.ts; the demo adapter is fixture-only so it can be swapped for Supabase Auth + Worker API without UI changes.
+- Auth/scope goes through the `SessionProvider` interface in src/lib/session/types.ts; the demo adapter is fixture-only so it can be swapped for Lovable-managed authentication + the approved `bmk_*` API without UI changes.
 - Scope rules (permitted companies/branches, branch reset on company change) live as pure functions in src/lib/session/scope.ts and are unit-tested; the UI never filters orgs itself.
 - Client-side scope filtering is presentation only; real isolation must be enforced by server and RLS later.
 - All UI text comes from src/lib/i18n.ts (en/ar); document dir switches to rtl for Arabic; Latin codes render in <bdi dir="ltr">.
