@@ -83,6 +83,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_usage_registry_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_delete_authorization_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_delete_diagnostics_candidate.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_code_allocator_candidate.test.sql
       - name: Test UECOA concurrent GL reference locking
         run: bash scripts/ci/uecoa_reference_lock_candidate.test.sh
       - name: Restore disposable PostgreSQL snapshot
