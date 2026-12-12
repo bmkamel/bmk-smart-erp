@@ -1,4 +1,4 @@
--- Synthetic two-tenant/two-company acceptance: scoped GL reads and PO writes.
+-- Synthetic tenant/company isolation: scoped GL reads, company settings, and PO writes.
 \set ON_ERROR_STOP on
 BEGIN;
 DO $uat$
@@ -9,7 +9,7 @@ DECLARE
   b11 uuid:=gen_random_uuid(); b12 uuid:=gen_random_uuid();
   supplier uuid:=gen_random_uuid();
   a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
-  a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid();
+  a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid(); a4 uuid:=gen_random_uuid(); u4 uuid:=gen_random_uuid();
   cash uuid; capital uuid; fy uuid; p uuid; j uuid; po uuid;
   rec record; result jsonb; denied boolean; amount numeric; n integer; insecure_rpc text; exposed_table text;
 BEGIN
@@ -37,12 +37,13 @@ BEGIN
     INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
       VALUES(rec.tenant_id,rec.id,j,1,cash,amount,0),(rec.tenant_id,rec.id,j,2,capital,0,amount);
   END LOOP;
-  INSERT INTO auth.users(id) VALUES(a1),(a2),(a3);
-  INSERT INTO bmk.users(id) VALUES(u1),(u2),(u3);
-  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2),(a3,u3);
-  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true),(t2,u3,true);
+  INSERT INTO auth.users(id) VALUES(a1),(a2),(a3),(a4);
+  INSERT INTO bmk.users(id) VALUES(u1),(u2),(u3),(u4);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2),(a3,u3),(a4,u4);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true),(t2,u3,true),(t1,u4,true);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id) VALUES
-    (t1,u1,'ledger_reader',c11,NULL),(t1,u2,'ledger_reader',c11,b11),(t2,u3,'ledger_reader',c21,NULL);
+    (t1,u1,'ledger_reader',c11,NULL),(t1,u2,'ledger_reader',c11,b11),(t2,u3,'ledger_reader',c21,NULL),
+    (t1,u4,'company_admin',c11,NULL);
   INSERT INTO bmk.suppliers(tenant_id,company_id,id,code,name) VALUES(t1,c11,supplier,'SUP','UAT supplier');
   INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
     VALUES(t1,current_date-1,current_date+1,'ACTIVE'),(t2,current_date-1,current_date+1,'ACTIVE');
@@ -61,6 +62,30 @@ BEGIN
   BEGIN PERFORM public.bmk_trial_balance_report(t2,c21,DATE '2026-01-01',DATE '2026-12-31');
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant GL read accepted'; END IF;
+  PERFORM set_config('test.uid',a4::text,true);
+  result:=public.bmk_company_settings_get(t1,c11);
+  IF result->>'company_id'<>c11::text THEN RAISE EXCEPTION 'Company admin settings read returned the wrong scope: %',result; END IF;
+  PERFORM public.bmk_set_company_settings(t1,c11,'AE','VAT','2026');
+  result:=public.bmk_company_settings_get(t1,c11);
+  IF result->>'country_code'<>'AE' OR result->>'tax_regime'<>'VAT' THEN
+    RAISE EXCEPTION 'Authorized company settings write was not visible: %',result;
+  END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_company_settings_get(t1,c12);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Company admin read another company settings'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_company_settings_get(t2,c21);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Company admin read another tenant settings'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_set_company_settings(t1,c12,'AE','VAT','2026');
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Company admin changed another company settings'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_set_company_settings(t2,c21,'AE','VAT','2026');
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Company admin changed another tenant settings'; END IF;
   PERFORM set_config('test.uid',a2::text,true);
   po:=public.bmk_save_po(t1,c11,b11,NULL,supplier,'UAT-PO',DATE '2026-06-01','AED',NULL,
     '[{"description":"Service","quantity":2,"unit_price":5}]'::jsonb);
@@ -118,6 +143,6 @@ BEGIN
       (has_table_privilege('authenticated',cls.oid,'SELECT,INSERT,UPDATE,DELETE')
         OR has_table_privilege('anon',cls.oid,'SELECT,INSERT,UPDATE,DELETE'));
   IF exposed_table IS NOT NULL THEN RAISE EXCEPTION 'Direct bmk table grants: %',exposed_table; END IF;
-  RAISE NOTICE 'PASS: 2 tenants, 4 companies, branch writes, GL reconciliation, module/subscription gates, RPC grants';
+  RAISE NOTICE 'PASS: 2 tenants, 4 companies, settings and branch scopes, GL reconciliation, module/subscription gates, RPC grants';
 END $uat$;
 ROLLBACK;
