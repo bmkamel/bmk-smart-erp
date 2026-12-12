@@ -82,5 +82,6 @@ jobs:
           # UECOA candidates are rollback-only and guarded by disposable auth fixture.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_usage_registry_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_delete_authorization_candidate.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_delete_diagnostics_candidate.test.sql
       - name: Restore disposable PostgreSQL snapshot
         run: bash scripts/ci/backup_restore_smoke.sh
