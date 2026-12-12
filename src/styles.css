@@ -63,6 +63,12 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-warning: var(--warning);
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-status-bad: var(--status-bad);
+  --color-chrome: var(--chrome);
+  --color-chrome-foreground: var(--chrome-foreground);
+  --font-latin: "Inter", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --color-warning-foreground: var(--warning-foreground);
   --color-auth: var(--auth-background);
   --color-auth-foreground: var(--auth-foreground);
@@ -1214,3 +1220,49 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .nexus-social-buttons > button { padding-inline: 5px; gap: 5px; font-size: 10px; }
   .bmk-access .bmk-footer { justify-content: center; text-align: center; }
 }
+
+/* Enterprise command-center themes */
+:root[data-theme="clean-slate"], .theme-swatch[data-theme="clean-slate"] {
+  color-scheme: light;
+  --background: #F8FAFC; --foreground: #0F172A; --card: #FFFFFF; --card-foreground: #0F172A;
+  --popover: #FFFFFF; --popover-foreground: #0F172A; --primary: #0F62FE; --primary-foreground: #FFFFFF; --primary-hover: #0043CE;
+  --secondary: #F1F5F9; --secondary-foreground: #0F172A; --muted: #F1F5F9; --muted-foreground: #64748B;
+  --accent: #F1F5F9; --accent-foreground: #0F172A; --border: #E2E8F0; --input: #E2E8F0; --ring: #0F62FE;
+  --chrome: #FFFFFF; --chrome-foreground: #0F172A;
+  --sidebar: #FFFFFF; --sidebar-foreground: #0F172A; --sidebar-primary: #0F62FE; --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: color-mix(in oklab, #0F172A 10%, transparent); --sidebar-accent-foreground: #0F172A; --sidebar-border: color-mix(in oklab, #0F172A 14%, transparent); --sidebar-ring: #0F62FE;
+  --auth-background: #F8FAFC; --auth-foreground: #0F172A; --auth-muted: #64748B; --auth-card: #FFFFFF; --auth-border: #E2E8F0; --auth-glow: color-mix(in oklab, #0F62FE 20%, transparent);
+  --gold: #0F62FE; --gold-foreground: #FFFFFF; --gold-highlight: #0043CE; --gradient-gold: linear-gradient(110deg, #0043CE, #0F62FE);
+  --destructive: #DC2626; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
+}
+:root[data-theme="midnight-executive"], .theme-swatch[data-theme="midnight-executive"] {
+  color-scheme: dark;
+  --background: #0B1120; --foreground: #F1F5F9; --card: #111827; --card-foreground: #F1F5F9;
+  --popover: #111827; --popover-foreground: #F1F5F9; --primary: #38BDF8; --primary-foreground: #0B1120; --primary-hover: #7DD3FC;
+  --secondary: #1E293B; --secondary-foreground: #F1F5F9; --muted: #1E293B; --muted-foreground: #94A3B8;
+  --accent: #1E293B; --accent-foreground: #F1F5F9; --border: #334155; --input: #334155; --ring: #38BDF8;
+  --chrome: #111827; --chrome-foreground: #F1F5F9;
+  --sidebar: #111827; --sidebar-foreground: #F1F5F9; --sidebar-primary: #38BDF8; --sidebar-primary-foreground: #0B1120;
+  --sidebar-accent: color-mix(in oklab, #F1F5F9 10%, transparent); --sidebar-accent-foreground: #F1F5F9; --sidebar-border: color-mix(in oklab, #F1F5F9 14%, transparent); --sidebar-ring: #38BDF8;
+  --auth-background: #0B1120; --auth-foreground: #F1F5F9; --auth-muted: #94A3B8; --auth-card: #111827; --auth-border: #334155; --auth-glow: color-mix(in oklab, #38BDF8 20%, transparent);
+  --gold: #38BDF8; --gold-foreground: #0B1120; --gold-highlight: #7DD3FC; --gradient-gold: linear-gradient(110deg, #7DD3FC, #38BDF8);
+  --destructive: #DC2626; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
+}
+:root[data-theme="warm-redwood"], .theme-swatch[data-theme="warm-redwood"] {
+  color-scheme: light;
+  --background: #FAF9F6; --foreground: #1F2937; --card: #FFFFFF; --card-foreground: #1F2937;
+  --popover: #FFFFFF; --popover-foreground: #1F2937; --primary: #C75B12; --primary-foreground: #FFFFFF; --primary-hover: #A34A0E;
+  --secondary: #F3EFE8; --secondary-foreground: #1F2937; --muted: #F3EFE8; --muted-foreground: #6B6459;
+  --accent: #F3EFE8; --accent-foreground: #1F2937; --border: #E5E0D8; --input: #E5E0D8; --ring: #C75B12;
+  --chrome: #1B365D; --chrome-foreground: #F8FAFC;
+  --sidebar: #1B365D; --sidebar-foreground: #F8FAFC; --sidebar-primary: #C75B12; --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: color-mix(in oklab, #F8FAFC 10%, transparent); --sidebar-accent-foreground: #F8FAFC; --sidebar-border: color-mix(in oklab, #F8FAFC 14%, transparent); --sidebar-ring: #C75B12;
+  --auth-background: #FAF9F6; --auth-foreground: #1F2937; --auth-muted: #6B6459; --auth-card: #FFFFFF; --auth-border: #E5E0D8; --auth-glow: color-mix(in oklab, #C75B12 20%, transparent);
+  --gold: #C75B12; --gold-foreground: #FFFFFF; --gold-highlight: #A34A0E; --gradient-gold: linear-gradient(110deg, #A34A0E, #C75B12);
+  --destructive: #DC2626; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
+}
+:root { --status-ok: #10B981; --status-warn: #F59E0B; --status-bad: #EF4444; --chrome: var(--card); --chrome-foreground: var(--foreground); --primary-hover: var(--primary); }
+.cc-shell { font-variant-numeric: tabular-nums; }
+.cc-shell[dir="ltr"] { font-family: var(--font-latin); }
+.cc-shell[dir="rtl"] { font-family: var(--font-sans); }
+.cc-num { font-variant-numeric: tabular-nums; }

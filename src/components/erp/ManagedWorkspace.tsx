@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
@@ -7,6 +8,7 @@ import {
   EyeOff,
   Globe2,
   GraduationCap,
+  LayoutDashboard,
   LockKeyhole,
   Mail,
 } from "lucide-react";
@@ -462,6 +464,10 @@ export function ManagedWorkspace() {
             <GraduationCap aria-hidden="true" />
             <span>{label("Career", "المهنية")}</span>
           </a>
+          <Link to="/command-center" className="nexus-cross-link" title={label("Open Command Center", "فتح مركز القيادة")}>
+            <LayoutDashboard aria-hidden="true" />
+            <span>{label("Command Center", "مركز القيادة")}</span>
+          </Link>
           <ThemePicker arabic={arabic} />
           {session && (
             <Button variant="outline" onClick={() => setArabic(!arabic)}>
