@@ -31,10 +31,7 @@ const scope = { tenant_id: "tenant", company_id: "company-one", branch_id: "bran
 
 describe("company module administration", () => {
   it("loads company-specific choices and discards a stale response after a scope switch", async () => {
-    const resolveEntitlements = new Map<
-      string,
-      (value: CompanyEntitlements) => void
-    >();
+    const resolveEntitlements = new Map<string, (value: CompanyEntitlements) => void>();
     callRpcMock.mockImplementation((name: string, args: Record<string, unknown>) => {
       if (name === "bmk_module_catalog") return Promise.resolve(catalog);
       return new Promise<CompanyEntitlements>((resolve) => {
@@ -43,12 +40,7 @@ describe("company module administration", () => {
     });
 
     const { rerender } = render(
-      <ModuleAdmin
-        scope={scope}
-        token="token"
-        arabic={false}
-        onSaved={vi.fn()}
-      />,
+      <ModuleAdmin scope={scope} token="token" arabic={false} onSaved={vi.fn()} />,
     );
     await waitFor(() => expect(resolveEntitlements.has("company-one")).toBe(true));
 
