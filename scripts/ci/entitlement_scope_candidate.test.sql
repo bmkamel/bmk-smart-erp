@@ -80,7 +80,7 @@ BEGIN
   IF jsonb_array_length(row_data->'groups')<>1 OR jsonb_array_length(row_data->'companies')<>1
     OR NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(row_data->'companies') company WHERE company->>'id'=c1::text)
     OR EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(row_data->'companies') company WHERE company->>'id'=c2::text) THEN
-    RAISE EXCEPTION 'Group overview exposed another group's data';
+    RAISE EXCEPTION 'Group overview exposed data outside the assigned group';
   END IF;
   new_company:=public.bmk_group_create_company(t1,g1,'OWN-'||t1,'Owned company','AED','OWN-B','Owned branch');
   IF NOT EXISTS (SELECT 1 FROM bmk.companies WHERE id=new_company AND tenant_id=t1 AND group_id=g1) THEN
