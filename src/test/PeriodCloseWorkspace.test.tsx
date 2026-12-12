@@ -64,7 +64,7 @@ describe("period-close readiness workspace", () => {
   });
 
   it("does not call any migration RPC until deployment explicitly enables 0049", () => {
-    render(<PeriodCloseWorkspace scope={scope} token="token" arabic enabled={false} />);
+    render(<PeriodCloseWorkspace scope={scope} token="token" arabic={false} enabled={false} />);
     expect(
       screen.getByText(/Unavailable until deployment confirms managed migration 0049/i),
     ).toBeInTheDocument();
