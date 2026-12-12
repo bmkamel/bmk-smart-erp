@@ -19,6 +19,33 @@ export function decimalText(
   return value;
 }
 
+/** Compare decimal strings exactly, without converting through IEEE-754. */
+export function decimalTextCompare(a: string, b: string): -1 | 0 | 1 {
+  const left = decimalText(a);
+  const right = decimalText(b);
+  const parts = (value: string) => {
+    const negative = value.startsWith("-");
+    const [whole = "0", fraction = ""] = value.replace(/^[+-]/, "").split(".");
+    return { negative, whole: whole.replace(/^0+(?=\d)/, "") || "0", fraction };
+  };
+  const x = parts(left);
+  const y = parts(right);
+  const xZero = /^0*$/.test(x.whole) && /^0*$/.test(x.fraction);
+  const yZero = /^0*$/.test(y.whole) && /^0*$/.test(y.fraction);
+  if (xZero && yZero) return 0;
+  if (x.negative !== y.negative) return x.negative ? -1 : 1;
+  const scale = Math.max(x.fraction.length, y.fraction.length);
+  const toUnits = (part: ReturnType<typeof parts>) => {
+    const whole = BigInt(part.whole);
+    const fraction = part.fraction.padEnd(scale, "0");
+    const units = whole * 10n ** BigInt(scale) + BigInt(fraction || "0");
+    return part.negative ? -units : units;
+  };
+  const aUnits = toUnits(x);
+  const bUnits = toUnits(y);
+  return aUnits === bUnits ? 0 : aUnits < bUnits ? -1 : 1;
+}
+
 export type InvoiceLineInput = { account_id: string; description: string; amount: string };
 
 /** Ignore truly empty placeholders only. Never silently discard an incomplete line. */

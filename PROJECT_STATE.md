@@ -163,3 +163,10 @@ Current / Next / Blockers.
 - Added one header icon button (graduation cap) opening https://careersimulation.org in a new tab, bilingual label, visible signed-in and signed-out, icon-only under 480px. No auth, scope, permission or database changes.
 - Verified 117 tests, build OK, Playwright: correct href/target/aria-label in English and Arabic, 390px with zero horizontal overflow, no page errors.
 - Reciprocal link on careersimulation.org must be added in that project; it is outside this workspace's edit scope.
+
+
+## O2C workspace candidate (2026-12-12)
+
+- Added a typed bilingual Sales workspace for scoped sales order drafts, exact decimal quantities and prices, partial delivery, warehouse selection for tracked items, and AR invoice posting through existing `bmk_*` RPCs. Revenue and COGS use catalog item account mappings; invoices are tax-free only until a validated tax-account mapping is available.
+- Confirmation, delivery and invoicing remain disabled unless deployment explicitly verifies migration 0054; server remains authoritative for tenant, quantity, stock/COGS and ledger posting controls.
+- Local verification: 124 tests pass; TypeScript, ESLint (0 errors, 10 warnings) and production build pass. Quotations, pricing/credit checks, receipts, returns, GL trace and live deployment remain outside this slice.
