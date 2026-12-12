@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RPC_SIGNATURES, type RpcName } from "@/lib/bmk/contract";
@@ -8,7 +15,13 @@ import {
   type ModuleCatalog,
   type CompanyEntitlements,
 } from "@/lib/bmk/moduleActivation";
-import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
+import {
+  callRpc,
+  coerceArg,
+  RpcError,
+  scopedArgs,
+  type Scope,
+} from "@/lib/bmk/rpc";
 import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 import { OpenItemsWorkspace } from "@/components/erp/OpenItemsWorkspace";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
@@ -17,12 +30,16 @@ import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
 import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace";
 
 type L = (en: string, ar: string) => string;
-const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
+const yearCloseMigrationVerified =
+  import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
 const commercialQuantityMigrationVerified =
-  import.meta.env["VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED"] === "true";
-const fxRevaluationMigrationVerified = import.meta.env["VITE_BMK_FX_REVALUATION_0048_APPLIED"] === "true";
+  import.meta.env["VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED"] ===
+  "true";
+const fxRevaluationMigrationVerified =
+  import.meta.env["VITE_BMK_FX_REVALUATION_0048_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
-const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
+const userArgs = (name: RpcName) =>
+  RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
 
 function describeError(e: unknown, label: L) {
@@ -33,19 +50,35 @@ function describeError(e: unknown, label: L) {
     );
   if (e instanceof SyntaxError)
     return label("A JSON field is not valid.", "أحد حقول JSON غير صالح.");
-  return e instanceof Error ? e.message : label("Request failed.", "تعذّر تنفيذ الطلب.");
+  return e instanceof Error
+    ? e.message
+    : label("Request failed.", "تعذّر تنفيذ الطلب.");
 }
 
 /** Collects {id, label} pairs from any payload so uuid inputs can offer real records. */
-function collectRefs(data: unknown, arabic: boolean, out = new Map<string, string>()) {
+function collectRefs(
+  data: unknown,
+  arabic: boolean,
+  out = new Map<string, string>(),
+) {
   if (Array.isArray(data)) data.forEach((d) => collectRefs(d, arabic, out));
   else if (data && typeof data === "object") {
     const o = data as Record<string, unknown>;
     const id = o["id"];
     if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) {
-      const name = (arabic ? o["name_ar"] : o["name_en"]) ?? o["name"] ?? o["description"];
-      const code = o["code"] ?? o["number"] ?? o["po_number"] ?? o["so_number"] ?? o["student_no"];
-      out.set(id, [code, name].filter((x) => typeof x === "string" && x).join(" — ") || id);
+      const name =
+        (arabic ? o["name_ar"] : o["name_en"]) ?? o["name"] ?? o["description"];
+      const code =
+        o["code"] ??
+        o["number"] ??
+        o["po_number"] ??
+        o["so_number"] ??
+        o["student_no"];
+      out.set(
+        id,
+        [code, name].filter((x) => typeof x === "string" && x).join(" — ") ||
+          id,
+      );
     }
     Object.values(o).forEach((v) => collectRefs(v, arabic, out));
   }
@@ -58,7 +91,9 @@ function Cell({ v }: { v: unknown }) {
   if (typeof v === "boolean") return <span>{v ? "✓" : "✗"}</span>;
   if (typeof v === "object")
     return (
-      <span className="text-muted-foreground">{Array.isArray(v) ? `[${v.length}]` : "{…}"}</span>
+      <span className="text-muted-foreground">
+        {Array.isArray(v) ? `[${v.length}]` : "{…}"}
+      </span>
     );
   const s = String(v);
   return /^[0-9a-f-]{36}$/i.test(s) ? (
@@ -128,8 +163,12 @@ function Payload({
   }
   if (data && typeof data === "object") {
     const entries = Object.entries(data as Record<string, unknown>);
-    const scalars = entries.filter(([, v]) => v === null || typeof v !== "object");
-    const nested = entries.filter(([, v]) => v !== null && typeof v === "object");
+    const scalars = entries.filter(
+      ([, v]) => v === null || typeof v !== "object",
+    );
+    const nested = entries.filter(
+      ([, v]) => v !== null && typeof v === "object",
+    );
     return (
       <div className="grid gap-4">
         {scalars.length > 0 && (
@@ -146,7 +185,11 @@ function Payload({
         )}
         {nested.map(([k, v]) => (
           <section key={k} className="grid gap-2">
-            <h4 className={depth === 0 ? "font-semibold" : "text-sm font-medium"}>{argLabel(k)}</h4>
+            <h4
+              className={depth === 0 ? "font-semibold" : "text-sm font-medium"}
+            >
+              {argLabel(k)}
+            </h4>
             <Payload data={v} arabic={arabic} label={label} depth={depth + 1} />
           </section>
         ))}
@@ -160,7 +203,15 @@ function Payload({
   );
 }
 
-function ArgFields({ name, refs, label }: { name: RpcName; refs: Map<string, string>; label: L }) {
+function ArgFields({
+  name,
+  refs,
+  label,
+}: {
+  name: RpcName;
+  refs: Map<string, string>;
+  label: L;
+}) {
   const listId = `refs-${name}`;
   return (
     <>
@@ -188,7 +239,11 @@ function ArgFields({ name, refs, label }: { name: RpcName; refs: Map<string, str
               placeholder='[{"…": "…"}]'
             />
           ) : type === "boolean" ? (
-            <select name={a} className="rounded-md border bg-background p-2" defaultValue="">
+            <select
+              name={a}
+              className="rounded-md border bg-background p-2"
+              defaultValue=""
+            >
               <option value="">—</option>
               <option value="true">{label("Yes", "نعم")}</option>
               <option value="false">{label("No", "لا")}</option>
@@ -219,7 +274,8 @@ function ArgFields({ name, refs, label }: { name: RpcName; refs: Map<string, str
 function readArgs(name: RpcName, form: HTMLFormElement) {
   const fd = new FormData(form);
   const out: Record<string, unknown> = {};
-  for (const [a, type] of userArgs(name)) out[a] = coerceArg(type, String(fd.get(a) ?? ""));
+  for (const [a, type] of userArgs(name))
+    out[a] = coerceArg(type, String(fd.get(a) ?? ""));
   return out;
 }
 
@@ -257,9 +313,11 @@ export function ModuleWorkspace({
     key: string;
   }>({ status: "loading", key: requestKey });
   const [action, setAction] = useState<RpcName | null>(null);
-  const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(
-    null,
-  );
+  const [actionMsg, setActionMsg] = useState<{
+    ok: boolean;
+    text: string;
+    data?: unknown;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const {
     actions: genericActions,
@@ -270,13 +328,24 @@ export function ModuleWorkspace({
     commercialQuantityMigrationVerified,
   });
   const isOpenItemsView = view === "bmk_open_items_workspace";
-  const isSpecializedCommercialArea = ["procurement", "sales", "inventory"].includes(area.id);
+  const isSpecializedCommercialArea = [
+    "procurement",
+    "sales",
+    "inventory",
+  ].includes(area.id);
+  const isSpecializedFxArea =
+    area.id === "fx" && fxRevaluationMigrationVerified;
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
   const load = useCallback(
     (signal?: AbortSignal) => {
-      if (isSpecializedCommercialArea || isOpenItemsView || !ready) {
+      if (
+        isSpecializedCommercialArea ||
+        isSpecializedFxArea ||
+        isOpenItemsView ||
+        !ready
+      ) {
         setState({ status: "ready", key: requestKey });
         return;
       }
@@ -301,6 +370,7 @@ export function ModuleWorkspace({
       label,
       isOpenItemsView,
       isSpecializedCommercialArea,
+      isSpecializedFxArea,
       requestKey,
     ],
   );
@@ -313,8 +383,16 @@ export function ModuleWorkspace({
   const visibleState =
     state.key === requestKey
       ? state
-      : { status: "loading" as const, data: undefined, error: undefined, key: requestKey };
-  const refs = useMemo(() => collectRefs(visibleState.data, arabic), [visibleState.data, arabic]);
+      : {
+          status: "loading" as const,
+          data: undefined,
+          error: undefined,
+          key: requestKey,
+        };
+  const refs = useMemo(
+    () => collectRefs(visibleState.data, arabic),
+    [visibleState.data, arabic],
+  );
 
   async function runAction(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -339,7 +417,10 @@ export function ModuleWorkspace({
       );
       setActionMsg({
         ok: true,
-        text: label("Saved. The workspace has been refreshed.", "تم الحفظ وتحديث مساحة العمل."),
+        text: label(
+          "Saved. The workspace has been refreshed.",
+          "تم الحفظ وتحديث مساحة العمل.",
+        ),
         data,
       });
       load();
@@ -351,10 +432,13 @@ export function ModuleWorkspace({
   }
 
   if (area.id === "fx" && fxRevaluationMigrationVerified)
-    return <FxRevaluationWorkspace scope={scope} token={token} arabic={arabic} />;
+    return (
+      <FxRevaluationWorkspace scope={scope} token={token} arabic={arabic} />
+    );
   if (area.id === "procurement")
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
-  if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
+  if (area.id === "sales")
+    return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "inventory")
     return <InventoryWorkspace scope={scope} token={token} arabic={arabic} />;
   return (
@@ -390,7 +474,11 @@ export function ModuleWorkspace({
             try {
               setViewArgs(readArgs(view, e.currentTarget));
             } catch (err) {
-              setState({ status: "error", error: describeError(err, label), key: requestKey });
+              setState({
+                status: "error",
+                error: describeError(err, label),
+                key: requestKey,
+              });
             }
           }}
         >
@@ -412,15 +500,26 @@ export function ModuleWorkspace({
             token={token}
             arabic={arabic}
             partnerKind={
-              area.id === "receivables" ? "customer" : area.id === "payables" ? "supplier" : null
+              area.id === "receivables"
+                ? "customer"
+                : area.id === "payables"
+                  ? "supplier"
+                  : null
             }
           />
         ) : visibleState.status === "loading" && !visibleState.data ? (
-          <p className="text-sm text-muted-foreground">{label("Loading…", "جارٍ التحميل…")}</p>
+          <p className="text-sm text-muted-foreground">
+            {label("Loading…", "جارٍ التحميل…")}
+          </p>
         ) : visibleState.status === "error" ? (
           <div role="alert" className="grid gap-3">
             <p className="text-sm text-destructive">{visibleState.error}</p>
-            <Button variant="outline" size="sm" className="w-fit" onClick={() => load()}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={() => load()}
+            >
               {label("Try again", "إعادة المحاولة")}
             </Button>
           </div>
@@ -451,7 +550,11 @@ export function ModuleWorkspace({
                   "تستخدم فواتير الموردين والمدفوعات والتسويات مساحة العمل المخصصة للتحقق من العملة والحسابات.",
                 )}
           </p>
-          <Button type="button" variant="outline" onClick={() => onNavigate(destination)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onNavigate(destination)}
+          >
             {destination === "ar"
               ? label("Open customer invoices", "فتح فواتير العملاء")
               : label("Open supplier invoices", "فتح فواتير الموردين")}
@@ -459,7 +562,10 @@ export function ModuleWorkspace({
         </div>
       ))}
       {blockedActions.includes("bmk_close_fiscal_year") && (
-        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        <p
+          role="note"
+          className="rounded-xl border bg-card p-4 text-sm text-muted-foreground"
+        >
           {label(
             "Year close is unavailable until deployment confirms migration 0051 is applied. Existing historical carry-forwards still need review.",
             "إقفال السنة غير متاح حتى يؤكد النشر تطبيق الترحيل 0051. كما تتطلب الأرصدة المرحلة تاريخيًا مراجعة منفصلة.",
@@ -467,7 +573,10 @@ export function ModuleWorkspace({
         </p>
       )}
       {blockedActions.some((action) => action !== "bmk_close_fiscal_year") && (
-        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        <p
+          role="note"
+          className="rounded-xl border bg-card p-4 text-sm text-muted-foreground"
+        >
           {label(
             "Order approval, fulfillment, and invoicing are unavailable until deployment confirms migration 0054 is applied.",
             "اعتماد الطلبات وتنفيذها وفوترتها غير متاح حتى يؤكد النشر تطبيق الترحيل 0054.",
@@ -486,7 +595,9 @@ export function ModuleWorkspace({
                 setActionMsg(null);
               }}
             >
-              <option value="">{label("Choose an action…", "اختر إجراءً…")}</option>
+              <option value="">
+                {label("Choose an action…", "اختر إجراءً…")}
+              </option>
               {genericActions.map((a) => (
                 <option key={a} value={a}>
                   {rpcTitle(a)}
@@ -495,7 +606,11 @@ export function ModuleWorkspace({
             </select>
           </label>
           {action && (
-            <form key={action} onSubmit={runAction} className="grid gap-3 sm:grid-cols-2">
+            <form
+              key={action}
+              onSubmit={runAction}
+              className="grid gap-3 sm:grid-cols-2"
+            >
               <ArgFields name={action} refs={refs} label={label} />
               <p className="text-xs text-muted-foreground sm:col-span-2">
                 {label(
@@ -504,7 +619,9 @@ export function ModuleWorkspace({
                 )}
               </p>
               <Button disabled={busy} className="sm:col-span-2 sm:w-fit">
-                {busy ? label("Please wait…", "يرجى الانتظار…") : rpcTitle(action)}
+                {busy
+                  ? label("Please wait…", "يرجى الانتظار…")
+                  : rpcTitle(action)}
               </Button>
             </form>
           )}
@@ -558,7 +675,12 @@ export function ModuleAdmin({
         token,
         controller.signal,
       ),
-      callRpc<CompanyEntitlements>("bmk_my_entitlements", args, token, controller.signal),
+      callRpc<CompanyEntitlements>(
+        "bmk_my_entitlements",
+        args,
+        token,
+        controller.signal,
+      ),
     ])
       .then(([catalog, entitlements]) => {
         if (controller.signal.aborted) return;
@@ -575,9 +697,16 @@ export function ModuleAdmin({
   }, [scopeKey, reload]);
   if (err)
     return (
-      <div role="alert" className="grid gap-2 rounded-xl border p-4 text-sm text-destructive">
+      <div
+        role="alert"
+        className="grid gap-2 rounded-xl border p-4 text-sm text-destructive"
+      >
         <p>{err}</p>
-        <Button type="button" variant="outline" onClick={() => setReload((n) => n + 1)}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setReload((n) => n + 1)}
+        >
           {label("Retry", "إعادة المحاولة")}
         </Button>
       </div>
@@ -597,7 +726,9 @@ export function ModuleAdmin({
         setBusy(true);
         setMsg(null);
         try {
-          const allowed = new Set(cat.modules.filter((m) => m.enabled).map((m) => m.code));
+          const allowed = new Set(
+            cat.modules.filter((m) => m.enabled).map((m) => m.code),
+          );
           await callRpc(
             "bmk_set_company_modules",
             {
@@ -609,7 +740,12 @@ export function ModuleAdmin({
           );
           setLoadedScope(null);
           setReload((n) => n + 1);
-          setMsg(label("Modules updated for this company.", "تم تحديث الوحدات لهذه الشركة."));
+          setMsg(
+            label(
+              "Modules updated for this company.",
+              "تم تحديث الوحدات لهذه الشركة.",
+            ),
+          );
           onSaved();
         } catch (x: unknown) {
           setMsg(describeError(x, label));
@@ -630,20 +766,27 @@ export function ModuleAdmin({
       <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-2">
         <legend className="sr-only">{label("Modules", "الوحدات")}</legend>
         {cat.modules.map((m) => (
-          <label key={m.code} className="flex items-center gap-2 rounded-md border p-2 text-sm">
+          <label
+            key={m.code}
+            className="flex items-center gap-2 rounded-md border p-2 text-sm"
+          >
             <input
               type="checkbox"
               disabled={!m.enabled}
               checked={m.enabled && picked.includes(m.code)}
               onChange={(e) =>
                 setPicked((p) =>
-                  e.target.checked ? [...new Set([...p, m.code])] : p.filter((x) => x !== m.code),
+                  e.target.checked
+                    ? [...new Set([...p, m.code])]
+                    : p.filter((x) => x !== m.code),
                 )
               }
             />
             <span className="min-w-0 flex-1">{m.name}</span>
             <span className="text-xs text-muted-foreground">
-              {m.enabled ? m.category : label("Not subscribed", "غير مشمولة بالاشتراك")}
+              {m.enabled
+                ? m.category
+                : label("Not subscribed", "غير مشمولة بالاشتراك")}
             </span>
           </label>
         ))}
@@ -654,7 +797,9 @@ export function ModuleAdmin({
         </p>
       )}
       <Button disabled={busy} className="w-fit">
-        {busy ? label("Saving…", "جارٍ الحفظ…") : label("Save modules", "حفظ الوحدات")}
+        {busy
+          ? label("Saving…", "جارٍ الحفظ…")
+          : label("Save modules", "حفظ الوحدات")}
       </Button>
     </form>
   );
