@@ -949,7 +949,7 @@
       "tests": "verified",
       "ui": "partial",
       "live": "partial",
-      "evidence": "0037 sales_orders/deliveries; 0054 commercial quantity/fulfillment guards. Generic UI blocks sales confirmation, delivery and invoicing until VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED=true after deployment verification. Unit coverage for both activation states; live deployment remains unverified.",
+      "evidence": "0037 bmk_sales_workspace returns company-scoped orders/customers/items/warehouses; 0037/0054 RPCs keep confirmation, delivery, inventory issue/COGS and AR invoice posting server-authoritative. SalesWorkspace adds bilingual scoped order draft/list/detail, exact decimal text, remaining delivery/invoice quantity validation, tracked-item warehouse requirement and company functional currency. Revenue/COGS use item account mappings; taxable sales are excluded until validated tax-account mapping is exposed. Confirm/deliver/invoice remain disabled unless VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED=true. Tests cover arbitrary-precision values, quantity caps, tracked delivery and invoice-before-delivery rejection, complete invoice lines, scoped save payload and default-disabled actions. Reference behavior: odoo/odoo addons/sale/models/sale_order.py at 73d6ad70c02d598faad07be14978f2cb2471ab4e (LGPL-3.0; reference only, no code reused). Quotes/pricing/credit/receipt/returns, GL trace and live migration deployment remain unverified.",
       "acceptance": "Quotation/order/delivery/AR/receipt, pricing and credit checks, document chain and GL tie",
       "accepted": false,
       "pkg001_id": null,

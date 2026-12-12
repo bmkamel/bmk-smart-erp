@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, GraduationCap, LockKeyhole, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Globe2,
+  GraduationCap,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
+import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import { visibleAreas } from "@/lib/bmk/areas";
 import { NexusLaunchpad, WorkspaceNavigation } from "@/components/erp/NexusLaunchpad";
 import { ConfigurationCenter } from "@/components/erp/ConfigurationCenter";
@@ -846,6 +856,18 @@ export function ManagedWorkspace() {
                 "area:" + a.id === view ? (
                   a.id === "procurement" ? (
                     <ProcurementWorkspace
+                      key={
+                        a.id +
+                        activeScope.tenant_id +
+                        activeScope.company_id +
+                        activeScope.branch_id
+                      }
+                      scope={activeScope}
+                      token={session.token}
+                      arabic={arabic}
+                    />
+                  ) : a.id === "sales" ? (
+                    <SalesWorkspace
                       key={
                         a.id +
                         activeScope.tenant_id +

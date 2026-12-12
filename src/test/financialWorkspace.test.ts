@@ -20,8 +20,14 @@ import { financialReportModel } from "@/components/erp/FinancialReports";
 import { FinancialReports } from "@/components/erp/FinancialReports";
 import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
+import { decimalTextCompare } from "@/lib/bmk/decimalText";
 
 describe("financial report input and output integrity", () => {
+  it("compares arbitrary precision decimals without IEEE-754 loss", () => {
+    expect(decimalTextCompare("9007199254740993.0001", "9007199254740993.0002")).toBe(-1);
+    expect(decimalTextCompare("-9007199254740993.0002", "-9007199254740993.0001")).toBe(-1);
+    expect(decimalTextCompare("+001.2300", "1.23")).toBe(0);
+  });
   it("keeps trial balance unavailable until migration 0052 is explicitly confirmed", () => {
     render(
       createElement(FinancialReports, {
