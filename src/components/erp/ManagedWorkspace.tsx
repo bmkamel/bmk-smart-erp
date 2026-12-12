@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { beginSessionEpoch, isSessionEpochCurrent } from "@/lib/bmk/sessionEpoch";
+import {
+  beginSessionEpoch,
+  commitSessionEpochResult,
+  isSessionEpochCurrent,
+} from "@/lib/bmk/sessionEpoch";
 import { z } from "zod";
 import {
   ArrowRight,
@@ -351,10 +355,15 @@ export function ManagedWorkspace() {
   }
 
   async function openSession(token: string, expiresAt: number, epoch: number) {
-    const workspace = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
-    if (!isSessionEpochCurrent(authEpoch.current, epoch)) return;
-    setScopeIndex(0);
-    setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+    await commitSessionEpochResult(
+      authEpoch.current,
+      epoch,
+      async () => sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token)),
+      (workspace) => {
+        setScopeIndex(0);
+        setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+      },
+    );
   }
 
   // Picks up a Google sign-in session (popup in preview, redirect on the published site).
