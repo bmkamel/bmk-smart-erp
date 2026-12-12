@@ -1,5 +1,13 @@
 # PROJECT_STATE.md
 
+## Verified Lovable database audit (2026-12-12)
+
+- Lovable project **BMK Nexus** (`39ea86b7-4dbf-430d-a36d-917b09637853`) is published and its latest commit `5e3b25b68ec014716c378e74df16f83c9e91afc4` matches GitHub `main`. Read-only catalog audit: `bmk` has 105 tables, `public` has 14, and the database contains 2 tenants, 2 companies and 1 journal; 144 public `bmk_*` RPC overloads.
+- Live `drizzle.__drizzle_migrations` has 31 rows; all hashes map to repository migrations `0000`–`0030_static_balances_by_dimension`. Current repo has 56 SQL files through `0054`; the second `0030_bmk_fixed_assets` and `0031`–`0054` are not in ledger hashes. Some later asset, lease and allocation tables exist, so this is migration-history/schema drift; full object and function reconciliation is required. `fx_revaluation_runs` and `period_close_cases` are absent.
+- Confirmed P0: `public.bmk_my_entitlements(uuid,uuid)` is `SECURITY DEFINER`, executable by `authenticated` (not `anon`), and does not validate caller membership for supplied tenant/company IDs; its helper checks are also caller-agnostic. The repository has a disposable-PG-tested review candidate, but it is not a live migration. Managed-file rules conflict on who may author database changes; no DDL or data writes were made.
+- Next: resolve an authorized non-AI migration/deployment path, then apply the tested entitlement fix and reconcile each live object against the repository journal. Until then, do not enable database-gated UI features based on repository migrations alone.
+
+
 ## Verified execution delta (2026-12-12)
 
 - PR #107 merged to `main`; current main SHA: `8d721bc3f1739d23a539a51264b23cebf7b7e658`. It adds a migration-gated recurring-journal template workspace with company-scoped accounts, exact decimal balancing, and list/create only. It intentionally does not expose immediate posting because maker-checker approval is absent.

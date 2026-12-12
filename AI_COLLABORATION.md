@@ -8,6 +8,8 @@ Do not use Lovable AI, send it prompts, consume its credits, or incur additional
 
 قاعدة البيانات القانونية هي قاعدة Lovable المُدارة، ومخططها `bmk`. لا تستنتج حالة هذه القاعدة من موصلات أو مشاريع تطوير أخرى؛ استخدم واجهة Lovable المخوّلة لإثبات حالة المخطط والترحيلات. أسماء مكتبات العميل ومتغيرات البيئة تفاصيل تنفيذية ولا تعني أن هناك مشروع قاعدة بيانات منفصلًا.
 
+**قاعدة حوكمة المخطط:** بسبب تعارض تعليمات المستودع حول تأليف ملفات `drizzle/migrations/` وتطبيقها، يعتمد التنفيذ الآمن حاليًا القراءة فقط لقاعدة Lovable واختبارات PostgreSQL المعزولة. لا ينشئ Codex أو يطبق DDL حيًا إلى أن يُعتمد مسار ترحيلات غير معتمد على وكيل Lovable بوضوح؛ يتولى مالك قاعدة Lovable أي نشر لاحق. هذا يعلو على السجلات التاريخية التي تصف تطبيقًا مباشرًا للترحيلات.
+
 For each functional batch, inspect the exact diff and head SHA; run applicable focused and integrated tests, type checks, lint, build, migration/accounting/security gates as applicable; report actual results. Create/review/merge a PR only when all repository governance and quality gates pass. After merge, verify `main` synchronization and continue with an independent next batch when possible. Update existing project/RTM records only with concise evidence; do not mark requirements accepted, deployed, or verified without their criteria and evidence. Finish each execution report in Arabic with the commit SHA, tests, PR/merge/deployment status, blockers, and exact resume point.
 
 Scheduled execution is paused at the owner's request. Do not recreate or resume scheduled tasks unless the owner explicitly requests it.
