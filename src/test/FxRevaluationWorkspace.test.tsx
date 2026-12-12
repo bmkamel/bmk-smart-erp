@@ -88,7 +88,7 @@ describe("FX revaluation workspace", () => {
 
   it("prepares and approves through separate scoped RPC calls", async () => {
     render(<FxRevaluationWorkspace scope={scope} token="token" arabic={false} />);
-    await screen.findByText("FX-0001");
+    await screen.findByText(/FX-0001/);
     fireEvent.change(screen.getByLabelText("Foreign-currency cash account"), {
       target: { value: cashId },
     });
