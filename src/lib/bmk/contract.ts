@@ -1,4 +1,4 @@
-// Generated from live public.bmk_* signatures. Migration-gated RPC contracts are listed from their checked-in migration and must stay disabled until deployment is verified.
+// Generated from live public.bmk_* signatures. Migration-gated RPC contracts from checked-in migrations 0048/0049 stay disabled until deployment is verified.
 export const RPC_SIGNATURES = {
   bmk_add_platform_admin: [
     ["p_auth_user_id", "uuid"],
@@ -357,6 +357,29 @@ export const RPC_SIGNATURES = {
     ["t", "uuid"],
     ["c", "uuid"],
     ["b", "uuid"],
+  ],
+  // Migration 0049 — keep the workspace gated until deployment is confirmed.
+  bmk_attest_period_close_task: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_case", "uuid"],
+    ["p_task", "text"],
+    ["p_evidence", "text"],
+  ],
+  bmk_period_close_workspace: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_period", "uuid"],
+  ],
+  bmk_review_period_close: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_case", "uuid"],
+  ],
+  bmk_start_period_close: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_period", "uuid"],
   ],
   bmk_platform_overview: [],
   bmk_post_ap_invoice: [
