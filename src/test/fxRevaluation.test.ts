@@ -28,9 +28,7 @@ describe("FX revaluation request guards", () => {
   });
 
   it("rejects malformed IDs, impossible dates, and duplicate gain/loss accounts", () => {
-    expect(() =>
-      fxPrepareArgs({ ...ids, cashAccountId: "x", asOf: "2026-12-31" }),
-    ).toThrow();
+    expect(() => fxPrepareArgs({ ...ids, cashAccountId: "x", asOf: "2026-12-31" })).toThrow();
     expect(() => fxPrepareArgs({ ...ids, asOf: "2026-02-30" })).toThrow();
     expect(() =>
       fxPrepareArgs({
@@ -49,9 +47,7 @@ describe("FX revaluation request guards", () => {
         reason: " ",
       }),
     ).toThrow(/reason/);
-    expect(
-      fxActionArgs({ runId: ids.cashAccountId, action: "approve" }),
-    ).toEqual({
+    expect(fxActionArgs({ runId: ids.cashAccountId, action: "approve" })).toEqual({
       p_run: ids.cashAccountId,
       p_action: "approve",
       p_reason: null,
