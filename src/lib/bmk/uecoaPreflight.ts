@@ -17,6 +17,7 @@ export interface UecoaRow {
 const categories = new Set(["asset", "liability", "equity", "revenue", "expense"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function preflightUecoa(rows: readonly UecoaRow[], existingCodes: readonly string[] = []) {
+  rows = rows.map(r => ({ ...r, normal_balance: r.normal_balance === "Debit" ? "D" : r.normal_balance === "Credit" ? "C" : r.normal_balance }));
   const errors: string[] = [];
   const byCode = new Map<string, UecoaRow>();
   const ids = new Set<string>();
@@ -36,6 +37,7 @@ export function preflightUecoa(rows: readonly UecoaRow[], existingCodes: readonl
     for (const k of ["is_active","is_postable","legacy_only","is_contra","control_candidate"] as const) {
       if (typeof r[k] !== "boolean") fail(k);
     }
+    if (r.legacy_only && r.is_active) fail("legacy_active");
     if (r.is_postable && (!r.is_active || r.legacy_only || parents.has(r.code))) fail("posting");
     if (!parents.has(r.code) && !["D","C"].includes(r.normal_balance)) fail("normal_side");
     if (parents.has(r.code) && !["D","C","N/A"].includes(r.normal_balance)) fail("normal_side");
