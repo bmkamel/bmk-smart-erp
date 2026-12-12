@@ -351,7 +351,8 @@ export function ModuleWorkspace({
   if (area.id === "procurement")
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
-  if (area.id === "inventory") return <InventoryWorkspace scope={scope} token={token} arabic={arabic} />;
+  if (area.id === "inventory")
+    return <InventoryWorkspace scope={scope} token={token} arabic={arabic} />;
   return (
     <section className="grid gap-4" aria-labelledby={`area-${area.id}`}>
       <h2 id={`area-${area.id}`} className="text-xl font-semibold">
