@@ -36,6 +36,7 @@ import {
   cashCurrency,
 } from "@/lib/bmk/functionalCurrency";
 import { ThemePicker } from "@/components/erp/ThemePicker";
+import { t } from "@/lib/i18n";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
 import { EnterpriseWorkspaceShell } from "@/components/erp/EnterpriseWorkspaceShell";
@@ -446,6 +447,24 @@ export function ManagedWorkspace() {
     setError(null);
   }
 
+  const devNotice = (
+    <span
+      className="nexus-dev-notice"
+      title={label("Under development — for testing only", "قيد التطوير — للتجربة فقط")}
+    >
+      <bdi dir="ltr">{t("underDevelopment", "en")}</bdi>
+      <span aria-hidden="true">·</span>
+      <bdi dir="rtl">{t("forTestingOnly", "ar")}</bdi>
+    </span>
+  );
+  const devNote = (
+    <p className="nexus-dev-note">
+      <bdi dir="ltr">{t("underDevelopment", "en")}</bdi>
+      <span aria-hidden="true"> · </span>
+      <bdi dir="rtl">{t("forTestingOnly", "ar")}</bdi>
+    </p>
+  );
+
   const appHeader = (
     <header className="bmk-header">
       {session ? (
@@ -476,6 +495,7 @@ export function ManagedWorkspace() {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
+        {devNotice}
         <a
           href="https://careersimulation.org"
           target="_blank"
@@ -646,6 +666,7 @@ export function ManagedWorkspace() {
                           "سجّل الدخول إلى حسابك في BMK Nexus Cloud ERP",
                         )}
                 </p>
+                {devNote}
                 {notice && (
                   <p role="status" className="text-sm">
                     {label(

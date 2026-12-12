@@ -178,3 +178,9 @@ Current / Next / Blockers.
 - No database/RPC/auth protocol changes, no fake KPIs, notifications or synchronization claims, and no publication. All 24 saved appearance IDs remain available.
 - Browser read-only verification with the requester's session: 29 existing screens opened, real account/period/reference data read back, empty transaction lists shown accurately, denied module activation surfaced, owner console shown; EN/AR and 390px zero page overflow. Clean Slate, Midnight Executive and Warm Redwood selected and persisted across reload/sign-out. No financial records created or changed.
 - Limitations: generic tools still contain technical fields; manufacturing/HCM and unsupported dashboards were not invented. Existing guarded report/fulfillment actions remain disabled until their backend deployment is verified. Module activation returned unavailable in the inspected scope. Formal end-to-end transaction acceptance is not claimed.
+
+
+## Development notice on the main interface (2026-12-12)
+- Added a bilingual "Under development · للتجربة فقط" notice: a header pill visible signed-in and signed-out on every screen, plus a line inside the sign-in card above the email field. Text lives in `src/lib/i18n.ts` (`underDevelopment`, `forTestingOnly`); styling uses semantic tokens (`--status-warn`, `--auth-*`) so all 24 themes keep working.
+- Fixed a mobile collision found in verification: under 980px the sign-in header's action row now spans the full width so the pill wraps instead of covering the language selector.
+- No auth, scope, permission, RPC or database changes. Verified 149 tests, build OK, Playwright: pill and note present in English and Arabic RTL, 390px zero page overflow with zero pill/language overlap area signed-out and signed-in, no page errors.

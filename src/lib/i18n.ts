@@ -57,6 +57,8 @@ const dict = {
     en: "Interactive demo · synthetic data",
     ar: "عرض تجريبي تفاعلي · بيانات افتراضية",
   },
+  underDevelopment: { en: "Under development", ar: "Under development" },
+  forTestingOnly: { en: "للتجربة فقط", ar: "للتجربة فقط" },
   brandTagline: { en: "Cloud ERP", ar: "Cloud ERP" },
   brandIntro: {
     en: "Explore tenant, group, company, and branch access in the Release 1 foundation preview.",
