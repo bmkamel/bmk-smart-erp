@@ -1,5 +1,12 @@
 # PROJECT_STATE.md
 
+## Verified execution delta (2026-12-12)
+
+- PR #107 merged to `main`; current main SHA: `8d721bc3f1739d23a539a51264b23cebf7b7e658`. It adds a migration-gated recurring-journal template workspace with company-scoped accounts, exact decimal balancing, and list/create only. It intentionally does not expose immediate posting because maker-checker approval is absent.
+- Exact-head GitHub checks: Release 1 run `49004705913` passed 30 test files / 170 tests and production preview build. Claude CI run `49004705894` passed migration integrity, PostgreSQL 16 migration apply/reapply and regression/restore jobs; static job reported lint 0 errors / 8 warnings and TypeScript success. Live deployment of migration 0034 is unverified; the client gate defaults off. FIN-023 remains partial and unaccepted pending deployed schema and a server-side approval/reversal/audit lifecycle.
+- At the RTM baseline `8482ba0`, 106 requirements are mapped and 0 accepted. See RTM for priority and evidence counts; recorded live snapshot is historical, not a fresh database inspection. No live data or database writes were performed.
+
+
 _Updated: 2026-12-11_
 
 ## Verified execution delta (2026-12-11)

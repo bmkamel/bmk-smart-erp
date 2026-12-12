@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-12",
-  "source_commit": "8482ba012e38af72791ffd9f86054b0a613c4a1c",
+  "source_commit": "8d721bc3f1739d23a539a51264b23cebf7b7e658",
   "live_snapshot": {
     "tables": 105,
     "public_bmk_rpc": 144,
@@ -827,10 +827,10 @@
       "scope": "R1",
       "source": "Vision recurring and accruals",
       "code": "partial",
-      "tests": "unknown",
-      "ui": "generic",
+      "tests": "verified",
+      "ui": "partial",
       "live": "partial",
-      "evidence": "0034 recurring journals; 0042",
+      "evidence": "0034 recurring journals; 0042; PR #107 merged at 8d721bc3f1739d23a539a51264b23cebf7b7e658. Typed, company-scoped template list/create; exact decimal balance validation. Run RPC remains unavailable pending server maker-checker approval. ERPNext reference: frappe/erpnext@835041c951e2b8e33c6c8c7362a16b704d6232ec, journal_entry_template; reference only, no code copied. GitHub runs 49004705913 (30 files/170 tests + build) and 49004705894 (migration integrity, PG16 replay, security/accounting/tenant regression, restore smoke, lint 0 errors/8 warnings, typecheck success). Live migration deployment unverified.",
       "acceptance": "Scheduled generation idempotent, approval, accrual and automatic reversal, cutoff and audit",
       "accepted": false,
       "pkg001_id": null,
