@@ -450,18 +450,14 @@ export function ManagedWorkspace() {
   const devNotice = (
     <span
       className="nexus-dev-notice"
-      title={label("Under development — for testing only", "قيد التطوير — للتجربة فقط")}
+      title={label("Under development", "قيد التطوير")}
     >
       <bdi dir="ltr">{t("underDevelopment", "en")}</bdi>
-      <span aria-hidden="true">·</span>
-      <bdi dir="rtl">{t("forTestingOnly", "ar")}</bdi>
     </span>
   );
   const devNote = (
     <p className="nexus-dev-note">
       <bdi dir="ltr">{t("underDevelopment", "en")}</bdi>
-      <span aria-hidden="true"> · </span>
-      <bdi dir="rtl">{t("forTestingOnly", "ar")}</bdi>
     </p>
   );
 

@@ -184,3 +184,8 @@ Current / Next / Blockers.
 - Added a bilingual "Under development · للتجربة فقط" notice: a header pill visible signed-in and signed-out on every screen, plus a line inside the sign-in card above the email field. Text lives in `src/lib/i18n.ts` (`underDevelopment`, `forTestingOnly`); styling uses semantic tokens (`--status-warn`, `--auth-*`) so all 24 themes keep working.
 - Fixed a mobile collision found in verification: under 980px the sign-in header's action row now spans the full width so the pill wraps instead of covering the language selector.
 - No auth, scope, permission, RPC or database changes. Verified 149 tests, build OK, Playwright: pill and note present in English and Arabic RTL, 390px zero page overflow with zero pill/language overlap area signed-out and signed-in, no page errors.
+
+
+## Notice wording trimmed (2026-12-12)
+- Removed "للتجربة فقط" from the development notice: the header pill and the sign-in card line now show "Under development" only. The `forTestingOnly` key was deleted from `src/lib/i18n.ts`; `underDevelopment` remains.
+- No auth, scope, permission, RPC or database changes. Verified 149 tests, build OK, Playwright at 1280px and 390px: no "للتجربة فقط" anywhere in the page text, pill and note still present, zero page overflow, no page errors.
