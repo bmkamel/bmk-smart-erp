@@ -1,5 +1,10 @@
 # PROJECT_STATE.md
 
+## Fixed asset register UI candidate (2026-12-12)
+- On branch `chatgpt/advance/2026-12-12` from `0a075580e1dcc59053e7aaf09f16ca3255d6da67`, added a bilingual typed asset register using existing company-scoped RPCs. Category selection is validated against current-company postable account categories; values remain exact decimal strings. Registration is explicitly metadata-only and is not represented as an acquisition journal. Depreciation/disposal remain gated pending maker-checker posting and verified cash-account classification; FIN-018 remains partial/unaccepted.
+- Reference-only review: ERPNext `erpnext/assets/doctype/asset/asset.py` at `835041c951e2b8e33c6c8c7362a16b704d6232ec` (GPL-3.0; no source copied), which validates category, precision, purchase linkage, finance books and salvage. Read-only Lovable inspection verified the called RPCs and chart-account classifications; no database writes or migration changes.
+- Local verification at this candidate: 32 test files / 176 tests passed; ESLint 0 errors / 8 warnings; TypeScript and production build passed. Build retains the >500 kB chunk warning. PR/merge/deploy status is pending.
+
 ## Verified Lovable database audit (2026-12-12)
 
 - Lovable project **BMK Nexus** (`39ea86b7-4dbf-430d-a36d-917b09637853`) is published and its latest commit `5e3b25b68ec014716c378e74df16f83c9e91afc4` matches GitHub `main`. Read-only catalog audit: `bmk` has 105 tables, `public` has 14, and the database contains 2 tenants, 2 companies and 1 journal; 144 public `bmk_*` RPC overloads.

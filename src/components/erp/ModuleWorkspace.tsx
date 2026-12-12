@@ -17,6 +17,7 @@ import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
 import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace";
 import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
 import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWorkspace";
+import { FixedAssetsWorkspace } from "@/components/erp/FixedAssetsWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -281,6 +282,7 @@ export function ModuleWorkspace({
   const isSpecializedFxArea = area.id === "fx" && fxRevaluationMigrationVerified;
   const isSpecializedPeriodCloseArea = area.id === "period-close";
   const isSpecializedRecurringArea = area.id === "recurring";
+  const isSpecializedAssetsArea = area.id === "assets";
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -291,6 +293,7 @@ export function ModuleWorkspace({
         isSpecializedFxArea ||
         isSpecializedPeriodCloseArea ||
         isSpecializedRecurringArea ||
+        isSpecializedAssetsArea ||
         isOpenItemsView ||
         !ready
       ) {
@@ -321,6 +324,7 @@ export function ModuleWorkspace({
       isSpecializedFxArea,
       isSpecializedPeriodCloseArea,
       isSpecializedRecurringArea,
+      isSpecializedAssetsArea,
       requestKey,
     ],
   );
@@ -392,6 +396,8 @@ export function ModuleWorkspace({
         enabled={recurringTemplateMigrationVerified}
       />
     );
+  if (area.id === "assets")
+    return <FixedAssetsWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "procurement")
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
