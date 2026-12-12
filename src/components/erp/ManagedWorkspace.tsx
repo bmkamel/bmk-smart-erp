@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ArrowRight, ChevronDown, Eye, EyeOff, Globe2, GraduationCap, LockKeyhole, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Globe2,
+  GraduationCap,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
