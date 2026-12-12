@@ -85,6 +85,10 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
     async (signal?: AbortSignal) => {
       setLoading(true);
       setError(null);
+      setRuns([]);
+      setCashAccounts([]);
+      setAccounts([]);
+      setNotice(null);
       const workspace = callRpc<unknown>(
         "bmk_fx_revaluation_workspace",
         scopedArgs("bmk_fx_revaluation_workspace", scope),
