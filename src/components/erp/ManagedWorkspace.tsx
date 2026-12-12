@@ -362,6 +362,12 @@ export function ManagedWorkspace() {
     const adopt = (s: { access_token: string; expires_at?: number } | null) => {
       if (!s) return;
       const epoch = beginSessionEpoch(authEpoch.current);
+      setSession(null);
+      setScopeIndex(0);
+      setTabState(null);
+      setEntitlementState(null);
+      setEntitlementErrorKey(null);
+      setError(null);
       const expiresAt = s.expires_at ? s.expires_at * 1000 : Date.now() + 3600_000;
       void openSession(s.access_token, expiresAt, epoch).catch(() => {
         if (isSessionEpochCurrent(authEpoch.current, epoch)) setError("signin");
@@ -378,7 +384,7 @@ export function ManagedWorkspace() {
         setRecovery(false);
         return;
       }
-      if (event === "SIGNED_IN") adopt(s);
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") adopt(s);
     });
     return () => data.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
