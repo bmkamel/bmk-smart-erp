@@ -8,7 +8,11 @@ vi.mock("@/lib/bmk/rpc", async (importOriginal) => {
   return { ...actual, callRpc: callRpcMock };
 });
 
-const scope = { tenant_id: "00000000-0000-4000-8000-000000000010", company_id: "00000000-0000-4000-8000-000000000011", branch_id: "00000000-0000-4000-8000-000000000012" };
+const scope = {
+  tenant_id: "00000000-0000-4000-8000-000000000010",
+  company_id: "00000000-0000-4000-8000-000000000011",
+  branch_id: "00000000-0000-4000-8000-000000000012",
+};
 const cashId = "00000000-0000-4000-8000-000000000001";
 const gainId = "00000000-0000-4000-8000-000000000002";
 const lossId = "00000000-0000-4000-8000-000000000003";
@@ -39,12 +43,28 @@ describe("FX revaluation workspace", () => {
     callRpcMock.mockImplementation((name: string) => {
       if (name === "bmk_fx_revaluation_workspace") return Promise.resolve({ runs: [run] });
       if (name === "bmk_treasury_workspace")
-        return Promise.resolve({ cash_accounts: [{ id: cashId, code: "BANK-FX", name: "Foreign bank", currency: "USD" }] });
+        return Promise.resolve({
+          cash_accounts: [{ id: cashId, code: "BANK-FX", name: "Foreign bank", currency: "USD" }],
+        });
       if (name === "bmk_chart_workspace")
         return Promise.resolve({
           accounts: [
-            { id: gainId, code: "7100", name: "FX gains", active: true, postable: true, category: "REVENUE" },
-            { id: lossId, code: "8100", name: "FX losses", active: true, postable: true, category: "EXPENSE" },
+            {
+              id: gainId,
+              code: "7100",
+              name: "FX gains",
+              active: true,
+              postable: true,
+              category: "REVENUE",
+            },
+            {
+              id: lossId,
+              code: "8100",
+              name: "FX losses",
+              active: true,
+              postable: true,
+              category: "EXPENSE",
+            },
           ],
         });
       return Promise.resolve(null);
@@ -69,8 +89,12 @@ describe("FX revaluation workspace", () => {
   it("prepares and approves through separate scoped RPC calls", async () => {
     render(<FxRevaluationWorkspace scope={scope} token="token" arabic={false} />);
     await screen.findByText("FX-0001");
-    fireEvent.change(screen.getByLabelText("Foreign-currency cash account"), { target: { value: cashId } });
-    fireEvent.change(screen.getByLabelText("Reporting period end"), { target: { value: "2026-01-31" } });
+    fireEvent.change(screen.getByLabelText("Foreign-currency cash account"), {
+      target: { value: cashId },
+    });
+    fireEvent.change(screen.getByLabelText("Reporting period end"), {
+      target: { value: "2026-01-31" },
+    });
     fireEvent.change(screen.getByLabelText("FX gain account"), { target: { value: gainId } });
     fireEvent.change(screen.getByLabelText("FX loss account"), { target: { value: lossId } });
     fireEvent.click(screen.getByRole("button", { name: "Prepare revaluation" }));
@@ -92,7 +116,13 @@ describe("FX revaluation workspace", () => {
     await waitFor(() =>
       expect(callRpcMock).toHaveBeenCalledWith(
         "bmk_fx_revaluation_action",
-        { t: scope.tenant_id, c: scope.company_id, p_run: runId, p_action: "approve", p_reason: null },
+        {
+          t: scope.tenant_id,
+          c: scope.company_id,
+          p_run: runId,
+          p_action: "approve",
+          p_reason: null,
+        },
         "token",
       ),
     );
