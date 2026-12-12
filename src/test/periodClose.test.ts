@@ -39,9 +39,9 @@ describe("period-close readiness guards", () => {
       p_task: "BANK_RECONCILIATION",
       p_evidence: "bank statement",
     });
-    expect(() =>
-      attestPeriodCloseArgs({ caseId, task: "OTHER", evidence: "reference" }),
-    ).toThrow(/Unknown/);
+    expect(() => attestPeriodCloseArgs({ caseId, task: "OTHER", evidence: "reference" })).toThrow(
+      /Unknown/,
+    );
     expect(() =>
       attestPeriodCloseArgs({ caseId, task: "BANK_RECONCILIATION", evidence: " " }),
     ).toThrow(/Evidence/);
