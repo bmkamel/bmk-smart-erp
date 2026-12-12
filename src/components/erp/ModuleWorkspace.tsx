@@ -15,6 +15,7 @@ import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
 import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
 import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace";
+import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -275,12 +276,19 @@ export function ModuleWorkspace({
   const isOpenItemsView = view === "bmk_open_items_workspace";
   const isSpecializedCommercialArea = ["procurement", "sales", "inventory"].includes(area.id);
   const isSpecializedFxArea = area.id === "fx" && fxRevaluationMigrationVerified;
+  const isSpecializedPeriodCloseArea = area.id === "period-close";
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
   const load = useCallback(
     (signal?: AbortSignal) => {
-      if (isSpecializedCommercialArea || isSpecializedFxArea || isOpenItemsView || !ready) {
+      if (
+        isSpecializedCommercialArea ||
+        isSpecializedFxArea ||
+        isSpecializedPeriodCloseArea ||
+        isOpenItemsView ||
+        !ready
+      ) {
         setState({ status: "ready", key: requestKey });
         return;
       }
@@ -306,6 +314,7 @@ export function ModuleWorkspace({
       isOpenItemsView,
       isSpecializedCommercialArea,
       isSpecializedFxArea,
+      isSpecializedPeriodCloseArea,
       requestKey,
     ],
   );
@@ -357,6 +366,16 @@ export function ModuleWorkspace({
 
   if (area.id === "fx" && fxRevaluationMigrationVerified)
     return <FxRevaluationWorkspace scope={scope} token={token} arabic={arabic} />;
+  if (area.id === "period-close")
+    return (
+      <PeriodCloseWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}:${token}`}
+        scope={scope}
+        token={token}
+        arabic={arabic}
+        enabled={periodCloseMigrationVerified}
+      />
+    );
   if (area.id === "procurement")
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
