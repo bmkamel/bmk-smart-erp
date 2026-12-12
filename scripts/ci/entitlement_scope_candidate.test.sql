@@ -38,6 +38,10 @@ BEGIN
   IF (row_data->>'managed')::boolean IS DISTINCT FROM false OR (row_data->>'subscription_active')::boolean IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Unmanaged company compatibility failed';
   END IF;
+  PERFORM public.bmk_set_company_settings(t1,c1,NULL,NULL,NULL);
+  IF public.bmk_company_settings_get(t1,c1)->>'company_id' IS DISTINCT FROM c1::text THEN
+    RAISE EXCEPTION 'Company admin could not access its company settings';
+  END IF;
   FOR target IN SELECT * FROM (VALUES (t1,c2),(t2,c3),(t1,c3),(t2,c1),(t1,gen_random_uuid()),(t1,NULL::uuid),(NULL::uuid,c1)) AS x(tenant,company) LOOP
     denied:=false;
     BEGIN PERFORM public.bmk_my_entitlements(target.tenant,target.company);
@@ -90,6 +94,19 @@ BEGIN
   BEGIN PERFORM public.bmk_group_create_company(t1,g2,'OTHER-'||t1,'Other company','AED','OTHER-B','Other branch');
   EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Group admin created a company in another group'; END IF;
+  PERFORM public.bmk_set_company_settings(t1,c1,NULL,NULL,NULL);
+  IF public.bmk_company_settings_get(t1,c1)->>'company_id' IS DISTINCT FROM c1::text THEN
+    RAISE EXCEPTION 'Group admin could not access its company settings';
+  END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_company_settings_get(t1,c2); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin read company settings outside the assigned group'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_set_company_settings(t1,c2,NULL,NULL,NULL); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin changed company settings outside the assigned group'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_company_settings_get(t2,c3); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Group admin read another tenant company settings'; END IF;
   UPDATE bmk.tenant_subscriptions SET ends_on=current_date-1, starts_on=current_date-2 WHERE tenant_id=t1;
   row_data:=public.bmk_my_entitlements(t1,c1);
   IF (row_data->>'subscription_active')::boolean IS DISTINCT FROM false OR jsonb_array_length(row_data->'enabled_modules')<>0 THEN RAISE EXCEPTION 'Expired entitlement active'; END IF;
@@ -108,6 +125,6 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Anonymous lookup accepted'; END IF;
   IF has_function_privilege('anon','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') OR
     NOT has_function_privilege('authenticated','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'Incorrect RPC grants'; END IF;
-  RAISE NOTICE 'PASS entitlement candidate: group overview/create, module writes and admin invites; tenant/company/group, subscription, identity and grants';
+  RAISE NOTICE 'PASS entitlement candidate: company settings, group overview/create, module writes and admin invites; tenant/company/group, subscription, identity and grants';
 END $test$;
 ROLLBACK;
