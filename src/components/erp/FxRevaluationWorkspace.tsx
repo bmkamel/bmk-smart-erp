@@ -1,20 +1,9 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { callRpc, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
-import {
-  fxActionArgs,
-  fxPrepareArgs,
-  type FxRevaluationAction,
-} from "@/lib/bmk/fxRevaluation";
+import { fxActionArgs, fxPrepareArgs, type FxRevaluationAction } from "@/lib/bmk/fxRevaluation";
 
 const workspaceSchema = z.object({
   runs: z.array(
@@ -65,13 +54,9 @@ const chartSchema = z.object({
 type Run = z.infer<typeof workspaceSchema>["runs"][number];
 type Props = { scope: Scope; token: string; arabic: boolean };
 type Notice = { ok: boolean; text: string };
-const labeler = (ar: boolean) => (en: string, arabic: string) =>
-  ar ? arabic : en;
+const labeler = (ar: boolean) => (en: string, arabic: string) => (ar ? arabic : en);
 const today = () => new Date().toISOString().slice(0, 10);
-const errorText = (
-  error: unknown,
-  label: (en: string, ar: string) => string,
-) =>
+const errorText = (error: unknown, label: (en: string, ar: string) => string) =>
   error instanceof RpcError && error.denied
     ? label(
         "The server denied this action for the selected company or role.",
@@ -84,24 +69,17 @@ const errorText = (
 export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
   const label = useMemo(() => labeler(arabic), [arabic]);
   const [runs, setRuns] = useState<Run[]>([]);
-  const [cashAccounts, setCashAccounts] = useState<
-    z.infer<typeof treasurySchema>["cash_accounts"]
-  >([]);
-  const [accounts, setAccounts] = useState<
-    z.infer<typeof chartSchema>["accounts"]
-  >([]);
+  const [cashAccounts, setCashAccounts] = useState<z.infer<typeof treasurySchema>["cash_accounts"]>(
+    [],
+  );
+  const [accounts, setAccounts] = useState<z.infer<typeof chartSchema>["accounts"]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [revision, setRevision] = useState(0);
-  const scopeKey = JSON.stringify([
-    scope.tenant_id,
-    scope.company_id,
-    scope.branch_id,
-    token,
-  ]);
+  const scopeKey = JSON.stringify([scope.tenant_id, scope.company_id, scope.branch_id, token]);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -149,18 +127,12 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
         }
       }
       const cashData =
-        cashResult.status === "fulfilled"
-          ? treasurySchema.safeParse(cashResult.value)
-          : null;
+        cashResult.status === "fulfilled" ? treasurySchema.safeParse(cashResult.value) : null;
       const accountData =
-        accountResult.status === "fulfilled"
-          ? chartSchema.safeParse(accountResult.value)
-          : null;
+        accountResult.status === "fulfilled" ? chartSchema.safeParse(accountResult.value) : null;
       setCashAccounts(cashData?.success ? cashData.data.cash_accounts : []);
       setAccounts(
-        accountData?.success
-          ? accountData.data.accounts.filter((a) => a.active && a.postable)
-          : [],
+        accountData?.success ? accountData.data.accounts.filter((a) => a.active && a.postable) : [],
       );
       setLoading(false);
     },
@@ -173,12 +145,8 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
     return () => controller.abort();
   }, [load, revision, scopeKey]);
 
-  const gainAccounts = accounts.filter(
-    (account) => account.category === "REVENUE",
-  );
-  const lossAccounts = accounts.filter(
-    (account) => account.category === "EXPENSE",
-  );
+  const gainAccounts = accounts.filter((account) => account.category === "REVENUE");
+  const lossAccounts = accounts.filter((account) => account.category === "EXPENSE");
 
   async function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -226,11 +194,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
         status: string;
         journal_id: string | null;
         difference: string;
-      }>(
-        "bmk_fx_revaluation_action",
-        scopedArgs("bmk_fx_revaluation_action", scope, args),
-        token,
-      );
+      }>("bmk_fx_revaluation_action", scopedArgs("bmk_fx_revaluation_action", scope, args), token);
       setNotice({
         ok: true,
         text: label(
@@ -284,16 +248,10 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
   );
 
   return (
-    <section
-      className="grid min-w-0 gap-4"
-      aria-labelledby="fx-revaluation-title"
-    >
+    <section className="grid min-w-0 gap-4" aria-labelledby="fx-revaluation-title">
       <header className="grid gap-1">
         <h2 id="fx-revaluation-title" className="text-xl font-semibold">
-          {label(
-            "Foreign exchange revaluation",
-            "إعادة تقييم العملات الأجنبية",
-          )}
+          {label("Foreign exchange revaluation", "إعادة تقييم العملات الأجنبية")}
         </h2>
         <p className="text-sm text-muted-foreground">
           {label(
@@ -308,9 +266,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
         onSubmit={prepare}
       >
         <label className="grid min-w-0 gap-1 text-sm">
-          <span>
-            {label("Foreign-currency cash account", "حساب النقد الأجنبي")}
-          </span>
+          <span>{label("Foreign-currency cash account", "حساب النقد الأجنبي")}</span>
           {cashAccounts.length ? (
             <select
               name="cash_account"
@@ -318,9 +274,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
               className="min-h-10 rounded-md border bg-background px-3"
               defaultValue=""
             >
-              <option value="">
-                {label("Select cash account", "اختر حساب النقد")}
-              </option>
+              <option value="">{label("Select cash account", "اختر حساب النقد")}</option>
               {cashAccounts
                 .filter((cash) => cash.currency)
                 .map((cash) => (
@@ -372,10 +326,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
         </p>
       )}
       {error && (
-        <p
-          role="alert"
-          className="rounded-lg border p-3 text-sm text-destructive"
-        >
+        <p role="alert" className="rounded-lg border p-3 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -393,19 +344,13 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
       ) : (
         <div className="grid gap-3">
           {runs.map((run) => (
-            <article
-              key={run.id}
-              className="grid min-w-0 gap-3 rounded-xl border bg-card p-4"
-            >
+            <article key={run.id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
               <header className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold">
-                  <bdi dir="ltr">{run.display_code}</bdi> ·{" "}
-                  <bdi dir="ltr">{run.currency}</bdi> ·{" "}
+                  <bdi dir="ltr">{run.display_code}</bdi> · <bdi dir="ltr">{run.currency}</bdi> ·{" "}
                   <bdi dir="ltr">{run.as_of}</bdi>
                 </h3>
-                <span className="rounded-full border px-2 py-1 text-xs">
-                  {run.status}
-                </span>
+                <span className="rounded-full border px-2 py-1 text-xs">{run.status}</span>
               </header>
               <dl className="grid min-w-0 gap-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
                 {(
@@ -418,9 +363,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
                   ] as const
                 ).map(([key, en, ar]) => (
                   <div key={key} className="min-w-0 rounded-md bg-muted/40 p-2">
-                    <dt className="text-xs text-muted-foreground">
-                      {label(en, ar)}
-                    </dt>
+                    <dt className="text-xs text-muted-foreground">{label(en, ar)}</dt>
                     <dd className="break-all font-mono">
                       <bdi dir="ltr">{run[key]}</bdi>
                     </dd>
@@ -437,11 +380,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
               )}
               {run.status === "SUBMITTED" && (
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void act(run, "approve")}
-                  >
+                  <Button type="button" disabled={busy} onClick={() => void act(run, "approve")}>
                     {label("Approve", "موافقة")}
                   </Button>
                   <CancelButton
@@ -453,11 +392,7 @@ export function FxRevaluationWorkspace({ scope, token, arabic }: Props) {
               )}
               {run.status === "APPROVED" && (
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void act(run, "post")}
-                  >
+                  <Button type="button" disabled={busy} onClick={() => void act(run, "post")}>
                     {label("Post", "ترحيل")}
                   </Button>
                   <CancelButton
