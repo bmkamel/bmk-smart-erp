@@ -101,12 +101,9 @@ describe("recurring journal workspace", () => {
   });
 
   it("makes no workspace or write RPC call until migration 0034 is verified", () => {
-    render(
-      <RecurringJournalWorkspace scope={scope} token="token" arabic={false} enabled={false} />,
-    );
-    expect(
-      screen.getByText(/disabled until deployment evidence confirms migration 0034/),
-    ).toBeInTheDocument();
+    render(<RecurringJournalWorkspace scope={scope} token="token" arabic enabled={false} />);
+    expect(screen.getByRole("heading", { name: "قوالب القيود المتكررة" })).toBeInTheDocument();
+    expect(screen.getByText(/مساحة العمل معطلة حتى تأكيد نشر الترحيل 0034/)).toBeInTheDocument();
     expect(callRpcMock).not.toHaveBeenCalled();
   });
 

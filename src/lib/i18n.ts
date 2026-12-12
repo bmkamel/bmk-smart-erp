@@ -155,6 +155,72 @@ const dict = {
   openItemsCustomer: { en: "Customer", ar: "عميل" },
   openItemsSupplier: { en: "Supplier", ar: "مورد" },
   openItemsOther: { en: "Other", ar: "أخرى" },
+  description: { en: "Description", ar: "الوصف" },
+  code: { en: "Code", ar: "الرمز" },
+  name: { en: "Name", ar: "الاسم" },
+  retry: { en: "Retry", ar: "إعادة المحاولة" },
+  requestFailed: { en: "Request failed.", ar: "تعذّر تنفيذ الطلب." },
+  pleaseWait: { en: "Please wait…", ar: "يرجى الانتظار…" },
+  recurringTitle: { en: "Recurring journal templates", ar: "قوالب القيود المتكررة" },
+  recurringMigrationRequired: {
+    en: "This workspace is disabled until deployment evidence confirms migration 0034 is applied.",
+    ar: "مساحة العمل معطلة حتى تأكيد نشر الترحيل 0034.",
+  },
+  recurringLoading: {
+    en: "Loading recurring journals…",
+    ar: "جارٍ تحميل القيود المتكررة…",
+  },
+  recurringIntro: {
+    en: "Create and review balanced templates for the selected company. Posting stays disabled because the existing server run RPC posts immediately without a separate approval stage.",
+    ar: "أنشئ القوالب المتوازنة وراجعها للشركة المحددة. يظل الترحيل معطلاً لأن وظيفة الخادم الحالية ترحّل فوراً دون مرحلة اعتماد منفصلة.",
+  },
+  recurringExisting: { en: "Existing templates", ar: "القوالب الحالية" },
+  recurringLineCount: { en: "lines", ar: "أسطر" },
+  recurringRunCount: { en: "runs", ar: "مرات" },
+  recurringActive: { en: "Active", ar: "نشط" },
+  recurringInactive: { en: "Inactive", ar: "غير نشط" },
+  recurringNextRun: { en: "Next run", ar: "التشغيل التالي" },
+  recurringEmpty: { en: "No templates yet.", ar: "لا توجد قوالب بعد." },
+  recurringCreate: { en: "Create a template", ar: "إنشاء قالب" },
+  recurringFrequency: { en: "Frequency", ar: "التكرار" },
+  recurringMonthly: { en: "Monthly", ar: "شهري" },
+  recurringQuarterly: { en: "Quarterly", ar: "ربع سنوي" },
+  recurringYearly: { en: "Yearly", ar: "سنوي" },
+  recurringNextRunDate: { en: "Next run date", ar: "تاريخ التشغيل التالي" },
+  journalLines: { en: "Journal lines", ar: "أسطر القيد" },
+  leafAccount: { en: "Leaf account", ar: "حساب تفصيلي" },
+  chooseAccount: { en: "Choose account…", ar: "اختر حساباً…" },
+  recurringSave: { en: "Save template", ar: "حفظ القالب" },
+  recurringTemplateSaved: {
+    en: "Template saved. It will not post until a user runs it.",
+    ar: "حُفظ القالب. لن يُرحّل حتى يشغّله مستخدم.",
+  },
+  recurringPostingDisabled: {
+    en: "Template posting is unavailable until the server provides approval and maker-checker controls. Saving a template does not create a journal.",
+    ar: "ترحيل القوالب غير متاح حتى يوفر الخادم اعتماداً وضوابط maker-checker. حفظ القالب لا ينشئ قيداً.",
+  },
+  recurringCodeAndNameRequired: {
+    en: "Code and name are required",
+    ar: "الرمز والاسم مطلوبان.",
+  },
+  recurringInvalidFrequency: { en: "Invalid frequency", ar: "التكرار غير صالح." },
+  recurringInvalidNextRun: { en: "Invalid next-run date", ar: "تاريخ التشغيل التالي غير صالح." },
+  recurringChooseLeafAccount: {
+    en: "Choose an available leaf account",
+    ar: "اختر حساباً تفصيلياً متاحاً.",
+  },
+  recurringLineSideRequired: {
+    en: "Each line needs either a debit or a credit",
+    ar: "يجب أن يحتوي كل سطر على مدين أو دائن فقط.",
+  },
+  recurringMinimumLines: {
+    en: "At least two journal lines are required",
+    ar: "يلزم سطران على الأقل في القيد.",
+  },
+  recurringTemplateUnbalanced: {
+    en: "Template debits and credits must balance",
+    ar: "يجب أن يتوازن مدين القالب ودائنه.",
+  },
 } as const;
 export type Key = keyof typeof dict;
 export const t = (k: Key, l: Lang) => dict[k][l];

@@ -8,6 +8,7 @@ import {
   type RecurringLineInput,
 } from "@/lib/bmk/recurringJournal";
 import { callRpc, type Scope } from "@/lib/bmk/rpc";
+import { t, type Key, type Lang } from "@/lib/i18n";
 
 const workspaceShape = z.object({
   recurring: z.array(
@@ -26,7 +27,15 @@ const workspaceShape = z.object({
 });
 
 const emptyLine = (): RecurringLineInput => ({ account_id: "", debit: "", credit: "" });
-type Label = (en: string, ar: string) => string;
+const validationMessages: Partial<Record<string, Key>> = {
+  "Code and name are required": "recurringCodeAndNameRequired",
+  "Invalid frequency": "recurringInvalidFrequency",
+  "Invalid next-run date": "recurringInvalidNextRun",
+  "Choose an available leaf account": "recurringChooseLeafAccount",
+  "Each line needs either a debit or a credit": "recurringLineSideRequired",
+  "At least two journal lines are required": "recurringMinimumLines",
+  "Template debits and credits must balance": "recurringTemplateUnbalanced",
+};
 
 export function RecurringJournalWorkspace({
   scope,
@@ -39,7 +48,16 @@ export function RecurringJournalWorkspace({
   arabic: boolean;
   enabled: boolean;
 }) {
-  const label = useCallback<Label>((en, ar) => (arabic ? ar : en), [arabic]);
+  const lang: Lang = arabic ? "ar" : "en";
+  const label = useCallback((key: Key) => t(key, lang), [lang]);
+  const errorMessage = useCallback(
+    (cause: unknown) => {
+      if (!(cause instanceof Error)) return label("requestFailed");
+      const key = validationMessages[cause.message];
+      return key ? label(key) : cause.message;
+    },
+    [label],
+  );
   const scopeKey = JSON.stringify([
     scope.tenant_id,
     scope.company_id,
@@ -78,15 +96,12 @@ export function RecurringJournalWorkspace({
         setWorkspace(nextWorkspace);
       })
       .catch((cause: unknown) => {
-        if (!controller.signal.aborted)
-          setError(
-            cause instanceof Error ? cause.message : label("Request failed.", "تعذّر تنفيذ الطلب."),
-          );
+        if (!controller.signal.aborted) setError(errorMessage(cause));
       });
     return () => controller.abort();
     // Scope identity is represented by scopeKey; the route remounts on a scope change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scopeKey, reload, enabled, label]);
+  }, [scopeKey, reload, enabled, errorMessage]);
 
   const accountIds = useMemo(
     () => new Set((workspace?.accounts ?? []).map((account) => account.id)),
@@ -123,17 +138,10 @@ export function RecurringJournalWorkspace({
       setName("");
       setDescription("");
       setLines([emptyLine(), emptyLine()]);
-      setMessage(
-        label(
-          "Template saved. It will not post until a user runs it.",
-          "حُفظ القالب. لن يُرحّل حتى يشغّله مستخدم.",
-        ),
-      );
+      setMessage(label("recurringTemplateSaved"));
       setReload((value) => value + 1);
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : label("Request failed.", "تعذّر تنفيذ الطلب."),
-      );
+      setError(errorMessage(cause));
     } finally {
       setBusy(false);
     }
@@ -146,13 +154,10 @@ export function RecurringJournalWorkspace({
         aria-labelledby="recurring-title"
       >
         <h2 id="recurring-title" className="text-xl font-semibold">
-          {label("Recurring journal templates", "قوالب القيود المتكررة")}
+          {label("recurringTitle")}
         </h2>
         <p role="note" className="text-sm text-muted-foreground">
-          {label(
-            "This workspace is disabled until deployment evidence confirms migration 0034 is applied.",
-            "مساحة العمل معطلة حتى تأكيد نشر الترحيل 0034.",
-          )}
+          {label("recurringMigrationRequired")}
         </p>
       </section>
     );
@@ -167,7 +172,7 @@ export function RecurringJournalWorkspace({
           className="w-fit"
           onClick={() => setReload((value) => value + 1)}
         >
-          {label("Retry", "إعادة المحاولة")}
+          {label("retry")}
         </Button>
       </div>
     );
@@ -175,7 +180,7 @@ export function RecurringJournalWorkspace({
   if (!workspace)
     return (
       <p aria-busy="true" className="text-sm text-muted-foreground">
-        {label("Loading recurring journals…", "جارٍ تحميل القيود المتكررة…")}
+        {label("recurringLoading")}
       </p>
     );
 
@@ -183,18 +188,13 @@ export function RecurringJournalWorkspace({
     <section className="grid gap-4" aria-labelledby="recurring-title">
       <header className="grid gap-1">
         <h2 id="recurring-title" className="text-xl font-semibold">
-          {label("Recurring journal templates", "قوالب القيود المتكررة")}
+          {label("recurringTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {label(
-            "Create and review balanced templates for the selected company. Posting stays disabled because the existing server run RPC posts immediately without a separate approval stage.",
-            "أنشئ القوالب المتوازنة وراجعها للشركة المحددة. يظل الترحيل معطلاً لأن وظيفة الخادم الحالية ترحّل فوراً دون مرحلة اعتماد منفصلة.",
-          )}
-        </p>
+        <p className="text-sm text-muted-foreground">{label("recurringIntro")}</p>
       </header>
 
       <div className="grid gap-2 rounded-xl border bg-card p-4">
-        <h3 className="font-semibold">{label("Existing templates", "القوالب الحالية")}</h3>
+        <h3 className="font-semibold">{label("recurringExisting")}</h3>
         {workspace.recurring.length ? (
           <ul className="grid gap-2">
             {workspace.recurring.map((item) => (
@@ -206,30 +206,28 @@ export function RecurringJournalWorkspace({
                   <strong>{item.code}</strong> — {item.name}
                 </span>
                 <span className="text-muted-foreground">
-                  {item.frequency} · {item.lines} {label("lines", "أسطر")} · {item.runs}{" "}
-                  {label("runs", "مرات")}
+                  {item.frequency} · {item.lines} {label("recurringLineCount")} · {item.runs}{" "}
+                  {label("recurringRunCount")}
                 </span>
                 <span className={item.active ? "text-foreground" : "text-muted-foreground"}>
-                  {item.active ? label("Active", "نشط") : label("Inactive", "غير نشط")}
+                  {item.active ? label("recurringActive") : label("recurringInactive")}
                 </span>
                 <span className="text-muted-foreground">
-                  {label("Next run", "التشغيل التالي")}: {item.next_run ?? "—"}
+                  {label("recurringNextRun")}: {item.next_run ?? "—"}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {label("No templates yet.", "لا توجد قوالب بعد.")}
-          </p>
+          <p className="text-sm text-muted-foreground">{label("recurringEmpty")}</p>
         )}
       </div>
 
       <form onSubmit={saveTemplate} className="grid gap-3 rounded-xl border bg-card p-4">
-        <h3 className="font-semibold">{label("Create a template", "إنشاء قالب")}</h3>
+        <h3 className="font-semibold">{label("recurringCreate")}</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">
-            {label("Code", "الرمز")}
+            {label("code")}
             <Input
               required
               value={code}
@@ -238,7 +236,7 @@ export function RecurringJournalWorkspace({
             />
           </label>
           <label className="grid gap-1 text-sm">
-            {label("Name", "الاسم")}
+            {label("name")}
             <Input
               required
               value={name}
@@ -247,7 +245,7 @@ export function RecurringJournalWorkspace({
             />
           </label>
           <label className="grid gap-1 text-sm">
-            {label("Description", "الوصف")}
+            {label("description")}
             <Input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -255,19 +253,19 @@ export function RecurringJournalWorkspace({
             />
           </label>
           <label className="grid gap-1 text-sm">
-            {label("Frequency", "التكرار")}
+            {label("recurringFrequency")}
             <select
               className="rounded-md border bg-background p-2"
               value={frequency}
               onChange={(event) => setFrequency(event.target.value as RecurringFrequency)}
             >
-              <option value="MONTHLY">{label("Monthly", "شهري")}</option>
-              <option value="QUARTERLY">{label("Quarterly", "ربع سنوي")}</option>
-              <option value="YEARLY">{label("Yearly", "سنوي")}</option>
+              <option value="MONTHLY">{label("recurringMonthly")}</option>
+              <option value="QUARTERLY">{label("recurringQuarterly")}</option>
+              <option value="YEARLY">{label("recurringYearly")}</option>
             </select>
           </label>
           <label className="grid gap-1 text-sm">
-            {label("Next run date", "تاريخ التشغيل التالي")}
+            {label("recurringNextRunDate")}
             <Input
               type="date"
               required
@@ -278,14 +276,14 @@ export function RecurringJournalWorkspace({
         </div>
 
         <fieldset disabled={busy} className="grid gap-2">
-          <legend className="text-sm font-medium">{label("Journal lines", "أسطر القيد")}</legend>
+          <legend className="text-sm font-medium">{label("journalLines")}</legend>
           {lines.map((line, index) => (
             <div
               key={index}
               className="grid gap-2 rounded-md border p-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr_auto]"
             >
               <label className="grid gap-1 text-sm">
-                {label("Leaf account", "حساب تفصيلي")}
+                {label("leafAccount")}
                 <select
                   required={Boolean(line.debit || line.credit)}
                   className="min-w-0 rounded-md border bg-background p-2"
@@ -298,7 +296,7 @@ export function RecurringJournalWorkspace({
                     )
                   }
                 >
-                  <option value="">{label("Choose account…", "اختر حساباً…")}</option>
+                  <option value="">{label("chooseAccount")}</option>
                   {workspace.accounts.map((account) => (
                     <option key={account.id} value={account.id}>
                       {account.code} — {account.name}
@@ -307,7 +305,7 @@ export function RecurringJournalWorkspace({
                 </select>
               </label>
               <label className="grid gap-1 text-sm">
-                {label("Debit", "مدين")}
+                {label("debit")}
                 <Input
                   inputMode="decimal"
                   value={line.debit}
@@ -321,7 +319,7 @@ export function RecurringJournalWorkspace({
                 />
               </label>
               <label className="grid gap-1 text-sm">
-                {label("Credit", "دائن")}
+                {label("credit")}
                 <Input
                   inputMode="decimal"
                   value={line.credit}
@@ -339,10 +337,10 @@ export function RecurringJournalWorkspace({
                   type="button"
                   variant="outline"
                   className="self-end"
-                  aria-label={label("Remove line", "حذف السطر")}
+                  aria-label={label("removeLine")}
                   onClick={() => setLines((current) => current.filter((_, row) => row !== index))}
                 >
-                  {label("Remove", "حذف")}
+                  {label("removeLine")}
                 </Button>
               )}
             </div>
@@ -353,19 +351,16 @@ export function RecurringJournalWorkspace({
             className="w-fit"
             onClick={() => setLines((current) => [...current, emptyLine()])}
           >
-            {label("Add line", "إضافة سطر")}
+            {label("addLine")}
           </Button>
         </fieldset>
         <Button type="submit" disabled={busy || workspace.accounts.length === 0} className="w-fit">
-          {busy ? label("Please wait…", "يرجى الانتظار…") : label("Save template", "حفظ القالب")}
+          {busy ? label("pleaseWait") : label("recurringSave")}
         </Button>
       </form>
 
       <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground" role="note">
-        {label(
-          "Template posting is unavailable until the server provides approval and maker-checker controls. Saving a template does not create a journal.",
-          "ترحيل القوالب غير متاح حتى يوفر الخادم اعتماداً وضوابط maker-checker. حفظ القالب لا ينشئ قيداً.",
-        )}
+        {label("recurringPostingDisabled")}
       </div>
 
       {message && (
