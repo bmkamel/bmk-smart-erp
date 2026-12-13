@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
 
@@ -130,15 +130,18 @@ describe("company chart workspace", () => {
       />,
     );
 
-    expect(await screen.findByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
-    resolveOldCompany({
-      accounts: [
-        account("66666666-aaaa-4666-8666-666666666666", "A-1000", "Tenant A Private Cash"),
-      ],
+    expect(await screen.findByRole("cell", { name: /B-1000.*Tenant B Cash/ })).toBeInTheDocument();
+    await act(async () => {
+      resolveOldCompany({
+        accounts: [
+          account("66666666-aaaa-4666-8666-666666666666", "A-1000", "Tenant A Private Cash"),
+        ],
+      });
+      await oldResponse;
     });
     await waitFor(() =>
       expect(screen.queryByText(/Tenant A Private Cash/)).not.toBeInTheDocument(),
     );
-    expect(screen.getByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: /B-1000.*Tenant B Cash/ })).toBeInTheDocument();
   });
 });

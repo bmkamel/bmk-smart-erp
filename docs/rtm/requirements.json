@@ -762,7 +762,7 @@
       "tests": "unknown",
       "ui": "generic",
       "live": "partial",
-      "evidence": "0031; 0043; leases",
+      "evidence": "Migrations 0031 and 0043 expose bmk_post_lease_period as direct journal posting; the server path does not provide an independent maker-checker transition. The generic UI now suppresses this action and states that direct RPC calls remain unrestricted by the UI guard. This is defense-in-depth only; FIN-019 remains partial and unaccepted pending an authorized server-side approval lifecycle and live verification. Reference workflow: registered ERPNext purchase_invoice.py (blob 045acbd079750546222bc6d2b8f78ad268a78956, GPL-3.0, reference only) separates validation, submit/cancel and GL integration; no code copied.",
       "acceptance": "PV, schedule, period posting, modification, remeasurement, termination and GL tie",
       "accepted": false,
       "pkg001_id": null,
