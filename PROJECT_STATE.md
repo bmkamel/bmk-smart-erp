@@ -1,9 +1,13 @@
 # PROJECT_STATE.md
 
-## Native Excel workbook exports candidate (2026-12-13)
-- Branch `chatgpt/feat/excel-workbook-exports`, based on `main` `6beeabc3df1d1636a7c4135662ec48d202cb52f9`: adds dependency-free `.xlsx` exports for filtered financial report rows, open items, and company chart of accounts; preserves RTL/LTR, exact high-precision decimals as text, and untrusted values as strings. Existing CSV/Word/print exports remain available. No schema change or live data write.
-- Candidate verification: 36 test files / 195 tests, TypeScript, ESLint (0 errors; 8 existing warnings), production build, migration guard (56 files) and RTM checker passed; XLSX ZIP integrity/XML/RTL/decimal check passed independently. Build retains existing chunk-size/tooling warnings. PR, merge, deployment and acceptance are pending.
-- This export addition does not create a report catalog, report designer, or screen designer and does not satisfy full report/workspace acceptance. Resume by reviewing exact diff, pushing and opening one PR, then wait for exact-head CI.
+## Platform privilege session isolation candidate (2026-12-13)
+- Based on `main` `a4e4c7003bb66417e48c98b2e4cb1c21a642bc3f`: binds platform-admin UI access to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates the prior privilege and closes the prior console pending re-authorization. The response remains abort-bound to its session. Server-side authorization is unchanged; no schema/live data change.
+- Verification: 37 test files / 196 tests, TypeScript, production build, migration guard (56 files), RTM checker, and `git diff --check` passed; ESLint has 0 errors and 8 existing warnings. Exact-head CI/PR review pending.
+- This closes only a stale privileged UI session window. It does not close the live direct-RPC tenant entitlement gap or accept PLT-003. Resume by pushing this candidate and reviewing exact-head CI.
+
+## Native Excel workbook exports (merged 2026-12-13)
+- Branch `chatgpt/feat/excel-workbook-exports`, based on `main` `6beeabc3df1d1636a7c4135662ec48d202cb52f9`: added dependency-free `.xlsx` exports for filtered financial report rows, open items, and company chart of accounts; preserves RTL/LTR, high-precision decimals as text, and untrusted values as strings. Existing CSV/Word/print exports remain. No schema change or live data write.
+- PR #114 merged as `a4e4c7003bb66417e48c98b2e4cb1c21a642bc3f`. Exact-head Release 1 run 49044410976 and Claude CI run 49044411000 passed. Local verification: 36 test files / 195 tests, TypeScript, ESLint (0 errors; 8 existing warnings), production build, migration guard (56 files), RTM checker, XLSX ZIP/XML/RTL/decimal validation, and `git diff --check` passed; existing build size/tooling warnings remain. Live deployment and full report/workspace acceptance are not established. No report catalog/designer or screen designer was added.
 
 ## Organization setup, chart import and report export candidate (2026-12-12)
 - Branch `chatgpt/advance/2026-12-12-next`, based on `main` `09874a505c4f801d21263ec3dbc7f9a29bd2dd6d`: added bilingual platform/group organization administration using existing company/group-scoped RPCs, a reviewable company setup wizard, company chart editing/CSV import, scoped invitations to fixed roles, and invite-claim bootstrap. No DDL or live writes.
