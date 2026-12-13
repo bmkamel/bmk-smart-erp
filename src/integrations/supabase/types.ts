@@ -640,6 +640,16 @@ export type Database = {
         Returns: Json
       }
       bmk_assets_workspace: { Args: { c: string; t: string }; Returns: Json }
+      bmk_attest_period_close_task: {
+        Args: {
+          c: string
+          p_case: string
+          p_evidence: string
+          p_task: string
+          t: string
+        }
+        Returns: undefined
+      }
       bmk_balances_by_dimension: {
         Args: {
           c: string
@@ -828,6 +838,20 @@ export type Database = {
         Args: { c: string; p_from: string; p_to: string; t: string }
         Returns: Json
       }
+      bmk_fx_revaluation_action: {
+        Args: {
+          c: string
+          p_action: string
+          p_reason?: string
+          p_run: string
+          t: string
+        }
+        Returns: Json
+      }
+      bmk_fx_revaluation_workspace: {
+        Args: { c: string; t: string }
+        Returns: Json
+      }
       bmk_fx_revalue: {
         Args: {
           b: string
@@ -970,6 +994,10 @@ export type Database = {
         Args: { b: string; c: string; t: string }
         Returns: Json
       }
+      bmk_period_close_workspace: {
+        Args: { c: string; p_period: string; t: string }
+        Returns: Json
+      }
       bmk_platform_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       bmk_post_ap_invoice: {
         Args: { b: string; c: string; p_invoice_id: string; t: string }
@@ -999,6 +1027,17 @@ export type Database = {
       }
       bmk_post_stock_movement: {
         Args: { b: string; c: string; p_id: string; t: string }
+        Returns: string
+      }
+      bmk_prepare_fx_revaluation: {
+        Args: {
+          c: string
+          p_as_of: string
+          p_cash_account: string
+          p_gain_account: string
+          p_loss_account: string
+          t: string
+        }
         Returns: string
       }
       bmk_procurement_workspace: {
@@ -1079,6 +1118,10 @@ export type Database = {
       bmk_renew_subscription: {
         Args: { p_ends_on: string; p_starts_on: string; p_tenant_id: string }
         Returns: string
+      }
+      bmk_review_period_close: {
+        Args: { c: string; p_case: string; t: string }
+        Returns: Json
       }
       bmk_run_allocation: {
         Args: { c: string; p_period_id: string; p_rule: string; t: string }
@@ -1783,6 +1826,10 @@ export type Database = {
             Returns: string
           }
       bmk_signup_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      bmk_start_period_close: {
+        Args: { c: string; p_period: string; t: string }
+        Returns: string
+      }
       bmk_tax_workspace: { Args: { c: string; t: string }; Returns: Json }
       bmk_timetable_workspace: {
         Args: { c: string; p_year: string; t: string }
