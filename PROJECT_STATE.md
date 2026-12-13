@@ -236,3 +236,7 @@ Current / Next / Blockers.
 - PR #106 adds a monotonic auth-session epoch to discard stale login/refresh workspace responses after sign-out or expiry. Exact-head Release 1 run 48991249155 passed 29 test files / 165 tests (including 3 session-epoch cases) and production builds; Claude CI 48991249150 passed lint (0 errors, 8 warnings), typecheck, migration guard, PostgreSQL 16 migration/accounting/security/tenant regressions and backup/restore.
 - Live deployment of managed migration 0049 remains unverified; FIN-009 remains partial and unaccepted. PLT-005 live reset/invite/revocation acceptance also remains open.
 - Next: continue PLT-005 server-session lifecycle and authorized deployment evidence. Do not change managed migrations or write live data.
+
+## Scoped group-administration response isolation (2026-12-13)
+- Group overview data is now keyed to the active tenant/token pair; aborted prior-scope responses cannot overwrite the active scope. Regression covers tenant switch while the old RPC resolves late.
+- Client presentation protection only: server-side entitlement authorization remains a separate open P0; no database writes or migration changes.

@@ -154,4 +154,58 @@ describe("organization administration workspace", () => {
       ),
     );
   });
+
+  it("does not display a late group response after switching tenant scope", async () => {
+    const otherTenantId = "55555555-aaaa-4555-8555-555555555555";
+    let resolveOldScope!: (value: unknown) => void;
+    const oldResponse = new Promise<unknown>((resolve) => {
+      resolveOldScope = resolve;
+    });
+    callRpcMock.mockImplementation((name: string, args: { t?: string }) => {
+      if (name !== "bmk_group_overview") return Promise.resolve(undefined);
+      if (args.t === tenantId) return oldResponse;
+      return Promise.resolve({
+        ...overview,
+        companies: [
+          {
+            id: companyId,
+            code: "B-COMPANY",
+            name: "Tenant B Company",
+            base_currency: "AED",
+            country_code: "AE",
+            tax_regime: "VAT",
+            disabled_modules: [],
+          },
+        ],
+      });
+    });
+    const view = render(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="token-a" arabic={false} />,
+    );
+    view.rerender(
+      <OrganizationAdministrationWorkspace
+        tenantId={otherTenantId}
+        token="token-b"
+        arabic={false}
+      />,
+    );
+
+    expect(await screen.findByText("Tenant B Company")).toBeInTheDocument();
+    resolveOldScope({
+      ...overview,
+      companies: [
+        {
+          id: "66666666-aaaa-4666-8666-666666666666",
+          code: "A-COMPANY",
+          name: "Tenant A Company",
+          base_currency: "AED",
+          country_code: "AE",
+          tax_regime: "VAT",
+          disabled_modules: [],
+        },
+      ],
+    });
+    await waitFor(() => expect(screen.queryByText("Tenant A Company")).not.toBeInTheDocument());
+    expect(screen.getByText("Tenant B Company")).toBeInTheDocument();
+  });
 });
