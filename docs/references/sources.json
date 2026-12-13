@@ -1,0 +1,143 @@
+{
+  "as_of": "2026-12-11",
+  "baseline": "e09ed94298d2f3a7232e9a923a18693646029612",
+  "policy": "No paid licenses or external model calls. Open source is licensed, not license-free. Reference-only sources must remain separate from BMK runtime. No copied proprietary documentation. Independent implementation; record attribution and review obligations before incorporating third-party code.",
+  "repositories": [
+    {
+      "repo": "apache/ofbiz-framework",
+      "url": "https://github.com/apache/ofbiz-framework",
+      "commit": "e3a6bcfed47c406024b1bd6031cbc7d4178b42d8",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/apache/ofbiz-framework/blob/e3a6bcfed47c406024b1bd6031cbc7d4178b42d8/LICENSE",
+      "archive_url": "https://github.com/apache/ofbiz-framework/archive/e3a6bcfed47c406024b1bd6031cbc7d4178b42d8.tar.gz",
+      "use": "permissive candidate; review NOTICE and component licenses",
+      "license_inspected": true,
+      "full_archive_downloaded": false
+    },
+    {
+      "repo": "odoo/odoo",
+      "url": "https://github.com/odoo/odoo",
+      "commit": "73d6ad70c02d598faad07be14978f2cb2471ab4e",
+      "license": "LGPL-3.0",
+      "license_url": "https://github.com/odoo/odoo/blob/73d6ad70c02d598faad07be14978f2cb2471ab4e/LICENSE",
+      "archive_url": "https://github.com/odoo/odoo/archive/73d6ad70c02d598faad07be14978f2cb2471ab4e.tar.gz",
+      "use": "reference only; community edition",
+      "license_inspected": true,
+      "full_archive_downloaded": false
+    },
+    {
+      "repo": "frappe/erpnext",
+      "url": "https://github.com/frappe/erpnext",
+      "commit": "835041c951e2b8e33c6c8c7362a16b704d6232ec",
+      "license": "GPL-3.0",
+      "license_url": "https://github.com/frappe/erpnext/blob/835041c951e2b8e33c6c8c7362a16b704d6232ec/license.txt",
+      "archive_url": "https://github.com/frappe/erpnext/archive/835041c951e2b8e33c6c8c7362a16b704d6232ec.tar.gz",
+      "use": "reference only",
+      "license_inspected": true,
+      "full_archive_downloaded": false
+    },
+    {
+      "repo": "idempiere/idempiere",
+      "url": "https://github.com/idempiere/idempiere",
+      "commit": "4491edd61a176d8eeea8d5b57d59d245d162d602",
+      "license": "GPL-2.0",
+      "license_url": "https://github.com/idempiere/idempiere/blob/4491edd61a176d8eeea8d5b57d59d245d162d602/LICENSE.md",
+      "archive_url": "https://github.com/idempiere/idempiere/archive/4491edd61a176d8eeea8d5b57d59d245d162d602.tar.gz",
+      "use": "reference only; component review required",
+      "license_inspected": true,
+      "full_archive_downloaded": false
+    },
+    {
+      "repo": "frappe/hrms",
+      "url": "https://github.com/frappe/hrms",
+      "commit": "845a2c4e500a1a500552591cd1acfa043f5830c2",
+      "license": "GPL-3.0",
+      "license_url": "https://github.com/frappe/hrms/blob/845a2c4e500a1a500552591cd1acfa043f5830c2/license.txt",
+      "archive_url": "https://github.com/frappe/hrms/archive/845a2c4e500a1a500552591cd1acfa043f5830c2.tar.gz",
+      "use": "reference only",
+      "license_inspected": true,
+      "full_archive_downloaded": false
+    }
+  ],
+  "inspected": [
+    {
+      "repo": "odoo/odoo",
+      "path": "addons/purchase/models/purchase_order.py",
+      "blob": "97ecda79e4d0be2e8b55dd3fbde86efa0062ab97",
+      "finding": "Explicit confirmation, approval and invoice creation steps; separate vendor acknowledgment."
+    },
+    {
+      "repo": "frappe/erpnext",
+      "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+      "blob": "045acbd079750546222bc6d2b8f78ad268a78956",
+      "finding": "Previous-document validation, invoice hold, exchange rate checks, submit/cancel, GL integration."
+    },
+    {
+      "repo": "frappe/hrms",
+      "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+      "blob": "288d85ce6e1ec0163bff6a9d875d089572ebb496",
+      "finding": "Payroll lifecycle separates validation, calculation, submit and cancellation."
+    }
+  ],
+  "official": [
+    {
+      "vendor": "SAP",
+      "title": "Account Determination",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ed84b70c199d4470ae2e5ccb93b2e45b/2a70b6531de6b64ce10000000a174cb4.html",
+      "application": "Company-specific account rules"
+    },
+    {
+      "vendor": "SAP",
+      "title": "Process Navigator",
+      "url": "https://me.sap.com/processnavigator",
+      "application": "Process/test reference; detailed access not verified"
+    },
+    {
+      "vendor": "SAP",
+      "title": "Business Accelerator Hub",
+      "url": "https://hub.sap.com/",
+      "application": "API reference; targeted inspection pending"
+    },
+    {
+      "vendor": "Oracle",
+      "title": "Financials 26D Tables and Views",
+      "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/oedmf/index.html",
+      "application": "Domain/data crosswalk"
+    },
+    {
+      "vendor": "Oracle",
+      "title": "26D Accounting Method",
+      "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faisl/accounting-method.html",
+      "application": "Event class, rule sets, journal line and account rules"
+    },
+    {
+      "vendor": "Oracle",
+      "title": "26D Subledger Journal Entry Rule Set",
+      "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faiac/subledger-journal-entry-rule-set.html",
+      "application": "Configurable posting rules"
+    },
+    {
+      "vendor": "Microsoft",
+      "title": "Source to pay",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/source-to-pay-overview",
+      "application": "Process and cross-domain dependencies"
+    },
+    {
+      "vendor": "Microsoft",
+      "title": "Business Process Catalog",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/",
+      "application": "Process taxonomy"
+    },
+    {
+      "vendor": "ERPNext",
+      "title": "Buying workflow",
+      "url": "https://docs.frappe.io/erpnext/buying",
+      "application": "Commitment, receipt, invoice, settlement"
+    }
+  ],
+  "blockers": [
+    "Full archive download not performed: container DNS cannot resolve github.com; connector reads individual files.",
+    "OFBiz accounting/party and iDempiere Doc.java attempted paths returned 404; locate exact paths before claiming source review.",
+    "Commercial documents are linked and independently summarized, not mirrored without permission."
+  ]
+}

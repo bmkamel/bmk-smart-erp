@@ -1,0 +1,426 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796401711302,
+      "tag": "0000_financial_core_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796401975872,
+      "tag": "0001_cash_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796887865064,
+      "tag": "0002_bmk_provisioning",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796888550319,
+      "tag": "0003_bmk_masterdata",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796888911776,
+      "tag": "0004_bmk_partners",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796890041321,
+      "tag": "0005_bmk_ar",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796890328886,
+      "tag": "0006_bmk_ap",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796890628374,
+      "tag": "0007_bmk_treasury",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796891013184,
+      "tag": "0008_bmk_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796892595901,
+      "tag": "0009_bmk_control_plane",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796893589327,
+      "tag": "0010_bmk_trial_signup",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796895011450,
+      "tag": "0011_bmk_company_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796895999648,
+      "tag": "0012_bmk_coa_levels",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796896209609,
+      "tag": "0013_bmk_opening_and_close",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796896901161,
+      "tag": "0014_bmk_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796896901579,
+      "tag": "0015_bmk_tax",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796897187668,
+      "tag": "0016_bmk_financials",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796913624653,
+      "tag": "0017_bmk_consolidation",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796913625004,
+      "tag": "0018_bmk_fx",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796930777416,
+      "tag": "0019_bmk_bilingual_codes_numbering",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796931517364,
+      "tag": "0020_bmk_reference_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796932446945,
+      "tag": "0021_bmk_gl_dimensions_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796933084555,
+      "tag": "0022_bmk_document_numbering",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796933218478,
+      "tag": "0023_bmk_open_items_clearing",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796933295411,
+      "tag": "0024_bmk_parallel_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796933415048,
+      "tag": "0025_bmk_document_splitting",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796933501561,
+      "tag": "0026_bmk_effective_dating",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796934137861,
+      "tag": "0027_bmk_signup_trial_wiring",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796961426658,
+      "tag": "0028_bmk_signup_compat_and_module_lists",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796972422745,
+      "tag": "0029_bmk_budgeting",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796973222534,
+      "tag": "0030_static_balances_by_dimension",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796973664064,
+      "tag": "0030_bmk_fixed_assets",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796974108258,
+      "tag": "0031_bmk_leases_ifrs16",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796974376391,
+      "tag": "0032_bmk_cashflow_and_bs_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796974574004,
+      "tag": "0033_bmk_tax_vat",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796981177169,
+      "tag": "0034_bmk_recurring_journals",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796981177169,
+      "tag": "0035_bmk_cost_allocations",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796981689738,
+      "tag": "0036_bmk_procurement",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796981931129,
+      "tag": "0037_bmk_sales",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796983801924,
+      "tag": "0038_bmk_security_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796983926859,
+      "tag": "0039_bmk_saas_enforcement",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796985569488,
+      "tag": "0040_bmk_module_entitlement_gates",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796985922543,
+      "tag": "0041_bmk_module_gates_complete",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796986455967,
+      "tag": "0042_bmk_universal_posting",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796986976225,
+      "tag": "0043_bmk_posting_unification",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796987301745,
+      "tag": "0044_bmk_education_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796987507580,
+      "tag": "0045_bmk_education_fees_promotion",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796987801594,
+      "tag": "0046_bmk_education_assessment",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796988113184,
+      "tag": "0047_bmk_education_timetable_attendance",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796988113185,
+      "tag": "0048_bmk_fx_revaluation_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796988113186,
+      "tag": "0049_bmk_period_close_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796988113187,
+      "tag": "0050_bmk_posting_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796988113188,
+      "tag": "0051_bmk_year_close_cumulative",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796988113189,
+      "tag": "0052_bmk_trial_balance_posted_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796988113190,
+      "tag": "0053_bmk_posted_journal_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796988113191,
+      "tag": "0054_bmk_commercial_quantity_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797163200000,
+      "tag": "0055_bmk_entitlement_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797163200001,
+      "tag": "0057_tighten_rpc_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797163200002,
+      "tag": "0058_restore_module_entitlement_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797164968770,
+      "tag": "0059_module_entitlement_checks",
+      "breakpoints": true
+    }
+  ]
+}
