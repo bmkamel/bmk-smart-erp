@@ -85,6 +85,14 @@ BEGIN
  INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
    VALUES(t,current_date-1,current_date+1,'ACTIVE');
  denied:=false;
+ BEGIN PERFORM public.bmk_save_account(t,c,NULL,'9900','Disabled GL account',NULL,'ASSET',true);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled GL entitlement'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_save_lease(t,c,NULL,'LEASE-DISABLED','Disabled lease',NULL,NULL,NULL,current_date,12,100,1,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled fixed_assets entitlement'; END IF;
+ denied:=false;
  BEGIN PERFORM public.bmk_approve_po(t,c,b,empty_po);
  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'PO approval bypassed disabled module'; END IF;
