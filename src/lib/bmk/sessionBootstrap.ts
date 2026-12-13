@@ -66,18 +66,22 @@ export async function requestWorkspaceSignup(
   ) {
     throw new Error("Invalid workspace signup input");
   }
-  const payload = buildTrialSignupPayload(
-    {
-      nameEn: name,
-      nameAr: "",
-      country: "",
-      currency,
-      email: "",
-      phone: "",
-    },
-    input.suffix,
-    input.modules,
-  );
+  const payload = {
+    ...buildTrialSignupPayload(
+      {
+        nameEn: name,
+        nameAr: "",
+        country: "",
+        currency,
+        email: "",
+        phone: "",
+      },
+      input.suffix,
+      input.modules,
+    ),
+    p_email: null,
+    p_phone: null,
+  };
   const tenantId = await request("/rest/v1/rpc/bmk_signup_group", payload, token, input.signal);
   if (
     typeof tenantId !== "string" ||
