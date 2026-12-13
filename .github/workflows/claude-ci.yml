@@ -92,6 +92,7 @@ jobs:
           # Apply review candidate only in disposable fixture and roll it back.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/entitlement_scope_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/legacy_provisioning_scope_candidate.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/trial_signup_policy_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/lease_posting_sod_candidate.test.sql
           # UECOA candidates are rollback-only and guarded by disposable auth fixture.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_usage_registry_candidate.test.sql

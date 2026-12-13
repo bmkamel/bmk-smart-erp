@@ -1,5 +1,10 @@
 # PROJECT_STATE.md
 
+## Trial signup policy candidate (2026-12-13)
+- Read-only Lovable review confirms the platform default is 90 days, subscription dates are inclusive, and both authenticated signup overloads can bypass the UI's explicit choices: the legacy overload passes a null module list; the full RPC accepts caller duration 1–365 and interprets null/empty modules as all active modules.
+- PR #143 adds a review-only candidate RPC guard and rollback-only PostgreSQL regression. It uses platform policy, dates a 90-day inclusive trial through start + 89 days, and requires nonempty active module codes. Exact code head `587519c3406b5753381e5e0cc6bcafb41b27959e`: Release 1 run 49179214634 and Claude CI run 49179214631 passed.
+- No managed migration, live database write, or production change; live behavior remains unchanged pending database-owner review and an authorized managed path. Next: verify trial expiry/live signup when authorized, then continue organization hierarchy, subscriptions and roles.
+
 ## Integrated commercial accounting trace quality (2026-12-13)
 - Candidate PR #142 adds expected account and exact debit/credit assertions for the O2C invoice/receipt and P2P invoice/payment journals in the rollback-only two-tenant UAT. It complements existing cycle linkage, settlement, idempotency and balanced-entry coverage; no schema/live-data changes.
 - Code-head `8fc19f3635342f5fff3307a2afec322a71192736`: Release 1 run 49175164879 and Claude CI run 49175164873 passed, including app tests/build, lint, TypeScript, migration integrity, PostgreSQL replay, accounting/security RPC regressions and disposable restore.
