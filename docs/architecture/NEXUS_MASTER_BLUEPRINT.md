@@ -187,3 +187,6 @@ S4/S5 interface design can run together; S4 end-to-end acceptance requires valua
 3. Authoritative PKG-001 IDs not recovered; provisional RTM remains. The machine-readable map covers all 106 existing requirements, not every competitor app or future capability.
 4. Private reference files inspected by text/headings, not published; no exhaustive code audit of 60 external repositories or all 610 pages; only relevant examples sampled. IMP.rar contents listed (handover package), not fully extracted.
 5. Retain current runtime stack and common core (proposal consistent with approved independence). No new hosting, paid services, schema change, upstream installation, Lovable agent invocation or release in this batch. Architecture/priority grouping subject to owner review; no new commercial packages/official IDs created.
+
+## 11. Approved enterprise journey extension (2026-12-13)
+Read [APPROVED_ENTERPRISE_JOURNEY.md](APPROVED_ENTERPRISE_JOURNEY.md) before implementing new workspaces. Owner-approved target: 20 lifecycle stages, three setup profiles, 30 functional families, 24 shared logical engines, 14 industry families and 15 business cycles. Existing architecture, RTM and G0–G7/S0–S9 remain authoritative; next independent slice is Implementation Center with scoped evidence, alongside shared posting engine work. This extension is not production acceptance.
