@@ -26,7 +26,7 @@ const chartShape = z.object({ accounts: z.array(accountShape) });
 type Account = z.infer<typeof accountShape>;
 
 function csvCell(value: string) {
-  const safe = /^\s*[=+\-@]/.test(value) ? "'" + value : value;
+  const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
@@ -298,8 +298,6 @@ export function ChartOfAccountsWorkspace({
                 </p>
               ))}
             </div>
-          )}
-            </p>
           )}
           {message && (
             <p role="status" className="break-words rounded border p-2 text-sm">
