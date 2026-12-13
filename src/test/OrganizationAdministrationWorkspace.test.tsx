@@ -224,4 +224,48 @@ describe("organization administration workspace", () => {
     await waitFor(() => expect(screen.queryByText("Tenant A Company")).not.toBeInTheDocument());
     expect(screen.getByText("Tenant B Company")).toBeInTheDocument();
   });
+  it("clears a setup draft when the tenant or identity token changes", async () => {
+    const { rerender } = render(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
+    );
+    expect(await screen.findByRole("heading", { name: "Group administration" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
+    fireEvent.change(screen.getByLabelText("Company legal name"), {
+      target: { value: "Acme Trading" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create and continue setup" }));
+    expect(await screen.findByText(new RegExp(`ACME-01 · ${companyId}`))).toBeInTheDocument();
+
+    rerender(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="replacement-token" arabic={false} />,
+    );
+    expect(screen.queryByText(new RegExp(`ACME-01 · ${companyId}`))).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Install starter chart" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_group_overview",
+        { t: tenantId },
+        "replacement-token",
+        expect.any(AbortSignal),
+      ),
+    );
+
+    const otherTenant = "99999999-aaaa-4999-8999-999999999999";
+    rerender(
+      <OrganizationAdministrationWorkspace tenantId={otherTenant} token="replacement-token" arabic={false} />,
+    );
+    expect(screen.queryByText(new RegExp(`ACME-01 · ${companyId}`))).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Install starter chart" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_group_overview",
+        { t: otherTenant },
+        "replacement-token",
+        expect.any(AbortSignal),
+      ),
+    );
+  });
+
 });
