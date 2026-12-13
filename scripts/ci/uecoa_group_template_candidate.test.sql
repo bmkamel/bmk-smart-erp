@@ -32,6 +32,10 @@ BEGIN
  result:=bmk.uecoa_company_template_plan(t,c,g,tid);
  IF result->'rows'->1->>'status' IS DISTINCT FROM 'review_match' THEN RAISE EXCEPTION 'Matching account missed'; END IF;
  PERFORM bmk.uecoa_check_posting_account(t,c,a,'ASSET');
+ UPDATE bmk.chart_of_accounts SET active=false WHERE tenant_id=t AND company_id=c AND id=a;
+ result:=bmk.uecoa_company_template_plan(t,c,g,tid);
+ IF result->'rows'->1->>'status' IS DISTINCT FROM 'conflict' OR result->'rows'->1->'activity_conflict' IS DISTINCT FROM 'true'::jsonb THEN RAISE EXCEPTION 'Status conflict missed'; END IF;
+ UPDATE bmk.chart_of_accounts SET active=true WHERE tenant_id=t AND company_id=c AND id=a;
  denied:=false;
  BEGIN PERFORM bmk.uecoa_check_posting_account(t,c,p,'ASSET'); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Header accepted'; END IF;

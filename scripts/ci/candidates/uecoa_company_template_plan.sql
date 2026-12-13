@@ -20,9 +20,15 @@ BEGIN
  'template_account_id',x->>'template_account_id','code',x->>'code',
  'parent_code',x->>'parent_code','level',x->'level',
  'local_account_id',a.id,
+ 'category_conflict',a.id IS NOT NULL AND a.account_category IS DISTINCT FROM upper(x->>'category'),
+ 'parent_conflict',a.id IS NOT NULL AND coalesce(p.code,'') IS DISTINCT FROM x->>'parent_code',
+ 'activity_conflict',a.id IS NOT NULL AND a.active IS DISTINCT FROM (x->>'is_active')::boolean,
+ 'posting_conflict',a.id IS NOT NULL AND a.is_postable IS DISTINCT FROM (x->>'is_postable')::boolean,
  'status',CASE WHEN a.id IS NULL THEN 'missing'
  WHEN a.account_category IS DISTINCT FROM upper(x->>'category') OR coalesce(p.code,'') IS DISTINCT FROM x->>'parent_code'
- OR a.is_postable IS DISTINCT FROM (x->>'is_postable')::boolean THEN 'conflict'
+ OR a.is_postable IS DISTINCT FROM (x->>'is_postable')::boolean
+ OR a.active IS DISTINCT FROM (x->>'is_active')::boolean
+ OR (x->>'normal_balance'<>'N/A' AND a.normal_side IS DISTINCT FROM CASE x->>'normal_balance' WHEN 'Debit' THEN 'D' WHEN 'Credit' THEN 'C' ELSE x->>'normal_balance' END) THEN 'conflict'
  ELSE 'review_match' END
  ) ORDER BY (x->>'level')::int,x->>'code'),'[]'::jsonb) INTO result
  FROM jsonb_array_elements(template) x

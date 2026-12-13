@@ -39,6 +39,8 @@ BEGIN
  denied:=false;
  BEGIN PERFORM bmk.uecoa_set_account_active(t,c,p,false); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Active parent disabled'; END IF;
+ IF bmk.uecoa_delete_status(t,c,aid)->'can_delete' IS DISTINCT FROM 'false'::jsonb THEN RAISE EXCEPTION 'Uncertified deletion permitted'; END IF;
+ IF bmk.uecoa_delete_status(t,c,p)->'has_children' IS DISTINCT FROM 'true'::jsonb THEN RAISE EXCEPTION 'Child dependency missed'; END IF;
  denied:=false;
  BEGIN PERFORM bmk.uecoa_request_delete(t,c,aid,'test'); EXCEPTION WHEN object_not_in_prerequisite_state THEN denied:=true; END;
  IF NOT denied OR NOT EXISTS(SELECT 1 FROM bmk.chart_of_accounts WHERE id=aid) THEN RAISE EXCEPTION 'Deletion gate failed'; END IF;
