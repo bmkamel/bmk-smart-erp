@@ -7,6 +7,7 @@ import {
   type PlannedChartImportRow,
 } from "@/lib/bmk/chartImport";
 import { callRpc, RpcError } from "@/lib/bmk/rpc";
+import { reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 import { z } from "zod";
 
 const accountShape = z.object({
@@ -323,6 +324,41 @@ export function ChartOfAccountsWorkspace({
     download(`chart-of-accounts-${companyId}.csv`, rows.join("\r\n") + "\r\n");
   }
 
+  function exportChartWorkbook() {
+    if (!accounts) return;
+    const headers = ["code", "name", "parent_code", "category", "active", "depth", "postable"];
+    const byId = new Map(accounts.map((account) => [account.id, account]));
+    const rows = accounts.map((account) => {
+      const parent = account.parent_id ? byId.get(account.parent_id) : undefined;
+      return [
+        account.code,
+        account.name,
+        parent?.code ?? "",
+        account.category ?? "",
+        String(account.active),
+        String(account.depth),
+        String(account.postable),
+      ];
+    });
+    const bytes = reportWorkbookXlsx(
+      label("Chart of accounts", "دليل الحسابات"),
+      headers,
+      rows,
+      [5],
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `chart-of-accounts-${companyId}.xlsx`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section
       className="grid gap-4 rounded-xl border bg-card p-4"
@@ -357,6 +393,15 @@ export function ChartOfAccountsWorkspace({
             disabled={!accounts}
           >
             {label("Export chart CSV", "تصدير الدليل CSV")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={exportChartWorkbook}
+            disabled={!accounts}
+          >
+            {label("Export chart workbook", "تصدير دليل الحسابات Excel")}
           </Button>
         </div>
       </header>

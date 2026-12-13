@@ -16,7 +16,7 @@ import {
   decimalTextSubtract,
 } from "@/lib/bmk/financialWorkspace";
 import { displayDecimal } from "@/lib/bmk/decimalText";
-import { reportDocumentHtml } from "@/lib/bmk/reportExport";
+import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 
 type Kind = "statements" | "cash" | "dimensions" | "trial-balance";
 const trialBalanceEnabled = import.meta.env["VITE_BMK_TRIAL_BALANCE_0052_APPLIED"] === "true";
@@ -312,6 +312,28 @@ function ReportTable({
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  function downloadWorkbook() {
+    const { headers, rows } = exportRows();
+    const bytes = reportWorkbookXlsx(
+      title,
+      headers,
+      rows,
+      table.numeric.map((n) => n + 5),
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `nexus-${report.kind}-${report.from}-${report.to}.xlsx`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function printPdf() {
     const { headers, rows } = exportRows();
     const printWindow = window.open("", "_blank");
@@ -338,6 +360,14 @@ function ReportTable({
         />
         <Button type="button" variant="outline" disabled={!filtered.length} onClick={downloadCsv}>
           {l("Excel-compatible CSV", "CSV متوافق مع Excel")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!filtered.length}
+          onClick={downloadWorkbook}
+        >
+          {l("Excel workbook (.xlsx)", "مصنف Excel (.xlsx)")}
         </Button>
         <Button type="button" variant="outline" disabled={!filtered.length} onClick={downloadWord}>
           {l("Export Word document", "تصدير مستند Word")}
