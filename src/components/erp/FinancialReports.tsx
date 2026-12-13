@@ -15,6 +15,7 @@ import {
   decimalTextEqual,
   decimalTextSubtract,
 } from "@/lib/bmk/financialWorkspace";
+import { localizedName } from "@/lib/bmk/localizedName";
 import { displayDecimal } from "@/lib/bmk/decimalText";
 import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 
@@ -101,7 +102,7 @@ export function financialReportModel(
         {
           title: ["Income statement detail", "تفاصيل قائمة الدخل"],
           columns: [labels.code, labels.name, labels.category, labels.amount],
-          rows: i.lines.map((x) => [x.code, x.name, x.category ?? "", x.amount]),
+          rows: i.lines.map((x) => [x.code, localizedName(x, arabic), x.category ?? "", x.amount]),
           numeric: [3],
         },
         metric(
@@ -117,7 +118,7 @@ export function financialReportModel(
         {
           title: ["Balance sheet detail", "تفاصيل المركز المالي"],
           columns: [labels.code, labels.name, labels.category, labels.balance],
-          rows: b.lines.map((x) => [x.code, x.name, x.category ?? "", x.balance]),
+          rows: b.lines.map((x) => [x.code, localizedName(x, arabic), x.category ?? "", x.balance]),
           numeric: [3],
         },
       ],
@@ -153,7 +154,7 @@ export function financialReportModel(
         {
           title: ["Cash flow detail", "تفاصيل التدفقات النقدية"],
           columns: [labels.section, labels.code, labels.name, labels.amount],
-          rows: d.lines.map((x) => [x.section, x.code, x.name, x.amount]),
+          rows: d.lines.map((x) => [x.section, x.code, localizedName(x, arabic), x.amount]),
           numeric: [3],
         },
       ],
@@ -201,7 +202,7 @@ export function financialReportModel(
           ],
           rows: d.lines.map((x) => [
             x.code,
-            x.name,
+            localizedName(x, arabic),
             x.category ?? "",
             x.debit,
             x.credit,

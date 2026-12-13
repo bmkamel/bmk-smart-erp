@@ -8,6 +8,7 @@ import {
   type RecurringLineInput,
 } from "@/lib/bmk/recurringJournal";
 import { callRpc, type Scope } from "@/lib/bmk/rpc";
+import { localizedName } from "@/lib/bmk/localizedName";
 import { t, type Key, type Lang } from "@/lib/i18n";
 
 const workspaceShape = z.object({
@@ -23,7 +24,15 @@ const workspaceShape = z.object({
       runs: z.number().int().nonnegative(),
     }),
   ),
-  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  accounts: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      name: z.string(),
+      name_ar: z.string().nullable().optional(),
+      name_en: z.string().nullable().optional(),
+    }),
+  ),
 });
 
 const emptyLine = (): RecurringLineInput => ({ account_id: "", debit: "", credit: "" });
@@ -299,7 +308,7 @@ export function RecurringJournalWorkspace({
                   <option value="">{label("chooseAccount")}</option>
                   {workspace.accounts.map((account) => (
                     <option key={account.id} value={account.id}>
-                      {account.code} — {account.name}
+                      {account.code} — {localizedName(account, arabic)}
                     </option>
                   ))}
                 </select>
