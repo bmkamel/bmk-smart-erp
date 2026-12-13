@@ -226,9 +226,7 @@ describe("organization administration workspace", () => {
     const { rerender } = render(
       <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
     );
-    expect(
-      await screen.findByRole("heading", { name: "Group administration" }),
-    ).toBeInTheDocument();
+    await screen.findByRole("combobox", { name: "Base currency" });
     fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
     fireEvent.change(screen.getByLabelText("Company legal name"), {
       target: { value: "Acme Trading" },
