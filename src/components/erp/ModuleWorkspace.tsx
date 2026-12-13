@@ -19,6 +19,7 @@ import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
 import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWorkspace";
 import { FixedAssetsWorkspace } from "@/components/erp/FixedAssetsWorkspace";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
+import { LeasePostingWorkspace } from "@/components/erp/LeasePostingWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -30,6 +31,8 @@ const periodCloseMigrationVerified =
   import.meta.env["VITE_BMK_PERIOD_CLOSE_0049_APPLIED"] === "true";
 const recurringTemplateMigrationVerified =
   import.meta.env["VITE_BMK_RECURRING_TEMPLATE_0034_APPLIED"] === "true";
+const leasePostingMigrationVerified =
+  import.meta.env["VITE_BMK_LEASE_POSTING_0056_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
@@ -285,6 +288,7 @@ export function ModuleWorkspace({
   const isSpecializedRecurringArea = area.id === "recurring";
   const isSpecializedAssetsArea = area.id === "assets";
   const isSpecializedChartArea = area.id === "chart";
+  const isSpecializedLeaseArea = area.id === "leases" && leasePostingMigrationVerified;
   const needsInput = !isOpenItemsView && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -297,6 +301,7 @@ export function ModuleWorkspace({
         isSpecializedRecurringArea ||
         isSpecializedAssetsArea ||
         isSpecializedChartArea ||
+        isSpecializedLeaseArea ||
         isOpenItemsView ||
         !ready
       ) {
@@ -329,6 +334,7 @@ export function ModuleWorkspace({
       isSpecializedRecurringArea,
       isSpecializedAssetsArea,
       isSpecializedChartArea,
+      isSpecializedLeaseArea,
       requestKey,
     ],
   );
@@ -416,6 +422,8 @@ export function ModuleWorkspace({
         arabic={arabic}
       />
     );
+  if (isSpecializedLeaseArea)
+    return <LeasePostingWorkspace scope={scope} token={token} arabic={arabic} />;
   return (
     <section className="grid gap-4" aria-labelledby={`area-${area.id}`}>
       <h2 id={`area-${area.id}`} className="text-xl font-semibold">

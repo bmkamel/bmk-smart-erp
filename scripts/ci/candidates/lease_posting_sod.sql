@@ -234,3 +234,59 @@ BEGIN
 END $fn$;
 REVOKE EXECUTE ON FUNCTION public.bmk_action_lease_posting_request(uuid,uuid,uuid,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bmk_action_lease_posting_request(uuid,uuid,uuid,text,text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.bmk_lease_posting_workspace(t uuid,c uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $fn$
+DECLARE
+  v_maker uuid:=bmk.journal_actor(t,c,NULL,'journal.make');
+  v_checker uuid:=bmk.journal_actor(t,c,NULL,'journal.check');
+  v_poster uuid:=bmk.journal_actor(t,c,NULL,'journal.post');
+  v_reader uuid:=bmk.journal_actor(t,c,NULL,'ledger.read');
+BEGIN
+  IF coalesce(v_reader,v_maker,v_checker,v_poster) IS NULL
+    THEN RAISE EXCEPTION 'Lease workspace access denied' USING ERRCODE='42501'; END IF;
+  PERFORM bmk.require_module(t,c,'fixed_assets');
+  PERFORM bmk.require_module(t,c,'gl');
+  RETURN jsonb_build_object(
+    'permissions',jsonb_build_object('request',v_maker IS NOT NULL),
+    'leases',coalesce((SELECT jsonb_agg(jsonb_build_object(
+      'id',l.id,'code',l.code,'name',l.name,'status',l.status,
+      'schedule_period_no',s.period_no,'due_date',s.due_date,
+      'payment',s.payment::text,'interest',s.interest::text,'principal',s.principal::text,
+      'amortization',s.rou_amortization::text)
+      ORDER BY l.code)
+      FROM bmk.leases l LEFT JOIN LATERAL (
+        SELECT ls.* FROM bmk.lease_schedule ls
+        WHERE ls.tenant_id=t AND ls.company_id=c AND ls.lease_id=l.id
+          AND NOT EXISTS (SELECT 1 FROM bmk.lease_postings lp WHERE lp.tenant_id=t AND lp.company_id=c
+            AND lp.lease_id=l.id AND lp.schedule_period_no=ls.period_no)
+        ORDER BY ls.period_no LIMIT 1
+      ) s ON true
+      WHERE l.tenant_id=t AND l.company_id=c AND l.status='ACTIVE'), '[]'::jsonb),
+    'periods',coalesce((SELECT jsonb_agg(jsonb_build_object('id',fp.id,'code',fp.code,
+      'starts_on',fp.starts_on,'ends_on',fp.ends_on) ORDER BY fp.starts_on,fp.code)
+      FROM bmk.fiscal_periods fp JOIN bmk.fiscal_years fy ON fy.id=fp.fiscal_year_id
+        AND fy.tenant_id=fp.tenant_id AND fy.company_id=fp.company_id
+      WHERE fp.tenant_id=t AND fp.company_id=c AND fp.is_open AND NOT fy.closed), '[]'::jsonb),
+    'accounts',coalesce((SELECT jsonb_agg(jsonb_build_object('id',a.id,'code',a.code,'name',a.name)
+      ORDER BY a.code) FROM bmk.chart_of_accounts a
+      WHERE a.tenant_id=t AND a.company_id=c AND a.active AND a.is_postable
+        AND NOT EXISTS (SELECT 1 FROM bmk.chart_of_accounts child
+          WHERE child.tenant_id=t AND child.company_id=c AND child.parent_id=a.id)), '[]'::jsonb),
+    'requests',coalesce((SELECT jsonb_agg(jsonb_build_object(
+      'id',r.id,'lease_id',r.lease_id,'lease_code',l.code,'period_id',r.period_id,'period_code',fp.code,
+      'schedule_period_no',r.schedule_period_no,'status',r.status,'requested_at',r.requested_at,
+      'approved_at',r.approved_at,'posted_at',r.posted_at,'journal_id',r.journal_id,
+      'can_approve',(r.status='SUBMITTED' AND v_checker IS NOT NULL AND r.requested_by<>v_checker),
+      'can_reject',(r.status='SUBMITTED' AND v_checker IS NOT NULL AND r.requested_by<>v_checker),
+      'can_cancel',(r.status IN ('SUBMITTED','APPROVED') AND v_maker IS NOT NULL AND r.requested_by=v_maker),
+      'can_post',(r.status='APPROVED' AND v_poster IS NOT NULL AND r.requested_by<>v_poster
+        AND r.approved_by IS NOT NULL AND r.approved_by<>v_poster)) ORDER BY r.requested_at DESC)
+      FROM (SELECT * FROM bmk.lease_posting_requests rr WHERE rr.tenant_id=t AND rr.company_id=c
+        ORDER BY rr.requested_at DESC LIMIT 200) r
+      JOIN bmk.leases l ON l.tenant_id=t AND l.company_id=c AND l.id=r.lease_id
+      JOIN bmk.fiscal_periods fp ON fp.tenant_id=t AND fp.company_id=c AND fp.id=r.period_id), '[]'::jsonb)
+  );
+END $fn$;
+REVOKE EXECUTE ON FUNCTION public.bmk_lease_posting_workspace(uuid,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.bmk_lease_posting_workspace(uuid,uuid) TO authenticated;
