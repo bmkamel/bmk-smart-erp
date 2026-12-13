@@ -313,14 +313,13 @@ describe("typed sales workspace", () => {
     fireEvent.click(orderButton);
     expect(await screen.findByRole("heading", { name: "SO-RTL-001" })).toBeInTheDocument();
     const orderReferences = screen.getAllByText("SO-RTL-001");
-    expect(orderReferences.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(
-      true,
-    );
+    expect(
+      orderReferences.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr"),
+    ).toBe(true);
     const statuses = screen.getAllByText("CONFIRMED");
     expect(statuses.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(true);
     expect(screen.getByLabelText("رقم أمر البيع").getAttribute("dir")).toBe("ltr");
     expect(screen.getByLabelText("الصنف 1").getAttribute("dir")).toBe("auto");
     expect(screen.getByText("2026-12-12").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
   });
-
 });
