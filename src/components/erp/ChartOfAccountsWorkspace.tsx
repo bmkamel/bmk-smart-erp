@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 import { UecoaPreview } from "./UecoaPreview";
 import {
   planChartCsvImport,
@@ -203,6 +204,41 @@ export function ChartOfAccountsWorkspace({
     download(`chart-of-accounts-${companyId}.csv`, rows.join("\r\n") + "\r\n");
   }
 
+  function exportChartWorkbook() {
+    if (!accounts) return;
+    const headers = ["code", "name", "parent_code", "category", "active", "depth", "postable"];
+    const byId = new Map(accounts.map((account) => [account.id, account]));
+    const rows = accounts.map((account) => {
+      const parent = account.parent_id ? byId.get(account.parent_id) : undefined;
+      return [
+        account.code,
+        account.name,
+        parent?.code ?? "",
+        account.category ?? "",
+        String(account.active),
+        String(account.depth),
+        String(account.postable),
+      ];
+    });
+    const bytes = reportWorkbookXlsx(
+      label("Chart of accounts", "دليل الحسابات"),
+      headers,
+      rows,
+      [5],
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `chart-of-accounts-${companyId}.xlsx`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section
       className="grid gap-4 rounded-xl border bg-card p-4"
@@ -238,12 +274,21 @@ export function ChartOfAccountsWorkspace({
           >
             {label("Export chart CSV", "تصدير الدليل CSV")}
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={exportChartWorkbook}
+            disabled={!accounts}
+          >
+            {label("Export chart workbook", "تصدير دليل الحسابات Excel")}
+          </Button>
         </div>
       </header>
       <p className="text-sm text-muted-foreground">
         {label(
-          "Add any hierarchy depth. Saving a child account makes its parent non-postable on the server. The server rejects adding children to parents that already have postings. This chart is company-specific; a shared group chart and control-account restrictions need server support.",
-          "أضف مستويات متداخلة حسب الحاجة. يحوّل حفظ الحساب الابن الحساب الأب إلى غير قابل للترحيل على الخادم، ويرفض الخادم إضافة أبناء إلى حساب عليه حركات. هذا الدليل خاص بالشركة؛ يتطلب توحيد دليل المجموعة وقيود حسابات الرقابة دعمًا على الخادم.",
+          "Company chart and reference previews are read-only until the new management API is approved.",
+          "دليل الشركة والمعاينات المرجعية للقراءة فقط حتى اعتماد واجهة الإدارة الجديدة.",
         )}
       </p>
       {loadError ? (

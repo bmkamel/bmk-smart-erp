@@ -1,5 +1,10 @@
 # PROJECT_STATE.md
 
+## Native Excel workbook exports candidate (2026-12-13)
+- Branch `chatgpt/feat/excel-workbook-exports`, based on `main` `6beeabc3df1d1636a7c4135662ec48d202cb52f9`: adds dependency-free `.xlsx` exports for filtered financial report rows, open items, and company chart of accounts; preserves RTL/LTR, exact high-precision decimals as text, and untrusted values as strings. Existing CSV/Word/print exports remain available. No schema change or live data write.
+- Candidate verification: 36 test files / 195 tests, TypeScript, ESLint (0 errors; 8 existing warnings), production build, migration guard (56 files) and RTM checker passed; XLSX ZIP integrity/XML/RTL/decimal check passed independently. Build retains existing chunk-size/tooling warnings. PR, merge, deployment and acceptance are pending.
+- This export addition does not create a report catalog, report designer, or screen designer and does not satisfy full report/workspace acceptance. Resume by reviewing exact diff, pushing and opening one PR, then wait for exact-head CI.
+
 ## Organization setup, chart import and report export candidate (2026-12-12)
 - Branch `chatgpt/advance/2026-12-12-next`, based on `main` `09874a505c4f801d21263ec3dbc7f9a29bd2dd6d`: added bilingual platform/group organization administration using existing company/group-scoped RPCs, a reviewable company setup wizard, company chart editing/CSV import, scoped invitations to fixed roles, and invite-claim bootstrap. No DDL or live writes.
 - Financial report tables now export the current filtered result as formula-safe Excel-compatible CSV, escaped Word-openable `.doc`, or browser print/save-to-PDF; no report layout or screen designer is represented as available.
