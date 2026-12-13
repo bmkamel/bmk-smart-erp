@@ -9,6 +9,7 @@ BEGIN;
 \ir candidates/uecoa_reconcile_existing.sql
 \ir candidates/uecoa_platform_bootstrap.sql
 \ir candidates/uecoa_seed_approved_group.sql
+\ir candidates/uecoa_prepare_existing.sql
 -- Read the preserved JSON using psql's client-side shell substitution.
 \set reference_json `python3 -c 'import json; print(json.dumps(json.load(open("data/finance/BMK_NEXUS_UECOA_V1.1.json")),ensure_ascii=False,separators=(",",":")))' `
 SELECT bmk.uecoa_validate_template(:'reference_json'::jsonb);
@@ -17,6 +18,7 @@ DO $test$
 DECLARE t uuid:=gen_random_uuid(); g uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid();
  u uuid:=gen_random_uuid(); au uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid(); au2 uuid:=gen_random_uuid();
  g2 uuid:=gen_random_uuid(); c3 uuid:=gen_random_uuid(); c4 uuid:=gen_random_uuid();
+ c5 uuid:=gen_random_uuid(); item record; new_parent uuid; prepared jsonb; before_chart jsonb;
  child_id uuid; child_ref uuid; tid uuid; payload jsonb:=current_setting('test.uecoa_reference')::jsonb; n int; a uuid; ref_id uuid; denied boolean;
 BEGIN
  INSERT INTO bmk.tenants(id,code,name) VALUES(t,'TEST-'||t,'Full reference');
@@ -69,6 +71,30 @@ BEGIN
  INSERT INTO bmk.uecoa_platform_release(version,rows,maker,checker) VALUES('V1.1',payload,u,u2);
  IF public.bmk_seed_accounts(t,c3)<>396 THEN RAISE EXCEPTION 'New group seed failed'; END IF;
  IF public.bmk_seed_accounts(t,c4)<>396 THEN RAISE EXCEPTION 'Subsidiary seed failed'; END IF;
+ -- Simulate a pre-engine import by copying the reference chart to a separate company.
+ -- Use existing c4 as a fully linked retry fixture and c2 as a partial-chart rejection fixture.
+ SELECT jsonb_agg(to_jsonb(ac) ORDER BY ac.code) INTO before_chart FROM bmk.chart_of_accounts ac WHERE ac.tenant_id=t AND ac.company_id=c4;
+ SELECT id INTO tid FROM bmk.uecoa_group_templates WHERE tenant_id=t AND group_id=g2;
+ prepared:=bmk.uecoa_prepare_existing_chart(t,c4,g2,tid);
+ IF prepared->>'linked'<>'0' OR prepared->>'reserved'<>'0' OR prepared->>'ranges_created'<>'0' THEN RAISE EXCEPTION 'Existing complete chart retry changed metadata'; END IF;
+ IF before_chart IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(ac) ORDER BY ac.code) FROM bmk.chart_of_accounts ac WHERE ac.tenant_id=t AND ac.company_id=c4) THEN RAISE EXCEPTION 'Existing master mutated'; END IF;
+ INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES(t,c5,g2,'C5','Imported existing','AED');
+ FOR item IN SELECT ac.*,coalesce(pa.code,'') AS parent_code FROM bmk.chart_of_accounts ac LEFT JOIN bmk.chart_of_accounts pa ON pa.tenant_id=ac.tenant_id AND pa.company_id=ac.company_id AND pa.id=ac.parent_id JOIN jsonb_array_elements(payload) ref ON ref->>'code'=ac.code WHERE ac.tenant_id=t AND ac.company_id=c4 ORDER BY (ref->>'level')::int,ac.code LOOP
+ new_parent:=NULL;
+ IF item.parent_code<>'' THEN SELECT id INTO STRICT new_parent FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c5 AND code=item.parent_code; END IF;
+ INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,parent_id,code,display_code,name,active,is_postable,account_category,normal_side)
+ VALUES(t,c5,gen_random_uuid(),new_parent,item.code,item.code,item.name,item.active,item.is_postable,item.account_category,item.normal_side);
+ END LOOP;
+ SELECT jsonb_agg(to_jsonb(ac) ORDER BY ac.code) INTO before_chart FROM bmk.chart_of_accounts ac WHERE ac.tenant_id=t AND ac.company_id=c5;
+ prepared:=bmk.uecoa_prepare_existing_chart(t,c5,g2,tid);
+ IF prepared->>'linked'<>'396' OR prepared->>'reserved'<>'396' OR (prepared->>'ranges_created')::int<1 THEN RAISE EXCEPTION 'Existing chart metadata not prepared: %',prepared; END IF;
+ IF before_chart IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(ac) ORDER BY ac.code) FROM bmk.chart_of_accounts ac WHERE ac.tenant_id=t AND ac.company_id=c5) THEN RAISE EXCEPTION 'Imported master mutated'; END IF;
+ SELECT id INTO STRICT a FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c5 AND code='110102000';
+ PERFORM bmk.uecoa_create_account(t,c5,a,'بنك إضافي','Additional bank',true);
+ SELECT id INTO tid FROM bmk.uecoa_group_templates WHERE tenant_id=t AND group_id=g;
+ denied:=false;
+ BEGIN PERFORM bmk.uecoa_prepare_existing_chart(t,c2,g,tid); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Partial chart adoption accepted'; END IF;
  IF public.bmk_seed_accounts(t,c3)<>0 THEN RAISE EXCEPTION 'Bootstrap retry not idempotent'; END IF;
  IF (SELECT count(*) FROM bmk.uecoa_template_releases WHERE tenant_id=t AND group_id=g2)<>1 THEN RAISE EXCEPTION 'Bootstrap release duplicated'; END IF;
  RAISE NOTICE 'PASS approved group seed, platform bootstrap, subsidiaries and repeat safety';
