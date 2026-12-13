@@ -170,6 +170,13 @@ BEGIN
   IF p_action='approve' THEN
     IF r.status<>'SUBMITTED' OR r.requested_by=v_actor
       THEN RAISE EXCEPTION 'Independent checker required for a submitted request' USING ERRCODE='42501'; END IF;
+    PERFORM 1 FROM bmk.leases ll WHERE ll.tenant_id=t AND ll.company_id=c AND ll.id=r.lease_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Lease not found' USING ERRCODE='22023'; END IF;
+    PERFORM 1 FROM bmk.lease_schedule ls WHERE ls.tenant_id=t AND ls.company_id=c
+      AND ls.lease_id=r.lease_id AND ls.period_no=r.schedule_period_no FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Lease schedule period not found' USING ERRCODE='22023'; END IF;
+    PERFORM 1 FROM bmk.fiscal_periods ff WHERE ff.tenant_id=t AND ff.company_id=c AND ff.id=r.period_id AND ff.is_open FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Period is no longer open' USING ERRCODE='22023'; END IF;
     v_snapshot:=bmk.lease_posting_snapshot(t,c,r.lease_id,r.period_id,r.cash_account_id,r.schedule_period_no);
     IF v_snapshot IS DISTINCT FROM r.snapshot THEN
       RAISE EXCEPTION 'Lease terms or schedule changed; cancel and submit again' USING ERRCODE='22023';
@@ -194,6 +201,9 @@ BEGIN
     IF NOT FOUND THEN RAISE EXCEPTION 'Lease not found' USING ERRCODE='22023'; END IF;
     PERFORM 1 FROM bmk.fiscal_periods ff WHERE ff.tenant_id=t AND ff.company_id=c AND ff.id=r.period_id AND ff.is_open FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'Period is no longer open' USING ERRCODE='22023'; END IF;
+    PERFORM 1 FROM bmk.lease_schedule ls WHERE ls.tenant_id=t AND ls.company_id=c
+      AND ls.lease_id=r.lease_id AND ls.period_no=r.schedule_period_no FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Lease schedule period not found' USING ERRCODE='22023'; END IF;
     v_snapshot:=bmk.lease_posting_snapshot(t,c,r.lease_id,r.period_id,r.cash_account_id,r.schedule_period_no);
     IF v_snapshot IS DISTINCT FROM r.snapshot
       THEN RAISE EXCEPTION 'Lease terms or schedule changed; cancel and submit again' USING ERRCODE='22023'; END IF;
