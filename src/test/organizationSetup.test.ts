@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { validateCompanySetupInput, type CompanySetupInput } from "@/lib/bmk/organizationSetup";
 import { planChartCsvImport, CHART_CSV_TEMPLATE } from "@/lib/bmk/chartImport";
 import {
+  PublicSignupGateError,
+  requestPublicAccountSignup,
   requestWorkspaceAfterInviteClaim,
   requestWorkspaceSignup,
 } from "@/lib/bmk/sessionBootstrap";
@@ -132,6 +134,63 @@ describe("safe onboarding bootstrap", () => {
       }),
     ).rejects.toThrow("The server did not return a tenant identifier");
     expect(calls).toEqual(["/rest/v1/rpc/bmk_signup_group"]);
+  });
+});
+
+describe("public account signup gate", () => {
+  it("checks the server switch before sending credentials to managed auth", async () => {
+    const calls: Array<{ path: string; body: unknown }> = [];
+    const request = async (path: string, body: unknown) => {
+      calls.push({ path, body });
+      return path.endsWith("bmk_public_signup_enabled") ? true : { confirmation_sent: true };
+    };
+    await expect(
+      requestPublicAccountSignup(request, {
+        email: "  owner@example.com ",
+        password: "correct horse battery staple",
+        redirectUri: "https://nexus.example/app?from=signup",
+      }),
+    ).resolves.toEqual({ confirmation_sent: true });
+    expect(calls).toEqual([
+      { path: "/rest/v1/rpc/bmk_public_signup_enabled", body: {} },
+      {
+        path: "/auth/v1/signup?redirect_to=https%3A%2F%2Fnexus.example%2Fapp%3Ffrom%3Dsignup",
+        body: { email: "owner@example.com", password: "correct horse battery staple" },
+      },
+    ]);
+  });
+
+  it("does not create an auth account when public signup is disabled", async () => {
+    const calls: string[] = [];
+    const request = async (path: string) => {
+      calls.push(path);
+      return false;
+    };
+    await expect(
+      requestPublicAccountSignup(request, {
+        email: "owner@example.com",
+        password: "password123",
+        redirectUri: "https://nexus.example",
+      }),
+    ).rejects.toMatchObject({ reason: "disabled" });
+    expect(calls).toEqual(["/rest/v1/rpc/bmk_public_signup_enabled"]);
+  });
+
+  it("fails closed if the signup policy cannot be verified", async () => {
+    const calls: string[] = [];
+    const request = async (path: string) => {
+      calls.push(path);
+      if (path.endsWith("bmk_public_signup_enabled")) throw new Error("network unavailable");
+      return null;
+    };
+    await expect(
+      requestPublicAccountSignup(request, {
+        email: "owner@example.com",
+        password: "password123",
+        redirectUri: "https://nexus.example",
+      }),
+    ).rejects.toMatchObject({ reason: "unavailable" });
+    expect(calls).toEqual(["/rest/v1/rpc/bmk_public_signup_enabled"]);
   });
 });
 

@@ -1,9 +1,35 @@
 type WorkspaceRequest = (
   path: string,
   body: unknown,
-  token: string,
+  token?: string,
   signal?: AbortSignal,
 ) => Promise<unknown>;
+
+export class PublicSignupGateError extends Error {
+  constructor(readonly reason: "disabled" | "unavailable") {
+    super("Public signup is not available");
+  }
+}
+
+/** Check the server's public-signup switch before creating an auth-only account. */
+export async function requestPublicAccountSignup(
+  request: WorkspaceRequest,
+  input: { email: string; password: string; redirectUri: string },
+) {
+  let enabled: unknown;
+  try {
+    enabled = await request("/rest/v1/rpc/bmk_public_signup_enabled", {});
+  } catch {
+    throw new PublicSignupGateError("unavailable");
+  }
+  if (enabled !== true) {
+    throw new PublicSignupGateError(enabled === false ? "disabled" : "unavailable");
+  }
+  return request(`/auth/v1/signup?redirect_to=${encodeURIComponent(input.redirectUri)}`, {
+    email: input.email.trim(),
+    password: input.password,
+  });
+}
 
 /** Claim email-addressed company/group invitations before resolving the user's authorized scopes. */
 export async function requestWorkspaceAfterInviteClaim(

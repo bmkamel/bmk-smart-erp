@@ -48,6 +48,8 @@ import { LoginScenery } from "@/components/erp/LoginScenery";
 import { EnterpriseWorkspaceShell } from "@/components/erp/EnterpriseWorkspaceShell";
 import { OrganizationAdministrationWorkspace } from "@/components/erp/OrganizationAdministrationWorkspace";
 import {
+  PublicSignupGateError,
+  requestPublicAccountSignup,
   requestWorkspaceAfterInviteClaim,
   requestWorkspaceSignup,
 } from "@/lib/bmk/sessionBootstrap";
@@ -229,7 +231,9 @@ export function ManagedWorkspace() {
   const authEpoch = useRef({ current: 0 });
   const [scopeIndex, setScopeIndex] = useState(0);
   const [tabState, setTabState] = useState<{ key: string; tabs: WorkspaceTabs } | null>(null);
-  const [error, setError] = useState<"signin" | "signup" | "expired" | "reset" | null>(null);
+  const [error, setError] = useState<
+    "signin" | "signup" | "signupDisabled" | "signupStatus" | "expired" | "reset" | null
+  >(null);
   const [entitlementState, setEntitlementState] = useState<{
     key: string;
     modules: string[];
@@ -468,15 +472,21 @@ export function ManagedWorkspace() {
     }
     if (mode === "signup") {
       try {
-        const redirect = encodeURIComponent(window.location.origin);
-        await request(`/auth/v1/signup?redirect_to=${redirect}`, {
+        await requestPublicAccountSignup(request, {
           email: String(fields.get("email")).trim(),
           password: String(fields.get("password")),
+          redirectUri: window.location.origin,
         });
         setNotice(true);
         setMode("signin");
-      } catch {
-        setError("signup");
+      } catch (signupError) {
+        setError(
+          signupError instanceof PublicSignupGateError
+            ? signupError.reason === "disabled"
+              ? "signupDisabled"
+              : "signupStatus"
+            : "signup",
+        );
       } finally {
         form.reset();
         setBusy(false);
@@ -831,7 +841,17 @@ export function ManagedWorkspace() {
                           )
                         : error === "signup"
                           ? label("Could not create the account.", "تعذّر إنشاء الحساب.")
-                          : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
+                          : error === "signupDisabled"
+                            ? label(
+                                "New account registration is currently closed. Existing users can still sign in.",
+                                "تسجيل الحسابات الجديدة مغلق حاليًا. يمكن للمستخدمين الحاليين تسجيل الدخول.",
+                              )
+                            : error === "signupStatus"
+                              ? label(
+                                  "We could not verify that registration is open, so no account was created. Try again later.",
+                                  "تعذّر التحقق من إتاحة التسجيل، لذلك لم يُنشأ أي حساب. حاول لاحقًا.",
+                                )
+                              : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
                   </p>
                 )}
                 <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>

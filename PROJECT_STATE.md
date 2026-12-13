@@ -1,9 +1,21 @@
 # PROJECT_STATE.md
 
 ## Platform privilege session isolation candidate (2026-12-13)
-- Based on `main` `a4e4c7003bb66417e48c98b2e4cb1c21a642bc3f`: binds platform-admin UI access to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates the prior privilege and closes the prior console pending re-authorization. The response remains abort-bound to its session. Server-side authorization is unchanged; no schema/live data change.
-- Verification: 37 test files / 196 tests, TypeScript, production build, migration guard (56 files), RTM checker, and `git diff --check` passed; ESLint has 0 errors and 8 existing warnings. Exact-head CI/PR review pending.
-- This closes only a stale privileged UI session window. It does not close the live direct-RPC tenant entitlement gap or accept PLT-003. Resume by pushing this candidate and reviewing exact-head CI.
+- Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.
+- The separate 2026-12-12 direct-entitlement finding was corrected by live definition review on 2026-12-13: `bmk_my_entitlements` now validates membership and company/group/branch role scope. PLT-003 remains blocked by the legacy provisioning RPC described below.
+
+## Verified current checkpoint (2026-12-13)
+- Repository `main`: `a031ff95221d48d2d15093b2ebabafc8994cbc17` (PR #131, approved journey and benchmark queue merged). Current work branch: `chatgpt/feat/public-signup-preflight`, based on this `main`; local live-audit RTM changes from the prior session were preserved and are included for continuity.
+- Read-only Lovable project check after PR #131: latest source commit matches `main` at `a031ff95221d48d2d15093b2ebabafc8994cbc17`; project reports `ready` and `published`. This confirms the docs-only source sync, not deployment of the current feature branch or any database change.
+- Read-only database audit: 60 live migration records (ids 1–60); all 60 repository SQL migration hashes match. This verifies recorded hashes, not full live object equivalence, backup/restore operations, or release acceptance.
+- `public.bmk_my_entitlements(uuid,uuid)` now checks caller identity, active tenant membership, permissioned role assignment, company/group and branch scope. `bmk` schema USAGE is false for `anon` and `authenticated`, so helper EXECUTE ACLs do not expose those helpers directly through PostgREST.
+- Confirmed unresolved P0: `public.bmk_provision_company(text,text,text,text,text,text,text,text,text,text)` is still `SECURITY DEFINER` and executable by `authenticated`; its body creates a tenant/group/company/branch and admin/financial roles without the public-signup and one-group policy enforced by `bmk_signup_group`. An isolated revoke candidate and regression already exist under `scripts/ci/`; there is no authorization to apply this separate managed migration. No live writes were made.
+- Capability map still points to the older RTM blob `94edf2e…`; reconcile that source pointer when a bounded evidence update is next needed.
+- Resume point: continue stage 1 registration and trial flow, then the deterministic/rule-based setup assistant. Keep the public signup RPC as a preflight only; server-side `bmk_signup_group` remains authoritative. Do not repeat the merged entitlement work or describe PLT-007 as the current direct-RPC vulnerability.
+
+## Public registration preflight (2026-12-13)
+- Candidate code checks the existing `bmk_public_signup_enabled` RPC before posting credentials to managed authentication. If registration is disabled or the switch cannot be verified, the client makes no auth-signup request and shows a localized explanation. The authoritative trial-creation RPC remains `bmk_signup_group`; this client preflight does not secure direct RPC/auth calls or resolve the legacy provisioning grant.
+- Verification on this branch: full suite 42 files / 229 tests passed (single worker); `tsc --noEmit`, production build, migration guard (60), RTM checker and `git diff --check` passed; targeted ESLint passed with 0 errors (2 pre-existing warnings in `ManagedWorkspace.tsx`). Exact-head CI is pending.
 
 ## Native Excel workbook exports (merged 2026-12-13)
 - Branch `chatgpt/feat/excel-workbook-exports`, based on `main` `6beeabc3df1d1636a7c4135662ec48d202cb52f9`: added dependency-free `.xlsx` exports for filtered financial report rows, open items, and company chart of accounts; preserves RTL/LTR, high-precision decimals as text, and untrusted values as strings. Existing CSV/Word/print exports remain. No schema change or live data write.
@@ -31,6 +43,8 @@
 - Live `drizzle.__drizzle_migrations` has 31 rows; all hashes map to repository migrations `0000`–`0030_static_balances_by_dimension`. Current repo has 56 SQL files through `0054`; the second `0030_bmk_fixed_assets` and `0031`–`0054` are not in ledger hashes. Some later asset, lease and allocation tables exist, so this is migration-history/schema drift; full object and function reconciliation is required. `fx_revaluation_runs` and `period_close_cases` are absent.
 - Confirmed P0: `public.bmk_my_entitlements(uuid,uuid)` is `SECURITY DEFINER`, executable by `authenticated` (not `anon`), and does not validate caller membership for supplied tenant/company IDs; its helper checks are also caller-agnostic. The repository has a disposable-PG-tested review candidate, but it is not a live migration. Managed-file rules conflict on who may author database changes; no DDL or data writes were made.
 - Next: resolve an authorized non-AI migration/deployment path, then apply the tested entitlement fix and reconcile each live object against the repository journal. Until then, do not enable database-gated UI features based on repository migrations alone.
+
+The preceding bullets are the historical 2026-12-12 snapshot. The 2026-12-13 checkpoint above supersedes its migration count, entitlement definition and direct-RPC finding; the separate legacy `bmk_provision_company` grant remains unresolved.
 
 
 ## Verified execution delta (2026-12-12)
