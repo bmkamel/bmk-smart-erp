@@ -1,12 +1,11 @@
 # PROJECT_STATE.md
 
 ## Registration and organization setup (2026-12-13)
-- Current `main`: `576c3626b87992c11d5c22749aa3e1d424aa7ef4`. PR #132 added the public-signup preflight, PR #133 the guided two-step trial setup, and PR #134 catalog-backed country/currency selection for company setup. PR #135 merged the fail-closed catalog guard. No database migration or live DB change.
-- Trial setup now defaults systems unchecked, blocks when the module catalog is empty/unavailable, offers retry, and requires an explicit selection before `bmk_signup_group`; empty selection cannot become `p_modules: null`.
-- Exact-head CI passed on PR head `a9937dbea89672503f89762dbb448cc7c8032abb`: Release 1 run 208 and Claude CI run 211. Claude CI passed lint, TypeScript, 43 test files / 236 tests, production build, migration integrity, and disposable PostgreSQL accounting/security/restore checks.
-- Read-only Lovable check at 2026-12-13 20:40 UTC reported project ready/published and `latest_commit_sha` equal to merged main `576c3626...`, confirming source sync. The live `bmknexus.com` homepage rendered the sign-in page with “Under development”; the trial flow and production deployment of this change were not independently verified.
-- Resume: continue the approved organization design and access boundaries. Legal profile, group/company hierarchy, subscriptions and user permission setup remain partial. The legacy `bmk_provision_company` grant is a managed-database blocker; no live writes or Lovable AI use.
-
+- Current `main`: `0e1243e85d7ee6c28d1283d7578c2798bbc98691` (PR #138). PRs #132–135 deliver the fail-closed signup preflight, guided trial setup and catalog guard. PR #138 removes the alternate single-company form that sent `p_modules: null` (all modules); the remaining no-scope setup uses the explicit-selection wizard, and the bootstrap helper rejects an empty module list. No migration or live DB write.
+- Trial setup loads country, currency and module reference data, defaults all systems unchecked, blocks on an unavailable or empty catalog, and requires an explicit selection before `bmk_signup_group`.
+- PR #138 exact-head `3142997b07be68d0e7a8fb27d35eb72121159ec3`: Release 1 run 49166237112 and Claude CI run 49166237214 passed. Evidence includes application tests/build, lint, TypeScript, migration integrity, PostgreSQL 16 replay, accounting/security RPC regressions and disposable backup/restore.
+- Read-only Lovable status is `ready`/`published`, and `latest_commit_sha` matches `main` at `0e1243e...`; this confirms source synchronization only. No production deployment was started and the live trial flow was not verified.
+- Resume: verify 90-day trial boundaries/expiry and live signup behavior, then complete organization hierarchy, subscriptions and roles for journeys 1–5. PLT-003 remains blocked by the legacy `bmk_provision_company` execution grant; no live DB changes or Lovable AI use.
 ## Platform privilege session isolation candidate (2026-12-13)
 - Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.
 - The separate 2026-12-12 direct-entitlement finding was corrected by live definition review on 2026-12-13: `bmk_my_entitlements` now validates membership and company/group/branch role scope. PLT-003 remains blocked by the legacy provisioning RPC described below.
