@@ -574,7 +574,9 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                         <td className="px-3 py-2" dir="ltr">
                           {row.order_date}
                         </td>
-                        <td className="px-3 py-2"><bdi dir="ltr">{row.status}</bdi></td>
+                        <td className="px-3 py-2">
+                          <bdi dir="ltr">{row.status}</bdi>
+                        </td>
                         <td className="px-3 py-2" dir="ltr">
                           {displayDecimal(row.total)}
                         </td>
