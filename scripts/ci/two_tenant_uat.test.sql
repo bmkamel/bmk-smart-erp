@@ -48,7 +48,8 @@ BEGIN
   INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
     VALUES(t1,current_date-1,current_date+1,'ACTIVE'),(t2,current_date-1,current_date+1,'ACTIVE');
   INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled)
-    VALUES(t1,'gl',true),(t1,'procurement',true),(t2,'gl',true);
+    VALUES(t1,'gl',true),(t1,'procurement',true),(t1,'ar',true),(t1,'ap',true),
+          (t1,'treasury',true),(t2,'gl',true);
   PERFORM set_config('test.uid',a1::text,true);
   result:=public.bmk_trial_balance_report(t1,c11,DATE '2026-01-01',DATE '2026-12-31');
   IF (result->>'total_debit')::numeric<>11 OR (result->>'total_credit')::numeric<>11 OR (result->>'balanced')::boolean IS NOT TRUE THEN
@@ -182,6 +183,17 @@ BEGIN
   INSERT INTO bmk.cash_accounts(tenant_id,company_id,id,code,name,gl_account_id,currency)
   VALUES (t,c,gen_random_uuid(),'UAT-CASH','Synthetic cash',cash,'AED');
   PERFORM set_config('test.uid',actor::text,true);
+
+  -- Verify the new module gate denies even a valid company administrator.
+  INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled)
+    VALUES(t,c,'ar',false)
+    ON CONFLICT (tenant_id,company_id,module_code) DO UPDATE SET enabled=false;
+  denied:=false;
+  BEGIN PERFORM public.bmk_save_ar_invoice(t,c,b,NULL,customer,'UAT-DISABLED',DATE '2026-06-10','AED',NULL,0,
+    jsonb_build_array(jsonb_build_object('account_id',revenue,'description','Disabled module','amount','100.0000')));
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Disabled AR module allowed invoice creation'; END IF;
+  UPDATE bmk.company_module_activations SET enabled=true WHERE tenant_id=t AND company_id=c AND module_code='ar';
 
   ar_invoice:=public.bmk_save_ar_invoice(t,c,b,NULL,customer,'UAT-AR-001',DATE '2026-06-10','AED',NULL,0,
     jsonb_build_array(jsonb_build_object('account_id',revenue,'description','UAT service','amount','100.0000')));
