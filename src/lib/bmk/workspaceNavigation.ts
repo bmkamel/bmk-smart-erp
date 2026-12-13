@@ -1,3 +1,5 @@
+import { implementationCenterCopy } from "@/lib/i18n";
+
 export type WorkspaceSection = "financials" | "commercial" | "education" | "administration";
 export type WorkspaceItem = {
   id: string;
@@ -16,6 +18,12 @@ type AreaSummary = {
 };
 
 const DEDICATED: WorkspaceItem[] = [
+  {
+    id: "implementation",
+    ...implementationCenterCopy.title,
+    section: "administration",
+    kind: "dedicated",
+  },
   {
     id: "configuration",
     en: "Configuration center",
