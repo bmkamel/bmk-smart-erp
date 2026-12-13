@@ -30,7 +30,6 @@ const accountShape = z.object({
 const chartShape = z.object({ accounts: z.array(accountShape) });
 type Account = z.infer<typeof accountShape>;
 
-
 function csvCell(value: string) {
   const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
   return `"${safe.replaceAll('"', '""')}"`;
@@ -315,7 +314,14 @@ export function ChartOfAccountsWorkspace({
               "يتطلب إنشاء الحساب اعتماد محرك الترقيم على الخادم. إدخال الكود يدوياً متوقف.",
             )}
           </p>
-          <UecoaManagement key={`${tenantId}:${companyId}`} accounts={accounts.map((account) => ({ ...account, name: localizedName(account, arabic) }))} arabic={arabic} />
+          <UecoaManagement
+            key={`${tenantId}:${companyId}`}
+            accounts={accounts.map((account) => ({
+              ...account,
+              name: localizedName(account, arabic),
+            }))}
+            arabic={arabic}
+          />
           <UecoaPreview
             key={`${tenantId}:${companyId}`}
             arabic={arabic}

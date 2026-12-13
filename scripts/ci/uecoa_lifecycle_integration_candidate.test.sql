@@ -65,6 +65,7 @@ BEGIN
  BEGIN PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object('parent_id',p,'name_ar','اختبار','name_en','Test','postable',true,'code','999999999')); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'API accepted manual code'; END IF;
  IF has_function_privilege('anon','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') OR NOT has_function_privilege('authenticated','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'API grants invalid'; END IF;
+ INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t,u,'ledger_reader',c);
  SELECT value INTO result FROM jsonb_array_elements(public.bmk_chart_workspace(t,c)->'accounts') WHERE value->>'id'=aid::text;
  IF result->>'name_ar' IS DISTINCT FROM 'بنك جديد' OR result->>'name_en' IS DISTINCT FROM 'New Bank' OR result->>'name' IS DISTINCT FROM 'New Bank' THEN RAISE EXCEPTION 'Localized chart response failed'; END IF;
  DELETE FROM bmk.role_assignments WHERE tenant_id=t AND user_id=u;
