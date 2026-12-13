@@ -17,6 +17,8 @@ const accountShape = z.object({
   parent_id: z.uuid().nullable(),
   code: z.string(),
   name: z.string(),
+  name_ar: z.string().nullable().optional(),
+  name_en: z.string().nullable().optional(),
   active: z.boolean(),
   depth: z.number().int().positive(),
   category: z.string().nullable(),
@@ -26,6 +28,10 @@ const accountShape = z.object({
 });
 const chartShape = z.object({ accounts: z.array(accountShape) });
 type Account = z.infer<typeof accountShape>;
+
+function localizedAccountName(account: Account, arabic: boolean) {
+  return (arabic ? account.name_ar : account.name_en)?.trim() || account.name;
+}
 
 function csvCell(value: string) {
   const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
@@ -191,7 +197,7 @@ export function ChartOfAccountsWorkspace({
       rows.push(
         [
           account.code,
-          account.name,
+          localizedAccountName(account, arabic),
           parent?.code ?? "",
           account.category ?? "",
           String(account.active),
@@ -213,7 +219,7 @@ export function ChartOfAccountsWorkspace({
       const parent = account.parent_id ? byId.get(account.parent_id) : undefined;
       return [
         account.code,
-        account.name,
+        localizedAccountName(account, arabic),
         parent?.code ?? "",
         account.category ?? "",
         String(account.active),
@@ -311,7 +317,7 @@ export function ChartOfAccountsWorkspace({
               "يتطلب إنشاء الحساب اعتماد محرك الترقيم على الخادم. إدخال الكود يدوياً متوقف.",
             )}
           </p>
-          <UecoaManagement key={`${tenantId}:${companyId}`} accounts={accounts} arabic={arabic} />
+          <UecoaManagement key={`${tenantId}:${companyId}`} accounts={accounts.map((account) => ({ ...account, name: localizedAccountName(account, arabic) }))} arabic={arabic} />
           <UecoaPreview
             key={`${tenantId}:${companyId}`}
             arabic={arabic}
@@ -374,7 +380,7 @@ export function ChartOfAccountsWorkspace({
                         <bdi dir="ltr" className="font-mono">
                           {account.code}
                         </bdi>{" "}
-                        — {account.name}
+                        — {localizedAccountName(account, arabic)}
                       </div>
                     </td>
                     <td className="p-2">{account.category ?? "—"}</td>

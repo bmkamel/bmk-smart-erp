@@ -45,6 +45,33 @@ describe("company chart workspace", () => {
     expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
 
+  it("switches account names with the interface language without reloading", async () => {
+    callRpcMock.mockResolvedValue({
+      accounts: [
+        {
+          id: "33333333-aaaa-4333-8333-333333333333",
+          parent_id: null,
+          code: "100000000",
+          name: "Assets",
+          name_ar: "الأصول",
+          name_en: "Assets",
+          active: true,
+          depth: 1,
+          category: "ASSET",
+          normal_side: "D",
+          has_children: true,
+          postable: false,
+        },
+      ],
+    });
+    const props = { tenantId, companyId, token: "token" };
+    const { rerender } = render(<ChartOfAccountsWorkspace {...props} arabic={false} />);
+    expect(await screen.findByRole("cell", { name: /100000000.*Assets/ })).toBeInTheDocument();
+    rerender(<ChartOfAccountsWorkspace {...props} arabic />);
+    expect(screen.getByRole("cell", { name: /100000000.*الأصول/ })).toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
+  });
+
   it("previews parent rows before children without calling the legacy mutation RPC", async () => {
     render(
       <ChartOfAccountsWorkspace tenantId={tenantId} companyId={companyId} token="token" arabic />,
