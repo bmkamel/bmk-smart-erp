@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import {
@@ -214,5 +214,61 @@ describe("typed sales workspace", () => {
       await screen.findByText(/disabled until deployment confirms migration 0054/i),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Confirm sales order" })).not.toBeInTheDocument();
+  });
+
+  it("does not retain prior branch customers when a late scoped response resolves", async () => {
+    let resolveOld!: (value: unknown) => void;
+    const oldResponse = new Promise<unknown>((resolve) => {
+      resolveOld = resolve;
+    });
+    const nextScope = { ...scope, branch_id: "branch-b" };
+    callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name !== "bmk_sales_workspace") return Promise.resolve(undefined);
+      if (args.b === scope.branch_id) return oldResponse;
+      return Promise.resolve({
+        ...emptyWorkspace,
+        customers: [{ id: "customer-b", code: "CB", name: "Branch B Customer" }],
+      });
+    });
+    const view = render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
+    view.rerender(<SalesWorkspace scope={nextScope} token="token" arabic={false} />);
+
+    expect(await screen.findByRole("option", { name: /Branch B Customer/ })).toBeInTheDocument();
+    resolveOld({
+      ...emptyWorkspace,
+      customers: [{ id: "customer-a", code: "CA", name: "Branch A Private Customer" }],
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("option", { name: /Branch A Private Customer/ }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("option", { name: /Branch B Customer/ })).toBeInTheDocument();
+  });
+
+  it("hides loaded customer data immediately while the new branch is loading", async () => {
+    let resolveNext!: (value: unknown) => void;
+    const nextResponse = new Promise<unknown>((resolve) => {
+      resolveNext = resolve;
+    });
+    const nextScope = { ...scope, branch_id: "branch-b" };
+    callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name !== "bmk_sales_workspace") return Promise.resolve(undefined);
+      if (args.b === scope.branch_id)
+        return Promise.resolve({
+          ...emptyWorkspace,
+          customers: [{ id: "customer-a", code: "CA", name: "Branch A Customer" }],
+        });
+      return nextResponse;
+    });
+    const view = render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
+    expect(await screen.findByRole("option", { name: /Branch A Customer/ })).toBeInTheDocument();
+    view.rerender(<SalesWorkspace scope={nextScope} token="token" arabic={false} />);
+    expect(screen.queryByRole("option", { name: /Branch A Customer/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Loading sales data/);
+    await act(async () => {
+      resolveNext({ ...emptyWorkspace, customers: [] });
+      await nextResponse;
+    });
   });
 });
