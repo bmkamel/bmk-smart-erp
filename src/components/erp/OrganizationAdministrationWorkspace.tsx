@@ -98,19 +98,32 @@ function initialSetup(groups: Overview["groups"], country: string | null): Compa
   };
 }
 
-export function OrganizationAdministrationWorkspace({
-  tenantId,
-  token,
-  arabic,
-  access = "group",
-  onChanged,
-}: {
+type OrganizationAdministrationWorkspaceProps = {
   tenantId: string;
   token: string;
   arabic: boolean;
   access?: "group" | "platform";
   onChanged?: () => void;
-}) {
+};
+
+export function OrganizationAdministrationWorkspace(
+  props: OrganizationAdministrationWorkspaceProps,
+) {
+  return (
+    <ScopedOrganizationAdministrationWorkspace
+      key={JSON.stringify([props.tenantId, props.token, props.access ?? "group"])}
+      {...props}
+    />
+  );
+}
+
+function ScopedOrganizationAdministrationWorkspace({
+  tenantId,
+  token,
+  arabic,
+  access = "group",
+  onChanged,
+}: OrganizationAdministrationWorkspaceProps) {
   const [overviewState, setOverviewState] = useState<{ scopeKey: string; data: Overview } | null>(
     null,
   );
