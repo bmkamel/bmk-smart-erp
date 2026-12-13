@@ -72,6 +72,15 @@ jobs:
       # foundation fixture, apply the full migration chain in journal order, then re-apply for idempotency.
       - name: Apply + re-apply migration chain
         run: bash scripts/ci/apply_chain.sh
+      - name: Verify generated read-only UECOA owner preflight
+        run: |
+          python3 -I scripts/ci/uecoa_owner_install_preflight.py > /tmp/uecoa-owner-preflight.sql
+          # The production management objects are deliberately absent from the
+          # base fixture. Exercise the generated comparison against the fixture
+          # with candidates installed in a disposable transaction separately.
+          grep -Fx 'BEGIN READ ONLY;' /tmp/uecoa-owner-preflight.sql
+          grep -Fx 'ROLLBACK;' /tmp/uecoa-owner-preflight.sql
+          python3 -I -m py_compile scripts/ci/uecoa_owner_install_preflight.py
       - name: Run accounting and security RPC regressions
         run: |
           psql -v ON_ERROR_STOP=1 -f scripts/ci/p1_fx_close.test.sql
