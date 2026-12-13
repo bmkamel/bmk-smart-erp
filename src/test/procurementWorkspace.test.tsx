@@ -276,7 +276,7 @@ describe("typed procurement workspace", () => {
     expect(statuses.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(true);
     expect(screen.getByLabelText("رقم أمر الشراء").getAttribute("dir")).toBe("ltr");
     expect(screen.getByLabelText("المورد").getAttribute("dir")).toBe("auto");
-    expect(screen.getByLabelText("حساب المصروف (للخدمات)").getAttribute("dir")).toBe("auto");
+    expect(screen.getByLabelText("حساب المصروف (للخدمات) 1").getAttribute("dir")).toBe("auto");
     expect(screen.getByText("2026-12-11").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
   });
 });
