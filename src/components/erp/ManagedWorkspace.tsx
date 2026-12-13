@@ -5059,12 +5059,13 @@ function TrialSignup({
         </div>
       )}
       {step === 2 && catalogLoading && (
-        <p role="status">
-          {label("Loading available systems…", "جارٍ تحميل الأنظمة المتاحة…")}
-        </p>
+        <p role="status">{label("Loading available systems…", "جارٍ تحميل الأنظمة المتاحة…")}</p>
       )}
       {step === 2 && catalogUnavailable && (
-        <div role="alert" className="grid gap-2 rounded-md border border-destructive/40 p-3 text-sm">
+        <div
+          role="alert"
+          className="grid gap-2 rounded-md border border-destructive/40 p-3 text-sm"
+        >
           <p>
             {label(
               "The system catalog could not be loaded. Trial setup is blocked until at least one system can be selected.",
