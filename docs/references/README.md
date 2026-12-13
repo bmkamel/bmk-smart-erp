@@ -18,3 +18,6 @@ The current connector cannot create forks. Existing names are matched by account
 
 ## Current engineering blueprint (2026-12-11)
 Before changing runtime code, read [NEXUS_MASTER_BLUEPRINT.md](../architecture/NEXUS_MASTER_BLUEPRINT.md) and [NEXUS_CAPABILITY_MAP.json](../architecture/NEXUS_CAPABILITY_MAP.json). They distinguish the observed baseline from target architecture and map the existing 106 RTM requirements; they do not establish acceptance, replace PKG-001 or alter release scope.
+
+## Approved benchmark expansion (2026-12-13)
+See [ENTERPRISE_BENCHMARK_QUEUE.md](ENTERPRISE_BENCHMARK_QUEUE.md) for the research queue approved with the enterprise journey. Existing pinned registry counts are unchanged. Verify each relevant source and license before implementation; do not represent queued products as fully reviewed.
