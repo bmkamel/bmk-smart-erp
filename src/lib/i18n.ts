@@ -322,96 +322,96 @@ export type Key = keyof typeof dict;
 export const t = (k: Key, l: Lang) => dict[k][l];
 
 export const implementationCenterCopy = {
-  "unknown": {
-    "en": "Not verified",
-    "ar": "غير متحقق منه"
+  unknown: {
+    en: "Not verified",
+    ar: "غير متحقق منه",
   },
-  "checking": {
-    "en": "Checking server evidence…",
-    "ar": "جارٍ التحقق من بيانات الخادم…"
+  checking: {
+    en: "Checking server evidence…",
+    ar: "جارٍ التحقق من بيانات الخادم…",
   },
-  "postingRules": {
-    "en": "Posting rules",
-    "ar": "قواعد الترحيل"
+  postingRules: {
+    en: "Posting rules",
+    ar: "قواعد الترحيل",
   },
-  "usersRoles": {
-    "en": "Users and roles",
-    "ar": "المستخدمون والأدوار"
+  usersRoles: {
+    en: "Users and roles",
+    ar: "المستخدمون والأدوار",
   },
-  "dataMigration": {
-    "en": "Data migration",
-    "ar": "ترحيل البيانات"
+  dataMigration: {
+    en: "Data migration",
+    ar: "ترحيل البيانات",
   },
-  "uat": {
-    "en": "Acceptance testing",
-    "ar": "اختبارات القبول"
+  uat: {
+    en: "Acceptance testing",
+    ar: "اختبارات القبول",
   },
-  "goLive": {
-    "en": "Go-live",
-    "ar": "التشغيل الفعلي"
+  goLive: {
+    en: "Go-live",
+    ar: "التشغيل الفعلي",
   },
-  "title": {
-    "en": "Implementation Center",
-    "ar": "مركز التنفيذ"
+  title: {
+    en: "Implementation Center",
+    ar: "مركز التنفيذ",
   },
-  "intro": {
-    "en": "Read-only evidence for this company. It does not establish readiness to go live.",
-    "ar": "أدلة للقراءة فقط تخص هذه الشركة، ولا تثبت جاهزيتها للتشغيل الفعلي."
+  intro: {
+    en: "Read-only evidence for this company. It does not establish readiness to go live.",
+    ar: "أدلة للقراءة فقط تخص هذه الشركة، ولا تثبت جاهزيتها للتشغيل الفعلي.",
   },
-  "subscriptionTitle": {
-    "en": "Organization and subscription",
-    "ar": "الشركة والاشتراك"
+  subscriptionTitle: {
+    en: "Organization and subscription",
+    ar: "الشركة والاشتراك",
   },
-  "subscriptionBody": {
-    "en": "Company and branch are selected. Server confirmed an active subscription for this company.",
-    "ar": "تم اختيار الشركة والفرع، وأكّد الخادم وجود اشتراك نشط لهذه الشركة."
+  subscriptionBody: {
+    en: "Company and branch are selected. Server confirmed an active subscription for this company.",
+    ar: "تم اختيار الشركة والفرع، وأكّد الخادم وجود اشتراك نشط لهذه الشركة.",
   },
-  "taxCurrency": {
-    "en": "Currency and tax settings",
-    "ar": "إعدادات العملة والضريبة"
+  taxCurrency: {
+    en: "Currency and tax settings",
+    ar: "إعدادات العملة والضريبة",
   },
-  "baseCurrency": {
-    "en": "Base currency",
-    "ar": "العملة الأساسية"
+  baseCurrency: {
+    en: "Base currency",
+    ar: "العملة الأساسية",
   },
-  "country": {
-    "en": "Country",
-    "ar": "الدولة"
+  country: {
+    en: "Country",
+    ar: "الدولة",
   },
-  "taxRegime": {
-    "en": "Tax regime",
-    "ar": "النظام الضريبي"
+  taxRegime: {
+    en: "Tax regime",
+    ar: "النظام الضريبي",
   },
-  "openConfiguration": {
-    "en": "Open configuration",
-    "ar": "فتح مركز التهيئة"
+  openConfiguration: {
+    en: "Open configuration",
+    ar: "فتح مركز التهيئة",
   },
-  "chart": {
-    "en": "Chart of accounts",
-    "ar": "دليل الحسابات"
+  chart: {
+    en: "Chart of accounts",
+    ar: "دليل الحسابات",
   },
-  "hideChart": {
-    "en": "Hide chart preview",
-    "ar": "إخفاء معاينة الدليل"
+  hideChart: {
+    en: "Hide chart preview",
+    ar: "إخفاء معاينة الدليل",
   },
-  "previewChart": {
-    "en": "Preview company chart",
-    "ar": "معاينة دليل الشركة"
+  previewChart: {
+    en: "Preview company chart",
+    ar: "معاينة دليل الشركة",
   },
-  "chartRead": {
-    "en": "Accounts returned by the server for this company; this is not confirmation of group chart adoption.",
-    "ar": "حسابات أعادها الخادم لهذه الشركة؛ لا يثبت ذلك اعتماد دليل المجموعة."
+  chartRead: {
+    en: "Accounts returned by the server for this company; this is not confirmation of group chart adoption.",
+    ar: "حسابات أعادها الخادم لهذه الشركة؛ لا يثبت ذلك اعتماد دليل المجموعة.",
   },
-  "chartEmpty": {
-    "en": "No accounts returned. Setup is not verified.",
-    "ar": "لم يرجع الخادم حسابات. الإعداد غير متحقق منه."
+  chartEmpty: {
+    en: "No accounts returned. Setup is not verified.",
+    ar: "لم يرجع الخادم حسابات. الإعداد غير متحقق منه.",
   },
-  "chartSample": {
-    "en": "Showing the first five accounts.",
-    "ar": "تظهر أول خمسة حسابات."
+  chartSample: {
+    en: "Showing the first five accounts.",
+    ar: "تظهر أول خمسة حسابات.",
   },
-  "remaining": {
-    "en": "Other readiness evidence",
-    "ar": "باقي أدلة الجاهزية"
-  }
+  remaining: {
+    en: "Other readiness evidence",
+    ar: "باقي أدلة الجاهزية",
+  },
 } as const;
