@@ -57,7 +57,9 @@ describe("organization administration workspace", () => {
         expect.any(AbortSignal),
       ),
     );
-    await screen.findByRole("combobox", { name: "Base currency" });
+    expect(
+      await screen.findByRole("heading", { name: "Group administration" }),
+    ).toBeInTheDocument();
     await screen.findByRole("combobox", { name: "Base currency" });
     fireEvent.change(screen.getByRole("combobox", { name: "Base currency" }), {
       target: { value: "USD" },
