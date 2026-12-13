@@ -313,6 +313,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                   {label("Customer", "العميل")}
                   <select
                     aria-label={label("Customer", "العميل")}
+                    dir="auto"
                     className="rounded-md border bg-background p-2"
                     value={header.customer}
                     onChange={(e) => setHeader((v) => ({ ...v, customer: e.target.value }))}
@@ -328,6 +329,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                 <label className="grid gap-1 text-sm">
                   {label("SO number", "رقم أمر البيع")}
                   <Input
+                    dir="ltr"
                     value={header.so_number}
                     onChange={(e) => setHeader((v) => ({ ...v, so_number: e.target.value }))}
                   />
@@ -360,6 +362,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                     {label("Item", "الصنف")}
                     <select
                       aria-label={`${label("Item", "الصنف")} ${i + 1}`}
+                      dir="auto"
                       className="rounded-md border bg-background p-2"
                       value={line.item_id}
                       onChange={(e) =>
@@ -482,7 +485,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                             aria-pressed={x.id === selectedId}
                             onClick={() => setSelectedId(x.id)}
                           >
-                            {x.display_code || x.so_number}
+                            <bdi dir="ltr">{x.display_code || x.so_number}</bdi>
                           </button>
                         </td>
                         <td className="px-3 py-2">
@@ -491,7 +494,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                         <td className="px-3 py-2" dir="ltr">
                           {x.order_date}
                         </td>
-                        <td className="px-3 py-2">{x.status}</td>
+                        <td className="px-3 py-2"><bdi dir="ltr">{x.status}</bdi></td>
                         <td className="px-3 py-2" dir="ltr">
                           {displayDecimal(x.total)}
                         </td>
@@ -514,10 +517,10 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
             <section className="grid gap-4 rounded-xl border bg-card p-4">
               <header className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-semibold">{order.display_code || order.so_number}</h3>
+                  <h3 className="font-semibold"><bdi dir="ltr">{order.display_code || order.so_number}</bdi></h3>
                   <p className="text-sm text-muted-foreground">
                     {data.customers.find((c) => c.id === order.customer_id)?.name ?? "—"} ·{" "}
-                    {order.status}
+                    <bdi dir="ltr">{order.status}</bdi>
                   </p>
                 </div>
                 <p className="font-semibold" dir="ltr">
@@ -595,6 +598,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                             {label("Warehouse", "المستودع")}
                             <select
                               name={`delivery-warehouse-${line.id}`}
+                              dir="auto"
                               className="rounded-md border bg-background p-2"
                             >
                               <option value="">
@@ -625,7 +629,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className="grid gap-1 text-sm">
                         {label("Invoice number", "رقم الفاتورة")}
-                        <Input name="invoice-number" />
+                        <Input name="invoice-number" dir="ltr" />
                       </label>
                       <label className="grid gap-1 text-sm">
                         {label("Invoice date", "تاريخ الفاتورة")}
