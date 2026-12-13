@@ -476,6 +476,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                       <span>{label("Expense account (services)", "حساب المصروف (للخدمات)")}</span>
                       <select
                         aria-label={`${label("Expense account (services)", "حساب المصروف (للخدمات)")} ${index + 1}`}
+                        dir="auto"
                         value={line.expense_account_id}
                         onChange={(event) =>
                           updateLine(index, "expense_account_id", event.target.value)
