@@ -185,9 +185,12 @@ BEGIN
   PERFORM set_config('test.uid',actor::text,true);
 
   -- Verify the new module gate denies even a valid company administrator.
-  INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled)
-    VALUES(t,c,'ar',false)
-    ON CONFLICT (tenant_id,company_id,module_code) DO UPDATE SET enabled=false;
+  UPDATE bmk.company_module_activations SET enabled=false
+    WHERE tenant_id=t AND company_id=c AND module_code='ar';
+  IF NOT FOUND THEN
+    INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled)
+      VALUES(t,c,'ar',false);
+  END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_save_ar_invoice(t,c,b,NULL,customer,'UAT-DISABLED',DATE '2026-06-10','AED',NULL,0,
     jsonb_build_array(jsonb_build_object('account_id',revenue,'description','Disabled module','amount','100.0000')));
