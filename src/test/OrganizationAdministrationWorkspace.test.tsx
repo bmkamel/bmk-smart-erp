@@ -19,12 +19,24 @@ const overview = {
   modules: [{ code: "gl", name: "General ledger", category: "Finance" }],
   companies: [],
 };
+const referenceLists = {
+  countries: [
+    { code: "AE", name_en: "United Arab Emirates", name_ar: "الإمارات", default_currency: "AED" },
+    { code: "US", name_en: "United States", name_ar: "الولايات المتحدة", default_currency: "USD" },
+  ],
+  currencies: [
+    { code: "AED", name_en: "UAE dirham", name_ar: "درهم إماراتي", decimals: 2 },
+    { code: "USD", name_en: "US dollar", name_ar: "دولار أمريكي", decimals: 2 },
+  ],
+  modules: [],
+};
 
 describe("organization administration workspace", () => {
   beforeEach(() => {
     callRpcMock.mockReset();
     callRpcMock.mockImplementation((name: string) => {
       if (name === "bmk_group_overview") return Promise.resolve(overview);
+      if (name === "bmk_reference_lists") return Promise.resolve(referenceLists);
       if (name === "bmk_group_create_company") return Promise.resolve(companyId);
       if (name === "bmk_seed_accounts") return Promise.resolve(11);
       if (name === "bmk_setup_fiscal_year")
@@ -48,6 +60,10 @@ describe("organization administration workspace", () => {
     expect(
       await screen.findByRole("heading", { name: "Group administration" }),
     ).toBeInTheDocument();
+    await screen.findByRole("combobox", { name: "Base currency" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Base currency" }), {
+      target: { value: "USD" },
+    });
     fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
     fireEvent.change(screen.getByLabelText("Company legal name"), {
       target: { value: "Acme Trading" },
@@ -63,7 +79,7 @@ describe("organization administration workspace", () => {
         p_group_id: groupId,
         p_code: "ACME-01",
         p_name: "Acme Trading",
-        p_currency: "AED",
+        p_currency: "USD",
         p_branch_code: "MAIN",
         p_branch_name: "Head Office",
       },

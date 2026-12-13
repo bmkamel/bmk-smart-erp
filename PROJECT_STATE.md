@@ -1,9 +1,10 @@
 # PROJECT_STATE.md
 
-## Registration and guided trial setup (2026-12-13)
-- PR #132 merged as `85d76925445ca8616fed6b14bf990307b78e41c4`; it checks the server signup switch before auth signup. Exact-head Release 1 and Claude CI both passed. The repository `main` checkout is synchronized at this SHA; no database deployment is implied.
-- Stage 2 candidate adds a two-step Arabic/English trial setup using existing country/currency/module reference RPCs and the existing server-authoritative `bmk_signup_group`. It validates a group name, previews the selected organization settings, and requires at least one explicitly selected system whenever the catalog is available; no schema/RPC change.
-- Resume after this candidate: user scope setup and permissions. The `bmk_provision_company` legacy grant remains an independent managed-database blocker; no live writes or Lovable AI use.
+## Registration and organization setup (2026-12-13)
+- PR #132 merged as `85d76925445ca8616fed6b14bf990307b78e41c4`; PR #133 merged as `df4aea43d9d2901f0230de5ce605362a68bbeecf`. Exact-head CI passed on both; latest verified repository `main` is `df4aea4`. No database deployment is implied.
+- Stage 2 trial setup is a two-step Arabic/English flow using existing reference data and server-authoritative `bmk_signup_group`. It validates names, previews organization settings, and prevents an empty catalog-backed system selection from implicitly enabling all active modules. No schema/RPC change.
+- Stage 3 candidate: company setup now selects country/currency from existing reference masters, retaining text fallback on reference-load errors. Focused workspace tests, TypeScript and build pass; group/logo/legal-profile/hierarchy requirements remain partial.
+- Resume: continue authorized group/company setup and access boundaries. The `bmk_provision_company` legacy grant remains a managed-database blocker; no live writes or Lovable AI use.
 
 ## Platform privilege session isolation candidate (2026-12-13)
 - Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.
