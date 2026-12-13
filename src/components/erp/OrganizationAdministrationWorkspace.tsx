@@ -89,7 +89,11 @@ export function OrganizationAdministrationWorkspace({
   access?: "group" | "platform";
   onChanged?: () => void;
 }) {
-  const [overview, setOverview] = useState<Overview | null>(null);
+  const [overviewState, setOverviewState] = useState<{ scopeKey: string; data: Overview } | null>(
+    null,
+  );
+  const scopeKey = JSON.stringify([tenantId, token]);
+  const overview = overviewState?.scopeKey === scopeKey ? overviewState.data : null;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(1);
@@ -105,9 +109,10 @@ export function OrganizationAdministrationWorkspace({
     setLoadError(null);
     try {
       const raw = await callRpc<unknown>("bmk_group_overview", { t: tenantId }, token, signal);
+      if (signal?.aborted) return;
       const parsed = overviewShape.safeParse(raw);
       if (!parsed.success) throw new Error("The group overview response is incomplete.");
-      setOverview(parsed.data);
+      setOverviewState({ scopeKey, data: parsed.data });
       setDraft((current) => ({
         ...current,
         groupId: current.groupId || parsed.data.groups[0]?.id || "",
@@ -115,7 +120,8 @@ export function OrganizationAdministrationWorkspace({
       }));
       setCurrencyDraft((current) => current || parsed.data.presentation_currency || "");
     } catch (error) {
-      setOverview(null);
+      if (signal?.aborted) return;
+      setOverviewState(null);
       setLoadError(rpcError(error, label));
     }
   }

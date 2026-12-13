@@ -87,4 +87,58 @@ describe("company chart workspace", () => {
     expect(screen.queryByRole("button", { name: "استيراد 3 حسابًا" })).not.toBeInTheDocument();
     expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
+
+  it("hides prior company accounts and ignores a late response after switching companies", async () => {
+    const otherCompanyId = "44444444-aaaa-4444-8444-444444444444";
+    let resolveOldCompany!: (value: unknown) => void;
+    const oldResponse = new Promise<unknown>((resolve) => {
+      resolveOldCompany = resolve;
+    });
+    const account = (id: string, code: string, name: string) => ({
+      id,
+      parent_id: null,
+      code,
+      name,
+      active: true,
+      depth: 1,
+      category: "ASSET",
+      normal_side: "D",
+      has_children: false,
+      postable: true,
+    });
+    callRpcMock.mockImplementation((name: string, args: { c?: string }) => {
+      if (name !== "bmk_chart_workspace") return Promise.resolve(undefined);
+      if (args.c === companyId) return oldResponse;
+      return Promise.resolve({
+        accounts: [account("55555555-aaaa-4555-8555-555555555555", "B-1000", "Tenant B Cash")],
+      });
+    });
+    const view = render(
+      <ChartOfAccountsWorkspace
+        tenantId={tenantId}
+        companyId={companyId}
+        token="token-a"
+        arabic={false}
+      />,
+    );
+    view.rerender(
+      <ChartOfAccountsWorkspace
+        tenantId={tenantId}
+        companyId={otherCompanyId}
+        token="token-b"
+        arabic={false}
+      />,
+    );
+
+    expect(await screen.findByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
+    resolveOldCompany({
+      accounts: [
+        account("66666666-aaaa-4666-8666-666666666666", "A-1000", "Tenant A Private Cash"),
+      ],
+    });
+    await waitFor(() =>
+      expect(screen.queryByText(/Tenant A Private Cash/)).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
+  });
 });

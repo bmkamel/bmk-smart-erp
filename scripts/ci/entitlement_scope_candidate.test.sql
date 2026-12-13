@@ -11,6 +11,7 @@ SELECT to_regprocedure('public.bmk_session()') IS NULL AS need_session \gset
 \ir ../../supabase/migrations/20261204121000_bmk_session.sql
 \endif
 BEGIN;
+\ir ../../drizzle/migrations/0055_bmk_entitlement_scope.sql
 \ir candidates/entitlement_scope.sql
 
 DO $test$
@@ -20,6 +21,8 @@ DECLARE
   c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid(); c3 uuid:=gen_random_uuid();
   b1 uuid:=gen_random_uuid(); b2 uuid:=gen_random_uuid(); b3 uuid:=gen_random_uuid();
   a1 uuid:=gen_random_uuid(); u1 uuid:=gen_random_uuid(); a2 uuid:=gen_random_uuid(); u2 uuid:=gen_random_uuid();
+  a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid(); a4 uuid:=gen_random_uuid(); u4 uuid:=gen_random_uuid();
+  a5 uuid:=gen_random_uuid(); a6 uuid:=gen_random_uuid();
   row_data jsonb; target record; denied boolean; invite_id uuid; invite_scope record; new_company uuid;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES(t1,'TEST-'||t1,'Tenant A'),(t2,'TEST-'||t2,'Tenant B');
@@ -27,17 +30,44 @@ BEGIN
   INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
     (t1,c1,g1,'C1','Company A','AED'),(t1,c2,g2,'C2','Company B','KWD'),(t2,c3,g3,'C3','Company C','USD');
   INSERT INTO bmk.branches(tenant_id,company_id,id,code,name) VALUES(t1,c1,b1,'B1','Branch A'),(t1,c2,b2,'B2','Branch B'),(t2,c3,b3,'B3','Branch C');
-  INSERT INTO auth.users(id) VALUES(a1),(a2);
-  INSERT INTO bmk.users(id) VALUES(u1),(u2);
-  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2);
-  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true);
+  INSERT INTO auth.users(id) VALUES(a1),(a2),(a3),(a4),(a5),(a6);
+  INSERT INTO bmk.users(id) VALUES(u1),(u2),(u3),(u4);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2),(a3,u3),(a4,u4);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true),(t1,u3,true),(t1,u4,true);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t1,u1,'company_admin',c1);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,group_id) VALUES(t1,u2,'group_admin',g1);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id)
+    VALUES(t1,u3,'journal_maker',c1,b1);
+  INSERT INTO bmk.platform_admins(auth_user_id,display_name,active)
+    VALUES(a5,'Active platform admin',true),(a6,'Inactive platform admin',false);
   PERFORM set_config('test.uid',a1::text,true);
   row_data:=public.bmk_my_entitlements(t1,c1);
   IF (row_data->>'managed')::boolean IS DISTINCT FROM false OR (row_data->>'subscription_active')::boolean IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Unmanaged company compatibility failed';
   END IF;
+  PERFORM set_config('test.uid',a3::text,true);
+  row_data:=public.bmk_my_entitlements(t1,c1);
+  IF row_data->>'managed' IS DISTINCT FROM 'false' THEN
+    RAISE EXCEPTION 'Company-scoped finance role could not read its entitlement';
+  END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c2); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Finance role accessed another company entitlement'; END IF;
+  PERFORM set_config('test.uid',a4::text,true);
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c1); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Tenant member without a company role accessed entitlement'; END IF;
+  PERFORM set_config('test.uid',a5::text,true);
+  row_data:=public.bmk_my_entitlements(t2,c3);
+  IF row_data IS NULL THEN RAISE EXCEPTION 'Active platform admin could not inspect an existing company'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t2,gen_random_uuid()); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Platform admin read entitlement for a nonexistent company'; END IF;
+  PERFORM set_config('test.uid',a6::text,true);
+  denied:=false;
+  BEGIN PERFORM public.bmk_my_entitlements(t1,c1); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Inactive platform admin accessed entitlement'; END IF;
+  PERFORM set_config('test.uid',a1::text,true);
   PERFORM public.bmk_set_company_settings(t1,c1,NULL,NULL,NULL);
   IF public.bmk_company_settings_get(t1,c1)->>'company_id' IS DISTINCT FROM c1::text THEN
     RAISE EXCEPTION 'Company admin could not access its company settings';
@@ -125,6 +155,6 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Anonymous lookup accepted'; END IF;
   IF has_function_privilege('anon','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') OR
     NOT has_function_privilege('authenticated','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'Incorrect RPC grants'; END IF;
-  RAISE NOTICE 'PASS entitlement candidate: company settings, group overview/create, module writes and admin invites; tenant/company/group, subscription, identity and grants';
+  RAISE NOTICE 'PASS entitlement scope: company/group/branch roles, roleless and inactive members, tenant isolation, subscription and RPC grants; related scope candidate RPCs';
 END $test$;
 ROLLBACK;

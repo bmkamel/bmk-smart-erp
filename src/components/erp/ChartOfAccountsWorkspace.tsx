@@ -126,7 +126,12 @@ export function ChartOfAccountsWorkspace({
   token: string;
   arabic: boolean;
 }) {
-  const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [accountState, setAccountState] = useState<{
+    scopeKey: string;
+    accounts: Account[];
+  } | null>(null);
+  const scopeKey = JSON.stringify([tenantId, companyId, token]);
+  const accounts = accountState?.scopeKey === scopeKey ? accountState.accounts : null;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [plan, setPlan] = useState<PlannedChartImportRow[] | null>(null);
@@ -143,10 +148,10 @@ export function ChartOfAccountsWorkspace({
       );
       const parsed = chartShape.safeParse(raw);
       if (!parsed.success) throw new Error("The chart response is incomplete.");
-      if (!signal?.aborted) setAccounts(parsed.data.accounts);
+      if (!signal?.aborted) setAccountState({ scopeKey, accounts: parsed.data.accounts });
     } catch (error) {
       if (signal?.aborted) return;
-      setAccounts(null);
+      setAccountState(null);
       const denied = error instanceof RpcError && error.denied;
       setLoadError(
         denied
@@ -161,7 +166,7 @@ export function ChartOfAccountsWorkspace({
 
   useEffect(() => {
     const controller = new AbortController();
-    setAccounts(null);
+    setAccountState(null);
     setPlan(null);
     void load(controller.signal);
     return () => controller.abort();

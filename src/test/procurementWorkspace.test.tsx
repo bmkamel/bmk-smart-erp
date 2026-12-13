@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
 import {
@@ -189,5 +189,61 @@ describe("typed procurement workspace", () => {
     expect(
       screen.queryByRole("button", { name: "Approve purchase order" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("does not retain prior branch suppliers when a late scoped response resolves", async () => {
+    let resolveOld!: (value: unknown) => void;
+    const oldResponse = new Promise<unknown>((resolve) => {
+      resolveOld = resolve;
+    });
+    const nextScope = { ...scope, branch_id: "branch-b" };
+    callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name !== "bmk_procurement_workspace") return Promise.resolve(null);
+      if (args.b === scope.branch_id) return oldResponse;
+      return Promise.resolve({
+        ...emptyWorkspace,
+        suppliers: [{ id: "supplier-b", code: "SB", name: "Branch B Supplier" }],
+      });
+    });
+    const view = render(<ProcurementWorkspace scope={scope} token="token" arabic={false} />);
+    view.rerender(<ProcurementWorkspace scope={nextScope} token="token" arabic={false} />);
+
+    expect(await screen.findByRole("option", { name: /Branch B Supplier/ })).toBeInTheDocument();
+    resolveOld({
+      ...emptyWorkspace,
+      suppliers: [{ id: "supplier-a", code: "SA", name: "Branch A Private Supplier" }],
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("option", { name: /Branch A Private Supplier/ }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("option", { name: /Branch B Supplier/ })).toBeInTheDocument();
+  });
+
+  it("hides loaded supplier data immediately while the new branch is loading", async () => {
+    let resolveNext!: (value: unknown) => void;
+    const nextResponse = new Promise<unknown>((resolve) => {
+      resolveNext = resolve;
+    });
+    const nextScope = { ...scope, branch_id: "branch-b" };
+    callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name !== "bmk_procurement_workspace") return Promise.resolve(null);
+      if (args.b === scope.branch_id)
+        return Promise.resolve({
+          ...emptyWorkspace,
+          suppliers: [{ id: "supplier-a", code: "SA", name: "Branch A Supplier" }],
+        });
+      return nextResponse;
+    });
+    const view = render(<ProcurementWorkspace scope={scope} token="token" arabic={false} />);
+    expect(await screen.findByRole("option", { name: /Branch A Supplier/ })).toBeInTheDocument();
+    view.rerender(<ProcurementWorkspace scope={nextScope} token="token" arabic={false} />);
+    expect(screen.queryByRole("option", { name: /Branch A Supplier/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Loading procurement data/);
+    await act(async () => {
+      resolveNext({ ...emptyWorkspace, suppliers: [] });
+      await nextResponse;
+    });
   });
 });

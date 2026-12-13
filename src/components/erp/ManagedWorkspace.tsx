@@ -4,6 +4,7 @@ import {
   commitSessionEpochResult,
   isSessionEpochCurrent,
 } from "@/lib/bmk/sessionEpoch";
+import { hasPlatformAdminSession } from "@/lib/bmk/platformAdminSession";
 import { z } from "zod";
 import {
   ArrowRight,
@@ -242,7 +243,7 @@ export function ManagedWorkspace() {
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState(false);
-  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const [platformAdminToken, setPlatformAdminToken] = useState<string | null>(null);
   const [platformOpen, setPlatformOpen] = useState(false);
   const [groupAdminScopeKey, setGroupAdminScopeKey] = useState<string | null>(null);
   const [groupAdminOpen, setGroupAdminOpen] = useState(false);
@@ -261,6 +262,7 @@ export function ManagedWorkspace() {
         ])
       : null;
   const currentEntitlement = entitlementState?.key === entitlementKey ? entitlementState : null;
+  const isPlatformAdmin = hasPlatformAdminSession(session?.token ?? null, platformAdminToken);
   const subStatus = currentEntitlement;
   const entMods = currentEntitlement?.active ? currentEntitlement.modules : null;
   const navigationItems = workspaceItems(entMods, visibleAreas(entMods));
@@ -292,18 +294,19 @@ export function ManagedWorkspace() {
 
   // Detect platform-owner tier once per session (best-effort; non-owners get 403).
   useEffect(() => {
+    setPlatformAdminToken(null);
+    setPlatformOpen(false);
     if (!session) {
-      setIsPlatformAdmin(false);
-      setPlatformOpen(false);
       return;
     }
+    const sessionToken = session.token;
     const controller = new AbortController();
-    void request("/rest/v1/rpc/bmk_platform_overview", {}, session.token, controller.signal)
+    void request("/rest/v1/rpc/bmk_platform_overview", {}, sessionToken, controller.signal)
       .then(() => {
-        if (!controller.signal.aborted) setIsPlatformAdmin(true);
+        if (!controller.signal.aborted) setPlatformAdminToken(sessionToken);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setIsPlatformAdmin(false);
+        if (!controller.signal.aborted) setPlatformAdminToken(null);
       });
     return () => controller.abort();
   }, [session]);

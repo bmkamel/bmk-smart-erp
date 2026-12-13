@@ -393,6 +393,13 @@
       "when": 1796988113191,
       "tag": "0054_bmk_commercial_quantity_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797163200000,
+      "tag": "0055_bmk_entitlement_scope",
+      "breakpoints": true
     }
   ]
 }
