@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Apply the full bmk migration chain onto a documented foundation, to prove the database is
 # reproducible from the repo (DB-001). Usage: scripts/ci/apply_chain.sh [PSQL_CONN]
-# PSQL_CONN defaults to the PG* env vars. Skips the 0000/0001 public demo migrations.
+# PSQL_CONN defaults to the PG* env vars. Bootstrap the historical public schema once;
+# 0000/0001 are not replayable, but later security migrations require their tables.
 set -euo pipefail
 
 CONN="${1:-}"
@@ -23,6 +24,10 @@ for e in d['entries']:
 PY
 )
 
+echo "==> bootstrapping historical public schema from original migrations"
+"${PSQL[@]}" -f "$MIG/0000_financial_core_foundation.sql"
+"${PSQL[@]}" -f "$MIG/0001_cash_management.sql"
+
 echo "==> applying ${#TAGS[@]} migrations in journal order"
 for tag in "${TAGS[@]}"; do
   "${PSQL[@]}" -f "$MIG/$tag.sql"
@@ -32,6 +37,8 @@ for tag in "${TAGS[@]}"; do
   "${PSQL[@]}" -f "$MIG/$tag.sql"
 done
 
+echo "==> checking historical public table restrictions"
+"${PSQL[@]}" -c "DO \$\$ DECLARE r text; p text; BEGIN FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP IF has_table_privilege(r,'public.cash_accounts',p) OR has_table_privilege(r,'public.fiscal_periods',p) THEN RAISE EXCEPTION 'legacy table access remains: % %',r,p; END IF; END LOOP; FOREACH p IN ARRAY ARRAY['INSERT','UPDATE','DELETE'] LOOP IF has_table_privilege(r,'public.bank_reconciliations',p) THEN RAISE EXCEPTION 'legacy reconciliation write remains: % %',r,p; END IF; END LOOP; END LOOP; END \$\$;"
 echo "==> schema sanity"
 "${PSQL[@]}" -c "SELECT 'bmk tables='||count(*) FROM information_schema.tables WHERE table_schema='bmk';"
 "${PSQL[@]}" -c "SELECT 'public bmk_* funcs='||count(DISTINCT proname) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND proname LIKE 'bmk\_%';"

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { reportWorkbookXlsx } from "@/lib/bmk/reportExport";
-import { UecoaManagement } from "./UecoaManagement";
+import { UecoaManagement, type ManagementRequest } from "./UecoaManagement";
 import { UecoaPreview } from "./UecoaPreview";
 import {
   planChartCsvImport,
@@ -115,7 +115,21 @@ function importError(error: unknown, label: (en: string, ar: string) => string) 
   return label(...text[key]!) + line;
 }
 
-export function ChartOfAccountsWorkspace({
+export function ChartOfAccountsWorkspace(props: {
+  tenantId: string;
+  companyId: string;
+  token: string;
+  arabic: boolean;
+}) {
+  return (
+    <ScopedChartWorkspace
+      key={JSON.stringify([props.tenantId, props.companyId, props.token])}
+      {...props}
+    />
+  );
+}
+
+function ScopedChartWorkspace({
   tenantId,
   companyId,
   token,
@@ -173,6 +187,19 @@ export function ChartOfAccountsWorkspace({
     // Load only for this authenticated company scope.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, companyId, token]);
+
+  const managementEnabled = import.meta.env["VITE_UECOA_MANAGEMENT_ENABLED"] === "true";
+  async function executeManagement(request: ManagementRequest) {
+    if (!managementEnabled || !["create", "rename"].includes(request.operation))
+      throw new Error("Management operation unavailable");
+    const result = await callRpc<unknown>(
+      "bmk_uecoa_manage",
+      { t: tenantId, c: companyId, operation: request.operation, payload: request.payload },
+      token,
+    );
+    await load();
+    return result;
+  }
 
   async function inspectFile(file: File | undefined) {
     setPlan(null);
@@ -296,8 +323,12 @@ export function ChartOfAccountsWorkspace({
       </header>
       <p className="text-sm text-muted-foreground">
         {label(
-          "Company chart and reference previews are read-only until the new management API is approved.",
-          "دليل الشركة والمعاينات المرجعية للقراءة فقط حتى اعتماد واجهة الإدارة الجديدة.",
+          managementEnabled
+            ? "Account creation and renaming are available to authorized users; imports remain preview-only."
+            : "Company chart and reference previews are read-only until the new management API is approved.",
+          managementEnabled
+            ? "إنشاء الحسابات وتعديل أسمائها متاحان للمخولين؛ الاستيراد للمعاينة فقط."
+            : "دليل الشركة والمعاينات المرجعية للقراءة فقط حتى اعتماد واجهة الإدارة الجديدة.",
         )}
       </p>
       {loadError ? (
@@ -326,6 +357,9 @@ export function ChartOfAccountsWorkspace({
               name: localizedName(account, arabic),
             }))}
             arabic={arabic}
+            {...(managementEnabled ? { execute: executeManagement } : {})}
+            leafCreationOnly
+            limitedOperations
           />
           <UecoaPreview
             key={`${tenantId}:${companyId}`}
