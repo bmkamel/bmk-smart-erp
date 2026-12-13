@@ -145,4 +145,108 @@ BEGIN
   IF exposed_table IS NOT NULL THEN RAISE EXCEPTION 'Direct bmk table grants: %',exposed_table; END IF;
   RAISE NOTICE 'PASS: 2 tenants, 4 companies, settings and branch scopes, GL reconciliation, module/subscription gates, RPC grants';
 END $uat$;
+
+-- End-to-end synthetic AR/AP invoice, settlement and scope acceptance.
+DO $ar_ap$
+DECLARE
+  t uuid; t_other uuid; c uuid; c_other uuid; b uuid; actor uuid;
+  cash uuid; ar_control uuid; ap_control uuid; revenue uuid; expense uuid;
+  customer uuid:=gen_random_uuid(); supplier uuid:=gen_random_uuid();
+  ar_invoice uuid; ap_invoice uuid; receipt uuid; payment uuid;
+  ar_journal uuid; ap_journal uuid; receipt_journal uuid; payment_journal uuid;
+  result jsonb; denied boolean;
+BEGIN
+  SELECT id INTO t FROM bmk.tenants WHERE name='Synthetic tenant one';
+  SELECT id INTO t_other FROM bmk.tenants WHERE name='Synthetic tenant two';
+  SELECT id INTO c FROM bmk.companies WHERE tenant_id=t AND code='C11';
+  SELECT id INTO c_other FROM bmk.companies WHERE tenant_id=t_other AND code='C21';
+  SELECT id INTO b FROM bmk.branches WHERE tenant_id=t AND company_id=c AND code='B11';
+  SELECT i.auth_user_id INTO actor
+    FROM bmk.role_assignments a
+    JOIN bmk.user_identities i ON i.user_id=a.user_id
+    WHERE a.tenant_id=t AND a.company_id=c AND a.role_code='company_admin'
+    LIMIT 1;
+  SELECT id INTO cash FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND code='1000';
+
+  ar_control:=gen_random_uuid(); ap_control:=gen_random_uuid();
+  revenue:=gen_random_uuid(); expense:=gen_random_uuid();
+  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+  VALUES (t,c,ar_control,'1100','UAT receivables control',true,true,'ASSET','D'),
+         (t,c,ap_control,'2100','UAT payables control',true,true,'LIABILITY','C'),
+         (t,c,revenue,'4001','UAT revenue',true,true,'REVENUE','C'),
+         (t,c,expense,'5001','UAT expense',true,true,'EXPENSE','D');
+  INSERT INTO bmk.customers(tenant_id,company_id,id,code,name,currency,receivable_account_id)
+  VALUES (t,c,customer,'UAT-CUST','Synthetic customer','AED',ar_control);
+  INSERT INTO bmk.suppliers(tenant_id,company_id,id,code,name,currency,payable_account_id)
+  VALUES (t,c,supplier,'UAT-SUP','Synthetic supplier','AED',ap_control);
+  INSERT INTO bmk.cash_accounts(tenant_id,company_id,id,code,name,gl_account_id,currency)
+  VALUES (t,c,gen_random_uuid(),'UAT-CASH','Synthetic cash',cash,'AED');
+  PERFORM set_config('test.uid',actor::text,true);
+
+  ar_invoice:=public.bmk_save_ar_invoice(t,c,b,NULL,customer,'UAT-AR-001',DATE '2026-06-10','AED',NULL,0,
+    jsonb_build_array(jsonb_build_object('account_id',revenue,'description','UAT service','amount','100.0000')));
+  ar_journal:=public.bmk_post_ar_invoice(t,c,b,ar_invoice);
+  IF NOT EXISTS (SELECT 1 FROM bmk.ar_invoices WHERE id=ar_invoice AND status='POSTED' AND journal_id=ar_journal AND total=100) THEN
+    RAISE EXCEPTION 'AR invoice was not posted and linked';
+  END IF;
+
+  ap_invoice:=public.bmk_save_ap_invoice(t,c,b,NULL,supplier,'UAT-AP-001',DATE '2026-06-10','AED',NULL,0,
+    jsonb_build_array(jsonb_build_object('account_id',expense,'description','UAT services','amount','80.0000')));
+  ap_journal:=public.bmk_post_ap_invoice(t,c,b,ap_invoice);
+  IF NOT EXISTS (SELECT 1 FROM bmk.ap_invoices WHERE id=ap_invoice AND status='POSTED' AND journal_id=ap_journal AND total=80) THEN
+    RAISE EXCEPTION 'AP invoice was not posted and linked';
+  END IF;
+
+  SELECT id INTO cash FROM bmk.cash_accounts WHERE tenant_id=t AND company_id=c AND code='UAT-CASH';
+  receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-REC-001',DATE '2026-06-11',cash,'AED',40,
+    jsonb_build_array(jsonb_build_object('invoice_id',ar_invoice,'amount','40.0000')));
+  receipt_journal:=public.bmk_post_ar_receipt(t,c,b,receipt);
+  payment:=public.bmk_save_ap_payment(t,c,b,NULL,supplier,'UAT-PAY-001',DATE '2026-06-11',cash,'AED',30,
+    jsonb_build_array(jsonb_build_object('invoice_id',ap_invoice,'amount','30.0000')));
+  payment_journal:=public.bmk_post_ap_payment(t,c,b,payment);
+
+  IF (SELECT paid_amount FROM bmk.ar_invoices WHERE id=ar_invoice)<>40
+     OR (SELECT paid_amount FROM bmk.ap_invoices WHERE id=ap_invoice)<>30 THEN
+    RAISE EXCEPTION 'AR/AP settlement did not update subledger amounts';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.ar_receipts WHERE id=receipt AND status='POSTED' AND journal_id=receipt_journal)
+     OR NOT EXISTS (SELECT 1 FROM bmk.ap_payments WHERE id=payment AND status='POSTED' AND journal_id=payment_journal) THEN
+    RAISE EXCEPTION 'AR receipt/AP payment journal linkage is missing';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM bmk.journal_entries e
+    JOIN bmk.journal_lines l ON l.tenant_id=e.tenant_id AND l.company_id=e.company_id AND l.journal_id=e.id
+    WHERE e.id IN (ar_journal,ap_journal,receipt_journal,payment_journal)
+    GROUP BY e.id HAVING sum(l.debit)<>sum(l.credit) OR count(*)<2
+  ) THEN RAISE EXCEPTION 'AR/AP journal failed balanced-entry check'; END IF;
+
+  result:=public.bmk_treasury_workspace(t,c,b);
+  IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'open_ar') x
+                 WHERE x->>'id'=ar_invoice::text AND x->>'outstanding'='60.0000')
+     OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'open_ap') x
+                    WHERE x->>'id'=ap_invoice::text AND x->>'outstanding'='50.0000') THEN
+    RAISE EXCEPTION 'Open item balances do not reconcile with settlements: %',result;
+  END IF;
+
+  denied:=false;
+  BEGIN PERFORM public.bmk_ar_workspace(t,c_other,NULL);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'AR workspace allowed a company outside the actor scope'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_ap_workspace(t_other,c_other,NULL);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'AP workspace allowed a tenant outside the actor scope'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_save_ar_invoice(t,c_other,NULL,NULL,customer,'UAT-AR-X',DATE '2026-06-10','AED',NULL,0,
+    jsonb_build_array(jsonb_build_object('account_id',revenue,'amount','1')));
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-company AR invoice creation was allowed'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_save_ap_invoice(t_other,c_other,NULL,NULL,supplier,'UAT-AP-X',DATE '2026-06-10','AED',NULL,0,
+    jsonb_build_array(jsonb_build_object('account_id',expense,'amount','1')));
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant AP invoice creation was allowed'; END IF;
+
+  RAISE NOTICE 'PASS: AR/AP invoice posting, cash settlement, open-item/GL reconciliation and cross-scope denial';
+END $ar_ap$;
 ROLLBACK;
