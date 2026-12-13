@@ -1,7 +1,7 @@
 -- Disposable CI candidate only. The entire policy replacement is rolled back.
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 BEGIN;
-\\ir candidates/trial_signup_policy.sql
+\ir candidates/trial_signup_policy.sql
 DO $test$
 DECLARE
   actor uuid := gen_random_uuid();
