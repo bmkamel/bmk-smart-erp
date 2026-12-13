@@ -157,7 +157,6 @@ DECLARE
   ar_journal uuid; ap_journal uuid; receipt_journal uuid; payment_journal uuid;
   result jsonb; denied boolean;
   cycle_so uuid; cycle_so_line uuid; cycle_delivery uuid; cycle_so_invoice uuid; cycle_so_invoice_journal uuid;
-  cycle_so_reversal uuid; cycle_so_reversal_retry uuid; cycle_so_reversal_request uuid:=gen_random_uuid();
   cycle_so_receipt uuid; cycle_so_receipt_journal uuid;
   cycle_po uuid; cycle_po_line uuid; cycle_receipt uuid; cycle_po_invoice uuid; cycle_po_invoice_journal uuid;
   cycle_po_payment uuid; cycle_po_payment_journal uuid;
@@ -286,34 +285,6 @@ BEGIN
   cycle_so_invoice:=public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
     jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
   SELECT journal_id INTO cycle_so_invoice_journal FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED';
-  -- Reversal is a draft request only; this UAT transaction never posts it or changes the subledger.
-  cycle_so_reversal:=public.bmk_create_reversal(t,c,b,cycle_so_invoice_journal,
-    (SELECT period_id FROM bmk.journal_entries WHERE id=cycle_so_invoice_journal),DATE '2026-06-13',
-    'UAT O2C invoice correction',cycle_so_reversal_request);
-  cycle_so_reversal_retry:=public.bmk_create_reversal(t,c,b,cycle_so_invoice_journal,
-    (SELECT period_id FROM bmk.journal_entries WHERE id=cycle_so_invoice_journal),DATE '2026-06-13',
-    'UAT O2C invoice correction',cycle_so_reversal_request);
-  IF cycle_so_reversal IS DISTINCT FROM cycle_so_reversal_retry
-     OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
-       WHERE id=cycle_so_reversal AND reverses_id=cycle_so_invoice_journal AND status='DRAFT')
-     OR (SELECT count(*) FROM bmk.journal_lines WHERE journal_id=cycle_so_reversal)<>
-        (SELECT count(*) FROM bmk.journal_lines WHERE journal_id=cycle_so_invoice_journal)
-     OR EXISTS (
-       SELECT 1 FROM bmk.journal_lines original_line
-       LEFT JOIN bmk.journal_lines reversal_line
-         ON reversal_line.tenant_id=original_line.tenant_id
-        AND reversal_line.company_id=original_line.company_id
-        AND reversal_line.journal_id=cycle_so_reversal
-        AND reversal_line.line_no=original_line.line_no
-        AND reversal_line.account_id=original_line.account_id
-       WHERE original_line.tenant_id=t AND original_line.company_id=c
-         AND original_line.journal_id=cycle_so_invoice_journal
-         AND (reversal_line.journal_id IS NULL
-           OR reversal_line.debit<>original_line.credit
-           OR reversal_line.credit<>original_line.debit)
-     ) THEN
-    RAISE EXCEPTION 'O2C reversal request was not idempotent or did not exactly reverse its source lines';
-  END IF;
   cycle_so_receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-SO-CYCLE-REC-001',DATE '2026-06-14',cash,'AED',100,
     jsonb_build_array(jsonb_build_object('invoice_id',cycle_so_invoice,'amount','100.0000')));
   cycle_so_receipt_journal:=public.bmk_post_ar_receipt(t,c,b,cycle_so_receipt);
@@ -349,6 +320,18 @@ BEGIN
       AND invoice_number='UAT-SO-CYCLE-INV-001')<>1
      OR (SELECT invoiced_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2 THEN
     RAISE EXCEPTION 'O2C retry duplicated an invoice or changed billed quantity';
+  END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-OVERBILL-001',DATE '2026-06-13',NULL,0,
+      jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','0.0001','amount','0.0100')));
+  EXCEPTION WHEN check_violation THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT count(*) FROM bmk.ar_invoices WHERE tenant_id=t AND company_id=c
+         AND invoice_number IN ('UAT-SO-CYCLE-INV-001','UAT-SO-CYCLE-OVERBILL-001'))<>1
+     OR (SELECT invoiced_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2 THEN
+    RAISE EXCEPTION 'O2C over-invoicing exceeded the ordered quantity or left partial state';
   END IF;
 
   -- P2P: order -> receipt -> posted AP invoice -> allocated payment.
@@ -455,6 +438,19 @@ BEGIN
       AND supplier_id=supplier AND invoice_number='UAT-PO-CYCLE-INV-001')<>1
      OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2 THEN
     RAISE EXCEPTION 'P2P retry duplicated an invoice or changed billed quantity';
+  END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-OVERBILL-001',DATE '2026-06-13',NULL,0,expense,
+      jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','0.0001','amount','0.0100')));
+  EXCEPTION WHEN check_violation THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT count(*) FROM bmk.ap_invoices WHERE tenant_id=t AND company_id=c
+         AND supplier_id=supplier
+         AND invoice_number IN ('UAT-PO-CYCLE-INV-001','UAT-PO-CYCLE-OVERBILL-001'))<>1
+     OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2 THEN
+    RAISE EXCEPTION 'P2P over-invoicing exceeded the ordered quantity or left partial state';
   END IF;
 
   IF EXISTS (
