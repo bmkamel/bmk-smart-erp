@@ -10,6 +10,7 @@ BEGIN;
 \ir candidates/uecoa_deletion_audit.sql
 \ir candidates/uecoa_delete_gate.sql
 \ir candidates/uecoa_batch_create.sql
+\ir candidates/uecoa_management_api.sql
 DO $test$
 DECLARE t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
  p uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); u uuid:=gen_random_uuid(); aid uuid;
@@ -55,11 +56,20 @@ BEGIN
  denied:=false;
  BEGIN PERFORM bmk.uecoa_batch_create(t,c,p,'[{"name_ar":"اختبار","name_en":"Valid","postable":true},{"name_ar":"اختبار","name_en":"Invalid","postable":true,"code":"999999999"}]'); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied OR EXISTS(SELECT 1 FROM bmk.uecoa_code_reservations WHERE tenant_id=t AND company_id=c AND code='110101003') THEN RAISE EXCEPTION 'Batch rollback failed'; END IF;
+ result:=public.bmk_uecoa_manage(t,c,'create',jsonb_build_object('parent_id',p,'name_ar','حساب جديد','name_en','New account','postable',true));
+ IF result->>'code' IS DISTINCT FROM '110101003' THEN RAISE EXCEPTION 'API generated code mismatch'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object('parent_id',p,'name_ar','اختبار','name_en','Test','postable',true,'code','999999999')); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'API accepted manual code'; END IF;
+ IF has_function_privilege('anon','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') OR NOT has_function_privilege('authenticated','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'API grants invalid'; END IF;
  DELETE FROM bmk.role_assignments WHERE tenant_id=t AND user_id=u;
  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t,u,'ledger_reader',c);
  denied:=false;
  BEGIN PERFORM bmk.uecoa_rename_account(t,c,aid,'اختبار','Reader'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Reader renamed account'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_uecoa_manage(t,c,'set_active',jsonb_build_object('account_id',aid,'active',false)); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Reader API mutation allowed'; END IF;
  RAISE NOTICE 'PASS UECOA integrated creation, lifecycle, audit, deletion gate and batch rollback';
 END $test$;
 ROLLBACK;
