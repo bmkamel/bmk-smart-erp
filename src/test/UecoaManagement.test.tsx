@@ -21,10 +21,12 @@ describe("UECOA management", () => {
     fireEvent.change(screen.getByLabelText("Arabic name"), { target: { value: "نقدية" } });
     fireEvent.change(screen.getByLabelText("English name"), { target: { value: "Cash two" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply operation" }));
-    await waitFor(() => expect(execute).toHaveBeenCalledWith({
-      operation: "create",
-      payload: { parent_id: "parent", name_ar: "نقدية", name_en: "Cash two", postable: true },
-    }));
+    await waitFor(() =>
+      expect(execute).toHaveBeenCalledWith({
+        operation: "create",
+        payload: { parent_id: "parent", name_ar: "نقدية", name_en: "Cash two", postable: true },
+      }),
+    );
     expect(await screen.findByText("Created account: 110101002")).toBeInTheDocument();
   });
 });

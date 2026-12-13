@@ -28,6 +28,8 @@ BEGIN
  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a,u);
  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t,u,true);
  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t,u,'company_admin',c);
+ INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status) VALUES(t,current_date-1,current_date+30,'ACTIVE');
+ INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled) VALUES(t,'gl',true);
  PERFORM set_config('test.uid',a::text,true);
  result:=bmk.uecoa_batch_create(t,c,p,'[{"name_ar":"بنك أول","name_en":"Bank One","postable":true},{"name_ar":"بنك ثان","name_en":"Bank Two","postable":true}]');
  IF jsonb_array_length(result)<>2 OR result->0->>'code' IS DISTINCT FROM '110101001' OR result->1->>'code' IS DISTINCT FROM '110101002' THEN RAISE EXCEPTION 'Batch allocation failed'; END IF;
