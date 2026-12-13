@@ -24,7 +24,29 @@ const overviewShape = z.object({
     }),
   ),
 });
+const referenceListsShape = z.object({
+  countries: z
+    .array(
+      z.object({
+        code: z.string(),
+        name_en: z.string(),
+        name_ar: z.string().nullable(),
+        default_currency: z.string().nullable(),
+      }),
+    )
+    .optional(),
+  currencies: z
+    .array(
+      z.object({
+        code: z.string(),
+        name_en: z.string().nullable(),
+        name_ar: z.string().nullable(),
+      }),
+    )
+    .optional(),
+});
 type Overview = z.infer<typeof overviewShape>;
+type ReferenceLists = z.infer<typeof referenceListsShape>;
 type Company = Overview["companies"][number];
 type SetupState = {
   companyId: string;
@@ -102,6 +124,7 @@ export function OrganizationAdministrationWorkspace({
   const [setup, setSetup] = useState<SetupState | null>(null);
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
   const [currencyDraft, setCurrencyDraft] = useState("");
+  const [referenceLists, setReferenceLists] = useState<ReferenceLists>({});
   const [notice, setNotice] = useState<string | null>(null);
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
@@ -129,6 +152,15 @@ export function OrganizationAdministrationWorkspace({
   useEffect(() => {
     const controller = new AbortController();
     void refresh(controller.signal);
+    void callRpc<unknown>("bmk_reference_lists", {}, token, controller.signal)
+      .then((raw) => {
+        if (controller.signal.aborted) return;
+        const parsed = referenceListsShape.safeParse(raw);
+        setReferenceLists(parsed.success ? parsed.data : {});
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReferenceLists({});
+      });
     return () => controller.abort();
     // refresh intentionally depends only on the authenticated scope.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -564,15 +596,35 @@ export function OrganizationAdministrationWorkspace({
                   </label>
                   <label className="grid gap-1 text-sm">
                     {label("Base currency", "العملة الأساسية")}
-                    <Input
-                      required
-                      maxLength={3}
-                      value={draft.baseCurrency}
-                      onChange={(event) =>
-                        setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() })
-                      }
-                      dir="ltr"
-                    />
+                    {referenceLists.currencies?.length ? (
+                      <select
+                        className="rounded-md border bg-card p-2"
+                        required
+                        value={draft.baseCurrency}
+                        onChange={(event) =>
+                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() })
+                        }
+                        dir="ltr"
+                      >
+                        <option value="">{label("Select currency", "اختر العملة")}</option>
+                        {referenceLists.currencies.map((currency) => (
+                          <option key={currency.code} value={currency.code}>
+                            {currency.code} —{" "}
+                            {arabic ? currency.name_ar || currency.name_en : currency.name_en}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <Input
+                        required
+                        maxLength={3}
+                        value={draft.baseCurrency}
+                        onChange={(event) =>
+                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() })
+                        }
+                        dir="ltr"
+                      />
+                    )}
                   </label>
                   <label className="grid gap-1 text-sm">
                     {label("Main branch code", "رمز الفرع الرئيسي")}
@@ -599,14 +651,32 @@ export function OrganizationAdministrationWorkspace({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="grid gap-1 text-sm">
                     {label("Country code", "رمز الدولة")}
-                    <Input
-                      maxLength={2}
-                      value={draft.countryCode}
-                      onChange={(event) =>
-                        setDraft({ ...draft, countryCode: event.target.value.toUpperCase() })
-                      }
-                      dir="ltr"
-                    />
+                    {referenceLists.countries?.length ? (
+                      <select
+                        className="rounded-md border bg-card p-2"
+                        value={draft.countryCode}
+                        onChange={(event) =>
+                          setDraft({ ...draft, countryCode: event.target.value.toUpperCase() })
+                        }
+                        dir="ltr"
+                      >
+                        <option value="">{label("Select country", "اختر الدولة")}</option>
+                        {referenceLists.countries.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {arabic ? country.name_ar || country.name_en : country.name_en}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <Input
+                        maxLength={2}
+                        value={draft.countryCode}
+                        onChange={(event) =>
+                          setDraft({ ...draft, countryCode: event.target.value.toUpperCase() })
+                        }
+                        dir="ltr"
+                      />
+                    )}
                   </label>
                   <label className="grid gap-1 text-sm">
                     {label("Tax regime", "النظام الضريبي")}
