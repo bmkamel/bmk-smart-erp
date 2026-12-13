@@ -114,16 +114,12 @@ function ScopedImplementationCenter({
         <p className="break-words text-sm">
           <bdi>{scope.company_name}</bdi> · <bdi>{scope.branch_name}</bdi>
         </p>
-        <p className="text-sm text-muted-foreground">
-          {l("intro")}
-        </p>
+        <p className="text-sm text-muted-foreground">{l("intro")}</p>
       </header>
       <div className="grid gap-3 sm:grid-cols-2">
         <section className={box}>
           <h3 className="font-semibold">{l("subscriptionTitle")}</h3>
-          <p className="text-sm">
-            {l("subscriptionBody")}
-          </p>
+          <p className="text-sm">{l("subscriptionBody")}</p>
         </section>
         <section className={box}>
           <h3 className="font-semibold">{l("taxCurrency")}</h3>
@@ -131,15 +127,25 @@ function ScopedImplementationCenter({
             <dl className="grid gap-2 text-sm">
               <div>
                 <dt>{l("baseCurrency")}</dt>
-                <dd><bdi dir="ltr">{settings.value.base_currency}</bdi></dd>
+                <dd>
+                  <bdi dir="ltr">{settings.value.base_currency}</bdi>
+                </dd>
               </div>
               <div>
                 <dt>{l("country")}</dt>
-                <dd>{settings.value.country_code ? <bdi dir="ltr">{settings.value.country_code}</bdi> : unknown}</dd>
+                <dd>
+                  {settings.value.country_code ? (
+                    <bdi dir="ltr">{settings.value.country_code}</bdi>
+                  ) : (
+                    unknown
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>{l("taxRegime")}</dt>
-                <dd>{settings.value.tax_regime ? <bdi>{settings.value.tax_regime}</bdi> : unknown}</dd>
+                <dd>
+                  {settings.value.tax_regime ? <bdi>{settings.value.tax_regime}</bdi> : unknown}
+                </dd>
               </div>
             </dl>
           ) : (
@@ -165,33 +171,30 @@ function ScopedImplementationCenter({
                 setPreview(!preview);
               }}
             >
-              {preview
-                ? l("hideChart")
-                : l("previewChart")}
+              {preview ? l("hideChart") : l("previewChart")}
             </Button>
           )}
           {preview && chart.state !== "read" && (
-            <p role="status" className="text-sm">{chart.state === "checking" ? checking : unknown}</p>
+            <p role="status" className="text-sm">
+              {chart.state === "checking" ? checking : unknown}
+            </p>
           )}
           {preview && chart.state === "read" && (
             <>
               <p role="status" className="text-sm">
-                {chart.value.length
-                  ? l("chartRead")
-                  : l("chartEmpty")}
+                {chart.value.length ? l("chartRead") : l("chartEmpty")}
               </p>
               {chart.value.length > 0 && (
                 <ul className="space-y-1 break-words text-sm">
                   {chart.value.slice(0, 5).map((account, index) => (
                     <li key={account.code + ":" + index}>
-                      <bdi dir="ltr">{account.code}</bdi> · <bdi>{localizedName(account, arabic)}</bdi>
+                      <bdi dir="ltr">{account.code}</bdi> ·{" "}
+                      <bdi>{localizedName(account, arabic)}</bdi>
                     </li>
                   ))}
                 </ul>
               )}
-              {chart.value.length > 5 && (
-                <p className="text-xs">{l("chartSample")}</p>
-              )}
+              {chart.value.length > 5 && <p className="text-xs">{l("chartSample")}</p>}
             </>
           )}
         </section>
@@ -200,7 +203,8 @@ function ScopedImplementationCenter({
           <dl className="grid gap-2 text-sm">
             {unverified.map((entry) => (
               <div key={entry} className="flex flex-wrap justify-between gap-1">
-                <dt>{entry}</dt><dd>{unknown}</dd>
+                <dt>{entry}</dt>
+                <dd>{unknown}</dd>
               </div>
             ))}
           </dl>
