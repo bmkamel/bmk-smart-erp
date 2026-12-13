@@ -11,9 +11,15 @@ CREATE OR REPLACE FUNCTION public.bmk_seed_accounts(t uuid,c uuid)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $fn$
 DECLARE g uuid; tid uuid; releases integer;
 BEGIN
- PERFORM bmk.uecoa_create_actor(t,c);
- SELECT group_id INTO STRICT g FROM bmk.companies WHERE tenant_id=t AND id=c;
+ SELECT group_id INTO g FROM bmk.companies WHERE tenant_id=t AND id=c;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Company access denied' USING ERRCODE='42501'; END IF;
  PERFORM bmk.uecoa_group_actor(t,g);
+ -- Provisioning is deferred, not an entitlement grant. Scope is checked first.
+ IF NOT bmk.subscription_active(t) THEN
+ RAISE EXCEPTION 'Subscription inactive' USING ERRCODE='42501';
+ END IF;
+ IF NOT bmk.company_module_enabled(t,c,'gl') THEN RETURN 0; END IF;
+ PERFORM bmk.uecoa_create_actor(t,c);
  PERFORM 1 FROM bmk.business_groups WHERE tenant_id=t AND id=g FOR UPDATE;
  PERFORM 1 FROM bmk.companies WHERE tenant_id=t AND id=c AND group_id=g FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Company scope changed' USING ERRCODE='42501'; END IF;

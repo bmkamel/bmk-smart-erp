@@ -103,11 +103,11 @@ BEGIN
  THEN RAISE EXCEPTION 'Legacy manual save remains exposed'; END IF;
 END $test$;
 -- Exercise the actual signup RPC, not only direct seed calls.
--- Policy: GL-disabled signup must fail atomically until a separately approved
--- deferred-provisioning design exists; do not silently grant GL.
+-- Proposed policy: allow signup without GL; defer chart until GL is enabled.
+-- Never grant GL as a side effect of chart provisioning.
 DO $signup$
 DECLARE au uuid:=gen_random_uuid(); au2 uuid:=gen_random_uuid();
- t uuid; c uuid; g uuid; denied boolean:=false;
+ t uuid; c uuid; g uuid;
  tc text:='UECOA-'||gen_random_uuid()::text; tc2 text:='UECOA-'||gen_random_uuid()::text;
 BEGIN
  INSERT INTO auth.users(id) VALUES(au),(au2);
@@ -125,14 +125,18 @@ BEGIN
  AND tr.entity_type='account' AND tr.field='name' AND tr.lang IN ('ar','en'))<>792
  THEN RAISE EXCEPTION 'Signup bilingual coverage incomplete'; END IF;
  PERFORM set_config('test.uid',au2::text,true);
- BEGIN
- PERFORM public.bmk_signup_group(tc2,'No GL signup','MAIN','No GL group',
+ t:=public.bmk_signup_group(tc2,'No GL signup','MAIN','No GL group',
  'مجموعة اختبار','No GL group','AE','AED',NULL,NULL,30,ARRAY['ar']);
- EXCEPTION WHEN insufficient_privilege THEN denied:=true;
- END;
- IF NOT denied OR EXISTS(SELECT 1 FROM bmk.tenants WHERE code=tc2)
- OR EXISTS(SELECT 1 FROM bmk.user_identities WHERE auth_user_id=au2)
- THEN RAISE EXCEPTION 'GL-disabled signup did not fail atomically'; END IF;
- RAISE NOTICE 'PASS actual signup RPC: full reference and atomic GL-disabled rejection';
+ SELECT id,group_id INTO STRICT c,g FROM bmk.companies WHERE tenant_id=t AND code='MAIN';
+ IF bmk.company_module_enabled(t,c,'gl') OR EXISTS(SELECT 1 FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c)
+ OR EXISTS(SELECT 1 FROM bmk.uecoa_template_releases WHERE tenant_id=t AND group_id=g)
+ THEN RAISE EXCEPTION 'Deferred signup unexpectedly provisioned GL'; END IF;
+ IF public.bmk_seed_accounts(t,c)<>0 THEN RAISE EXCEPTION 'Deferred retry created accounts'; END IF;
+ -- Fixture-only subscription change, never done by the seed function.
+ INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled) VALUES(t,'gl',true)
+ ON CONFLICT(tenant_id,module_code) DO UPDATE SET enabled=true;
+ IF public.bmk_seed_accounts(t,c)<>396 THEN RAISE EXCEPTION 'Deferred provisioning failed after GL activation'; END IF;
+ IF public.bmk_seed_accounts(t,c)<>0 THEN RAISE EXCEPTION 'Deferred provisioning retry not idempotent'; END IF;
+ RAISE NOTICE 'PASS actual signup RPC: full reference and subscription-safe deferred seed';
 END $signup$;
 ROLLBACK;
