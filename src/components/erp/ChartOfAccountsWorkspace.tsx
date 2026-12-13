@@ -121,7 +121,12 @@ export function ChartOfAccountsWorkspace({
   token: string;
   arabic: boolean;
 }) {
-  const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [accountState, setAccountState] = useState<{
+    scopeKey: string;
+    accounts: Account[];
+  } | null>(null);
+  const scopeKey = JSON.stringify([tenantId, companyId, token]);
+  const accounts = accountState?.scopeKey === scopeKey ? accountState.accounts : null;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState({
     code: "",
@@ -145,11 +150,13 @@ export function ChartOfAccountsWorkspace({
         token,
         signal,
       );
+      if (signal?.aborted) return;
       const parsed = chartShape.safeParse(raw);
       if (!parsed.success) throw new Error("The chart response is incomplete.");
-      setAccounts(parsed.data.accounts);
+      setAccountState({ scopeKey, accounts: parsed.data.accounts });
     } catch (error) {
-      setAccounts(null);
+      if (signal?.aborted) return;
+      setAccountState(null);
       const denied = error instanceof RpcError && error.denied;
       setLoadError(
         denied
