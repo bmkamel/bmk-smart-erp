@@ -21,6 +21,9 @@ const COMMERCIAL_GUARDED_ACTIONS = new Set<RpcName>([
   "bmk_deliver_so",
   "bmk_invoice_so",
 ]);
+// The legacy lease RPC posts a journal immediately without an independent checker.
+// Keep it out of the generic workspace until a server-side maker-checker flow exists.
+const LEASE_POSTING_ACTIONS = new Set<RpcName>(["bmk_post_lease_period"]);
 
 export type GenericActionGuards = {
   yearCloseMigrationVerified?: boolean;
@@ -46,6 +49,10 @@ export function genericActionPlan(
   const destinations = new Set<"ar" | "ap">();
   const blockedActions: RpcName[] = [];
   const available = actions.filter((action) => {
+    if (LEASE_POSTING_ACTIONS.has(action)) {
+      blockedActions.push(action);
+      return false;
+    }
     if (action === "bmk_close_fiscal_year" && guards.yearCloseMigrationVerified !== true) {
       blockedActions.push(action);
       return false;

@@ -74,4 +74,12 @@ describe("generic financial action routing", () => {
       genericActionPlan(actions, "procurement", { commercialQuantityMigrationVerified: true }),
     ).toEqual({ actions, destinations: [], blockedActions: [] });
   });
+
+  it("blocks direct lease period posting from the generic workspace without a checker", () => {
+    expect(genericActionPlan(["bmk_save_lease", "bmk_post_lease_period"], "leases")).toEqual({
+      actions: ["bmk_save_lease"],
+      destinations: [],
+      blockedActions: ["bmk_post_lease_period"],
+    });
+  });
 });
