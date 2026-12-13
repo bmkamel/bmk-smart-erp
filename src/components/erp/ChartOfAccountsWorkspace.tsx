@@ -357,7 +357,7 @@ function ScopedChartWorkspace({
               name: localizedName(account, arabic),
             }))}
             arabic={arabic}
-            execute={managementEnabled ? executeManagement : undefined}
+            {...(managementEnabled ? { execute: executeManagement } : {})}
             leafCreationOnly
             limitedOperations
           />
