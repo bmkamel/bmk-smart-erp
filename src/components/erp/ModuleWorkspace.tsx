@@ -525,7 +525,24 @@ export function ModuleWorkspace({
           )}
         </p>
       )}
-      {blockedActions.some((action) => action !== "bmk_close_fiscal_year") && (
+      {blockedActions.includes("bmk_post_lease_period") && (
+        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          {label(
+            "Lease posting is disabled in this workspace until an independent server-side maker-checker flow is available and verified. This UI guard does not restrict direct RPC calls.",
+            "تم إيقاف ترحيل عقود الإيجار من مساحة العمل حتى يتوفر مسار اعتماد مستقل على الخادم ويتم التحقق منه. هذا الحاجز في الواجهة لا يقيّد استدعاءات RPC المباشرة.",
+          )}
+        </p>
+      )}
+      {blockedActions.some((action) =>
+        [
+          "bmk_approve_po",
+          "bmk_receive_po",
+          "bmk_invoice_po",
+          "bmk_confirm_so",
+          "bmk_deliver_so",
+          "bmk_invoice_so",
+        ].includes(action),
+      ) && (
         <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
           {label(
             "Order approval, fulfillment, and invoicing are unavailable until deployment confirms migration 0054 is applied.",
