@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { openItemTotals, openItemsCsv, openItemsWorkspaceSchema } from "@/lib/bmk/openItems";
+import {
+  openItemTotals,
+  openItemsCsv,
+  openItemsTable,
+  openItemsWorkspaceSchema,
+} from "@/lib/bmk/openItems";
 
 const accountId = "00000000-0000-4000-8000-000000000010";
 const customerId = "00000000-0000-4000-8000-000000000020";
@@ -53,5 +58,15 @@ describe("open item workspace", () => {
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain('"9007199254740993.125"');
     expect(csv).toContain('"KWD"');
+  });
+
+  it("shares localized table rows with XLSX exports without losing exact amounts", () => {
+    expect(
+      openItemsTable([item], [{ id: accountId, code: "1200", name: "Receivables" }], "ar"),
+    ).toEqual({
+      headers: ["تاريخ القيد", "المستند", "الحساب", "نوع الطرف", "العملة", "المبلغ", "الحالة"],
+      rows: [["2026-12-01", "INV-1", "1200 · Receivables", "عميل", "KWD", item.amount, "مفتوح"]],
+      numericColumns: [5],
+    });
   });
 });

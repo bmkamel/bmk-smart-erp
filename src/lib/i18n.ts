@@ -132,6 +132,7 @@ const dict = {
   openItemsOnlyOpen: { en: "Open items only", ar: "البنود المفتوحة فقط" },
   openItemsSearch: { en: "Search document number", ar: "البحث برقم المستند" },
   openItemsExport: { en: "Export CSV", ar: "تصدير CSV" },
+  openItemsExportXlsx: { en: "Export Excel workbook", ar: "تصدير مصنف Excel" },
   openItemsEntryDate: { en: "Entry date", ar: "تاريخ القيد" },
   openItemsDocument: { en: "Document", ar: "المستند" },
   openItemsPartnerType: { en: "Partner type", ar: "نوع الطرف" },

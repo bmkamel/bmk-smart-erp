@@ -6,11 +6,13 @@ import { displayDecimal } from "@/lib/bmk/decimalText";
 import {
   openItemTotals,
   openItemsCsv,
+  openItemsTable,
   openItemsWorkspaceSchema,
   type OpenItemsWorkspaceData,
 } from "@/lib/bmk/openItems";
 import { callRpc, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { t, type Key, type Lang } from "@/lib/i18n";
+import { reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 
 type PartnerKind = "customer" | "supplier" | null;
 type LoadState =
@@ -106,6 +108,32 @@ export function OpenItemsWorkspace({
     URL.revokeObjectURL(url);
   }
 
+  function downloadWorkbook() {
+    if (!data || rows.length === 0) return;
+    const {
+      headers,
+      rows: exportRows,
+      numericColumns,
+    } = openItemsTable(rows, data.oi_accounts, lang);
+    const bytes = reportWorkbookXlsx(
+      label("openItemsTitle"),
+      headers,
+      exportRows,
+      numericColumns,
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `open-items-${scope.company_id}.xlsx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section className="grid gap-4" aria-labelledby="open-items-title">
       <h3 id="open-items-title" className="text-lg font-semibold">
@@ -142,6 +170,15 @@ export function OpenItemsWorkspace({
         <Button type="button" variant="outline" disabled={rows.length === 0} onClick={downloadCsv}>
           <Download className="me-2 size-4" aria-hidden="true" />
           {label("openItemsExport")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={rows.length === 0}
+          onClick={downloadWorkbook}
+        >
+          <Download className="me-2 size-4" aria-hidden="true" />
+          {label("openItemsExportXlsx")}
         </Button>
       </div>
 

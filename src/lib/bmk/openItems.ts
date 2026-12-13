@@ -43,7 +43,7 @@ export function openItemTotals(items: OpenItemsWorkspaceData["items"]) {
   }));
 }
 
-export function openItemsCsv(
+export function openItemsTable(
   items: OpenItemsWorkspaceData["items"],
   accounts: OpenItemsWorkspaceData["oi_accounts"],
   lang: "en" | "ar",
@@ -71,5 +71,14 @@ export function openItemsCsv(
     item.amount,
     status(item.open),
   ]);
-  return reportCsv(headers, rows, [5]);
+  return { headers, rows, numericColumns: [5] };
+}
+
+export function openItemsCsv(
+  items: OpenItemsWorkspaceData["items"],
+  accounts: OpenItemsWorkspaceData["oi_accounts"],
+  lang: "en" | "ar",
+) {
+  const { headers, rows, numericColumns } = openItemsTable(items, accounts, lang);
+  return reportCsv(headers, rows, numericColumns);
 }
