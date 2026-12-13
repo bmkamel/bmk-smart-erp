@@ -1,5 +1,10 @@
 # PROJECT_STATE.md
 
+## Integrated commercial accounting trace quality (2026-12-13)
+- Candidate PR #142 adds expected account and exact debit/credit assertions for the O2C invoice/receipt and P2P invoice/payment journals in the rollback-only two-tenant UAT. It complements existing cycle linkage, settlement, idempotency and balanced-entry coverage; no schema/live-data changes.
+- Code-head `8fc19f3635342f5fff3307a2afec322a71192736`: Release 1 run 49175164879 and Claude CI run 49175164873 passed, including app tests/build, lint, TypeScript, migration integrity, PostgreSQL replay, accounting/security RPC regressions and disposable restore.
+- Not accepted as full cycle/live production acceptance. Next gap: durable source-to-journal and reversal traversal/tolerance checks, then remaining stage 11–20 integrations, training/UAT and close/consolidation. No production deployment was performed.
+
 ## Registration and organization setup (2026-12-13)
 - Current main at the start of this checkpoint: `1cd804d11b33ad25152a37de6800d033a04c8a15` (PR #140). PRs #132–135 deliver the fail-closed signup preflight, guided trial setup and catalog guard. PR #138 removes the alternate single-company form that sent `p_modules: null` (all modules); the remaining no-scope setup uses the explicit-selection wizard, and the bootstrap helper rejects an empty module list. No migration or live DB write.
 - Trial setup loads country, currency and module reference data, defaults all systems unchecked, blocks on an unavailable or empty catalog, and requires an explicit selection before `bmk_signup_group`.

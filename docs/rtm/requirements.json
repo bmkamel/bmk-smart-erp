@@ -1085,7 +1085,7 @@
       "tests": "verified",
       "ui": "partial",
       "live": "unknown",
-      "evidence": "CI 1c8171db: rollback-only two-tenant O2C/P2P UAT verified delivery/receipt quantities, invoice journals, settlement allocations, duplicate retry guards and balanced postings. Durable source-order-to-invoice backlinks, reversal traversal, tolerance audit and live acceptance remain unverified.",
+      "evidence": "CI 1c8171db: rollback-only two-tenant O2C/P2P UAT verified delivery/receipt quantities, invoice journals, settlement allocations, duplicate retry guards and balanced postings. Durable source-order-to-invoice backlinks, reversal traversal, tolerance audit and live acceptance remain unverified. PR #142 code head 8fc19f3635342f5fff3307a2afec322a71192736 adds rollback-only UAT assertions for the exact AR/control, revenue, cash and AP/expense debit-credit accounts and expected two-line journals in O2C/P2P. Release 1 run 49175164879 and Claude CI run 49175164873 passed on this SHA; live acceptance and document-to-reversal traversal remain unverified.",
       "acceptance": "Traverse each document to GL/reversal; detect orphan, duplicate and mismatched quantity/value/tax",
       "accepted": false,
       "pkg001_id": null,
