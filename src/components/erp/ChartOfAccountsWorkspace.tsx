@@ -31,7 +31,7 @@ const chartShape = z.object({ accounts: z.array(accountShape) });
 type Account = z.infer<typeof accountShape>;
 
 function csvCell(value: string) {
-  const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
+  const safe = /^\s*[=+@\t\r-]/.test(value) ? "'" + value : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 

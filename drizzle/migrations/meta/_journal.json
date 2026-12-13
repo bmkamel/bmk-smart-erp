@@ -414,6 +414,13 @@
       "when": 1797163200002,
       "tag": "0058_restore_module_entitlement_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797164968770,
+      "tag": "0059_module_entitlement_checks",
+      "breakpoints": true
     }
   ]
 }
