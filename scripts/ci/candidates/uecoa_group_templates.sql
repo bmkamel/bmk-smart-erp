@@ -56,7 +56,7 @@ BEGIN
  ELSIF jsonb_typeof(item->k) IS DISTINCT FROM 'string' OR length(item->>k)>4096 THEN RAISE EXCEPTION 'Invalid text field' USING ERRCODE='22023';
  END IF;
  END LOOP;
- lev:=(item->>'level')::int; normal:=item->>'normal_balance';
+ lev:=(item->>'level')::int; normal:=CASE item->>'normal_balance' WHEN 'Debit' THEN 'D' WHEN 'Credit' THEN 'C' ELSE item->>'normal_balance' END;
  IF item->>'code' !~ '^[0-9]{9}$' OR item->>'template_account_id' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
  OR length(btrim(item->>'name_ar')) NOT BETWEEN 1 AND 160 OR length(btrim(item->>'name_en')) NOT BETWEEN 1 AND 160
  OR item->>'category' NOT IN ('asset','liability','equity','revenue','expense') OR normal NOT IN ('D','C','N/A')

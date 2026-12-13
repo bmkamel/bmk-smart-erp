@@ -20,7 +20,7 @@ describe("company chart workspace", () => {
     });
   });
 
-  it("loads only the selected company chart and saves a new company account through the authorized RPC", async () => {
+  it("loads only the selected company chart and blocks legacy manual creation", async () => {
     render(
       <ChartOfAccountsWorkspace
         tenantId={tenantId}
@@ -40,31 +40,12 @@ describe("company chart workspace", () => {
         expect.any(AbortSignal),
       ),
     );
-    fireEvent.change(screen.getByLabelText("Account code"), { target: { value: "1110" } });
-    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Cash" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
-    await waitFor(() =>
-      expect(callRpcMock).toHaveBeenCalledWith(
-        "bmk_save_account",
-        {
-          t: tenantId,
-          c: companyId,
-          p_id: null,
-          p_code: "1110",
-          p_name: "Cash",
-          p_parent_id: null,
-          p_category: "ASSET",
-          p_active: true,
-        },
-        "token",
-      ),
-    );
-    expect(
-      await screen.findByText("Account saved. The server controls parent posting status."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Manual code entry is disabled/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add account" })).not.toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
 
-  it("previews and imports parent rows before dependent children", async () => {
+  it("previews parent rows before children without calling the legacy mutation RPC", async () => {
     render(
       <ChartOfAccountsWorkspace tenantId={tenantId} companyId={companyId} token="token" arabic />,
     );
@@ -73,16 +54,10 @@ describe("company chart workspace", () => {
       "code,name,parent_code,category,active\n1000,Assets,,ASSET,false\n1110,Cash,1100,ASSET,true\n1100,Current assets,1000,ASSET,false\n";
     const csv = new File([csvText], "accounts.csv", { type: "text/csv" });
     Object.defineProperty(csv, "text", { value: async () => csvText });
-    fireEvent.change(screen.getByLabelText(/استيراد قالب CSV/), { target: { files: [csv] } });
+    fireEvent.change(screen.getByLabelText(/معاينة قالب CSV/), { target: { files: [csv] } });
     expect(await screen.findByText("1000 · — · ASSET · Assets")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "استيراد 3 حسابًا" }));
-    await waitFor(() => expect(callRpcMock).toHaveBeenCalledTimes(5));
-    const saves = callRpcMock.mock.calls.filter(([name]) => name === "bmk_save_account");
-    expect(saves.map(([, args]) => (args as { p_code: string }).p_code)).toEqual([
-      "1000",
-      "1100",
-      "1110",
-    ]);
-    expect(await screen.findByText("تم استيراد 3 حسابًا.")).toBeInTheDocument();
+    expect(await screen.findByText("1110 · 1100 · ASSET · Cash")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "استيراد 3 حسابًا" })).not.toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -41,7 +41,7 @@ BEGIN
  IF item->>'parent_code'<>'' THEN
  SELECT id INTO STRICT parent_uuid FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND code=item->>'parent_code';
  END IF;
- side:=CASE WHEN item->>'normal_balance' IN ('D','C') THEN item->>'normal_balance'
+ side:=CASE WHEN item->>'normal_balance' IN ('D','Debit') THEN 'D' WHEN item->>'normal_balance' IN ('C','Credit') THEN 'C'
  WHEN item->>'category' IN ('asset','expense') THEN 'D' ELSE 'C' END;
  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,parent_id,code,display_code,name,active,is_postable,account_category,normal_side)
  VALUES(t,c,gen_random_uuid(),parent_uuid,item->>'code',item->>'code',item->>'name_en',(item->>'is_active')::boolean,(item->>'is_postable')::boolean,upper(item->>'category'),side) RETURNING id INTO aid;
@@ -50,9 +50,19 @@ BEGIN
  INSERT INTO bmk.uecoa_company_template_links VALUES(t,c,g,tid,(item->>'template_account_id')::uuid,aid);
  INSERT INTO bmk.audit_events(tenant_id,id,company_id,actor_id,action,entity_type,entity_id,request_id,occurred_at)
  VALUES(t,gen_random_uuid(),c,actor,'ledger.account.template_import','account',aid,gen_random_uuid(),now());
+ IF item->>'level' IN ('1','2','3','4') AND (item->>'is_active')::boolean AND NOT (item->>'is_postable')::boolean THEN
+ -- Level 2 code segment is one digit (prefix length 1); subsequent segments are 2/2/3.
+ -- Use explicit observed reference layout: parent prefix lengths 1,2,4,6.
+ INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
+ SELECT t,c,aid,left(item->>'code',z.prefix_len),z.width,9-z.prefix_len-z.width,1
+ FROM (VALUES (1,1,1),(2,2,2),(3,4,2),(4,6,3)) z(lev,prefix_len,width)
+ WHERE z.lev=(item->>'level')::int
+ AND item->>'code'=left(item->>'code',z.prefix_len)||repeat('0',9-z.prefix_len)
+ AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(payload) child WHERE child->>'parent_code'=item->>'code' AND left(child->>'code',z.prefix_len)<>left(item->>'code',z.prefix_len));
+ END IF;
  n:=n+1;
  END LOOP;
  RETURN n;
 END $fn$;
 REVOKE ALL ON FUNCTION bmk.uecoa_apply_empty_chart(uuid,uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
--- Reference code import is separate from interactive allocation. No numbering ranges inferred.
+-- Reference import preserves original codes. Standard ranges are configured only for compatible branches.
