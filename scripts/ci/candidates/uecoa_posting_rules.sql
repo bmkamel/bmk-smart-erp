@@ -33,3 +33,21 @@ BEGIN
 END $fn$;
 REVOKE ALL ON FUNCTION bmk.uecoa_set_posting_rule(uuid,uuid,text,uuid) FROM PUBLIC,anon,authenticated;
 -- Category alone is not enough to certify control account or bank semantics. No module cutover.
+
+-- Shared resolver for trusted module adapters; validates account on every resolution.
+CREATE FUNCTION bmk.uecoa_resolve_posting_rule(t uuid,c uuid,k text) RETURNS uuid
+LANGUAGE plpgsql SECURITY INVOKER SET search_path TO '' AS $fn$
+DECLARE aid uuid; cat text; mod text;
+BEGIN
+ SELECT x.cat,x.mod INTO cat,mod FROM (VALUES
+ ('gl.cash','ASSET','gl'),('gl.retained_earnings','EQUITY','gl'),
+ ('ar.control','ASSET','ar'),('ap.control','LIABILITY','ap')
+ ) x(key,cat,mod) WHERE x.key=k;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Unknown posting rule' USING ERRCODE='22023'; END IF;
+ PERFORM bmk.require_module(t,c,mod);
+ SELECT account_id INTO aid FROM bmk.uecoa_posting_rules WHERE tenant_id=t AND company_id=c AND rule_key=k FOR SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Posting rule not configured' USING ERRCODE='55000'; END IF;
+ PERFORM bmk.uecoa_check_posting_account(t,c,aid,cat);
+ RETURN aid;
+END $fn$;
+REVOKE ALL ON FUNCTION bmk.uecoa_resolve_posting_rule(uuid,uuid,text) FROM PUBLIC,anon,authenticated;

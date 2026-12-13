@@ -47,6 +47,10 @@ BEGIN
  SELECT id INTO STRICT aid FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND code='110000000';
  PERFORM bmk.uecoa_set_posting_rule(t,c,'gl.cash',aid);
  IF NOT EXISTS(SELECT 1 FROM bmk.uecoa_posting_rules WHERE tenant_id=t AND company_id=c AND rule_key='gl.cash' AND account_id=aid) THEN RAISE EXCEPTION 'Rule missing'; END IF;
+ IF bmk.uecoa_resolve_posting_rule(t,c,'gl.cash') IS DISTINCT FROM aid THEN RAISE EXCEPTION 'Rule resolution mismatch'; END IF;
+ denied:=false;
+ BEGIN PERFORM bmk.uecoa_resolve_posting_rule(t,c,'gl.retained_earnings'); EXCEPTION WHEN object_not_in_prerequisite_state THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unconfigured rule resolved'; END IF;
  denied:=false;
  BEGIN PERFORM bmk.uecoa_set_posting_rule(t,c,'gl.retained_earnings',aid); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Wrong category accepted'; END IF;
