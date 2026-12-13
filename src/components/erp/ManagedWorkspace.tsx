@@ -48,6 +48,11 @@ import { LoginScenery } from "@/components/erp/LoginScenery";
 import { EnterpriseWorkspaceShell } from "@/components/erp/EnterpriseWorkspaceShell";
 import { OrganizationAdministrationWorkspace } from "@/components/erp/OrganizationAdministrationWorkspace";
 import {
+  buildTrialSignupPayload,
+  canContinueTrialSignup,
+  hasTrialSignupName,
+} from "@/lib/bmk/trialSignup";
+import {
   PublicSignupGateError,
   requestPublicAccountSignup,
   requestWorkspaceAfterInviteClaim,
@@ -4811,6 +4816,16 @@ function TrialSignup({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [profile, setProfile] = useState({
+    nameEn: "",
+    nameAr: "",
+    country: "",
+    currency: "",
+    email: "",
+    phone: "",
+  });
+  const [profileError, setProfileError] = useState(false);
   const [countries, setCountries] = useState<
     Array<{ code: string; name_en: string; name_ar: string; default_currency: string | null }>
   >([]);
@@ -4845,20 +4860,45 @@ function TrialSignup({
   function onCountry(code: string) {
     setCountry(code);
     const c = countries.find((x) => x.code === code);
-    if (c?.default_currency) setCurrency(c.default_currency);
+    if (c?.default_currency) {
+      setCurrency(c.default_currency);
+      setProfile((p) => ({ ...p, country: code, currency: c.default_currency! }));
+    } else {
+      setProfile((p) => ({ ...p, country: code }));
+    }
+  }
+
+  function continueToSystems(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    const next = {
+      nameEn: String(f.get("name_en") || "").trim(),
+      nameAr: String(f.get("name_ar") || "").trim(),
+      country,
+      currency,
+      email: String(f.get("email") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+    };
+    if (!hasTrialSignupName(next.nameEn, next.nameAr)) {
+      setProfileError(true);
+      return;
+    }
+    setProfile(next);
+    setProfileError(false);
+    setError(false);
+    setStep(2);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
-    const f = new FormData(event.currentTarget);
-    const nameEn = String(f.get("name_en") || "").trim();
-    const nameAr = String(f.get("name_ar") || "").trim();
-    const display = nameEn || nameAr;
-    if (!display) {
-      setError(true);
+    if (
+      busy ||
+      !canContinueTrialSignup(
+        modules.map((module) => module.code),
+        picked,
+      )
+    )
       return;
-    }
     const suffix = Date.now().toString(36).toUpperCase().slice(-5);
     const chosen = Object.entries(picked)
       .filter(([, v]) => v)
@@ -4868,20 +4908,7 @@ function TrialSignup({
     try {
       await request(
         "/rest/v1/rpc/bmk_signup_group",
-        {
-          p_tenant_code: "T-" + suffix,
-          p_tenant_name: display,
-          p_group_code: "G-" + suffix,
-          p_group_name: display,
-          p_name_ar: nameAr || null,
-          p_name_en: nameEn || null,
-          p_country: country || null,
-          p_currency: currency || null,
-          p_email: String(f.get("email") || "").trim(),
-          p_phone: String(f.get("phone") || "").trim(),
-          p_trial_days: 90,
-          p_modules: chosen.length ? chosen : null,
-        },
+        buildTrialSignupPayload(profile, suffix, chosen),
         token,
       );
       const refreshed = sessionShape.parse(await request("/rest/v1/rpc/bmk_session", {}, token));
@@ -4894,7 +4921,10 @@ function TrialSignup({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-6">
+    <form
+      onSubmit={step === 1 ? continueToSystems : submit}
+      className="grid gap-4 rounded-xl border bg-card p-6"
+    >
       <div>
         <h2 className="text-xl font-semibold">
           {label("Start your 90-day free trial", "ابدأ تجربتك المجانية 90 يومًا")}
@@ -4906,57 +4936,99 @@ function TrialSignup({
           )}
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">
-          {label("Group name (English)", "اسم المجموعة (إنجليزي)")}
-          <Input name="name_en" dir="ltr" placeholder="e.g. ACME Holding" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {label("Group name (Arabic)", "اسم المجموعة (عربي)")}
-          <Input name="name_ar" dir="rtl" placeholder="مثال: مجموعة أكمي" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {label("Country", "الدولة")}
-          <select
-            className="rounded-md border bg-background px-3 py-2 text-sm"
-            value={country}
-            onChange={(e) => onCountry(e.target.value)}
-            dir="ltr"
-          >
-            <option value="">{label("Select country", "اختر الدولة")}</option>
-            {countries.map((c) => (
-              <option key={c.code} value={c.code}>
-                {arabic ? c.name_ar : c.name_en}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          {label("Base currency", "العملة الأساسية")}
-          <select
-            className="rounded-md border bg-background px-3 py-2 text-sm"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            dir="ltr"
-          >
-            <option value="">{label("Select currency", "اختر العملة")}</option>
-            {currencies.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.code} — {arabic ? c.name_ar : c.name_en}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          {label("Contact email", "البريد الإلكتروني")}
-          <Input name="email" type="email" dir="ltr" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          {label("Phone", "الهاتف")}
-          <Input name="phone" dir="ltr" />
-        </label>
-      </div>
-      {modules.length > 0 && (
+      <ol aria-label={label("Setup steps", "خطوات التأسيس")} className="flex gap-2 text-sm">
+        <li
+          aria-current={step === 1 ? "step" : undefined}
+          className={step === 1 ? "font-semibold" : "text-muted-foreground"}
+        >
+          {label("1. Organization", "١. المؤسسة")}
+        </li>
+        <li
+          aria-current={step === 2 ? "step" : undefined}
+          className={step === 2 ? "font-semibold" : "text-muted-foreground"}
+        >
+          {label("2. Systems", "٢. الأنظمة")}
+        </li>
+      </ol>
+      {step === 1 && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">
+            {label("Group name (English)", "اسم المجموعة (إنجليزي)")}
+            <Input
+              name="name_en"
+              dir="ltr"
+              value={profile.nameEn}
+              onChange={(e) => setProfile((p) => ({ ...p, nameEn: e.target.value }))}
+              placeholder="e.g. ACME Holding"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Group name (Arabic)", "اسم المجموعة (عربي)")}
+            <Input
+              name="name_ar"
+              dir="rtl"
+              value={profile.nameAr}
+              onChange={(e) => setProfile((p) => ({ ...p, nameAr: e.target.value }))}
+              placeholder="مثال: مجموعة أكمي"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Country", "الدولة")}
+            <select
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              value={country}
+              onChange={(e) => onCountry(e.target.value)}
+              dir="ltr"
+            >
+              <option value="">{label("Select country", "اختر الدولة")}</option>
+              {countries.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {arabic ? c.name_ar : c.name_en}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Base currency", "العملة الأساسية")}
+            <select
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              value={currency}
+              onChange={(e) => {
+                setCurrency(e.target.value);
+                setProfile((p) => ({ ...p, currency: e.target.value }));
+              }}
+              dir="ltr"
+            >
+              <option value="">{label("Select currency", "اختر العملة")}</option>
+              {currencies.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} — {arabic ? c.name_ar : c.name_en}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Contact email", "البريد الإلكتروني")}
+            <Input
+              name="email"
+              type="email"
+              dir="ltr"
+              value={profile.email}
+              onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {label("Phone", "الهاتف")}
+            <Input
+              name="phone"
+              dir="ltr"
+              value={profile.phone}
+              onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
+            />
+          </label>
+        </div>
+      )}
+      {step === 2 && modules.length > 0 && (
         <div className="grid gap-2">
           <span className="text-sm font-medium">{label("Systems to try", "الأنظمة للتجربة")}</span>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -4973,6 +5045,50 @@ function TrialSignup({
           </div>
         </div>
       )}
+      {step === 2 && (
+        <div className="rounded-md bg-muted p-3 text-sm">
+          <strong>{label("Organization summary", "ملخص المؤسسة")}</strong>
+          <p>
+            {profile.nameEn || profile.nameAr} ·{" "}
+            {profile.country || label("Country not selected", "لم تُحدد الدولة")} ·{" "}
+            {profile.currency || label("Currency default", "العملة الافتراضية")}
+          </p>
+        </div>
+      )}
+      {profileError && (
+        <p role="alert">
+          {label(
+            "Enter the group name in English or Arabic to continue.",
+            "أدخل اسم المجموعة بالعربية أو الإنجليزية للمتابعة.",
+          )}
+        </p>
+      )}
+      {step === 1 ? (
+        <Button type="submit" className="w-56">
+          {label("Continue to systems", "متابعة إلى الأنظمة")}
+        </Button>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={busy}>
+            {label("Back", "رجوع")}
+          </Button>
+          <Button
+            type="submit"
+            disabled={
+              busy ||
+              !canContinueTrialSignup(
+                modules.map((module) => module.code),
+                picked,
+              )
+            }
+            className="w-56"
+          >
+            {busy
+              ? label("Setting up…", "جارٍ التجهيز…")
+              : label("Start free trial", "ابدأ التجربة المجانية")}
+          </Button>
+        </div>
+      )}
       {error && (
         <p role="alert">
           {label(
@@ -4981,11 +5097,6 @@ function TrialSignup({
           )}
         </p>
       )}
-      <Button disabled={busy} className="w-56">
-        {busy
-          ? label("Setting up…", "جارٍ التجهيز…")
-          : label("Start free trial", "ابدأ التجربة المجانية")}
-      </Button>
     </form>
   );
 }
