@@ -10,6 +10,10 @@ Do not use Lovable AI, send it prompts, consume its credits, or incur additional
 
 **قاعدة حوكمة المخطط:** بسبب تعارض تعليمات المستودع حول تأليف ملفات `drizzle/migrations/` وتطبيقها، يعتمد التنفيذ الآمن حاليًا القراءة فقط لقاعدة Lovable واختبارات PostgreSQL المعزولة. لا ينشئ Codex أو يطبق DDL حيًا إلى أن يُعتمد مسار ترحيلات غير معتمد على وكيل Lovable بوضوح؛ يتولى مالك قاعدة Lovable أي نشر لاحق. هذا يعلو على السجلات التاريخية التي تصف تطبيقًا مباشرًا للترحيلات.
 
+**تفويض المالك 2026-12-13:** أُجيز لـCodex إعداد ترحيل إضافي للتحقق من نطاق `public.bmk_my_entitlements(uuid,uuid)` واختباره في PostgreSQL معزول. هذا التفويض لا يشمل تطبيق الترحيل على قاعدة Lovable الحية.
+
+**نتيجة التحضير 2026-12-13:** الفرع `chatgpt/fix/entitlement-rpc-scope` يضيف 0055، يحافظ على توقيع RPC وEXECUTE للمستخدمين `authenticated`، ويتحقق من عضوية نشطة وتعيين دور صالح على الشركة/المجموعة مع مطابقة الفرع. اختبارات PostgreSQL 16 المحلية طبّقت وأعادت تطبيق السلسلة (55 ترحيلًا بعد استثناء 0000/0001) واجتازت اختبار الدور المالي محدود الشركة والعضو بلا دور والعزل ومصفوفة المرشحات المرتبطة. لم يُطبق الترحيل حيًا؛ القبول والنشر غير مدّعيين.
+
 For each functional batch, inspect the exact diff and head SHA; run applicable focused and integrated tests, type checks, lint, build, migration/accounting/security gates as applicable; report actual results. Create/review/merge a PR only when all repository governance and quality gates pass. After merge, verify `main` synchronization and continue with an independent next batch when possible. Update existing project/RTM records only with concise evidence; do not mark requirements accepted, deployed, or verified without their criteria and evidence. Finish each execution report in Arabic with the commit SHA, tests, PR/merge/deployment status, blockers, and exact resume point.
 
 Scheduled execution is paused at the owner's request. Do not recreate or resume scheduled tasks unless the owner explicitly requests it.
