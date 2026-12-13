@@ -64,7 +64,7 @@ BEGIN
   INSERT INTO bmk.tenant_subscriptions(tenant_id,id,starts_on,ends_on,status,is_trial,plan,created_by)
     VALUES (v_tenant,gen_random_uuid(),current_date,current_date + (v_days - 1),'ACTIVE',true,'TRIAL',v_user);
 
-  -- enable chosen modules (or all active modules when none chosen)
+  -- Enable only the explicitly selected active modules.
   FOR mc IN SELECT code FROM bmk.modules WHERE active
             AND code = ANY(p_modules) LOOP
     INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled) VALUES (v_tenant,mc,true)
