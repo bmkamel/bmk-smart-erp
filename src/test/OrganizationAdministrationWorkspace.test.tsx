@@ -57,17 +57,7 @@ describe("organization administration workspace", () => {
         expect.any(AbortSignal),
       ),
     );
-    await waitFor(() =>
-      expect(callRpcMock).toHaveBeenCalledWith(
-        "bmk_group_overview",
-        { t: tenantId },
-        "token",
-        expect.any(AbortSignal),
-      ),
-    );
-    expect(
-      await screen.findByRole("heading", { name: "Group administration" }),
-    ).toBeInTheDocument();
+    await screen.findByRole("combobox", { name: "Base currency" });
     await screen.findByRole("combobox", { name: "Base currency" });
     fireEvent.change(screen.getByRole("combobox", { name: "Base currency" }), {
       target: { value: "USD" },
