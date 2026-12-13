@@ -362,6 +362,60 @@ BEGIN
     RAISE EXCEPTION 'P2P order/receipt/invoice/payment link or settlement is incomplete';
   END IF;
 
+  -- Verify document-to-ledger account determination, not only journal balance.
+  IF (SELECT count(*) FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal)<>2
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal
+        AND account_id=ar_control AND debit=100 AND credit=0
+     )
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal
+        AND account_id=revenue AND debit=0 AND credit=100
+     )
+     OR (SELECT count(*) FROM bmk.journal_lines
+         WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal)<>2
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal
+        AND account_id=(SELECT gl_account_id FROM bmk.cash_accounts WHERE id=cash)
+        AND debit=100 AND credit=0
+     )
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal
+        AND account_id=ar_control AND debit=0 AND credit=100
+     )
+     OR (SELECT count(*) FROM bmk.journal_lines
+         WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_invoice_journal)<>2
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_invoice_journal
+        AND account_id=expense AND debit=80 AND credit=0
+     )
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_invoice_journal
+        AND account_id=ap_control AND debit=0 AND credit=80
+     )
+     OR (SELECT count(*) FROM bmk.journal_lines
+         WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_payment_journal)<>2
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_payment_journal
+        AND account_id=ap_control AND debit=80 AND credit=0
+     )
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_payment_journal
+        AND account_id=(SELECT gl_account_id FROM bmk.cash_accounts WHERE id=cash)
+        AND debit=0 AND credit=80
+     ) THEN
+    RAISE EXCEPTION 'O2C/P2P document amounts did not post to the expected control, revenue, expense and cash accounts';
+  END IF;
+
   denied:=false;
   BEGIN
     PERFORM public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,expense,
