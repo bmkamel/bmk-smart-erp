@@ -205,6 +205,24 @@ describe("guided trial setup", () => {
     expect(hasTrialSignupName("  ", "  ")).toBe(false);
     expect(canContinueTrialSignup(["gl", "ap"], { gl: false, ap: false })).toBe(false);
     expect(canContinueTrialSignup(["gl", "ap"], { gl: true, ap: false })).toBe(true);
+    expect(canContinueTrialSignup([], {})).toBe(false);
+  });
+
+  it("does not encode an empty system selection as all modules", () => {
+    expect(() =>
+      buildTrialSignupPayload(
+        {
+          nameEn: "ACME",
+          nameAr: "",
+          country: "AE",
+          currency: "AED",
+          email: "admin@example.com",
+          phone: "",
+        },
+        "A1B2C",
+        [],
+      ),
+    ).toThrow("Select at least one system");
   });
 
   it("builds the existing server signup contract from reviewed setup choices", () => {

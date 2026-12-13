@@ -1,10 +1,11 @@
-# PROJECT_STATE.md
+# BMK Nexus — Project State
 
 ## Registration and organization setup (2026-12-13)
-- PR #132 merged as `85d76925445ca8616fed6b14bf990307b78e41c4`; PR #133 merged as `df4aea43d9d2901f0230de5ce605362a68bbeecf`. Exact-head CI passed on both; latest verified repository `main` is `df4aea4`. No database deployment is implied.
-- Stage 2 trial setup is a two-step Arabic/English flow using existing reference data and server-authoritative `bmk_signup_group`. It validates names, previews organization settings, and prevents an empty catalog-backed system selection from implicitly enabling all active modules. No schema/RPC change.
-- Stage 3 candidate: company setup now selects country/currency from existing reference masters, retaining text fallback on reference-load errors. Focused workspace tests, TypeScript and build pass; group/logo/legal-profile/hierarchy requirements remain partial.
-- Resume: continue authorized group/company setup and access boundaries. The `bmk_provision_company` legacy grant remains a managed-database blocker; no live writes or Lovable AI use.
+- Current `main`: `e208612778988f5ea20dc17614ee70eb466ee358`. PR #132 and #133 delivered the fail-closed public signup preflight and two-step trial setup using existing reference masters and server-authoritative `bmk_signup_group`; PR #134 adds catalog-backed company country/currency selection with a safe fallback. No database deployment is implied.
+- Stage 2 trial setup is bilingual, previews organization settings, and requires system selection rather than defaulting to all modules.
+- PR #135 is open as a draft for the regression found in the trial catalog path: unavailable/empty catalogs previously allowed an empty selection to become `p_modules: null`. The candidate defaults all systems unchecked, blocks signup until the catalog loads and one system is selected, offers retry, and rejects empty payloads. Regression tests cover the empty catalog and payload guard.
+- Exact-head CI passed on code head `4772a759f713a0baae452608278dd58e5909b71f`: Release 1 run 204 and Claude CI run 207, including lint, TypeScript, unit suite, production build, migration integrity and disposable PostgreSQL/accounting/security checks. Local tests were unavailable because this run had no checkout and GitHub HTTPS was blocked by its proxy. No schema, live database or production changes.
+- Resume after PR #135: continue the approved group/company setup and access boundaries. Legal profile, hierarchy and user permissions remain partial; `bmk_provision_company` legacy grant is a separate managed-database blocker. No live writes or Lovable AI use.
 
 ## Platform privilege session isolation candidate (2026-12-13)
 - Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.

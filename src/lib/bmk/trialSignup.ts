@@ -16,7 +16,7 @@ export function canContinueTrialSignup(
   availableModules: string[],
   pickedModules: Record<string, boolean>,
 ): boolean {
-  return availableModules.length === 0 || availableModules.some((code) => pickedModules[code]);
+  return availableModules.length > 0 && availableModules.some((code) => pickedModules[code]);
 }
 
 export function buildTrialSignupPayload(
@@ -24,6 +24,9 @@ export function buildTrialSignupPayload(
   suffix: string,
   selectedModules: string[],
 ) {
+  if (selectedModules.length === 0) {
+    throw new Error("Select at least one system before starting the trial");
+  }
   const displayName = profile.nameEn.trim() || profile.nameAr.trim();
   return {
     p_tenant_code: `T-${suffix}`,
@@ -37,6 +40,6 @@ export function buildTrialSignupPayload(
     p_email: profile.email.trim(),
     p_phone: profile.phone.trim(),
     p_trial_days: 90,
-    p_modules: selectedModules.length ? selectedModules : null,
+    p_modules: selectedModules,
   };
 }

@@ -4846,10 +4846,15 @@ function TrialSignup({
   const [country, setCountry] = useState("");
   const [currency, setCurrency] = useState("");
   const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
+  const [catalogRetry, setCatalogRetry] = useState(0);
   const label = (en: string, ar: string) => (arabic ? ar : en);
 
   useEffect(() => {
     const controller = new AbortController();
+    setCatalogLoading(true);
+    setCatalogUnavailable(false);
     void request("/rest/v1/rpc/bmk_reference_lists", {}, token, controller.signal)
       .then((raw: unknown) => {
         const r = (raw ?? {}) as {
@@ -4861,11 +4866,19 @@ function TrialSignup({
         setCurrencies((r.currencies ?? []) as never);
         const mods = (r.modules ?? []) as Array<{ code: string }>;
         setModules(mods as never);
-        setPicked(Object.fromEntries(mods.map((m) => [m.code, true])));
+        setPicked(Object.fromEntries(mods.map((m) => [m.code, false])));
+        setCatalogUnavailable(mods.length === 0);
+        setCatalogLoading(false);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setModules([]);
+        setPicked({});
+        setCatalogUnavailable(true);
+        setCatalogLoading(false);
+      });
     return () => controller.abort();
-  }, [token]);
+  }, [token, catalogRetry]);
 
   function onCountry(code: string) {
     setCountry(code);
@@ -4941,8 +4954,8 @@ function TrialSignup({
         </h2>
         <p className="text-sm text-muted-foreground">
           {label(
-            "Create your company group and get full access to every module for 90 days. A ready-to-use company with a chart of accounts and the current fiscal year is set up automatically.",
-            "أنشئ مجموعة شركتك واحصل على صلاحية كاملة لكل الأنظمة لمدة 90 يومًا. تُنشأ تلقائيًا شركة جاهزة بدليل حسابات والسنة المالية الحالية.",
+            "Choose the systems you want to explore during your 90-day trial. A ready-to-use company with a chart of accounts and the current fiscal year is set up automatically.",
+            "اختر الأنظمة التي تريد استكشافها خلال تجربتك المجانية لمدة 90 يومًا. تُنشأ تلقائيًا شركة جاهزة بدليل حسابات والسنة المالية الحالية.",
           )}
         </p>
       </div>
@@ -5053,6 +5066,25 @@ function TrialSignup({
               </label>
             ))}
           </div>
+        </div>
+      )}
+      {step === 2 && catalogLoading && (
+        <p role="status">{label("Loading available systems…", "جارٍ تحميل الأنظمة المتاحة…")}</p>
+      )}
+      {step === 2 && catalogUnavailable && (
+        <div
+          role="alert"
+          className="grid gap-2 rounded-md border border-destructive/40 p-3 text-sm"
+        >
+          <p>
+            {label(
+              "The system catalog could not be loaded. Trial setup is blocked until at least one system can be selected.",
+              "تعذّر تحميل قائمة الأنظمة. تم إيقاف التأسيس حتى يصبح اختيار نظام واحد على الأقل متاحًا.",
+            )}
+          </p>
+          <Button type="button" variant="outline" onClick={() => setCatalogRetry((n) => n + 1)}>
+            {label("Retry loading systems", "إعادة تحميل الأنظمة")}
+          </Button>
         </div>
       )}
       {step === 2 && (
