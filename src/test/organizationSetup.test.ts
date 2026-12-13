@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { validateCompanySetupInput, type CompanySetupInput } from "@/lib/bmk/organizationSetup";
 import { planChartCsvImport, CHART_CSV_TEMPLATE } from "@/lib/bmk/chartImport";
 import {
+  buildTrialSignupPayload,
+  canContinueTrialSignup,
+  hasTrialSignupName,
+} from "@/lib/bmk/trialSignup";
+import {
   PublicSignupGateError,
   requestPublicAccountSignup,
   requestWorkspaceAfterInviteClaim,
@@ -191,6 +196,45 @@ describe("public account signup gate", () => {
       }),
     ).rejects.toMatchObject({ reason: "unavailable" });
     expect(calls).toEqual(["/rest/v1/rpc/bmk_public_signup_enabled"]);
+  });
+});
+
+describe("guided trial setup", () => {
+  it("requires a localized group name and at least one explicit system selection", () => {
+    expect(hasTrialSignupName("  ", " مجموعة النور ")).toBe(true);
+    expect(hasTrialSignupName("  ", "  ")).toBe(false);
+    expect(canContinueTrialSignup(["gl", "ap"], { gl: false, ap: false })).toBe(false);
+    expect(canContinueTrialSignup(["gl", "ap"], { gl: true, ap: false })).toBe(true);
+  });
+
+  it("builds the existing server signup contract from reviewed setup choices", () => {
+    expect(
+      buildTrialSignupPayload(
+        {
+          nameEn: " ACME Holding ",
+          nameAr: " مجموعة أكمي ",
+          country: "AE",
+          currency: "AED",
+          email: " admin@example.com ",
+          phone: " +971 50 123 4567 ",
+        },
+        "A1B2C",
+        ["gl", "ap"],
+      ),
+    ).toEqual({
+      p_tenant_code: "T-A1B2C",
+      p_tenant_name: "ACME Holding",
+      p_group_code: "G-A1B2C",
+      p_group_name: "ACME Holding",
+      p_name_ar: "مجموعة أكمي",
+      p_name_en: "ACME Holding",
+      p_country: "AE",
+      p_currency: "AED",
+      p_email: "admin@example.com",
+      p_phone: "+971 50 123 4567",
+      p_trial_days: 90,
+      p_modules: ["gl", "ap"],
+    });
   });
 });
 
