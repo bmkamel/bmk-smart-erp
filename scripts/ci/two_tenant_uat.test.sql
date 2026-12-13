@@ -187,6 +187,15 @@ BEGIN
   INSERT INTO bmk.cash_accounts(tenant_id,company_id,id,code,name,gl_account_id,currency)
   VALUES (t,c,gen_random_uuid(),'UAT-CASH','Synthetic cash',cash,'AED');
   PERFORM set_config('test.uid',actor::text,true);
+  -- Delivery and receipt posting require the explicit journal_poster capability.
+  INSERT INTO bmk.role_assignments(id,tenant_id,user_id,role_code,group_id,company_id,branch_id)
+    SELECT gen_random_uuid(),t,ui.user_id,'journal_poster',NULL,c,b
+    FROM bmk.user_identities ui
+    WHERE ui.auth_user_id=actor AND NOT EXISTS (
+      SELECT 1 FROM bmk.role_assignments ra
+      WHERE ra.tenant_id=t AND ra.user_id=ui.user_id AND ra.role_code='journal_poster'
+        AND ra.company_id=c AND ra.branch_id=b
+    );
 
   -- Verify the new module gate denies even a valid company administrator.
   UPDATE bmk.company_module_activations SET enabled=false
