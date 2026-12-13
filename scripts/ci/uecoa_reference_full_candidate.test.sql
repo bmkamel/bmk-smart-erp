@@ -102,4 +102,37 @@ BEGIN
  OR has_function_privilege('anon','public.bmk_save_account(uuid,uuid,uuid,text,text,uuid,text,boolean)','EXECUTE')
  THEN RAISE EXCEPTION 'Legacy manual save remains exposed'; END IF;
 END $test$;
+-- Exercise the actual signup RPC, not only direct seed calls.
+-- Policy: GL-disabled signup must fail atomically until a separately approved
+-- deferred-provisioning design exists; do not silently grant GL.
+DO $signup$
+DECLARE au uuid:=gen_random_uuid(); au2 uuid:=gen_random_uuid();
+ t uuid; c uuid; g uuid; denied boolean:=false;
+ tc text:='UECOA-'||gen_random_uuid()::text; tc2 text:='UECOA-'||gen_random_uuid()::text;
+BEGIN
+ INSERT INTO auth.users(id) VALUES(au),(au2);
+ PERFORM set_config('test.uid',au::text,true);
+ t:=public.bmk_signup_group(tc,'UECOA signup','MAIN','UECOA group',
+ 'مجموعة اختبار','UECOA group','AE','AED',NULL,NULL,30,ARRAY['gl']);
+ SELECT id,group_id INTO STRICT c,g FROM bmk.companies WHERE tenant_id=t AND code='MAIN';
+ IF (SELECT count(*) FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c)<>396
+ OR (SELECT count(*) FROM bmk.uecoa_code_reservations WHERE tenant_id=t AND company_id=c)<>396
+ OR (SELECT count(*) FROM bmk.uecoa_code_ranges WHERE tenant_id=t AND company_id=c)<>107
+ OR (SELECT count(*) FROM bmk.uecoa_template_releases WHERE tenant_id=t AND group_id=g)<>1
+ THEN RAISE EXCEPTION 'Signup chart provisioning incomplete'; END IF;
+ IF (SELECT count(*) FROM bmk.translations tr JOIN bmk.chart_of_accounts ac
+ ON ac.tenant_id=tr.tenant_id AND ac.id=tr.entity_id WHERE ac.tenant_id=t AND ac.company_id=c
+ AND tr.entity_type='account' AND tr.field='name' AND tr.lang IN ('ar','en'))<>792
+ THEN RAISE EXCEPTION 'Signup bilingual coverage incomplete'; END IF;
+ PERFORM set_config('test.uid',au2::text,true);
+ BEGIN
+ PERFORM public.bmk_signup_group(tc2,'No GL signup','MAIN','No GL group',
+ 'مجموعة اختبار','No GL group','AE','AED',NULL,NULL,30,ARRAY['ar']);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+ END;
+ IF NOT denied OR EXISTS(SELECT 1 FROM bmk.tenants WHERE code=tc2)
+ OR EXISTS(SELECT 1 FROM bmk.user_identities WHERE auth_user_id=au2)
+ THEN RAISE EXCEPTION 'GL-disabled signup did not fail atomically'; END IF;
+ RAISE NOTICE 'PASS actual signup RPC: full reference and atomic GL-disabled rejection';
+END $signup$;
 ROLLBACK;
