@@ -22,7 +22,7 @@ BEGIN
   v_days := coalesce((SELECT default_trial_days FROM bmk.platform_settings WHERE id), 90);
   IF v_days < 1 OR v_days > 365 THEN RAISE EXCEPTION 'Invalid platform trial policy' USING errcode='22023'; END IF;
 
-  IF p_modules IS NULL OR cardinality(p_modules) = 0 OR array_position(p_modules, NULL) IS NOT NULL THEN
+  IF p_modules IS NULL OR cardinality(p_modules) = 0 OR array_position(p_modules, NULL::text) IS NOT NULL THEN
     RAISE EXCEPTION 'Select at least one active module for the trial' USING errcode='22023';
   END IF;
   IF EXISTS (
