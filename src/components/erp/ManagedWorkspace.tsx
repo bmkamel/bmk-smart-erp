@@ -27,6 +27,7 @@ import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import { visibleAreas } from "@/lib/bmk/areas";
 import { NexusLaunchpad } from "@/components/erp/NexusLaunchpad";
 import { ConfigurationCenter } from "@/components/erp/ConfigurationCenter";
+import { ImplementationCenter } from "@/components/erp/ImplementationCenter";
 import { FinancialReports } from "@/components/erp/FinancialReports";
 import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
@@ -991,6 +992,15 @@ export function ManagedWorkspace() {
                         scope={activeScope}
                         arabic={arabic}
                         onNavigate={setView}
+                      />
+                    )}
+                    {entMods && view === "implementation" && tabs.active === view && (
+                      <ImplementationCenter
+                        scope={activeScope}
+                        token={session.token}
+                        arabic={arabic}
+                        ledgerEnabled={entMods.includes("gl")}
+                        onConfiguration={() => setView("configuration")}
                       />
                     )}
                     {entMods && view === "configuration" && (
