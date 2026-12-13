@@ -84,6 +84,7 @@ describe("safe onboarding bootstrap", () => {
       name: "Acme",
       currency: "aed",
       suffix: "A1B2C",
+      modules: ["gl"],
     });
     expect(result).toEqual({
       tenantId: "11111111-1111-4111-8111-111111111111",
@@ -104,12 +105,29 @@ describe("safe onboarding bootstrap", () => {
           p_email: null,
           p_phone: null,
           p_trial_days: 90,
-          p_modules: null,
+          p_modules: ["gl"],
         },
       },
       { path: "/rest/v1/rpc/bmk_session", body: {} },
     ]);
     expect(calls.map((call) => call.path)).not.toContain("/rest/v1/rpc/bmk_provision_company");
+  });
+
+  it("rejects an empty system selection before any RPC call", async () => {
+    const calls: string[] = [];
+    const request = async (path: string) => {
+      calls.push(path);
+      return "11111111-1111-4111-8111-111111111111";
+    };
+    await expect(
+      requestWorkspaceSignup(request, "token", {
+        name: "Acme",
+        currency: "AED",
+        suffix: "A1B2C",
+        modules: [],
+      }),
+    ).rejects.toThrow("Invalid workspace signup input");
+    expect(calls).toEqual([]);
   });
 
   it("rejects malformed signup input before any RPC call", async () => {
@@ -121,6 +139,7 @@ describe("safe onboarding bootstrap", () => {
         name: "Acme",
         currency: "USDX",
         suffix: "A1B2C",
+        modules: ["gl"],
       }),
     ).rejects.toThrow("Invalid workspace signup input");
   });
@@ -136,6 +155,7 @@ describe("safe onboarding bootstrap", () => {
         name: "Acme",
         currency: "AED",
         suffix: "A1B2C",
+        modules: ["gl"],
       }),
     ).rejects.toThrow("The server did not return a tenant identifier");
     expect(calls).toEqual(["/rest/v1/rpc/bmk_signup_group"]);
