@@ -228,7 +228,9 @@ describe("organization administration workspace", () => {
     const { rerender } = render(
       <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
     );
-    expect(await screen.findByRole("heading", { name: "Group administration" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Group administration" }),
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
     fireEvent.change(screen.getByLabelText("Company legal name"), {
       target: { value: "Acme Trading" },
@@ -239,7 +241,11 @@ describe("organization administration workspace", () => {
     expect(await screen.findByText(new RegExp(`ACME-01 · ${companyId}`))).toBeInTheDocument();
 
     rerender(
-      <OrganizationAdministrationWorkspace tenantId={tenantId} token="replacement-token" arabic={false} />,
+      <OrganizationAdministrationWorkspace
+        tenantId={tenantId}
+        token="replacement-token"
+        arabic={false}
+      />,
     );
     expect(screen.queryByText(new RegExp(`ACME-01 · ${companyId}`))).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install starter chart" })).not.toBeInTheDocument();
@@ -254,7 +260,11 @@ describe("organization administration workspace", () => {
 
     const otherTenant = "99999999-aaaa-4999-8999-999999999999";
     rerender(
-      <OrganizationAdministrationWorkspace tenantId={otherTenant} token="replacement-token" arabic={false} />,
+      <OrganizationAdministrationWorkspace
+        tenantId={otherTenant}
+        token="replacement-token"
+        arabic={false}
+      />,
     );
     expect(screen.queryByText(new RegExp(`ACME-01 · ${companyId}`))).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install starter chart" })).not.toBeInTheDocument();
