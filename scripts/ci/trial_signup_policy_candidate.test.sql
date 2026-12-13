@@ -6,8 +6,9 @@ DO $test$
 DECLARE
   actor uuid := gen_random_uuid();
   second_actor uuid := gen_random_uuid();
+  invalid_actor uuid := gen_random_uuid();
   selected_module text;
-  tenant_id uuid;
+  v_tenant_id uuid;
   starts_on date;
   ends_on date;
   enabled_count integer;
@@ -22,24 +23,24 @@ BEGIN
 
   INSERT INTO auth.users(id,email) VALUES (actor,'ci-'||actor::text||'@example.invalid');
   PERFORM set_config('test.uid',actor::text,true);
-  tenant_id := public.bmk_signup_group(
+  v_tenant_id := public.bmk_signup_group(
     'CI-TRIAL-'||substr(actor::text,1,8),'CI trial tenant',
     'CI-GROUP-'||substr(actor::text,1,8),'CI trial group',
     NULL,'CI trial group',NULL,'AED',NULL,NULL,365,ARRAY[selected_module]
   );
   SELECT s.starts_on,s.ends_on INTO starts_on,ends_on
-    FROM bmk.tenant_subscriptions s WHERE s.tenant_id=tenant_id;
+    FROM bmk.tenant_subscriptions s WHERE s.tenant_id=v_tenant_id;
   IF starts_on <> current_date OR ends_on <> starts_on + 89 THEN
     RAISE EXCEPTION 'Configured 90-day trial must cover exactly 90 inclusive calendar dates: %..%',starts_on,ends_on;
   END IF;
-  IF NOT bmk.subscription_active(tenant_id) THEN
+  IF NOT bmk.subscription_active(v_tenant_id) THEN
     RAISE EXCEPTION 'New trial is not active on its first date';
   END IF;
-  SELECT count(*) INTO enabled_count FROM bmk.tenant_module_subscriptions
-    WHERE tenant_id=tenant_id AND enabled;
+  SELECT count(*) INTO enabled_count FROM bmk.tenant_module_subscriptions mts
+    WHERE mts.tenant_id=v_tenant_id AND mts.enabled;
   IF enabled_count <> 1 OR NOT EXISTS (
-    SELECT 1 FROM bmk.tenant_module_subscriptions
-    WHERE tenant_id=tenant_id AND module_code=selected_module AND enabled
+    SELECT 1 FROM bmk.tenant_module_subscriptions mts
+    WHERE mts.tenant_id=v_tenant_id AND mts.module_code=selected_module AND mts.enabled
   ) THEN
     RAISE EXCEPTION 'Trial activated modules beyond the explicit selection';
   END IF;
@@ -48,21 +49,20 @@ BEGIN
   UPDATE bmk.platform_settings SET default_trial_days=30 WHERE id;
   INSERT INTO auth.users(id,email) VALUES (second_actor,'ci-'||second_actor::text||'@example.invalid');
   PERFORM set_config('test.uid',second_actor::text,true);
-  tenant_id := public.bmk_signup_group(
+  v_tenant_id := public.bmk_signup_group(
     'CI-TRIAL-'||substr(second_actor::text,1,8),'CI trial tenant two',
     'CI-GROUP-'||substr(second_actor::text,1,8),'CI trial group two',
     NULL,'CI trial group two',NULL,'AED',NULL,NULL,90,ARRAY[selected_module]
   );
   SELECT s.starts_on,s.ends_on INTO starts_on,ends_on
-    FROM bmk.tenant_subscriptions s WHERE s.tenant_id=tenant_id;
+    FROM bmk.tenant_subscriptions s WHERE s.tenant_id=v_tenant_id;
   IF ends_on <> starts_on + 29 THEN
     RAISE EXCEPTION 'Caller duration overrode the platform policy: %..%',starts_on,ends_on;
   END IF;
 
   SELECT count(*) INTO tenants_before FROM bmk.tenants;
-  INSERT INTO auth.users(id,email) VALUES (gen_random_uuid(),'ci-invalid-'||gen_random_uuid()::text||'@example.invalid');
-  actor := (SELECT id FROM auth.users ORDER BY id DESC LIMIT 1);
-  PERFORM set_config('test.uid',actor::text,true);
+  INSERT INTO auth.users(id,email) VALUES (invalid_actor,'ci-invalid-'||invalid_actor::text||'@example.invalid');
+  PERFORM set_config('test.uid',invalid_actor::text,true);
   rejected := false;
   BEGIN
     PERFORM public.bmk_signup_group('CI-LEGACY','Legacy caller','CI-LEGACY-G','Legacy group',NULL,NULL,NULL,90);
@@ -97,8 +97,8 @@ BEGIN
     RAISE EXCEPTION 'Rejected trial request created tenant data';
   END IF;
 
-  UPDATE bmk.tenant_subscriptions SET ends_on=current_date-1 WHERE tenant_id=tenant_id;
-  IF bmk.subscription_active(tenant_id) THEN
+  UPDATE bmk.tenant_subscriptions AS s SET ends_on=current_date-1 WHERE s.tenant_id=v_tenant_id;
+  IF bmk.subscription_active(v_tenant_id) THEN
     RAISE EXCEPTION 'Expired trial remained active after its inclusive end date';
   END IF;
   RAISE NOTICE 'PASS: signup uses platform trial length, exact inclusive duration and explicit active modules';
