@@ -145,3 +145,50 @@ describe("company chart workspace", () => {
     expect(screen.getByRole("cell", { name: /B-1000.*Tenant B Cash/ })).toBeInTheDocument();
   });
 });
+
+it("uses only the scoped approved management RPC and refreshes the company chart", async () => {
+  const parent = {
+    id: "33333333-aaaa-4333-8333-333333333333",
+    parent_id: null,
+    code: "110101000",
+    name: "Cash group",
+    active: true,
+    depth: 4,
+    category: "ASSET",
+    normal_side: "D",
+    has_children: true,
+    postable: false,
+  };
+  callRpcMock.mockReset();
+  callRpcMock.mockImplementation((name: string) => {
+    if (name === "bmk_chart_workspace")
+      return Promise.resolve({ accounts: [parent], management_enabled: true });
+    return Promise.resolve({ code: "110101002" });
+  });
+  render(
+    <ChartOfAccountsWorkspace
+      tenantId={tenantId}
+      companyId={companyId}
+      token="token"
+      arabic={false}
+    />,
+  );
+  await screen.findByRole("option", { name: /Cash group/ });
+  fireEvent.change(screen.getByLabelText("Parent group"), { target: { value: parent.id } });
+  fireEvent.change(screen.getByLabelText("Arabic name"), { target: { value: "نقدية" } });
+  fireEvent.change(screen.getByLabelText("English name"), { target: { value: "Cash two" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply operation" }));
+  expect(await screen.findByText("Created account: 110101002")).toBeInTheDocument();
+  expect(callRpcMock).toHaveBeenNthCalledWith(
+    2,
+    "bmk_uecoa_manage",
+    {
+      t: tenantId,
+      c: companyId,
+      operation: "create",
+      payload: { parent_id: parent.id, name_ar: "نقدية", name_en: "Cash two", postable: true },
+    },
+    "token",
+  );
+  expect(callRpcMock).toHaveBeenCalledTimes(3);
+});

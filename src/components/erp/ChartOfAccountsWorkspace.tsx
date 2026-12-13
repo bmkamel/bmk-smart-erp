@@ -27,7 +27,10 @@ const accountShape = z.object({
   has_children: z.boolean(),
   postable: z.boolean(),
 });
-const chartShape = z.object({ accounts: z.array(accountShape) });
+const chartShape = z.object({
+  accounts: z.array(accountShape),
+  management_enabled: z.boolean().optional(),
+});
 type Account = z.infer<typeof accountShape>;
 
 function csvCell(value: string) {
@@ -143,6 +146,7 @@ function ScopedChartWorkspace({
   const [accountState, setAccountState] = useState<{
     scopeKey: string;
     accounts: Account[];
+    managementEnabled: boolean;
   } | null>(null);
   const scopeKey = JSON.stringify([tenantId, companyId, token]);
   const accounts = accountState?.scopeKey === scopeKey ? accountState.accounts : null;
@@ -162,7 +166,12 @@ function ScopedChartWorkspace({
       );
       const parsed = chartShape.safeParse(raw);
       if (!parsed.success) throw new Error("The chart response is incomplete.");
-      if (!signal?.aborted) setAccountState({ scopeKey, accounts: parsed.data.accounts });
+      if (!signal?.aborted)
+        setAccountState({
+          scopeKey,
+          accounts: parsed.data.accounts,
+          managementEnabled: parsed.data.management_enabled === true,
+        });
     } catch (error) {
       if (signal?.aborted) return;
       setAccountState(null);
@@ -188,7 +197,7 @@ function ScopedChartWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, companyId, token]);
 
-  const managementEnabled = import.meta.env["VITE_UECOA_MANAGEMENT_ENABLED"] === "true";
+  const managementEnabled = accountState?.scopeKey === scopeKey && accountState.managementEnabled;
   async function executeManagement(request: ManagementRequest) {
     if (!managementEnabled || !["create", "rename"].includes(request.operation))
       throw new Error("Management operation unavailable");
