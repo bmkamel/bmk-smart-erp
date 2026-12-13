@@ -244,3 +244,7 @@ Current / Next / Blockers.
 ## Company chart scope-switch isolation (2026-12-13)
 - The chart workspace now discards cached account rows as soon as tenant/company/token scope changes and ignores aborted chart RPC responses. A rendered regression resolves the old company response after the new company has loaded.
 - Client-only isolation; server authorization, cross-tenant acceptance, and managed database deployment are not claimed.
+
+## Sales/procurement branch-scope isolation (2026-12-13)
+- Sales and procurement now bind loaded workspace records to tenant/company/branch/token, discard old selections and drafts on scope changes, and ignore late aborted reads. Tests cover stale responses and immediate clearing during the next branch load.
+- Client-only protection; server authorization and live tenant acceptance remain open. No database changes.

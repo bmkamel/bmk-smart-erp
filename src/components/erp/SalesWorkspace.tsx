@@ -61,7 +61,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function SalesWorkspace({ scope, token, arabic }: Props) {
   const label = (en: string, ar: string) => (arabic ? ar : en);
   const { tenant_id, company_id, branch_id } = scope;
-  const [data, setData] = useState<Data | null>(null);
+  const [dataState, setDataState] = useState<{ scopeKey: string; data: Data } | null>(null);
+  const scopeKey = JSON.stringify([tenant_id, company_id, branch_id, token]);
+  const data = dataState?.scopeKey === scopeKey ? dataState.data : null;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -93,7 +95,10 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
       .then((raw) => {
         const parsed = salesSchema.parse(raw);
         if (!controller.signal.aborted) {
-          setData(parsed);
+          setDataState({
+            scopeKey: JSON.stringify([tenant_id, company_id, branch_id, token]),
+            data: parsed,
+          });
           setSelectedId((current) => current || parsed.sales_orders[0]?.id || "");
         }
       })
@@ -105,6 +110,13 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
       });
     return () => controller.abort();
   }, [tenant_id, company_id, branch_id, token, revision]);
+
+  useEffect(() => {
+    setSelectedId("");
+    setHeader({ customer: "", so_number: "", order_date: today(), notes: "" });
+    setDraftLines([emptyLine()]);
+    setNotice(null);
+  }, [tenant_id, company_id, branch_id, token]);
 
   const order = data?.sales_orders.find((row) => row.id === selectedId);
   const trackedItems = useMemo(
