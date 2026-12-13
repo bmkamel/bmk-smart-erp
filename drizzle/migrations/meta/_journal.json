@@ -407,6 +407,13 @@
       "when": 1797163200001,
       "tag": "0057_tighten_rpc_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797163200002,
+      "tag": "0058_restore_module_entitlement_guards",
+      "breakpoints": true
     }
   ]
 }

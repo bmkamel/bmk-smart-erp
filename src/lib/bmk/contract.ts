@@ -321,6 +321,24 @@ export const RPC_SIGNATURES = {
     ["t", "uuid"],
     ["c", "uuid"],
   ],
+  bmk_lease_posting_workspace: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+  ],
+  bmk_request_lease_period: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_lease", "uuid"],
+    ["p_period_id", "uuid"],
+    ["p_cash_account", "uuid"],
+  ],
+  bmk_action_lease_posting_request: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_request", "uuid"],
+    ["p_action", "text"],
+    ["p_reason", "text"],
+  ],
   bmk_ledgers_workspace: [
     ["t", "uuid"],
     ["c", "uuid"],

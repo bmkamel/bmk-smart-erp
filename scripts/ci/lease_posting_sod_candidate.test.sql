@@ -54,6 +54,11 @@ BEGIN
   IF result->>'status'<>'SUBMITTED' OR v_request_id IS NULL THEN
     RAISE EXCEPTION 'Legacy lease RPC did not create a maker request: %',result;
   END IF;
+  result:=public.bmk_lease_posting_workspace(t,c);
+  IF (result->'permissions'->>'request')::boolean IS NOT TRUE
+    OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'requests') AS q(value)
+      WHERE q.value->>'id'=v_request_id::text AND q.value->>'status'='SUBMITTED')
+    THEN RAISE EXCEPTION 'Maker workspace did not expose its scoped submitted request'; END IF;
   result:=public.bmk_request_lease_period(t,c,v_lease_id,v_period_id,cash);
   IF result->>'request_id'<>v_request_id::text THEN RAISE EXCEPTION 'Repeated submit was not idempotent'; END IF;
   denied:=false;
@@ -62,6 +67,10 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Maker approved their own lease posting request'; END IF;
 
   PERFORM set_config('test.uid',auth_c::text,true);
+  result:=public.bmk_lease_posting_workspace(t,c);
+  IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'requests') AS q(value)
+      WHERE q.value->>'id'=v_request_id::text AND (q.value->>'can_approve')::boolean IS TRUE)
+    THEN RAISE EXCEPTION 'Checker workspace did not expose the independent approval action'; END IF;
   result:=public.bmk_action_lease_posting_request(t,c,v_request_id,'approve',NULL);
   IF result->>'status'<>'APPROVED' THEN RAISE EXCEPTION 'Independent checker failed to approve: %',result; END IF;
   denied:=false;
@@ -70,6 +79,10 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Checker posted their own approval'; END IF;
 
   PERFORM set_config('test.uid',auth_p::text,true);
+  result:=public.bmk_lease_posting_workspace(t,c);
+  IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'requests') AS q(value)
+      WHERE q.value->>'id'=v_request_id::text AND (q.value->>'can_post')::boolean IS TRUE)
+    THEN RAISE EXCEPTION 'Poster workspace did not expose the independent posting action'; END IF;
   result:=public.bmk_action_lease_posting_request(t,c,v_request_id,'post',NULL);
   v_journal_id:=(result->>'journal_id')::uuid;
   IF result->>'status'<>'POSTED' OR v_journal_id IS NULL THEN
@@ -120,6 +133,13 @@ BEGIN
     THEN RAISE EXCEPTION 'Authenticated application role cannot use the scoped action RPC'; END IF;
   IF has_function_privilege('anon','public.bmk_action_lease_posting_request(uuid,uuid,uuid,text,text)','EXECUTE')
     THEN RAISE EXCEPTION 'Anonymous role can execute lease action RPC'; END IF;
+  IF NOT has_function_privilege('authenticated','public.bmk_lease_posting_workspace(uuid,uuid)','EXECUTE')
+    OR has_function_privilege('anon','public.bmk_lease_posting_workspace(uuid,uuid)','EXECUTE')
+    THEN RAISE EXCEPTION 'Lease workspace RPC grants are incorrect'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.bmk_lease_posting_workspace(gen_random_uuid(),c);
+    EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant lease workspace read accepted'; END IF;
   RAISE NOTICE 'PASS lease posting SoD: separate maker/checker/poster, balanced journal, idempotency, tenant isolation, and API ACL';
 END $test$;
 ROLLBACK;
