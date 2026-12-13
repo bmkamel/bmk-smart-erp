@@ -271,4 +271,56 @@ describe("typed sales workspace", () => {
       await nextResponse;
     });
   });
+  it("preserves Arabic labels and isolates Latin order references in RTL", async () => {
+    const workspace = {
+      ...emptyWorkspace,
+      items: [{ id: "item-rtl", sku: "SKU-AR-01", name: "خدمة استشارية", tracked: false }],
+      sales_orders: [
+        {
+          id: "so-rtl",
+          so_number: "SO-RTL-001",
+          display_code: null,
+          customer_id: "customer-1",
+          order_date: "2026-12-12",
+          status: "CONFIRMED",
+          subtotal: "100",
+          tax_amount: "0",
+          total: "100",
+          lines: [
+            {
+              id: "line-rtl",
+              line_no: 1,
+              item_id: "item-rtl",
+              description: "خدمة استشارية",
+              quantity: "1",
+              unit_price: "100",
+              delivered_qty: "1",
+              invoiced_qty: "0",
+            },
+          ],
+        },
+      ],
+    };
+    callRpcMock.mockImplementation((name: string) =>
+      name === "bmk_sales_workspace" ? Promise.resolve(workspace) : Promise.resolve(null),
+    );
+
+    render(<SalesWorkspace scope={scope} token="token" arabic />);
+    expect(await screen.findByRole("heading", { name: "المبيعات" })).toBeInTheDocument();
+
+    const orderButton = await screen.findByRole("button", { name: "SO-RTL-001" });
+    expect(orderButton.querySelector("bdi")?.getAttribute("dir")).toBe("ltr");
+    fireEvent.click(orderButton);
+    expect(await screen.findByRole("heading", { name: "SO-RTL-001" })).toBeInTheDocument();
+    const orderReferences = screen.getAllByText("SO-RTL-001");
+    expect(orderReferences.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(
+      true,
+    );
+    const statuses = screen.getAllByText("CONFIRMED");
+    expect(statuses.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(true);
+    expect(screen.getByLabelText("رقم أمر البيع").getAttribute("dir")).toBe("ltr");
+    expect(screen.getByLabelText("الصنف 1").getAttribute("dir")).toBe("auto");
+    expect(screen.getByText("2026-12-12").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
+  });
+
 });
