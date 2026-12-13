@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { reportWorkbookXlsx } from "@/lib/bmk/reportExport";
+import { UecoaManagement } from "./UecoaManagement";
 import { UecoaPreview } from "./UecoaPreview";
 import {
   planChartCsvImport,
@@ -310,6 +311,7 @@ export function ChartOfAccountsWorkspace({
               "يتطلب إنشاء الحساب اعتماد محرك الترقيم على الخادم. إدخال الكود يدوياً متوقف.",
             )}
           </p>
+          <UecoaManagement key={`${tenantId}:${companyId}`} accounts={accounts} arabic={arabic} />
           <UecoaPreview
             key={`${tenantId}:${companyId}`}
             arabic={arabic}
