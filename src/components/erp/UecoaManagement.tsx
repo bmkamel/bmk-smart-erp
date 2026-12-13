@@ -25,10 +25,14 @@ export function UecoaManagement({
   accounts,
   arabic,
   execute,
+  leafCreationOnly = false,
+  limitedOperations = false,
 }: {
   accounts: readonly ManagedAccount[];
   arabic: boolean;
   execute?: (request: ManagementRequest) => Promise<unknown>;
+  leafCreationOnly?: boolean;
+  limitedOperations?: boolean;
 }) {
   const [operation, setOperation] = useState<ManagementRequest["operation"]>("create");
   const [selected, setSelected] = useState("");
@@ -40,7 +44,7 @@ export function UecoaManagement({
   const label = (english: string, arabicText: string) => (arabic ? arabicText : english);
   const options =
     operation === "create"
-      ? accounts.filter((account) => account.active && !account.postable && account.depth < 5)
+      ? accounts.filter((account) => account.active && !account.postable && (leafCreationOnly ? account.depth === 4 : account.depth < 5))
       : accounts;
   const account = options.find((item) => item.id === selected);
   const needsNames = operation === "create" || operation === "rename";
@@ -58,7 +62,7 @@ export function UecoaManagement({
     if (operation === "create")
       request = {
         operation,
-        payload: { parent_id: account.id, name_ar: ar.trim(), name_en: en.trim(), postable },
+        payload: { parent_id: account.id, name_ar: ar.trim(), name_en: en.trim(), postable: leafCreationOnly || postable },
       };
     else if (operation === "rename")
       request = {
@@ -143,10 +147,10 @@ export function UecoaManagement({
           >
             <option value="create">{label("Create account", "إنشاء حساب")}</option>
             <option value="rename">{label("Rename account", "تعديل الاسم")}</option>
-            <option value="set_active">{label("Change activity", "تغيير حالة النشاط")}</option>
+            {!limitedOperations && <><option value="set_active">{label("Change activity", "تغيير حالة النشاط")}</option>
             <option value="delete_status">
               {label("Check deletion status", "فحص حالة الحذف")}
-            </option>
+            </option></>}
           </select>
         </label>
         <label className="grid gap-1">
@@ -199,14 +203,14 @@ export function UecoaManagement({
                 "يولّد الخادم الكود تلقائياً وفق المجموعة المحددة.",
               )}
             </p>
-            <label className="flex gap-2">
+            {!leafCreationOnly && <label className="flex gap-2">
               <input
                 type="checkbox"
                 checked={postable}
                 onChange={(event) => setPostable(event.target.checked)}
               />
               {label("Postable account", "حساب قابل للترحيل")}
-            </label>
+            </label>}
           </>
         )}
         {operation === "set_active" && account && (
