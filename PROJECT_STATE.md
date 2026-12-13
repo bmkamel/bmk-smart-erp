@@ -248,3 +248,7 @@ Current / Next / Blockers.
 ## Sales/procurement branch-scope isolation (2026-12-13)
 - Sales and procurement now bind loaded workspace records to tenant/company/branch/token, discard old selections and drafts on scope changes, and ignore late aborted reads. Tests cover stale responses and immediate clearing during the next branch load.
 - Client-only protection; server authorization and live tenant acceptance remain open. No database changes.
+
+## AR/AP synthetic cycle acceptance evidence (2026-12-13)
+- PR #120 adds a rollback-only PostgreSQL 16 regression for invoice posting, cash settlement, balanced GL linkage, open AR/AP reconciliation, and cross-scope denial. Exact-head Claude CI run 49059710158 passed; Release 1 run 49059710156 passed tests/build.
+- Coverage is partial: reversal, aging, multicurrency, full live database reconciliation and production deployment remain unverified.
