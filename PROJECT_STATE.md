@@ -1,11 +1,11 @@
-# BMK Nexus — Project State
+# PROJECT_STATE.md
 
 ## Registration and organization setup (2026-12-13)
-- Current `main`: `e208612778988f5ea20dc17614ee70eb466ee358`. PR #132 and #133 delivered the fail-closed public signup preflight and two-step trial setup using existing reference masters and server-authoritative `bmk_signup_group`; PR #134 adds catalog-backed company country/currency selection with a safe fallback. No database deployment is implied.
-- Stage 2 trial setup is bilingual, previews organization settings, and requires system selection rather than defaulting to all modules.
-- PR #135 is open as a draft for the regression found in the trial catalog path: unavailable/empty catalogs previously allowed an empty selection to become `p_modules: null`. The candidate defaults all systems unchecked, blocks signup until the catalog loads and one system is selected, offers retry, and rejects empty payloads. Regression tests cover the empty catalog and payload guard.
-- Exact-head CI passed on code head `4772a759f713a0baae452608278dd58e5909b71f`: Release 1 run 204 and Claude CI run 207, including lint, TypeScript, unit suite, production build, migration integrity and disposable PostgreSQL/accounting/security checks. Local tests were unavailable because this run had no checkout and GitHub HTTPS was blocked by its proxy. No schema, live database or production changes.
-- Resume after PR #135: continue the approved group/company setup and access boundaries. Legal profile, hierarchy and user permissions remain partial; `bmk_provision_company` legacy grant is a separate managed-database blocker. No live writes or Lovable AI use.
+- Current `main`: `576c3626b87992c11d5c22749aa3e1d424aa7ef4`. PR #132 added the public-signup preflight, PR #133 the guided two-step trial setup, and PR #134 catalog-backed country/currency selection for company setup. PR #135 merged the fail-closed catalog guard. No database migration or live DB change.
+- Trial setup now defaults systems unchecked, blocks when the module catalog is empty/unavailable, offers retry, and requires an explicit selection before `bmk_signup_group`; empty selection cannot become `p_modules: null`.
+- Exact-head CI passed on PR head `a9937dbea89672503f89762dbb448cc7c8032abb`: Release 1 run 208 and Claude CI run 211. Claude CI passed lint, TypeScript, 43 test files / 236 tests, production build, migration integrity, and disposable PostgreSQL accounting/security/restore checks.
+- Read-only Lovable check at 2026-12-13 20:40 UTC reported project ready/published and `latest_commit_sha` equal to merged main `576c3626...`, confirming source sync. The live `bmknexus.com` homepage rendered the sign-in page with “Under development”; the trial flow and production deployment of this change were not independently verified.
+- Resume: continue the approved organization design and access boundaries. Legal profile, group/company hierarchy, subscriptions and user permission setup remain partial. The legacy `bmk_provision_company` grant is a managed-database blocker; no live writes or Lovable AI use.
 
 ## Platform privilege session isolation candidate (2026-12-13)
 - Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.
