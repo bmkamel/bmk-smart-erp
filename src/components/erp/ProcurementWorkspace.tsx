@@ -287,7 +287,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
   const accountOptions = (id: string, title: string) => (
     <label className="grid gap-1 text-sm">
       <span>{title}</span>
-      <select name={id} className="rounded-md border bg-background p-2">
+      <select name={id} dir="auto" className="rounded-md border bg-background p-2">
         <option value="">{label("Select account", "اختر الحساب")}</option>
         {(data?.accounts ?? []).map((account) => (
           <option key={account.id} value={account.id}>
@@ -361,6 +361,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                   <span>{label("Supplier", "المورد")}</span>
                   <select
                     aria-label={label("Supplier", "المورد")}
+                    dir="auto"
                     required
                     value={header.supplier}
                     onChange={(event) => setHeader((s) => ({ ...s, supplier: event.target.value }))}
@@ -378,6 +379,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                   <span>{label("PO number", "رقم أمر الشراء")}</span>
                   <Input
                     aria-label={label("PO number", "رقم أمر الشراء")}
+                    dir="ltr"
                     required
                     value={header.po_number}
                     onChange={(event) =>
@@ -428,6 +430,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                       <span>{label("Item", "الصنف")}</span>
                       <select
                         aria-label={`${label("Item", "الصنف")} ${index + 1}`}
+                        dir="auto"
                         value={line.item_id}
                         onChange={(event) => updateLine(index, "item_id", event.target.value)}
                         className="rounded-md border bg-background p-2"
@@ -561,7 +564,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                             aria-pressed={row.id === selectedId}
                             onClick={() => setSelectedId(row.id)}
                           >
-                            {row.display_code || row.po_number}
+                            <bdi dir="ltr">{row.display_code || row.po_number}</bdi>
                           </button>
                         </td>
                         <td className="px-3 py-2">
@@ -571,7 +574,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                         <td className="px-3 py-2" dir="ltr">
                           {row.order_date}
                         </td>
-                        <td className="px-3 py-2">{row.status}</td>
+                        <td className="px-3 py-2"><bdi dir="ltr">{row.status}</bdi></td>
                         <td className="px-3 py-2" dir="ltr">
                           {displayDecimal(row.total)}
                         </td>
@@ -600,12 +603,12 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
               <header className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 id="po-detail-title" className="font-semibold">
-                    {order.display_code || order.po_number}
+                    <bdi dir="ltr">{order.display_code || order.po_number}</bdi>
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     {data.suppliers.find((supplier) => supplier.id === order.supplier_id)?.name ??
                       "—"}{" "}
-                    · {order.status}
+                    · <bdi dir="ltr">{order.status}</bdi>
                   </p>
                 </div>
                 <p className="font-semibold" dir="ltr">
@@ -698,6 +701,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                               <span>{label("Warehouse", "المستودع")}</span>
                               <select
                                 name={`receipt-warehouse-${line.id}`}
+                                dir="auto"
                                 className="rounded-md border bg-background p-2"
                               >
                                 <option value="">
@@ -731,7 +735,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       <label className="grid gap-1 text-sm">
                         <span>{label("Invoice number", "رقم الفاتورة")}</span>
-                        <Input name="invoice-number" required />
+                        <Input name="invoice-number" dir="ltr" required />
                       </label>
                       <label className="grid gap-1 text-sm">
                         <span>{label("Invoice date", "تاريخ الفاتورة")}</span>
