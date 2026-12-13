@@ -240,3 +240,7 @@ Current / Next / Blockers.
 ## Scoped group-administration response isolation (2026-12-13)
 - Group overview data is now keyed to the active tenant/token pair; aborted prior-scope responses cannot overwrite the active scope. Regression covers tenant switch while the old RPC resolves late.
 - Client presentation protection only: server-side entitlement authorization remains a separate open P0; no database writes or migration changes.
+
+## Company chart scope-switch isolation (2026-12-13)
+- The chart workspace now discards cached account rows as soon as tenant/company/token scope changes and ignores aborted chart RPC responses. A rendered regression resolves the old company response after the new company has loaded.
+- Client-only isolation; server authorization, cross-tenant acceptance, and managed database deployment are not claimed.
