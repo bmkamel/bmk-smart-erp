@@ -246,4 +246,37 @@ describe("typed procurement workspace", () => {
       await nextResponse;
     });
   });
+  it("preserves Arabic labels and isolates Latin order references in RTL", async () => {
+    const workspace = {
+      ...draftWorkspace,
+      items: [{ id: "item-rtl", sku: "SKU-AR-01", name: "خدمة استشارية", tracked: false }],
+      accounts: [{ id: "account-rtl", code: "5001", name: "مصروف خدمات" }],
+      purchase_orders: draftWorkspace.purchase_orders.map((order) => ({
+        ...order,
+        po_number: "PO-RTL-001",
+        status: "APPROVED" as const,
+      })),
+    };
+    callRpcMock.mockImplementation((name: string) =>
+      name === "bmk_procurement_workspace" ? Promise.resolve(workspace) : Promise.resolve(null),
+    );
+
+    render(<ProcurementWorkspace scope={scope} token="token" arabic />);
+    expect(await screen.findByRole("heading", { name: "المشتريات" })).toBeInTheDocument();
+
+    const orderButton = await screen.findByRole("button", { name: "PO-RTL-001" });
+    expect(orderButton.querySelector("bdi")?.getAttribute("dir")).toBe("ltr");
+    fireEvent.click(orderButton);
+    expect(await screen.findByRole("heading", { name: "PO-RTL-001" })).toBeInTheDocument();
+    const orderReferences = screen.getAllByText("PO-RTL-001");
+    expect(
+      orderReferences.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr"),
+    ).toBe(true);
+    const statuses = screen.getAllByText("APPROVED");
+    expect(statuses.every((node) => node.closest("bdi")?.getAttribute("dir") === "ltr")).toBe(true);
+    expect(screen.getByLabelText("رقم أمر الشراء").getAttribute("dir")).toBe("ltr");
+    expect(screen.getByLabelText("المورد").getAttribute("dir")).toBe("auto");
+    expect(screen.getByLabelText("حساب المصروف (للخدمات) 1").getAttribute("dir")).toBe("auto");
+    expect(screen.getByText("2026-12-11").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
+  });
 });

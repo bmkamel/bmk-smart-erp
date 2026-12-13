@@ -49,7 +49,7 @@ BEGIN
     VALUES(t1,current_date-1,current_date+1,'ACTIVE'),(t2,current_date-1,current_date+1,'ACTIVE');
   INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled)
     VALUES(t1,'gl',true),(t1,'procurement',true),(t1,'ar',true),(t1,'ap',true),
-          (t1,'treasury',true),(t2,'gl',true);
+          (t1,'treasury',true),(t1,'sales',true),(t2,'gl',true);
   PERFORM set_config('test.uid',a1::text,true);
   result:=public.bmk_trial_balance_report(t1,c11,DATE '2026-01-01',DATE '2026-12-31');
   IF (result->>'total_debit')::numeric<>11 OR (result->>'total_credit')::numeric<>11 OR (result->>'balanced')::boolean IS NOT TRUE THEN
@@ -156,6 +156,10 @@ DECLARE
   ar_invoice uuid; ap_invoice uuid; receipt uuid; payment uuid;
   ar_journal uuid; ap_journal uuid; receipt_journal uuid; payment_journal uuid;
   result jsonb; denied boolean;
+  cycle_so uuid; cycle_so_line uuid; cycle_delivery uuid; cycle_so_invoice uuid; cycle_so_invoice_journal uuid;
+  cycle_so_receipt uuid; cycle_so_receipt_journal uuid;
+  cycle_po uuid; cycle_po_line uuid; cycle_receipt uuid; cycle_po_invoice uuid; cycle_po_invoice_journal uuid;
+  cycle_po_payment uuid; cycle_po_payment_journal uuid;
 BEGIN
   SELECT id INTO t FROM bmk.tenants WHERE name='Synthetic tenant one';
   SELECT id INTO t_other FROM bmk.tenants WHERE name='Synthetic tenant two';
@@ -183,6 +187,15 @@ BEGIN
   INSERT INTO bmk.cash_accounts(tenant_id,company_id,id,code,name,gl_account_id,currency)
   VALUES (t,c,gen_random_uuid(),'UAT-CASH','Synthetic cash',cash,'AED');
   PERFORM set_config('test.uid',actor::text,true);
+  -- Delivery and receipt posting require the explicit journal_poster capability.
+  INSERT INTO bmk.role_assignments(id,tenant_id,user_id,role_code,group_id,company_id,branch_id)
+    SELECT gen_random_uuid(),t,ui.user_id,'journal_poster',NULL,c,b
+    FROM bmk.user_identities ui
+    WHERE ui.auth_user_id=actor AND NOT EXISTS (
+      SELECT 1 FROM bmk.role_assignments ra
+      WHERE ra.tenant_id=t AND ra.user_id=ui.user_id AND ra.role_code='journal_poster'
+        AND ra.company_id=c AND ra.branch_id=b
+    );
 
   -- Verify the new module gate denies even a valid company administrator.
   UPDATE bmk.company_module_activations SET enabled=false
@@ -243,6 +256,133 @@ BEGIN
     RAISE EXCEPTION 'Open item balances do not reconcile with settlements: %',result;
   END IF;
 
+  -- Re-enable only the fixture modules needed for the complete commercial-cycle run.
+  UPDATE bmk.company_module_activations SET enabled=true
+    WHERE tenant_id=t AND company_id=c AND module_code='procurement';
+  IF NOT FOUND THEN
+    INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled)
+      VALUES(t,c,'procurement',true);
+  END IF;
+  UPDATE bmk.company_module_activations SET enabled=true
+    WHERE tenant_id=t AND company_id=c AND module_code='sales';
+  IF NOT FOUND THEN
+    INSERT INTO bmk.company_module_activations(tenant_id,company_id,module_code,enabled)
+      VALUES(t,c,'sales',true);
+  END IF;
+
+  -- O2C: order -> delivery -> posted AR invoice -> allocated receipt.
+  cycle_so:=public.bmk_save_so(t,c,b,NULL,customer,'UAT-SO-CYCLE-001',DATE '2026-06-12','AED','UAT O2C cycle',
+    jsonb_build_array(jsonb_build_object('item_id',NULL,'description','UAT service','quantity','2.0000',
+      'unit_price','50.0000','revenue_account_id',revenue)));
+  SELECT id INTO cycle_so_line FROM bmk.sales_order_lines WHERE so_id=cycle_so AND line_no=1;
+  PERFORM public.bmk_confirm_so(t,c,b,cycle_so);
+  result:=public.bmk_deliver_so(t,c,b,cycle_so,DATE '2026-06-13',NULL,
+    jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','warehouse_id',NULL)));
+  cycle_delivery:=(result->>'delivery_id')::uuid;
+  IF result->>'fully_delivered' IS DISTINCT FROM 'true' THEN
+    RAISE EXCEPTION 'O2C delivery did not complete the confirmed order: %',result;
+  END IF;
+  cycle_so_invoice:=public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
+    jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
+  SELECT journal_id INTO cycle_so_invoice_journal FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED';
+  cycle_so_receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-SO-CYCLE-REC-001',DATE '2026-06-14',cash,'AED',100,
+    jsonb_build_array(jsonb_build_object('invoice_id',cycle_so_invoice,'amount','100.0000')));
+  cycle_so_receipt_journal:=public.bmk_post_ar_receipt(t,c,b,cycle_so_receipt);
+
+  IF NOT EXISTS (
+    SELECT 1 FROM bmk.sales_orders o JOIN bmk.sales_order_lines l
+      ON l.tenant_id=o.tenant_id AND l.company_id=o.company_id AND l.so_id=o.id
+    WHERE o.id=cycle_so AND o.status='INVOICED' AND l.id=cycle_so_line
+      AND l.delivered_qty=2 AND l.invoiced_qty=2
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.deliveries d JOIN bmk.delivery_lines dl
+      ON dl.tenant_id=d.tenant_id AND dl.company_id=d.company_id AND dl.delivery_id=d.id
+    WHERE d.id=cycle_delivery AND d.so_id=cycle_so AND dl.so_line_id=cycle_so_line AND dl.quantity=2
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED'
+      AND journal_id=cycle_so_invoice_journal AND total=100 AND paid_amount=100
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.ar_receipts r JOIN bmk.ar_receipt_allocations al
+      ON al.tenant_id=r.tenant_id AND al.company_id=r.company_id AND al.receipt_id=r.id
+    WHERE r.id=cycle_so_receipt AND r.status='POSTED' AND r.journal_id=cycle_so_receipt_journal
+      AND al.invoice_id=cycle_so_invoice AND al.amount=100
+  ) THEN
+    RAISE EXCEPTION 'O2C order/delivery/invoice/receipt link or settlement is incomplete';
+  END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
+      jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
+  EXCEPTION WHEN check_violation OR unique_violation THEN denied:=true;
+  END;
+  IF NOT denied OR (SELECT count(*) FROM bmk.ar_invoices WHERE tenant_id=t AND company_id=c
+      AND invoice_number='UAT-SO-CYCLE-INV-001')<>1
+     OR (SELECT invoiced_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2 THEN
+    RAISE EXCEPTION 'O2C retry duplicated an invoice or changed billed quantity';
+  END IF;
+
+  -- P2P: order -> receipt -> posted AP invoice -> allocated payment.
+  cycle_po:=public.bmk_save_po(t,c,b,NULL,supplier,'UAT-PO-CYCLE-001',DATE '2026-06-12','AED','UAT P2P cycle',
+    jsonb_build_array(jsonb_build_object('item_id',NULL,'description','UAT service','quantity','2.0000',
+      'unit_price','40.0000','expense_account_id',expense)));
+  SELECT id INTO cycle_po_line FROM bmk.purchase_order_lines WHERE po_id=cycle_po AND line_no=1;
+  PERFORM public.bmk_approve_po(t,c,b,cycle_po);
+  result:=public.bmk_receive_po(t,c,b,cycle_po,DATE '2026-06-13',expense,
+    jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','2.0000','warehouse_id',NULL)));
+  cycle_receipt:=(result->>'goods_receipt_id')::uuid;
+  IF result->>'fully_received' IS DISTINCT FROM 'true' THEN
+    RAISE EXCEPTION 'P2P receipt did not complete the approved order: %',result;
+  END IF;
+  cycle_po_invoice:=public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,expense,
+    jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','2.0000','amount','80.0000')));
+  SELECT journal_id INTO cycle_po_invoice_journal FROM bmk.ap_invoices WHERE id=cycle_po_invoice AND status='POSTED';
+  cycle_po_payment:=public.bmk_save_ap_payment(t,c,b,NULL,supplier,'UAT-PO-CYCLE-PAY-001',DATE '2026-06-14',cash,'AED',80,
+    jsonb_build_array(jsonb_build_object('invoice_id',cycle_po_invoice,'amount','80.0000')));
+  cycle_po_payment_journal:=public.bmk_post_ap_payment(t,c,b,cycle_po_payment);
+
+  IF NOT EXISTS (
+    SELECT 1 FROM bmk.purchase_orders o JOIN bmk.purchase_order_lines l
+      ON l.tenant_id=o.tenant_id AND l.company_id=o.company_id AND l.po_id=o.id
+    WHERE o.id=cycle_po AND o.status='INVOICED' AND l.id=cycle_po_line
+      AND l.received_qty=2 AND l.invoiced_qty=2
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.goods_receipts r JOIN bmk.goods_receipt_lines rl
+      ON rl.tenant_id=r.tenant_id AND rl.company_id=r.company_id AND rl.receipt_id=r.id
+    WHERE r.id=cycle_receipt AND r.po_id=cycle_po AND rl.po_line_id=cycle_po_line AND rl.quantity=2
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.ap_invoices WHERE id=cycle_po_invoice AND status='POSTED'
+      AND journal_id=cycle_po_invoice_journal AND total=80 AND paid_amount=80
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.ap_payments p JOIN bmk.ap_payment_allocations al
+      ON al.tenant_id=p.tenant_id AND al.company_id=p.company_id AND al.payment_id=p.id
+    WHERE p.id=cycle_po_payment AND p.status='POSTED' AND p.journal_id=cycle_po_payment_journal
+      AND al.invoice_id=cycle_po_invoice AND al.amount=80
+  ) THEN
+    RAISE EXCEPTION 'P2P order/receipt/invoice/payment link or settlement is incomplete';
+  END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,expense,
+      jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','2.0000','amount','80.0000')));
+  EXCEPTION WHEN check_violation OR unique_violation THEN denied:=true;
+  END;
+  IF NOT denied OR (SELECT count(*) FROM bmk.ap_invoices WHERE tenant_id=t AND company_id=c
+      AND supplier_id=supplier AND invoice_number='UAT-PO-CYCLE-INV-001')<>1
+     OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2 THEN
+    RAISE EXCEPTION 'P2P retry duplicated an invoice or changed billed quantity';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM bmk.journal_entries e
+    JOIN bmk.journal_lines l ON l.tenant_id=e.tenant_id AND l.company_id=e.company_id AND l.journal_id=e.id
+    WHERE e.id IN (cycle_so_invoice_journal,cycle_so_receipt_journal,cycle_po_invoice_journal,cycle_po_payment_journal)
+    GROUP BY e.id HAVING count(l.journal_id)<2 OR sum(l.debit)<>sum(l.credit)
+  ) THEN
+    RAISE EXCEPTION 'Integrated O2C/P2P posting produced an unbalanced journal';
+  END IF;
+
   denied:=false;
   BEGIN PERFORM public.bmk_ar_workspace(t,c_other,NULL);
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
@@ -262,6 +402,6 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant AP invoice creation was allowed'; END IF;
 
-  RAISE NOTICE 'PASS: AR/AP invoice posting, cash settlement, open-item/GL reconciliation and cross-scope denial';
+  RAISE NOTICE 'PASS: AR/AP and O2C/P2P cycles, retry guards, settlement/GL reconciliation and cross-scope denial';
 END $ar_ap$;
 ROLLBACK;
