@@ -18,7 +18,13 @@ const scope = {
   company_name: "Company A",
   branch_name: "Main",
 };
-const props = { scope, token: "test-session", arabic: false, ledgerEnabled: true, onConfiguration: vi.fn() };
+const props = {
+  scope,
+  token: "test-session",
+  arabic: false,
+  ledgerEnabled: true,
+  onConfiguration: vi.fn(),
+};
 const settings = (company_id: string, base_currency: string) => ({
   company_id,
   base_currency,
@@ -29,7 +35,9 @@ const settings = (company_id: string, base_currency: string) => ({
   group_presentation_currency: null,
 });
 
-beforeEach(() => { calls.mockReset(); });
+beforeEach(() => {
+  calls.mockReset();
+});
 afterEach(cleanup);
 
 describe("read-only Implementation Center", () => {
@@ -42,23 +50,33 @@ describe("read-only Implementation Center", () => {
     expect(await screen.findByText("AED")).toBeTruthy();
     expect(calls).toHaveBeenCalledTimes(1);
     expect(calls).toHaveBeenNthCalledWith(
-      1, "bmk_company_settings_get", expect.objectContaining({ t: "tenant-a", c: "company-a" }),
-      "test-session", expect.any(AbortSignal),
+      1,
+      "bmk_company_settings_get",
+      expect.objectContaining({ t: "tenant-a", c: "company-a" }),
+      "test-session",
+      expect.any(AbortSignal),
     );
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
     expect(calls).toHaveBeenNthCalledWith(
-      2, "bmk_chart_workspace", expect.objectContaining({ t: "tenant-a", c: "company-a" }),
-      "test-session", expect.any(AbortSignal),
+      2,
+      "bmk_chart_workspace",
+      expect.objectContaining({ t: "tenant-a", c: "company-a" }),
+      "test-session",
+      expect.any(AbortSignal),
     );
-    expect(screen.queryByRole("button", { name: /save|install|activate|create account/i })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /save|install|activate|create account/i }),
+    ).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open configuration" }));
     expect(props.onConfiguration).toHaveBeenCalled();
   });
 
   it("clears the preview on company switch and rejects late or mismatched evidence", async () => {
     let resolveChart!: (value: unknown) => void;
-    const firstChart = new Promise((resolve) => { resolveChart = resolve; });
+    const firstChart = new Promise((resolve) => {
+      resolveChart = resolve;
+    });
     calls
       .mockResolvedValueOnce(settings("company-a", "AED"))
       .mockReturnValueOnce(firstChart)
@@ -89,7 +107,9 @@ describe("read-only Implementation Center", () => {
     calls.mockRejectedValueOnce(new Error("Unavailable"));
     render(<ImplementationCenter {...props} arabic ledgerEnabled={false} />);
     await waitFor(() => expect(screen.queryByText("جارٍ التحقق من بيانات الخادم…")).toBeNull());
-    expect(screen.getByRole("heading", { name: "مركز التنفيذ" }).closest("[dir]")?.getAttribute("dir")).toBe("rtl");
+    expect(
+      screen.getByRole("heading", { name: "مركز التنفيذ" }).closest("[dir]")?.getAttribute("dir"),
+    ).toBe("rtl");
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
     expect(screen.queryByRole("button", { name: "معاينة دليل الشركة" })).toBeNull();
     expect(calls).toHaveBeenCalledTimes(1);
