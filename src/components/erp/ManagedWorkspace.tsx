@@ -57,7 +57,6 @@ import {
   PublicSignupGateError,
   requestPublicAccountSignup,
   requestWorkspaceAfterInviteClaim,
-  requestWorkspaceSignup,
 } from "@/lib/bmk/sessionBootstrap";
 import {
   closeWorkspaceTab,
@@ -1192,21 +1191,6 @@ export function ManagedWorkspace() {
                     setSession({ ...session, workspace: { ...session.workspace, scopes } });
                   }}
                 />
-                <details className="rounded-xl border p-4">
-                  <summary className="cursor-pointer text-sm text-muted-foreground">
-                    {label("Or create a single company directly", "أو أنشئ شركة واحدة مباشرة")}
-                  </summary>
-                  <div className="pt-4">
-                    <Onboarding
-                      token={session.token}
-                      arabic={arabic}
-                      onDone={(scopes) => {
-                        setScopeIndex(0);
-                        setSession({ ...session, workspace: { ...session.workspace, scopes } });
-                      }}
-                    />
-                  </div>
-                </details>
               </div>
             )}
           </div>
@@ -1228,74 +1212,6 @@ export function ManagedWorkspace() {
         </footer>
       </main>
     </EnterpriseWorkspaceShell>
-  );
-}
-
-function Onboarding({
-  token,
-  arabic,
-  onDone,
-}: {
-  token: string;
-  arabic: boolean;
-  onDone: (scopes: z.infer<typeof scopeShape>[]) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-  const label = (en: string, ar: string) => (arabic ? ar : en);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const fields = new FormData(event.currentTarget);
-    const name = String(fields.get("company")).trim();
-    const currency = String(fields.get("currency") || "AED")
-      .trim()
-      .toUpperCase();
-    const suffix = Date.now().toString(36).toUpperCase().slice(-5);
-    setBusy(true);
-    setError(false);
-    try {
-      const result = await requestWorkspaceSignup(request, token, { name, currency, suffix });
-      const refreshed = sessionShape.parse(result.workspace);
-      const scopes = refreshed?.scopes ?? [];
-      onDone(scopes);
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form
-      onSubmit={submit}
-      className="mx-auto grid w-full max-w-sm gap-4 rounded-xl border bg-card p-6"
-    >
-      <h2 className="text-xl font-semibold">{label("Create your company", "أنشئ شركتك")}</h2>
-      <p className="text-sm text-muted-foreground">
-        {label(
-          "Set up a tenant, company, chart of accounts and fiscal year to start.",
-          "تهيئة مستأجر وشركة ودليل حسابات وسنة مالية للبدء.",
-        )}
-      </p>
-      <label>
-        {label("Company name", "اسم الشركة")}
-        <Input name="company" required />
-      </label>
-      <label>
-        {label("Base currency", "العملة الأساسية")}
-        <Input name="currency" defaultValue="AED" dir="ltr" maxLength={3} />
-      </label>
-      {error && (
-        <p role="alert">
-          {label("Could not create the company. Try again.", "تعذّر إنشاء الشركة. حاول مجددًا.")}
-        </p>
-      )}
-      <Button disabled={busy}>
-        {busy ? label("Creating…", "جارٍ الإنشاء…") : label("Create", "إنشاء")}
-      </Button>
-    </form>
   );
 }
 

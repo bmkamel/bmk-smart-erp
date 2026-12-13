@@ -1,3 +1,5 @@
+import { buildTrialSignupPayload } from "@/lib/bmk/trialSignup";
+
 type WorkspaceRequest = (
   path: string,
   body: unknown,
@@ -41,36 +43,42 @@ export async function requestWorkspaceAfterInviteClaim(
   return request("/rest/v1/rpc/bmk_session", {}, token, signal);
 }
 
-/** Use the server-governed public trial path for a user who has no workspace scope. */
+/** Use the server-governed public trial path; require explicit module choices. */
 export async function requestWorkspaceSignup(
   request: WorkspaceRequest,
   token: string,
-  input: { name: string; currency: string; suffix: string; signal?: AbortSignal },
+  input: {
+    name: string;
+    currency: string;
+    suffix: string;
+    modules: string[];
+    signal?: AbortSignal;
+  },
 ) {
   const name = input.name.trim();
   const currency = input.currency.trim().toUpperCase();
-  if (!name || !/^[A-Z]{3}$/.test(currency) || !/^[A-Z0-9]{1,5}$/.test(input.suffix)) {
+  if (
+    !name ||
+    !/^[A-Z]{3}$/.test(currency) ||
+    !/^[A-Z0-9]{1,5}$/.test(input.suffix) ||
+    !Array.isArray(input.modules) ||
+    input.modules.length === 0
+  ) {
     throw new Error("Invalid workspace signup input");
   }
-  const tenantId = await request(
-    "/rest/v1/rpc/bmk_signup_group",
+  const payload = buildTrialSignupPayload(
     {
-      p_tenant_code: `T-${input.suffix}`,
-      p_tenant_name: name,
-      p_group_code: `G-${input.suffix}`,
-      p_group_name: name,
-      p_name_ar: null,
-      p_name_en: name,
-      p_country: null,
-      p_currency: currency,
-      p_email: null,
-      p_phone: null,
-      p_trial_days: 90,
-      p_modules: null,
+      nameEn: name,
+      nameAr: "",
+      country: "",
+      currency,
+      email: "",
+      phone: "",
     },
-    token,
-    input.signal,
+    input.suffix,
+    input.modules,
   );
+  const tenantId = await request("/rest/v1/rpc/bmk_signup_group", payload, token, input.signal);
   if (
     typeof tenantId !== "string" ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId)
