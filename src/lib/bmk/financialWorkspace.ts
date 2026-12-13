@@ -52,7 +52,13 @@ const amount = z.string().refine((v) => {
   }
 });
 const dates = { from: z.string(), to: z.string() };
-const account = { code: z.string(), name: z.string(), category: z.string().nullable() };
+const account = {
+  code: z.string(),
+  name: z.string(),
+  name_ar: z.string().nullable().optional(),
+  name_en: z.string().nullable().optional(),
+  category: z.string().nullable(),
+};
 export const statementSchema = z.object({
   ...dates,
   income_statement: z.object({
@@ -81,7 +87,16 @@ export const cashFlowSchema = z.object({
   opening_cash: amount,
   closing_cash: amount,
   reconciles: z.boolean(),
-  lines: z.array(z.object({ section: z.string(), code: z.string(), name: z.string(), amount })),
+  lines: z.array(
+    z.object({
+      section: z.string(),
+      code: z.string(),
+      name: z.string(),
+      name_ar: z.string().nullable().optional(),
+      name_en: z.string().nullable().optional(),
+      amount,
+    }),
+  ),
 });
 export const trialBalanceSchema = z.object({
   ...dates,

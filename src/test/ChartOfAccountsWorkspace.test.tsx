@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
 
@@ -20,7 +20,7 @@ describe("company chart workspace", () => {
     });
   });
 
-  it("loads only the selected company chart and saves a new company account through the authorized RPC", async () => {
+  it("loads only the selected company chart and blocks legacy manual creation", async () => {
     render(
       <ChartOfAccountsWorkspace
         tenantId={tenantId}
@@ -40,31 +40,39 @@ describe("company chart workspace", () => {
         expect.any(AbortSignal),
       ),
     );
-    fireEvent.change(screen.getByLabelText("Account code"), { target: { value: "1110" } });
-    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Cash" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
-    await waitFor(() =>
-      expect(callRpcMock).toHaveBeenCalledWith(
-        "bmk_save_account",
-        {
-          t: tenantId,
-          c: companyId,
-          p_id: null,
-          p_code: "1110",
-          p_name: "Cash",
-          p_parent_id: null,
-          p_category: "ASSET",
-          p_active: true,
-        },
-        "token",
-      ),
-    );
-    expect(
-      await screen.findByText("Account saved. The server controls parent posting status."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Manual code entry is disabled/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add account" })).not.toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
 
-  it("previews and imports parent rows before dependent children", async () => {
+  it("switches account names with the interface language without reloading", async () => {
+    callRpcMock.mockResolvedValue({
+      accounts: [
+        {
+          id: "33333333-aaaa-4333-8333-333333333333",
+          parent_id: null,
+          code: "100000000",
+          name: "Assets",
+          name_ar: "الأصول",
+          name_en: "Assets",
+          active: true,
+          depth: 1,
+          category: "ASSET",
+          normal_side: "D",
+          has_children: true,
+          postable: false,
+        },
+      ],
+    });
+    const props = { tenantId, companyId, token: "token" };
+    const { rerender } = render(<ChartOfAccountsWorkspace {...props} arabic={false} />);
+    expect(await screen.findByRole("cell", { name: /100000000.*Assets/ })).toBeInTheDocument();
+    rerender(<ChartOfAccountsWorkspace {...props} arabic />);
+    expect(screen.getByRole("cell", { name: /100000000.*الأصول/ })).toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("previews parent rows before children without calling the legacy mutation RPC", async () => {
     render(
       <ChartOfAccountsWorkspace tenantId={tenantId} companyId={companyId} token="token" arabic />,
     );
@@ -73,17 +81,11 @@ describe("company chart workspace", () => {
       "code,name,parent_code,category,active\n1000,Assets,,ASSET,false\n1110,Cash,1100,ASSET,true\n1100,Current assets,1000,ASSET,false\n";
     const csv = new File([csvText], "accounts.csv", { type: "text/csv" });
     Object.defineProperty(csv, "text", { value: async () => csvText });
-    fireEvent.change(screen.getByLabelText(/استيراد قالب CSV/), { target: { files: [csv] } });
+    fireEvent.change(screen.getByLabelText(/معاينة قالب CSV/), { target: { files: [csv] } });
     expect(await screen.findByText("1000 · — · ASSET · Assets")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "استيراد 3 حسابًا" }));
-    await waitFor(() => expect(callRpcMock).toHaveBeenCalledTimes(5));
-    const saves = callRpcMock.mock.calls.filter(([name]) => name === "bmk_save_account");
-    expect(saves.map(([, args]) => (args as { p_code: string }).p_code)).toEqual([
-      "1000",
-      "1100",
-      "1110",
-    ]);
-    expect(await screen.findByText("تم استيراد 3 حسابًا.")).toBeInTheDocument();
+    expect(await screen.findByText("1110 · 1100 · ASSET · Cash")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "استيراد 3 حسابًا" })).not.toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledTimes(1);
   });
 
   it("hides prior company accounts and ignores a late response after switching companies", async () => {
@@ -128,15 +130,18 @@ describe("company chart workspace", () => {
       />,
     );
 
-    expect(await screen.findByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
-    resolveOldCompany({
-      accounts: [
-        account("66666666-aaaa-4666-8666-666666666666", "A-1000", "Tenant A Private Cash"),
-      ],
+    expect(await screen.findByRole("cell", { name: /B-1000.*Tenant B Cash/ })).toBeInTheDocument();
+    await act(async () => {
+      resolveOldCompany({
+        accounts: [
+          account("66666666-aaaa-4666-8666-666666666666", "A-1000", "Tenant A Private Cash"),
+        ],
+      });
+      await oldResponse;
     });
     await waitFor(() =>
       expect(screen.queryByText(/Tenant A Private Cash/)).not.toBeInTheDocument(),
     );
-    expect(screen.getByText(/B-1000.*Tenant B Cash/)).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: /B-1000.*Tenant B Cash/ })).toBeInTheDocument();
   });
 });
