@@ -75,6 +75,10 @@ BEGIN
   IF result->>'status'<>'POSTED' OR v_journal_id IS NULL THEN
     RAISE EXCEPTION 'Independent poster failed to post lease: %',result;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.lease_posting_requests r WHERE r.id=v_request_id
+      AND r.requested_by=user_m AND r.approved_by=user_c AND r.posted_by=user_p
+      AND r.status='POSTED' AND r.journal_id=v_journal_id)
+    THEN RAISE EXCEPTION 'Distinct maker/checker/poster actors were not retained on the request'; END IF;
   SELECT sum(jl.debit),sum(jl.credit) INTO debit,credit FROM bmk.journal_lines jl
     WHERE jl.tenant_id=t AND jl.company_id=c AND jl.journal_id=v_journal_id;
   IF debit IS DISTINCT FROM 130 OR credit IS DISTINCT FROM 130 THEN
