@@ -5,6 +5,8 @@ import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
   hasTrialSignupName,
+  localizedTrialModuleName,
+  parseTrialSignupReferenceLists,
 } from "@/lib/bmk/trialSignup";
 import {
   PublicSignupGateError,
@@ -273,6 +275,68 @@ describe("guided trial setup", () => {
       p_trial_days: 90,
       p_modules: ["gl", "ap"],
     });
+  });
+});
+
+describe("trial signup reference catalog", () => {
+  const catalog = {
+    countries: [
+      {
+        code: "AE",
+        name_en: "United Arab Emirates",
+        name_ar: "الإمارات",
+        default_currency: "AED",
+      },
+    ],
+    currencies: [{ code: "AED", decimals: 2, name_en: "UAE dirham", name_ar: "درهم إماراتي" }],
+    modules: [{ code: "gl", name: "General Ledger", category: "Financial" }],
+  };
+
+  it("validates the server catalog shape and rejects malformed or duplicate modules", () => {
+    expect(parseTrialSignupReferenceLists(catalog).modules).toEqual([
+      { code: "gl", name: "General Ledger" },
+    ]);
+    expect(() =>
+      parseTrialSignupReferenceLists({
+        ...catalog,
+        modules: [{ code: "not a code", name: "Invalid" }],
+      }),
+    ).toThrow();
+    expect(() =>
+      parseTrialSignupReferenceLists({
+        ...catalog,
+        modules: [
+          { code: "gl", name: "General Ledger" },
+          { code: "gl", name: "Duplicate" },
+        ],
+      }),
+    ).toThrow();
+  });
+
+  it("shows bilingual names for every active trial module and preserves English names", () => {
+    const activeCodes = [
+      "gl",
+      "ar",
+      "ap",
+      "treasury",
+      "fixed_assets",
+      "tax",
+      "consolidation",
+      "inventory",
+      "procurement",
+      "sales",
+      "crm",
+      "pos",
+      "manufacturing",
+      "projects",
+      "hr_payroll",
+      "education",
+    ];
+    for (const code of activeCodes) {
+      expect(localizedTrialModuleName(code, code, true), code).not.toBe(code);
+    }
+    expect(localizedTrialModuleName("gl", "General Ledger", false)).toBe("General Ledger");
+    expect(localizedTrialModuleName("future_module", "Future Module", true)).toBe("Future Module");
   });
 });
 
