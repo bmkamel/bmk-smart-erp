@@ -114,3 +114,5 @@ jobs:
         run: bash scripts/ci/uecoa_reference_lock_candidate.test.sh
       - name: Restore disposable PostgreSQL snapshot
         run: bash scripts/ci/backup_restore_smoke.sh
+      - name: Run public journal Maker/Checker/Poster UAT
+        run: bash scripts/ci/bmk_journal_lifecycle_uat.sh
