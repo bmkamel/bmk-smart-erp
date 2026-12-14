@@ -29,6 +29,11 @@ test("real catalog, missing dependency, approval preview and edit without write"
   fireEvent.click(screen.getByLabelText("General Ledger"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   expect(screen.getByText("2 of 2 · Approval preview")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "The central module catalog does not provide complete dependency metadata. This order includes only known dependencies and is not sufficient to approve an implementation plan.",
+    ),
+  ).toBeTruthy();
   expect(screen.getByRole("link").getAttribute("href")).toBe("#implementation-evidence");
   expect(screen.getAllByRole("list")[1]?.textContent).toBe("General LedgerFixed Assets");
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
@@ -54,6 +59,11 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   fireEvent.click(screen.getByLabelText("المبيعات"));
   fireEvent.click(screen.getByRole("button", { name: "مراجعة المسودة" }));
   expect(screen.getByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "لا يوفّر كتالوج الوحدات المركزي حالياً بيانات التبعيات كاملة. يعرض هذا الترتيب التبعيات المعروفة فقط، ولا يكفي لاعتماد خطة التطبيق.",
+    ),
+  ).toBeTruthy();
   expect(screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية.")).toBeTruthy();
   unmount();
   vi.mocked(callRpc).mockResolvedValue(ref);
