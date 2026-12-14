@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { RpcError, callRpc, resolveRpcConfiguration } from "@/lib/bmk/rpc";
-import { LEGACY_AUTOMATIC_POSTING_RPCS } from "@/lib/bmk/legacyPostingPolicy";
+import {
+  LEGACY_AUTOMATIC_POSTING_RPCS,
+  LEGACY_UNSAFE_PROVISIONING_RPCS,
+} from "@/lib/bmk/legacyPostingPolicy";
 
 describe("RPC transport configuration", () => {
   const publishableKey = "sb_publishable_test";
@@ -27,8 +30,8 @@ describe("RPC transport configuration", () => {
     ).toThrow(RpcError);
   });
 
-  it.each(LEGACY_AUTOMATIC_POSTING_RPCS)(
-    "blocks legacy automatic posting RPC %s before network transmission",
+  it.each([...LEGACY_AUTOMATIC_POSTING_RPCS, ...LEGACY_UNSAFE_PROVISIONING_RPCS])(
+    "blocks legacy privileged RPC %s before network transmission",
     async (rpcName) => {
       const fetch = vi.fn();
       vi.stubGlobal("fetch", fetch);

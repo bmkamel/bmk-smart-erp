@@ -1,7 +1,7 @@
 // Shared client for the public.bmk_* RPC contract. Authorization stays server-side:
 // a 42501 / 401 / 403 response is surfaced as "denied" and never retried or bypassed.
 import { RPC_SIGNATURES, type RpcName } from "./contract";
-import { isLegacyAutomaticPostingRpc } from "./legacyPostingPolicy";
+import { isLegacyClientBlockedRpc } from "./legacyPostingPolicy";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const publicKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
@@ -57,11 +57,11 @@ export async function callRpc<T = unknown>(
   token: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  if (isLegacyAutomaticPostingRpc(name)) {
+  if (isLegacyClientBlockedRpc(name)) {
     throw new RpcError(
       403,
       "42501",
-      "This legacy automatic posting RPC is disabled in the browser until a server-side approval workflow is verified.",
+      "This legacy privileged RPC is disabled in the browser until a governed server-side authorization workflow is verified.",
     );
   }
   const { origin, publishableKey } = resolveRpcConfiguration(projectUrl, publicKey);
