@@ -49,6 +49,10 @@ const workspaceSchema = z.object({
   current_snapshot: snapshotSchema,
   cases: z.array(caseSchema),
 });
+const reviewResultSchema = z.object({
+  status: z.literal("REVIEWED"),
+  period_locked: z.boolean(),
+});
 const treasurySchema = z.object({
   periods: z.array(z.object({ id: z.string(), code: z.string(), is_open: z.boolean() })),
 });
@@ -245,11 +249,21 @@ export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
       lock.current = true;
       setBusy(true);
       setNotice(null);
-      const result = await callRpc<{ status: string; period_locked: boolean }>(
+      const response = await callRpc<unknown>(
         "bmk_review_period_close",
         scopedArgs("bmk_review_period_close", scope, args),
         token,
       );
+      const parsedResult = reviewResultSchema.safeParse(response);
+      if (!parsedResult.success) {
+        throw new Error(
+          label(
+            "The server did not confirm that the readiness review was recorded.",
+            "لم يؤكد الخادم تسجيل مراجعة الجاهزية.",
+          ),
+        );
+      }
+      const result = parsedResult.data;
       setNotice({
         ok: true,
         text: result.period_locked
