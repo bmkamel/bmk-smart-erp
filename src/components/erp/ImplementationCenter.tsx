@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { implementationCenterCopy } from "@/lib/i18n";
+import { EnterpriseSetupAssistant } from "@/components/erp/EnterpriseSetupAssistant";
 import { Button } from "@/components/ui/button";
 import { settingsSchema } from "@/lib/bmk/financialWorkspace";
 import { localizedName } from "@/lib/bmk/localizedName";
@@ -55,6 +56,7 @@ function ScopedImplementationCenter({
   const [settings, setSettings] = useState<Evidence<Settings>>({ state: "checking" });
   const [chart, setChart] = useState<Evidence<Account[]>>({ state: "checking" });
   const [preview, setPreview] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -116,7 +118,23 @@ function ScopedImplementationCenter({
         </p>
         <p className="text-sm text-muted-foreground">{l("intro")}</p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 w-fit max-w-full whitespace-normal"
+        aria-expanded={assistantOpen}
+        onClick={() => setAssistantOpen(!assistantOpen)}
+      >
+        {assistantOpen
+          ? arabic
+            ? "إغلاق مسودة الإعداد"
+            : "Close setup draft"
+          : arabic
+            ? "افتح مساعد إعداد المؤسسة"
+            : "Open Enterprise Setup Assistant"}
+      </Button>
+      {assistantOpen && <EnterpriseSetupAssistant token={token} arabic={arabic} />}
+      <div id="implementation-evidence" className="grid scroll-mt-4 gap-3 sm:grid-cols-2">
         <section className={box}>
           <h3 className="font-semibold">{l("subscriptionTitle")}</h3>
           <p className="text-sm">{l("subscriptionBody")}</p>
