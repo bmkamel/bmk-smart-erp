@@ -19,7 +19,10 @@ export class RpcError extends Error {
 }
 
 /** Resolve the configured API origin only for an HTTPS project and a publishable browser key. */
-export function resolveRpcOrigin(projectUrlValue: string | undefined, key: string | undefined): string {
+export function resolveRpcOrigin(
+  projectUrlValue: string | undefined,
+  key: string | undefined,
+): string {
   if (!key?.startsWith("sb_publishable_")) throw new RpcError(0, null, "Configuration");
   let project: URL;
   try {
