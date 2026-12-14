@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { implementationCenterCopy } from "@/lib/i18n";
 import { EnterpriseSetupAssistant } from "@/components/erp/EnterpriseSetupAssistant";
@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { settingsSchema } from "@/lib/bmk/financialWorkspace";
 import { localizedName } from "@/lib/bmk/localizedName";
 import { callRpc, scopedArgs, type Scope } from "@/lib/bmk/rpc";
+import {
+  companyModuleSelection,
+  type CompanyEntitlements,
+  type ModuleCatalog,
+} from "@/lib/bmk/moduleActivation";
 
 const chartEvidence = z.object({
   accounts: z.array(
@@ -19,6 +24,17 @@ const chartEvidence = z.object({
 });
 type Settings = z.infer<typeof settingsSchema>;
 type Account = z.infer<typeof chartEvidence>["accounts"][number];
+const entitlementsSchema = z.object({
+  managed: z.boolean(),
+  subscription_active: z.boolean(),
+  enabled_modules: z.array(z.string()),
+});
+const moduleCatalogSchema = z.object({
+  is_trial: z.boolean(),
+  modules: z.array(
+    z.object({ code: z.string(), name: z.string(), category: z.string(), enabled: z.boolean() }),
+  ),
+});
 type Props = {
   scope: Scope & { company_name: string; branch_name: string };
   token: string;
@@ -55,6 +71,12 @@ function ScopedImplementationCenter({
   const { tenant_id, company_id, branch_id } = scope;
   const [settings, setSettings] = useState<Evidence<Settings>>({ state: "checking" });
   const [chart, setChart] = useState<Evidence<Account[]>>({ state: "checking" });
+  const [entitlements, setEntitlements] = useState<Evidence<CompanyEntitlements>>({
+    state: "checking",
+  });
+  const [moduleCatalog, setModuleCatalog] = useState<Evidence<ModuleCatalog>>({
+    state: "checking",
+  });
   const [preview, setPreview] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
 
@@ -79,6 +101,39 @@ function ScopedImplementationCenter({
   }, [tenant_id, company_id, branch_id, token]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    setEntitlements({ state: "checking" });
+    void callRpc(
+      "bmk_my_entitlements",
+      scopedArgs("bmk_my_entitlements", { tenant_id, company_id, branch_id }),
+      token,
+      controller.signal,
+    )
+      .then((raw) => {
+        const value = entitlementsSchema.parse(raw);
+        if (!controller.signal.aborted) setEntitlements({ state: "read", value });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setEntitlements({ state: "unknown" });
+      });
+    return () => controller.abort();
+  }, [tenant_id, company_id, branch_id, token]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setModuleCatalog({ state: "checking" });
+    void callRpc("bmk_module_catalog", { t: tenant_id }, token, controller.signal)
+      .then((raw) => {
+        const value = moduleCatalogSchema.parse(raw);
+        if (!controller.signal.aborted) setModuleCatalog({ state: "read", value });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setModuleCatalog({ state: "unknown" });
+      });
+    return () => controller.abort();
+  }, [tenant_id, token]);
+
+  useEffect(() => {
     if (!preview || !ledgerEnabled) return;
     const controller = new AbortController();
     const currentScope = { tenant_id, company_id, branch_id };
@@ -100,6 +155,27 @@ function ScopedImplementationCenter({
 
   const unknown = l("unknown");
   const checking = l("checking");
+  const subscriptionIsActive =
+    entitlements.state === "read" &&
+    entitlements.value.managed &&
+    entitlements.value.subscription_active;
+  const selectedModuleNames = useMemo(() => {
+    if (
+      entitlements.state !== "read" ||
+      moduleCatalog.state !== "read" ||
+      !entitlements.value.managed ||
+      !entitlements.value.subscription_active
+    )
+      return null;
+    try {
+      const selected = companyModuleSelection(moduleCatalog.value, entitlements.value);
+      return moduleCatalog.value.modules
+        .filter((module) => selected.includes(module.code))
+        .map((module) => module.name);
+    } catch {
+      return null;
+    }
+  }, [entitlements, moduleCatalog]);
   const unverified = [
     l("postingRules"),
     l("usersRoles"),
@@ -137,7 +213,43 @@ function ScopedImplementationCenter({
       <div id="implementation-evidence" className="grid scroll-mt-4 gap-3 sm:grid-cols-2">
         <section className={box}>
           <h3 className="font-semibold">{l("subscriptionTitle")}</h3>
-          <p className="text-sm">{l("subscriptionBody")}</p>
+          {entitlements.state === "checking" ? (
+            <p role="status" className="text-sm">
+              {checking}
+            </p>
+          ) : entitlements.state === "unknown" ? (
+            <p role="status" className="text-sm">
+              {l("subscriptionUnknown")}
+            </p>
+          ) : (
+            <>
+              <p role="status" className="text-sm">
+                {subscriptionIsActive ? l("subscriptionActive") : l("subscriptionInactive")}
+              </p>
+              <div className="space-y-1 text-sm">
+                <p>{l("subscriptionModules")}</p>
+                {moduleCatalog.state === "checking" ? (
+                  <p role="status">{checking}</p>
+                ) : moduleCatalog.state === "unknown" ? (
+                  <p role="status">{l("subscriptionModulesUnknown")}</p>
+                ) : subscriptionIsActive && selectedModuleNames === null ? (
+                  <p role="status">{l("subscriptionModulesUnknown")}</p>
+                ) : subscriptionIsActive &&
+                  selectedModuleNames !== null &&
+                  selectedModuleNames.length > 0 ? (
+                  <ul className="list-inside list-disc">
+                    {selectedModuleNames.map((name, index) => (
+                      <li key={`${name}:${index}`}>
+                        <bdi>{name}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p role="status">{l("subscriptionNoModules")}</p>
+                )}
+              </div>
+            </>
+          )}
         </section>
         <section className={box}>
           <h3 className="font-semibold">{l("taxCurrency")}</h3>
@@ -163,6 +275,16 @@ function ScopedImplementationCenter({
                 <dt>{l("taxRegime")}</dt>
                 <dd>
                   {settings.value.tax_regime ? <bdi>{settings.value.tax_regime}</bdi> : unknown}
+                </dd>
+              </div>
+              <div>
+                <dt>{l("fiscalCalendar")}</dt>
+                <dd>
+                  {settings.value.fiscal_calendar ? (
+                    <bdi>{settings.value.fiscal_calendar}</bdi>
+                  ) : (
+                    unknown
+                  )}
                 </dd>
               </div>
             </dl>

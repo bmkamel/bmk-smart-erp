@@ -25,6 +25,19 @@ const props = {
   ledgerEnabled: true,
   onConfiguration: vi.fn(),
 };
+const catalog = {
+  is_trial: true,
+  modules: [
+    { code: "gl", name: "General ledger", category: "Financials", enabled: true },
+    { code: "ar", name: "Receivables", category: "Financials", enabled: true },
+    { code: "ap", name: "Payables", category: "Financials", enabled: false },
+  ],
+};
+const activeEntitlements = {
+  managed: true,
+  subscription_active: true,
+  enabled_modules: ["gl", "ar"],
+};
 const settings = (company_id: string, base_currency: string) => ({
   company_id,
   base_currency,
@@ -37,29 +50,51 @@ const settings = (company_id: string, base_currency: string) => ({
 
 beforeEach(() => {
   calls.mockReset();
+  props.onConfiguration.mockReset();
 });
 afterEach(cleanup);
 
 describe("read-only Implementation Center", () => {
-  it("uses verified company settings, and only reads the selected chart when asked", async () => {
-    calls.mockResolvedValueOnce(settings("company-a", "AED")).mockResolvedValueOnce({
-      accounts: [{ code: "100", name: "Cash" }],
-      management_enabled: true,
+  it("shows only server-confirmed subscription modules and reads the selected chart on request", async () => {
+    calls.mockImplementation((name) => {
+      if (name === "bmk_company_settings_get") return Promise.resolve(settings("company-a", "AED"));
+      if (name === "bmk_my_entitlements") return Promise.resolve(activeEntitlements);
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      if (name === "bmk_chart_workspace")
+        return Promise.resolve({ accounts: [{ code: "100", name: "Cash" }] });
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
     });
+
     render(<ImplementationCenter {...props} />);
     expect(await screen.findByText("AED")).toBeTruthy();
-    expect(calls).toHaveBeenCalledTimes(1);
-    expect(calls).toHaveBeenNthCalledWith(
-      1,
+    expect(
+      await screen.findByText("The server confirms an active subscription for this company."),
+    ).toBeTruthy();
+    expect(await screen.findByText("General ledger")).toBeTruthy();
+    expect(await screen.findByText("Receivables")).toBeTruthy();
+    expect(screen.queryByText("Payables")).toBeNull();
+    expect(calls).toHaveBeenCalledWith(
       "bmk_company_settings_get",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
       "test-session",
       expect.any(AbortSignal),
     );
+    expect(calls).toHaveBeenCalledWith(
+      "bmk_my_entitlements",
+      expect.objectContaining({ t: "tenant-a", c: "company-a" }),
+      "test-session",
+      expect.any(AbortSignal),
+    );
+    expect(calls).toHaveBeenCalledWith(
+      "bmk_module_catalog",
+      { t: "tenant-a" },
+      "test-session",
+      expect.any(AbortSignal),
+    );
+
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
-    expect(calls).toHaveBeenNthCalledWith(
-      2,
+    expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
       "test-session",
@@ -72,38 +107,81 @@ describe("read-only Implementation Center", () => {
     expect(props.onConfiguration).toHaveBeenCalled();
   });
 
-  it("clears the preview on company switch and rejects late or mismatched evidence", async () => {
+  it("does not carry prior-company entitlements or chart data across a scope switch", async () => {
     let resolveChart!: (value: unknown) => void;
     const firstChart = new Promise((resolve) => {
       resolveChart = resolve;
     });
-    calls
-      .mockResolvedValueOnce(settings("company-a", "AED"))
-      .mockReturnValueOnce(firstChart)
-      .mockResolvedValueOnce(settings("company-a", "SECRET-OTHER-COMPANY"));
+    calls.mockImplementation((name, args) => {
+      const companyId = (args as { c?: string } | undefined)?.c;
+      if (name === "bmk_company_settings_get")
+        return Promise.resolve(
+          settings(companyId ?? "", companyId === "company-a" ? "AED" : "USD"),
+        );
+      if (name === "bmk_my_entitlements")
+        return Promise.resolve(
+          companyId === "company-a"
+            ? activeEntitlements
+            : { managed: true, subscription_active: false, enabled_modules: [] },
+        );
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      if (name === "bmk_chart_workspace") return firstChart;
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
+    });
+
     const { rerender } = render(<ImplementationCenter {...props} />);
     expect(await screen.findByText("AED")).toBeTruthy();
+    expect(await screen.findByText("General ledger")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
-    const signal = calls.mock.calls[1]?.[3];
+    const signal = calls.mock.calls.find(([name]) => name === "bmk_chart_workspace")?.[3];
     rerender(
       <ImplementationCenter
         {...props}
         scope={{ ...scope, company_id: "company-b", company_name: "Company B" }}
       />,
     );
+
     expect(signal?.aborted).toBe(true);
-    expect(screen.queryByText("AED")).toBeNull();
+    expect(screen.queryByText("General ledger")).toBeNull();
     await act(async () => {
       resolveChart({ accounts: [{ code: "100", name: "Prior chart" }] });
     });
-    await waitFor(() => expect(screen.queryByText("Checking server evidence…")).toBeNull());
+    expect(await screen.findByText("USD")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "The server does not confirm an active subscription for this company.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByText("Prior chart")).toBeNull();
-    expect(screen.queryByText("SECRET-OTHER-COMPANY")).toBeNull();
+    expect(screen.queryByText("General ledger")).toBeNull();
     expect(screen.getByText("Company B")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Preview company chart" })).toBeTruthy();
   });
 
+  it("keeps subscription evidence unknown and fails closed for malformed server contracts", async () => {
+    calls.mockImplementation((name) => {
+      if (name === "bmk_company_settings_get") return Promise.resolve(settings("company-a", "AED"));
+      if (name === "bmk_my_entitlements")
+        return Promise.resolve({
+          managed: true,
+          subscription_active: "true",
+          enabled_modules: ["gl"],
+        });
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
+    });
+    render(<ImplementationCenter {...props} />);
+    expect(
+      await screen.findByText("Subscription status could not be verified from the server."),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("The server confirms an active subscription for this company."),
+    ).toBeNull();
+  });
+
   it("presents Arabic RTL unknown evidence without requesting an unavailable chart", async () => {
+    calls.mockRejectedValueOnce(new Error("Unavailable"));
+    calls.mockRejectedValueOnce(new Error("Unavailable"));
     calls.mockRejectedValueOnce(new Error("Unavailable"));
     render(<ImplementationCenter {...props} arabic ledgerEnabled={false} />);
     await waitFor(() => expect(screen.queryByText("جارٍ التحقق من بيانات الخادم…")).toBeNull());
@@ -112,7 +190,11 @@ describe("read-only Implementation Center", () => {
     ).toBe("rtl");
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
     expect(screen.queryByRole("button", { name: "معاينة دليل الشركة" })).toBeNull();
-    expect(calls).toHaveBeenCalledTimes(1);
+    expect(calls.mock.calls.map(([name]) => name).sort()).toEqual([
+      "bmk_company_settings_get",
+      "bmk_module_catalog",
+      "bmk_my_entitlements",
+    ]);
   });
 
   it("does not offer the center before company entitlements are resolved", () => {
