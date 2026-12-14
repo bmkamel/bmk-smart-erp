@@ -138,7 +138,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
         <p className="text-sm text-muted-foreground">
           {l(
             "A planning draft for this workspace only. Closing it or changing scope clears it. Nothing is saved or applied.",
-            "مسودة تخطيط لمساحة العمل دي فقط. بتتمسح لما تقفلها أو تغيّر النطاق. مفيش حاجة بتتحفظ أو بتتطبّق.",
+            "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
           )}
         </p>
       </div>
@@ -169,7 +169,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
           <p>
             {l(
               "This is a proposal, not approval or evidence of readiness.",
-              "ده مقترح، مش اعتماد أو دليل جاهزية.",
+              "هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية.",
             )}
           </p>
           <ul className="grid gap-1 break-words">
@@ -290,7 +290,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             <p className="text-sm text-muted-foreground">
               {l(
                 "Selections are separate from your subscription and do not grant access.",
-                "الاختيارات منفصلة عن اشتراكك ومش بتمنح صلاحيات.",
+                "هذه الاختيارات مستقلة عن الاشتراك ولا تمنح صلاحية الوصول.",
               )}
             </p>
             <div className="grid gap-x-4 sm:grid-cols-2">
