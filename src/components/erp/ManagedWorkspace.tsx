@@ -52,6 +52,8 @@ import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
   createTrialSignupSuffix,
+  defaultTrialSignupCurrency,
+  hasActiveTrialSignupLocation,
   hasTrialSignupName,
   localizedTrialModuleName,
   parseTrialSignupReferenceLists,
@@ -4756,6 +4758,7 @@ function TrialSignup({
     phone: "",
   });
   const [profileError, setProfileError] = useState(false);
+  const [locationError, setLocationError] = useState(false);
   const [countries, setCountries] = useState<TrialSignupReferenceLists["countries"]>([]);
   const [currencies, setCurrencies] = useState<TrialSignupReferenceLists["currencies"]>([]);
   const [modules, setModules] = useState<TrialSignupReferenceLists["modules"]>([]);
@@ -4796,13 +4799,14 @@ function TrialSignup({
 
   function onCountry(code: string) {
     setCountry(code);
-    const c = countries.find((x) => x.code === code);
-    if (c?.default_currency) {
-      setCurrency(c.default_currency);
-      setProfile((p) => ({ ...p, country: code, currency: c.default_currency! }));
-    } else {
-      setProfile((p) => ({ ...p, country: code }));
-    }
+    const defaultCurrency = defaultTrialSignupCurrency(
+      code,
+      countries,
+      currencies.map((item) => item.code),
+    );
+    setCurrency(defaultCurrency);
+    setProfile((p) => ({ ...p, country: code, currency: defaultCurrency }));
+    setLocationError(false);
   }
 
   function continueToSystems(event: FormEvent<HTMLFormElement>) {
@@ -4820,6 +4824,19 @@ function TrialSignup({
       setProfileError(true);
       return;
     }
+    setProfileError(false);
+    if (
+      !hasActiveTrialSignupLocation(
+        next.country,
+        next.currency,
+        countries.map((item) => item.code),
+        currencies.map((item) => item.code),
+      )
+    ) {
+      setLocationError(true);
+      return;
+    }
+    setLocationError(false);
     setProfile(next);
     setProfileError(false);
     setError(false);
@@ -4828,14 +4845,20 @@ function TrialSignup({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     if (
-      busy ||
-      !canContinueTrialSignup(
-        modules.map((module) => module.code),
-        picked,
+      !hasActiveTrialSignupLocation(
+        profile.country,
+        profile.currency,
+        countries.map((item) => item.code),
+        currencies.map((item) => item.code),
       )
-    )
+    ) {
+      setLocationError(true);
+      setStep(1);
       return;
+    }
+    if (!canContinueTrialSignup(modules.map((module) => module.code), picked)) return;
     const suffix = createTrialSignupSuffix();
     const chosen = Object.entries(picked)
       .filter(([, v]) => v)
@@ -4915,6 +4938,9 @@ function TrialSignup({
               className="rounded-md border bg-background px-3 py-2 text-sm"
               value={country}
               onChange={(e) => onCountry(e.target.value)}
+              aria-required="true"
+              aria-invalid={locationError && !country}
+              aria-describedby={locationError ? "trial-location-error" : undefined}
               dir="ltr"
             >
               <option value="">{label("Select country", "اختر الدولة")}</option>
@@ -4933,7 +4959,11 @@ function TrialSignup({
               onChange={(e) => {
                 setCurrency(e.target.value);
                 setProfile((p) => ({ ...p, currency: e.target.value }));
+                setLocationError(false);
               }}
+              aria-required="true"
+              aria-invalid={locationError && !currency}
+              aria-describedby={locationError ? "trial-location-error" : undefined}
               dir="ltr"
             >
               <option value="">{label("Select currency", "اختر العملة")}</option>
@@ -5011,6 +5041,14 @@ function TrialSignup({
             {profile.currency || label("Currency default", "العملة الافتراضية")}
           </p>
         </div>
+      )}
+      {locationError && step === 1 && (
+        <p id="trial-location-error" role="alert">
+          {label(
+            "Choose an active country and currency from the catalog before continuing.",
+            "اختر دولة وعملة نشطتين من القائمة قبل المتابعة.",
+          )}
+        </p>
       )}
       {profileError && (
         <p role="alert">
