@@ -91,6 +91,34 @@ describe("period-close readiness workspace", () => {
     expect(screen.queryByText(/Independent readiness review recorded/)).not.toBeInTheDocument();
   });
 
+  it("fails closed when the server returns readiness for another period", async () => {
+    const otherPeriodId = "00000000-0000-4000-8000-000000000099";
+    callRpcMock.mockImplementation((name: string) => {
+      if (name === "bmk_treasury_workspace")
+        return Promise.resolve({ periods: [{ id: periodId, code: "2026-01", is_open: true }] });
+      if (name === "bmk_period_close_workspace")
+        return Promise.resolve({
+          ...workspace,
+          current_snapshot: { ...workspace.current_snapshot, period_id: otherPeriodId },
+        });
+      return Promise.resolve(null);
+    });
+
+    render(<PeriodCloseWorkspace scope={scope} token="token" arabic enabled />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "أعاد الخادم جاهزية إقفال لفترة مالية مختلفة.",
+    );
+    expect(screen.queryByText("CLOSE-0001")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "مراجعة جاهزية مستقلة" })).not.toBeInTheDocument();
+    expect(callRpcMock).toHaveBeenCalledWith(
+      "bmk_period_close_workspace",
+      { t: scope.tenant_id, c: scope.company_id, p_period: periodId },
+      "token",
+      expect.any(AbortSignal),
+    );
+  });
+
   it("uses scoped readiness data and records review without claiming a period lock", async () => {
     render(<PeriodCloseWorkspace scope={scope} token="token" arabic={false} enabled />);
     expect(await screen.findByText("CLOSE-0001")).toBeInTheDocument();
