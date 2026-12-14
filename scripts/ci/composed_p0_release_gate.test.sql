@@ -14,6 +14,7 @@ BEGIN;
 \ir candidates/lease_posting_sod.sql
 \ir candidates/opening_balance_sod.sql
 \ir candidates/legacy_autopost_sod.sql
+\ir candidates/public_journal_direct_write_sod.sql
 
 DO $gate$
 DECLARE
