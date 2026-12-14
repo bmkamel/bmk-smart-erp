@@ -1,3 +1,73 @@
+import { z } from "zod";
+
+const trialSignupReferenceListsSchema = z.object({
+  countries: z.array(
+    z.object({
+      code: z.string().min(2),
+      name_en: z.string().trim().min(1),
+      name_ar: z.string().trim().min(1).nullable(),
+      default_currency: z.string().regex(/^[A-Z]{3}$/).nullable(),
+    }),
+  ),
+  currencies: z.array(
+    z.object({
+      code: z.string().regex(/^[A-Z]{3}$/),
+      decimals: z.number().int().nonnegative(),
+      name_en: z.string().trim().min(1).nullable(),
+      name_ar: z.string().trim().min(1).nullable(),
+    }),
+  ),
+  modules: z
+    .array(
+      z.object({
+        code: z.string().regex(/^[a-z][a-z0-9_]*$/),
+        name: z.string().trim().min(1),
+      }),
+    )
+    .superRefine((modules, context) => {
+      const seen = new Set<string>();
+      modules.forEach((module, index) => {
+        if (seen.has(module.code)) {
+          context.addIssue({
+            code: "custom",
+            message: "Duplicate module code",
+            path: [index, "code"],
+          });
+        }
+        seen.add(module.code);
+      });
+    }),
+});
+
+export type TrialSignupReferenceLists = z.infer<typeof trialSignupReferenceListsSchema>;
+
+export function parseTrialSignupReferenceLists(value: unknown): TrialSignupReferenceLists {
+  return trialSignupReferenceListsSchema.parse(value);
+}
+
+const arabicTrialModuleNames: Record<string, string> = {
+  gl: "دفتر الأستاذ العام",
+  ar: "الذمم المدينة",
+  ap: "الذمم الدائنة",
+  treasury: "الخزينة والنقدية",
+  fixed_assets: "الأصول الثابتة",
+  tax: "الضرائب",
+  consolidation: "التوحيد المالي",
+  inventory: "المخزون",
+  procurement: "المشتريات",
+  sales: "المبيعات",
+  crm: "إدارة علاقات العملاء",
+  pos: "نقطة البيع",
+  manufacturing: "التصنيع",
+  projects: "إدارة المشاريع",
+  hr_payroll: "الموارد البشرية والرواتب",
+  education: "التعليم وحسابات الطلاب",
+};
+
+export function localizedTrialModuleName(code: string, name: string, arabic: boolean): string {
+  return arabic ? (arabicTrialModuleNames[code] ?? name) : name;
+}
+
 export type TrialSignupProfile = {
   nameEn: string;
   nameAr: string;
