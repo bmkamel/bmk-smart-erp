@@ -278,7 +278,6 @@ describe("guided trial setup", () => {
   });
 });
 
-
 describe("trial signup reference catalog", () => {
   const catalog = {
     countries: [
@@ -289,9 +288,7 @@ describe("trial signup reference catalog", () => {
         default_currency: "AED",
       },
     ],
-    currencies: [
-      { code: "AED", decimals: 2, name_en: "UAE dirham", name_ar: "درهم إماراتي" },
-    ],
+    currencies: [{ code: "AED", decimals: 2, name_en: "UAE dirham", name_ar: "درهم إماراتي" }],
     modules: [{ code: "gl", name: "General Ledger", category: "Financial" }],
   };
 
