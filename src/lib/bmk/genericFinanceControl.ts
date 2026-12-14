@@ -21,9 +21,17 @@ const COMMERCIAL_GUARDED_ACTIONS = new Set<RpcName>([
   "bmk_deliver_so",
   "bmk_invoice_so",
 ]);
-// The legacy lease RPC posts a journal immediately without an independent checker.
-// Keep it out of the generic workspace until a server-side maker-checker flow exists.
-const LEASE_POSTING_ACTIONS = new Set<RpcName>(["bmk_post_lease_period"]);
+// These legacy RPCs post directly with the requesting actor and bypass the
+// journal Maker/Checker/Poster lifecycle. Keep them out of generic forms until
+// each has a verified server-side approval workflow. This is only a UI guard;
+// the database must continue to enforce the authorization boundary.
+const LEGACY_AUTOMATIC_POSTING_ACTIONS = new Set<RpcName>([
+  "bmk_post_lease_period",
+  "bmk_run_recurring",
+  "bmk_run_allocation",
+  "bmk_run_depreciation",
+  "bmk_dispose_asset",
+]);
 
 export type GenericActionGuards = {
   yearCloseMigrationVerified?: boolean;
@@ -49,7 +57,7 @@ export function genericActionPlan(
   const destinations = new Set<"ar" | "ap">();
   const blockedActions: RpcName[] = [];
   const available = actions.filter((action) => {
-    if (LEASE_POSTING_ACTIONS.has(action)) {
+    if (LEGACY_AUTOMATIC_POSTING_ACTIONS.has(action)) {
       blockedActions.push(action);
       return false;
     }
