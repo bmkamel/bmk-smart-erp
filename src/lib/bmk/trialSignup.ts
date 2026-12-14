@@ -106,7 +106,9 @@ export function hasActiveTrialSignupLocation(
   countries: string[],
   currencies: string[],
 ): boolean {
-  return Boolean(country && currency && countries.includes(country) && currencies.includes(currency));
+  return Boolean(
+    country && currency && countries.includes(country) && currencies.includes(currency),
+  );
 }
 
 /** Use a country's default only when that currency is also present in the active catalog. */
