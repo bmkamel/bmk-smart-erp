@@ -380,7 +380,7 @@ describe("company chart CSV import preview", () => {
 
   it("fails closed when an existing parent depth is invalid", () => {
     expect(() =>
-      planChartCsvImport("5000,New account,4000,ASSET,true", [
+      planChartCsvImport("code,name,parent_code,category,active\n5000,New account,4000,ASSET,true", [
         { code: "4000", category: "ASSET", depth: 0 },
       ]),
     ).toThrow("csv_parent_depth:2");
