@@ -420,6 +420,17 @@ BEGIN
   IF result->>'fully_delivered' IS DISTINCT FROM 'true' THEN
     RAISE EXCEPTION 'O2C delivery did not complete the confirmed order: %',result;
   END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_deliver_so(t,c,b,cycle_so,DATE '2026-06-13',NULL,
+      jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','0.0001','warehouse_id',NULL)));
+  EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT delivered_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2
+     OR (SELECT count(*) FROM bmk.deliveries WHERE so_id=cycle_so)<>1 THEN
+    RAISE EXCEPTION 'O2C excess delivery was accepted or left partial state';
+  END IF;
   cycle_so_invoice:=public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
     jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
   SELECT journal_id INTO cycle_so_invoice_journal FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED';
@@ -483,6 +494,17 @@ BEGIN
   cycle_receipt:=(result->>'goods_receipt_id')::uuid;
   IF result->>'fully_received' IS DISTINCT FROM 'true' THEN
     RAISE EXCEPTION 'P2P receipt did not complete the approved order: %',result;
+  END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_receive_po(t,c,b,cycle_po,DATE '2026-06-13',expense,
+      jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','0.0001','warehouse_id',NULL)));
+  EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT received_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2
+     OR (SELECT count(*) FROM bmk.goods_receipts WHERE po_id=cycle_po)<>1 THEN
+    RAISE EXCEPTION 'P2P excess receipt was accepted or left partial state';
   END IF;
   cycle_po_invoice:=public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,expense,
     jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','2.0000','amount','80.0000')));
