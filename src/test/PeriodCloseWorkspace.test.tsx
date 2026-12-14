@@ -110,7 +110,9 @@ describe("period-close readiness workspace", () => {
       "أعاد الخادم جاهزية إقفال لفترة مالية مختلفة.",
     );
     expect(screen.queryByText("CLOSE-0001")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "مراجعة جاهزية مستقلة" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "مراجعة جاهزية مستقلة" }),
+    ).not.toBeInTheDocument();
     expect(callRpcMock).toHaveBeenCalledWith(
       "bmk_period_close_workspace",
       { t: scope.tenant_id, c: scope.company_id, p_period: periodId },
