@@ -34,14 +34,16 @@ BEGIN
     RAISE EXCEPTION 'Unknown or inactive trial module' USING errcode='22023';
   END IF;
 
-  -- validate country (if given) and resolve base currency from the masters
-  IF nullif(p_country,'') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bmk.countries WHERE code=upper(p_country) AND active) THEN
-    RAISE EXCEPTION 'Unknown country %', p_country USING errcode='22023'; END IF;
-  v_ccy := upper(coalesce(nullif(p_currency,''),
-                          (SELECT default_currency FROM bmk.countries WHERE code=upper(p_country)),
-                          'AED'));
-  IF NOT EXISTS (SELECT 1 FROM bmk.currencies WHERE code=v_ccy) THEN
-    RAISE EXCEPTION 'Unknown currency %', v_ccy USING errcode='22023'; END IF;
+  -- Company country and functional currency are explicit setup decisions.
+  IF nullif(btrim(p_country),'') IS NULL THEN
+    RAISE EXCEPTION 'Select a country' USING errcode='22023'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.countries WHERE code=upper(btrim(p_country)) AND active) THEN
+    RAISE EXCEPTION 'Unknown or inactive country %', p_country USING errcode='22023'; END IF;
+  IF nullif(btrim(p_currency),'') IS NULL THEN
+    RAISE EXCEPTION 'Select a base currency' USING errcode='22023'; END IF;
+  v_ccy := upper(btrim(p_currency));
+  IF NOT EXISTS (SELECT 1 FROM bmk.currencies WHERE code=v_ccy AND active) THEN
+    RAISE EXCEPTION 'Unknown or inactive currency %', v_ccy USING errcode='22023'; END IF;
 
   SELECT user_id INTO v_user FROM bmk.user_identities WHERE auth_user_id = v_uid;
   IF v_user IS NULL THEN
@@ -59,7 +61,7 @@ BEGIN
   PERFORM bmk.set_translations(v_tenant,'group', v_group, 'name', jsonb_strip_nulls(jsonb_build_object('ar',nullif(p_name_ar,''),'en',nullif(p_name_en,''))));
 
   INSERT INTO bmk.tenant_settings(tenant_id,country_code,contact_email,contact_phone,presentation_currency)
-    VALUES (v_tenant, nullif(upper(p_country),''), nullif(p_email,''), nullif(p_phone,''), v_ccy)
+    VALUES (v_tenant, upper(btrim(p_country)), nullif(p_email,''), nullif(p_phone,''), v_ccy)
     ON CONFLICT (tenant_id) DO UPDATE SET country_code=excluded.country_code, presentation_currency=excluded.presentation_currency;
   INSERT INTO bmk.tenant_subscriptions(tenant_id,id,starts_on,ends_on,status,is_trial,plan,created_by)
     VALUES (v_tenant,gen_random_uuid(),current_date,current_date + (v_days - 1),'ACTIVE',true,'TRIAL',v_user);
