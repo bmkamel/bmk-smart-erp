@@ -155,9 +155,16 @@ export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
           setError(errorText(workspaceResult.reason, label));
         } else {
           const parsed = workspaceSchema.safeParse(workspaceResult.value);
-          if (parsed.success) {
+          if (parsed.success && parsed.data.current_snapshot.period_id === periodId) {
             setSnapshot(parsed.data.current_snapshot);
             setCases(parsed.data.cases);
+          } else if (parsed.success) {
+            setError(
+              label(
+                "The server returned close readiness for a different fiscal period.",
+                "أعاد الخادم جاهزية إقفال لفترة مالية مختلفة.",
+              ),
+            );
           } else {
             setError(
               label(
