@@ -1,4 +1,5 @@
 -- Disposable PostgreSQL only. Verify candidate compatibility without exercising any endpoint.
+-- Core journal lifecycle remains covered by its separate behavioral regression.
 \set ON_ERROR_STOP on
 DO $fixture$
 BEGIN
@@ -29,8 +30,6 @@ BEGIN
       ('public.bmk_run_depreciation(uuid,uuid,uuid)', false),
       ('public.bmk_dispose_asset(uuid,uuid,uuid,date,numeric,uuid,uuid,uuid)', false),
       ('public.bmk_signup_group(text,text,text,text,text,text,text,text,text,text,integer,text[])', true),
-      ('public.bmk_create_journal(uuid,uuid,uuid,uuid,date,text,uuid,jsonb)', true),
-      ('public.bmk_transition_journal(uuid,uuid,uuid,uuid,text)', true),
       ('public.bmk_fx_revaluation_action(uuid,uuid,uuid,text,text)', true),
       ('public.bmk_request_lease_period(uuid,uuid,uuid,uuid,uuid)', true),
       ('public.bmk_action_lease_posting_request(uuid,uuid,uuid,text,text)', true)
