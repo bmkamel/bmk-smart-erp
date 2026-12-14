@@ -18,6 +18,23 @@ export class RpcError extends Error {
   }
 }
 
+/** Resolve a safe RPC origin and the publishable key used for its request. */
+export function resolveRpcConfiguration(
+  projectUrlValue: string | undefined,
+  key: string | undefined,
+): { origin: string; publishableKey: string } {
+  if (!key?.startsWith("sb_publishable_")) throw new RpcError(0, null, "Configuration");
+  let project: URL;
+  try {
+    project = new URL(projectUrlValue ?? "");
+  } catch {
+    throw new RpcError(0, null, "Configuration");
+  }
+  if (project.protocol !== "https:" || project.username || project.password)
+    throw new RpcError(0, null, "Configuration");
+  return { origin: project.origin, publishableKey: key };
+}
+
 export type Scope = { tenant_id: string; company_id: string; branch_id: string };
 export type RpcArgs = Record<string, unknown>;
 
@@ -39,13 +56,13 @@ export async function callRpc<T = unknown>(
   token: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  if (!projectUrl || !publicKey) throw new RpcError(0, null, "Configuration");
-  const res = await fetch(new URL(`/rest/v1/rpc/${name}`, new URL(projectUrl).origin), {
+  const { origin, publishableKey } = resolveRpcConfiguration(projectUrl, publicKey);
+  const res = await fetch(new URL(`/rest/v1/rpc/${name}`, origin), {
     method: "POST",
     redirect: "error",
     signal: signal ?? null,
     headers: {
-      apikey: publicKey,
+      apikey: publishableKey,
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
