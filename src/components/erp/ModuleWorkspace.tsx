@@ -10,6 +10,7 @@ import {
 } from "@/lib/bmk/moduleActivation";
 import { callRpc, coerceArg, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
+import { isLegacyAutomaticPostingRpc } from "@/lib/bmk/legacyPostingPolicy";
 import { OpenItemsWorkspace } from "@/components/erp/OpenItemsWorkspace";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
 import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
@@ -533,15 +534,7 @@ export function ModuleWorkspace({
           )}
         </p>
       )}
-      {blockedActions.some((action) =>
-        [
-          "bmk_post_lease_period",
-          "bmk_run_recurring",
-          "bmk_run_allocation",
-          "bmk_run_depreciation",
-          "bmk_dispose_asset",
-        ].includes(action),
-      ) && (
+      {blockedActions.some(isLegacyAutomaticPostingRpc) && (
         <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
           {label(
             "Automatic journal posting from this workspace is disabled until an independent server-side maker-checker flow is available and verified. This UI guard does not restrict direct RPC calls.",
