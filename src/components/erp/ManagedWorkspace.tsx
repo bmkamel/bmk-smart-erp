@@ -4938,10 +4938,7 @@ function TrialSignup({
               <option value="">{label("Select currency", "اختر العملة")}</option>
               {currencies.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.code} —{" "}
-                  {arabic
-                    ? (c.name_ar ?? c.name_en ?? c.code)
-                    : (c.name_en ?? c.name_ar ?? c.code)}
+                  {c.code} — {arabic ? (c.name_ar ?? c.name_en ?? c.code) : (c.name_en ?? c.name_ar ?? c.code)}
                 </option>
               ))}
             </select>
