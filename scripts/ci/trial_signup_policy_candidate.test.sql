@@ -8,6 +8,8 @@ DECLARE
   second_actor uuid := gen_random_uuid();
   invalid_actor uuid := gen_random_uuid();
   selected_module text;
+  selected_country text;
+  selected_currency text;
   v_tenant_id uuid;
   starts_on date;
   ends_on date;
@@ -19,14 +21,21 @@ BEGIN
     SET public_signup_enabled = true, default_trial_days = 90
     WHERE id;
   SELECT code INTO selected_module FROM bmk.modules WHERE active ORDER BY code LIMIT 1;
+  SELECT country.code, country.default_currency INTO selected_country,selected_currency
+    FROM bmk.countries country
+    JOIN bmk.currencies currency ON currency.code=country.default_currency AND currency.active
+    WHERE country.active ORDER BY country.code LIMIT 1;
   IF selected_module IS NULL THEN RAISE EXCEPTION 'Fixture has no active module'; END IF;
+  IF selected_country IS NULL OR selected_currency IS NULL THEN
+    RAISE EXCEPTION 'Fixture needs an active country and default currency';
+  END IF;
 
   INSERT INTO auth.users(id,email) VALUES (actor,'ci-'||actor::text||'@example.invalid');
   PERFORM set_config('test.uid',actor::text,true);
   v_tenant_id := public.bmk_signup_group(
     'CI-TRIAL-'||substr(actor::text,1,8),'CI trial tenant',
     'CI-GROUP-'||substr(actor::text,1,8),'CI trial group',
-    NULL,'CI trial group',NULL,'AED',NULL,NULL,365,ARRAY[selected_module]
+    NULL,'CI trial group',selected_country,selected_currency,NULL,NULL,365,ARRAY[selected_module]
   );
   SELECT s.starts_on,s.ends_on INTO starts_on,ends_on
     FROM bmk.tenant_subscriptions s WHERE s.tenant_id=v_tenant_id;
@@ -52,7 +61,7 @@ BEGIN
   v_tenant_id := public.bmk_signup_group(
     'CI-TRIAL-'||substr(second_actor::text,1,8),'CI trial tenant two',
     'CI-GROUP-'||substr(second_actor::text,1,8),'CI trial group two',
-    NULL,'CI trial group two',NULL,'AED',NULL,NULL,90,ARRAY[selected_module]
+    NULL,'CI trial group two',selected_country,selected_currency,NULL,NULL,90,ARRAY[selected_module]
   );
   SELECT s.starts_on,s.ends_on INTO starts_on,ends_on
     FROM bmk.tenant_subscriptions s WHERE s.tenant_id=v_tenant_id;
@@ -93,6 +102,38 @@ BEGIN
   EXCEPTION WHEN invalid_parameter_value THEN rejected := true;
   END;
   IF NOT rejected THEN RAISE EXCEPTION 'Unknown module code was accepted'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.bmk_signup_group('CI-NO-COUNTRY','Missing country','CI-NO-COUNTRY-G','Missing country',
+      NULL,'Missing country',NULL,selected_currency,NULL,NULL,90,ARRAY[selected_module]);
+  EXCEPTION WHEN invalid_parameter_value THEN rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Missing country was accepted'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.bmk_signup_group('CI-NO-CURRENCY','Missing currency','CI-NO-CURRENCY-G','Missing currency',
+      NULL,'Missing currency',selected_country,NULL,NULL,NULL,90,ARRAY[selected_module]);
+  EXCEPTION WHEN invalid_parameter_value THEN rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Missing base currency was accepted'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.bmk_signup_group('CI-UNKNOWN-COUNTRY','Unknown country','CI-UNKNOWN-COUNTRY-G','Unknown country',
+      NULL,'Unknown country','ZZ',selected_currency,NULL,NULL,90,ARRAY[selected_module]);
+  EXCEPTION WHEN invalid_parameter_value THEN rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Unknown country was accepted'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.bmk_signup_group('CI-UNKNOWN-CURRENCY','Unknown currency','CI-UNKNOWN-CURRENCY-G','Unknown currency',
+      NULL,'Unknown currency',selected_country,'ZZZ',NULL,NULL,90,ARRAY[selected_module]);
+  EXCEPTION WHEN invalid_parameter_value THEN rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Unknown base currency was accepted'; END IF;
   IF (SELECT count(*) FROM bmk.tenants) <> tenants_before THEN
     RAISE EXCEPTION 'Rejected trial request created tenant data';
   END IF;
