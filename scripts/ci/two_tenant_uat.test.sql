@@ -321,6 +321,18 @@ BEGIN
      OR (SELECT invoiced_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2 THEN
     RAISE EXCEPTION 'O2C retry duplicated an invoice or changed billed quantity';
   END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-OVERBILL-001',DATE '2026-06-13',NULL,0,
+      jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','0.0001','amount','0.0100')));
+  EXCEPTION WHEN check_violation THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT count(*) FROM bmk.ar_invoices WHERE tenant_id=t AND company_id=c
+         AND invoice_number IN ('UAT-SO-CYCLE-INV-001','UAT-SO-CYCLE-OVERBILL-001'))<>1
+     OR (SELECT invoiced_qty FROM bmk.sales_order_lines WHERE id=cycle_so_line)<>2 THEN
+    RAISE EXCEPTION 'O2C over-invoicing exceeded the ordered quantity or left partial state';
+  END IF;
 
   -- P2P: order -> receipt -> posted AP invoice -> allocated payment.
   cycle_po:=public.bmk_save_po(t,c,b,NULL,supplier,'UAT-PO-CYCLE-001',DATE '2026-06-12','AED','UAT P2P cycle',
@@ -426,6 +438,19 @@ BEGIN
       AND supplier_id=supplier AND invoice_number='UAT-PO-CYCLE-INV-001')<>1
      OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2 THEN
     RAISE EXCEPTION 'P2P retry duplicated an invoice or changed billed quantity';
+  END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_invoice_po(t,c,b,cycle_po,'UAT-PO-CYCLE-OVERBILL-001',DATE '2026-06-13',NULL,0,expense,
+      jsonb_build_array(jsonb_build_object('po_line_id',cycle_po_line,'quantity','0.0001','amount','0.0100')));
+  EXCEPTION WHEN check_violation THEN denied:=true;
+  END;
+  IF NOT denied
+     OR (SELECT count(*) FROM bmk.ap_invoices WHERE tenant_id=t AND company_id=c
+         AND supplier_id=supplier
+         AND invoice_number IN ('UAT-PO-CYCLE-INV-001','UAT-PO-CYCLE-OVERBILL-001'))<>1
+     OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=cycle_po_line)<>2 THEN
+    RAISE EXCEPTION 'P2P over-invoicing exceeded the ordered quantity or left partial state';
   END IF;
 
   IF EXISTS (
