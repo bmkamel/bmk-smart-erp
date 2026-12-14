@@ -59,6 +59,7 @@ const initial: SetupDraft = {
     {
       code: "",
       name: "",
+      parentCode: "",
       country: "",
       currency: "",
       accountingFramework: "ifrs",
@@ -133,7 +134,10 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             setDraft((previous) => ({
               ...previous,
               structure: value as SetupDraft["structure"],
-              entities: previous.entities.slice(0, 1),
+              entities: previous.entities.map((entity) => ({
+                ...entity,
+                parentCode: value === "group" ? entity.parentCode : "",
+              })),
             }));
           } else {
             set(key, value);
@@ -158,9 +162,14 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
   function updateEntity(index: number, update: Partial<SetupEntity>) {
     setDraft((previous) => ({
       ...previous,
-      entities: previous.entities.map((entity, position) =>
-        position === index ? { ...entity, ...update } : entity,
-      ),
+      entities: previous.entities.map((entity, position) => {
+        if (position === index) return { ...entity, ...update };
+        const oldCode = previous.entities[index]?.code;
+        if (update.code !== undefined && entity.parentCode === oldCode) {
+          return { ...entity, parentCode: update.code };
+        }
+        return entity;
+      }),
     }));
   }
 
@@ -226,8 +235,13 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             {l("Planned legal entities", "الكيانات القانونية المخططة")}
           </h5>
           <ul className="grid gap-2">
-            {draft.entities.map((entity, index) => (
-              <li key={`${entity.code}-${index}`} className="rounded-md border p-3">
+            {assessment.orderedEntities.map(({ entity, depth }) => (
+              <li
+                key={entity.code}
+                className="rounded-md border p-3"
+                style={{ marginInlineStart: `${depth * 1.25}rem` }}
+              >
+                {depth > 0 && <span aria-hidden="true">↳ </span>}
                 <bdi>{entity.code}</bdi> · {entity.name} · <bdi>{entity.country}</bdi> ·{" "}
                 <bdi>{entity.currency}</bdi> · {choice(framework[entity.accountingFramework])}
                 {entity.accountingFramework === "other" && ` · ${entity.frameworkDetails}`}
@@ -334,6 +348,31 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                     onChange={(event) => updateEntity(index, { name: event.target.value })}
                   />
                 </label>
+                {draft.structure === "group" && (
+                  <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">
+                    {l("Parent legal entity", "الكيان القانوني الأم")}
+                    <select
+                      className="min-h-11 rounded-md border bg-background px-2"
+                      value={entity.parentCode}
+                      onChange={(event) => updateEntity(index, { parentCode: event.target.value })}
+                    >
+                      <option value="">{l("Top-level entity", "كيان رئيسي")}</option>
+                      {draft.entities.map(
+                        (candidate, parentIndex) =>
+                          parentIndex !== index && (
+                            <option
+                              key={parentIndex}
+                              value={candidate.code}
+                              disabled={!candidate.code.trim()}
+                            >
+                              {l("Entity", "الكيان")} {parentIndex + 1} · {candidate.code} ·{" "}
+                              {candidate.name}
+                            </option>
+                          ),
+                      )}
+                    </select>
+                  </label>
+                )}
                 <label className="grid min-w-0 gap-1 text-sm">
                   {l("Country", "الدولة")}
                   <select
@@ -419,7 +458,16 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                     onClick={() =>
                       setDraft((previous) => ({
                         ...previous,
-                        entities: previous.entities.filter((_, position) => position !== index),
+                        entities: previous.entities
+                          .filter((_, position) => position !== index)
+                          .map((entity) =>
+                            entity.parentCode === previous.entities[index]?.code
+                              ? {
+                                  ...entity,
+                                  parentCode: previous.entities[index]?.parentCode ?? "",
+                                }
+                              : entity,
+                          ),
                       }))
                     }
                   >
@@ -441,6 +489,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                       {
                         code: "",
                         name: "",
+                        parentCode: previous.entities[0]?.code ?? "",
                         country: "",
                         currency: "",
                         accountingFramework: "ifrs",
@@ -461,11 +510,19 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                 )}
               </p>
             )}
-            {attempted && !assessment.validEntities && !assessment.duplicateEntities && (
+            {attempted && !assessment.validEntityFields && !assessment.duplicateEntities && (
               <p role="alert" className="text-sm text-destructive">
                 {l(
                   "Complete each entity with a unique code, name, catalog country and currency. A non-group plan supports one legal entity.",
                   "أكمل لكل كيان رمزاً واسماً فريداً ودولة وعملة من الكتالوج. الخطة خارج هيكل المجموعة تدعم كياناً قانونياً واحداً.",
+                )}
+              </p>
+            )}
+            {attempted && !assessment.validHierarchy && (
+              <p role="alert" className="text-sm text-destructive">
+                {l(
+                  "A group must have one top-level entity, valid parent links and no hierarchy cycles.",
+                  "يجب أن تحتوي المجموعة على كيان رئيسي واحد وروابط أم صحيحة دون دورات في الهيكل.",
                 )}
               </p>
             )}

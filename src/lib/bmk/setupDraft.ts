@@ -7,6 +7,7 @@ export type AccountingFramework = (typeof accountingFrameworks)[number];
 export type SetupEntity = {
   code: string;
   name: string;
+  parentCode: string;
   country: string;
   currency: string;
   accountingFramework: AccountingFramework;
@@ -61,7 +62,40 @@ export function assessSetup(
   const duplicateEntities =
     new Set(entityCodes).size !== entityCodes.length ||
     new Set(entityNames).size !== entityNames.length;
-  const validEntities =
+  const entityByCode = new Map(
+    draft.entities
+      .filter((entity) => entity.code.trim())
+      .map((entity) => [entity.code.trim().toLowerCase(), entity] as const),
+  );
+  const hasValidParents = draft.entities.every((entity) => {
+    const code = entity.code.trim().toLowerCase();
+    const parentCode = entity.parentCode.trim().toLowerCase();
+    return !parentCode || (parentCode !== code && entityByCode.has(parentCode));
+  });
+  const roots = draft.entities.filter((entity) => !entity.parentCode.trim());
+  const orderedEntities: Array<{ entity: SetupEntity; depth: number }> = [];
+  const visited = new Set<string>();
+  function visitEntity(entity: SetupEntity, depth: number): boolean {
+    const code = entity.code.trim().toLowerCase();
+    if (!code || visited.has(code)) return false;
+    visited.add(code);
+    orderedEntities.push({ entity, depth });
+    const children = draft.entities.filter(
+      (candidate) => candidate.parentCode.trim().toLowerCase() === code,
+    );
+    return children.every((child) => visitEntity(child, depth + 1));
+  }
+  const validHierarchy =
+    draft.structure === "group"
+      ? roots.length === 1 &&
+        hasValidParents &&
+        visitEntity(roots[0]!, 0) &&
+        visited.size === draft.entities.length
+      : draft.entities.length === 1 && !draft.entities[0]?.parentCode.trim();
+  if (draft.structure !== "group" && draft.entities.length === 1) {
+    orderedEntities.push({ entity: draft.entities[0]!, depth: 0 });
+  }
+  const validEntityFields =
     draft.entities.length > 0 &&
     (draft.structure === "group" || draft.entities.length === 1) &&
     !duplicateEntities &&
@@ -73,6 +107,7 @@ export function assessSetup(
         catalog.currencies.has(entity.currency) &&
         (entity.accountingFramework !== "other" || entity.frameworkDetails.trim().length > 0),
     );
+  const validEntities = validEntityFields && validHierarchy;
   const valid =
     validEntities &&
     selected.size > 0 &&
@@ -85,7 +120,10 @@ export function assessSetup(
     ordered: [...ordered],
     missing,
     duplicateEntities,
+    validEntityFields,
     validEntities,
+    validHierarchy,
+    orderedEntities,
     accountingConflict,
     migrationConflict,
     placement,
