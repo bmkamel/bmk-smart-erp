@@ -1,13 +1,24 @@
 export const setupProfiles = ["express", "professional", "enterprise"] as const;
 export type SetupProfile = (typeof setupProfiles)[number];
 
+export const accountingFrameworks = ["ifrs", "us_gaap", "local_gaap", "other"] as const;
+export type AccountingFramework = (typeof accountingFrameworks)[number];
+
+export type SetupEntity = {
+  code: string;
+  name: string;
+  country: string;
+  currency: string;
+  accountingFramework: AccountingFramework;
+  frameworkDetails: string;
+};
+
 export type SetupDraft = {
   profile: SetupProfile;
   structure: "company" | "branches" | "group";
   industry: "services" | "trade" | "manufacturing" | "other";
   size: "small" | "medium" | "large";
-  country: string;
-  currency: string;
+  entities: SetupEntity[];
   accounting: "existing" | "new" | "deferred";
   migration: "none" | "opening" | "history";
   modules: string[];
@@ -41,9 +52,29 @@ export function assessSetup(
   }
   const accountingConflict = draft.accounting === "deferred" && selected.has("gl");
   const migrationConflict = draft.accounting === "deferred" && draft.migration !== "none";
+  const entityCodes = draft.entities
+    .map((entity) => entity.code.trim().toLowerCase())
+    .filter(Boolean);
+  const entityNames = draft.entities
+    .map((entity) => entity.name.trim().toLowerCase())
+    .filter(Boolean);
+  const duplicateEntities =
+    new Set(entityCodes).size !== entityCodes.length ||
+    new Set(entityNames).size !== entityNames.length;
+  const validEntities =
+    draft.entities.length > 0 &&
+    (draft.structure === "group" || draft.entities.length === 1) &&
+    !duplicateEntities &&
+    draft.entities.every(
+      (entity) =>
+        entity.code.trim().length > 0 &&
+        entity.name.trim().length > 0 &&
+        catalog.countries.has(entity.country) &&
+        catalog.currencies.has(entity.currency) &&
+        (entity.accountingFramework !== "other" || entity.frameworkDetails.trim().length > 0),
+    );
   const valid =
-    catalog.countries.has(draft.country) &&
-    catalog.currencies.has(draft.currency) &&
+    validEntities &&
     selected.size > 0 &&
     draft.modules.every((module) => catalog.modules.has(module)) &&
     !missing.length &&
@@ -53,6 +84,8 @@ export function assessSetup(
     valid,
     ordered: [...ordered],
     missing,
+    duplicateEntities,
+    validEntities,
     accountingConflict,
     migrationConflict,
     placement,

@@ -5,8 +5,14 @@ import { EnterpriseSetupAssistant } from "@/components/erp/EnterpriseSetupAssist
 import { callRpc } from "@/lib/bmk/rpc";
 vi.mock("@/lib/bmk/rpc", () => ({ callRpc: vi.fn() }));
 const ref = {
-  countries: [{ code: "AE", name_en: "UAE", name_ar: "الإمارات", default_currency: "AED" }],
-  currencies: [{ code: "AED", decimals: 2, name_en: "Dirham", name_ar: "درهم" }],
+  countries: [
+    { code: "AE", name_en: "UAE", name_ar: "الإمارات", default_currency: "AED" },
+    { code: "US", name_en: "United States", name_ar: "الولايات المتحدة", default_currency: "USD" },
+  ],
+  currencies: [
+    { code: "AED", decimals: 2, name_en: "Dirham", name_ar: "درهم" },
+    { code: "USD", decimals: 2, name_en: "US dollar", name_ar: "دولار أمريكي" },
+  ],
   modules: [
     { code: "gl", name: "General Ledger" },
     { code: "fixed_assets", name: "Fixed Assets" },
@@ -21,7 +27,9 @@ test("real catalog, missing dependency, approval preview and edit without write"
   vi.mocked(callRpc).mockResolvedValue(ref);
   render(<EnterpriseSetupAssistant token="test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
-  expect((screen.getByLabelText("Currency") as HTMLSelectElement).value).toBe("AED");
+  expect((screen.getByLabelText("Operating currency") as HTMLSelectElement).value).toBe("AED");
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
   fireEvent.change(screen.getByLabelText("Setup profile"), { target: { value: "enterprise" } });
   fireEvent.click(screen.getByLabelText("Fixed Assets"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
@@ -35,7 +43,8 @@ test("real catalog, missing dependency, approval preview and edit without write"
     ),
   ).toBeTruthy();
   expect(screen.getByRole("link").getAttribute("href")).toBe("#implementation-evidence");
-  expect(screen.getAllByRole("list")[1]?.textContent).toBe("General LedgerFixed Assets");
+  expect(screen.getAllByRole("list")[2]?.textContent).toBe("General LedgerFixed Assets");
+  expect(screen.getAllByRole("list")[1]?.textContent).toContain("AE01 · BMK Gulf · AE · AED");
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
   expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("enterprise");
   expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
@@ -55,6 +64,8 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
     screen.getByText("هذه الاختيارات مستقلة عن الاشتراك ولا تمنح صلاحية الوصول."),
   ).toBeTruthy();
   fireEvent.change(country, { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("رمز الكيان"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("اسم الكيان القانوني"), { target: { value: "شركة ألف" } });
   fireEvent.change(screen.getByLabelText("خطة المحاسبة"), { target: { value: "deferred" } });
   fireEvent.click(screen.getByLabelText("المبيعات"));
   fireEvent.click(screen.getByRole("button", { name: "مراجعة المسودة" }));
@@ -71,4 +82,44 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   await waitFor(() =>
     expect((screen.getByLabelText("الدولة") as HTMLSelectElement).value).toBe(""),
   );
+});
+
+test("group planning captures independent country, currency and framework per entity and rejects duplicate codes", async () => {
+  vi.mocked(callRpc).mockResolvedValue(ref);
+  render(<EnterpriseSetupAssistant token="group" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Planned hierarchy"), {
+    target: { value: "group" },
+  });
+  fireEvent.change(screen.getAllByLabelText("Entity code")[0]!, {
+    target: { value: "AE01" },
+  });
+  fireEvent.change(screen.getAllByLabelText("Legal entity name")[0]!, {
+    target: { value: "Gulf Holding" },
+  });
+  fireEvent.change(screen.getAllByLabelText("Country")[0]!, { target: { value: "AE" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add legal entity" }));
+  fireEvent.change(screen.getAllByLabelText("Entity code")[1]!, {
+    target: { value: "AE01" },
+  });
+  fireEvent.change(screen.getAllByLabelText("Legal entity name")[1]!, {
+    target: { value: "US Operations" },
+  });
+  fireEvent.change(screen.getAllByLabelText("Country")[1]!, { target: { value: "US" } });
+  expect((screen.getAllByLabelText("Operating currency")[1] as HTMLSelectElement).value).toBe(
+    "USD",
+  );
+  fireEvent.change(screen.getAllByLabelText("Accounting framework for this entity")[1]!, {
+    target: { value: "us_gaap" },
+  });
+  fireEvent.click(screen.getByLabelText("Sales"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  expect(screen.getByText("Entity codes and names must be unique.")).toBeTruthy();
+  fireEvent.change(screen.getAllByLabelText("Entity code")[1]!, {
+    target: { value: "US01" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  expect(screen.getAllByRole("list")[1]?.textContent).toContain(
+    "US01 · US Operations · US · USD · US GAAP",
+  );
+  expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
 });
