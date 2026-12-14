@@ -110,6 +110,7 @@ export function planChartCsvImport(
       if (parentRow) {
         value = depth(parentRow) + 1;
       } else {
+        if (!parentExisting) throw new Error(`csv_parent:${row.line}`);
         const parentDepth = parentExisting.depth ?? 1;
         if (!Number.isInteger(parentDepth) || parentDepth < 1)
           throw new Error(`csv_parent_depth:${row.line}`);
