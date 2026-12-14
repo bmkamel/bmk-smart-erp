@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dedicatedFinanceDestination, genericActionPlan } from "@/lib/bmk/genericFinanceControl";
+import { LEGACY_AUTOMATIC_POSTING_RPCS } from "@/lib/bmk/legacyPostingPolicy";
 
 describe("generic financial action routing", () => {
   it("routes AR posting and receipts to the typed receivables workspace", () => {
@@ -84,17 +85,12 @@ describe("generic financial action routing", () => {
   });
 
   it("blocks legacy automatic posting actions from generic forms", () => {
-    const legacyPostingActions = [
-      "bmk_post_lease_period",
-      "bmk_run_recurring",
-      "bmk_run_allocation",
-      "bmk_run_depreciation",
-      "bmk_dispose_asset",
-    ] as const;
-    expect(genericActionPlan(["bmk_save_budget", ...legacyPostingActions], "financials")).toEqual({
+    expect(
+      genericActionPlan(["bmk_save_budget", ...LEGACY_AUTOMATIC_POSTING_RPCS], "financials"),
+    ).toEqual({
       actions: ["bmk_save_budget"],
       destinations: [],
-      blockedActions: legacyPostingActions,
+      blockedActions: LEGACY_AUTOMATIC_POSTING_RPCS,
     });
   });
 });
