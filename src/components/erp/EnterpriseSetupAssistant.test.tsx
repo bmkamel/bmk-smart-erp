@@ -53,9 +53,7 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   fireEvent.click(screen.getByLabelText("المبيعات"));
   fireEvent.click(screen.getByRole("button", { name: "مراجعة المسودة" }));
   expect(screen.getByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeTruthy();
-  expect(
-    screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية."),
-  ).toBeTruthy();
+  expect(screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية.")).toBeTruthy();
   unmount();
   vi.mocked(callRpc).mockResolvedValue(ref);
   render(<EnterpriseSetupAssistant token="other" arabic />);
