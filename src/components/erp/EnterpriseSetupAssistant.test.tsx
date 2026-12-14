@@ -38,6 +38,14 @@ test("real catalog, missing dependency, approval preview and edit without write"
 test("catalog errors are not ready and Arabic drafts can explicitly defer GL", async () => {
   vi.mocked(callRpc).mockRejectedValueOnce(new Error("catalog missing")).mockResolvedValueOnce(ref);
   const { unmount } = render(<EnterpriseSetupAssistant token="actor" arabic />);
+  expect(
+    await screen.findByText(
+      "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("هذه الاختيارات مستقلة عن الاشتراك ولا تمنح صلاحية الوصول."),
+  ).toBeTruthy();
   await screen.findByText("تعذّر التحقق من كتالوج الإعداد.");
   fireEvent.click(screen.getByRole("button", { name: "إعادة المحاولة" }));
   fireEvent.change(await screen.findByLabelText("الدولة"), { target: { value: "AE" } });
@@ -45,6 +53,9 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   fireEvent.click(screen.getByLabelText("المبيعات"));
   fireEvent.click(screen.getByRole("button", { name: "مراجعة المسودة" }));
   expect(screen.getByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeTruthy();
+  expect(
+    screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية."),
+  ).toBeTruthy();
   unmount();
   vi.mocked(callRpc).mockResolvedValue(ref);
   render(<EnterpriseSetupAssistant token="other" arabic />);
