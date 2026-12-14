@@ -1,4 +1,5 @@
 import type { RpcName } from "./contract";
+import { LEGACY_AUTOMATIC_POSTING_RPCS } from "./legacyPostingPolicy";
 
 const AR_ACTIONS = new Set<RpcName>([
   "bmk_save_ar_invoice",
@@ -21,17 +22,9 @@ const COMMERCIAL_GUARDED_ACTIONS = new Set<RpcName>([
   "bmk_deliver_so",
   "bmk_invoice_so",
 ]);
-// These legacy RPCs post directly with the requesting actor and bypass the
-// journal Maker/Checker/Poster lifecycle. Keep them out of generic forms until
-// each has a verified server-side approval workflow. This is only a UI guard;
-// the database must continue to enforce the authorization boundary.
-const LEGACY_AUTOMATIC_POSTING_ACTIONS = new Set<RpcName>([
-  "bmk_post_lease_period",
-  "bmk_run_recurring",
-  "bmk_run_allocation",
-  "bmk_run_depreciation",
-  "bmk_dispose_asset",
-]);
+const LEGACY_AUTOMATIC_POSTING_ACTIONS: ReadonlySet<RpcName> = new Set(
+  LEGACY_AUTOMATIC_POSTING_RPCS,
+);
 
 export type GenericActionGuards = {
   yearCloseMigrationVerified?: boolean;
