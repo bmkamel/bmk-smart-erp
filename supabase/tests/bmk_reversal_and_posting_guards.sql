@@ -18,6 +18,11 @@ insert into bmk.user_identities values('00000000-0000-4000-8000-000000000030','0
 insert into bmk.tenant_memberships values('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000032',true),('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000033',true);
 insert into bmk.role_assignments(tenant_id,user_id,role_code,company_id) values
 ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000003','journal_maker','00000000-0000-4000-8000-000000000012'),('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000032','journal_checker','00000000-0000-4000-8000-000000000012'),('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000033','journal_poster','00000000-0000-4000-8000-000000000012');
+-- Deliberately assign overlapping capabilities too: SoD must separate actors,
+-- not merely rely on administrators assigning mutually exclusive roles.
+insert into bmk.role_assignments(tenant_id,user_id,role_code,company_id) values
+('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000003','journal_checker','00000000-0000-4000-8000-000000000012'),
+('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000032','journal_poster','00000000-0000-4000-8000-000000000012');
 insert into bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on) values('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000040','2026','2026-01-01','2026-12-31');
 insert into bmk.fiscal_periods(tenant_id,company_id,id,fiscal_year_id,code,starts_on,ends_on,is_open) values('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000041','00000000-0000-4000-8000-000000000040','12','2026-12-01','2026-12-31',true);
 insert into bmk.chart_of_accounts(tenant_id,company_id,id,code,name) values('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000042','1000','Cash'),('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000043','3000','Equity');
@@ -28,12 +33,74 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 insert into ledger_test(entry_id) select public.bmk_create_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000041','2026-12-04','Fixture','00000000-0000-4000-8000-000000000050','[{"account_id":"00000000-0000-4000-8000-000000000042","debit":100},{"account_id":"00000000-0000-4000-8000-000000000043","credit":100}]');
 insert into ledger_test(entry_id) select public.bmk_create_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000041','2026-12-04','Fixture','00000000-0000-4000-8000-000000000050','[{"account_id":"00000000-0000-4000-8000-000000000042","debit":100},{"account_id":"00000000-0000-4000-8000-000000000043","credit":100}]');
+DO $idempotent$
+BEGIN
+ IF (SELECT count(DISTINCT entry_id) FROM ledger_test WHERE entry_id IS NOT NULL)<>1 THEN
+  RAISE EXCEPTION 'Retry with the same request ID created a duplicate journal';
+ END IF;
+END $idempotent$;
 select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test limit 1),'submit');
+RESET ROLE;
+DO $cross_tenant$
+DECLARE denied boolean:=false; entry uuid;
+BEGIN
+ entry:=(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1);
+ BEGIN
+  PERFORM public.bmk_create_journal(
+   '00000000-0000-4000-8000-000000000020','00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000023',
+   '00000000-0000-4000-8000-000000000041','2026-12-04','Cross-tenant attempt','00000000-0000-4000-8000-000000000052',
+   '[{"account_id":"00000000-0000-4000-8000-000000000042","debit":100},{"account_id":"00000000-0000-4000-8000-000000000043","credit":100}]'::jsonb);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+ END;
+ IF NOT denied THEN RAISE EXCEPTION 'Company maker created a journal in another tenant'; END IF;
+ denied:=false;
+ BEGIN
+  PERFORM public.bmk_transition_journal(
+   '00000000-0000-4000-8000-000000000020','00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000023',entry,'submit');
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+ END;
+ IF NOT denied OR EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id='00000000-0000-4000-8000-000000000020') THEN
+  RAISE EXCEPTION 'Cross-tenant journal transition was not denied without writes';
+ END IF;
+END $cross_tenant$;
+SET LOCAL ROLE authenticated;
+RESET ROLE;
+DO $maker_cannot_check$
+DECLARE entry uuid; denied boolean:=false; current_status text;
+BEGIN
+ entry:=(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1);
+ -- The maker also has journal.check, but cannot approve the entry they made.
+ BEGIN
+  PERFORM public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',entry,'approve');
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+ END;
+ SELECT status INTO current_status FROM bmk.journal_entries WHERE id=entry;
+ IF NOT denied OR current_status<>'SUBMITTED' THEN
+  RAISE EXCEPTION 'Maker who also holds checker role approved their own journal';
+ END IF;
+END $maker_cannot_check$;
+SET LOCAL ROLE authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000030',true);
-select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test limit 1),'approve');
+select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1),'approve');
+RESET ROLE;
+DO $checker_cannot_post$
+DECLARE entry uuid; denied boolean:=false; current_status text;
+BEGIN
+ entry:=(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1);
+ -- The checker also has journal.post, but cannot post the entry they approved.
+ BEGIN
+  PERFORM public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',entry,'post');
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+ END;
+ SELECT status INTO current_status FROM bmk.journal_entries WHERE id=entry;
+ IF NOT denied OR current_status<>'APPROVED' THEN
+  RAISE EXCEPTION 'Checker who also holds poster role posted the journal they approved';
+ END IF;
+END $checker_cannot_post$;
+SET LOCAL ROLE authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000031',true);
-select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test limit 1),'post');
-select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test limit 1),'post');
+select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1),'post');
+select public.bmk_transition_journal('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013',(select entry_id from ledger_test where entry_id is not null order by entry_id limit 1),'post');
 insert into ledger_test(ledger_ok,balance_ok)
 select (select count(*)=2 from public.bmk_general_ledger('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000041')),
  (select sum(total_debit)=100 and sum(total_credit)=100 and sum(net_movement)=0 from public.bmk_trial_balance('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000041'));
@@ -76,4 +143,30 @@ select locked_ok,unbalanced_ok,
  (select bool_and(net=0) from (select sum(debit-credit) net
   from bmk.journal_lines where tenant_id='00000000-0000-4000-8000-000000000010' group by account_id) balances) as original_offset
 from ledger_test where reversal is not null;
+DO $assert$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM ledger_test WHERE ledger_ok IS TRUE AND balance_ok IS TRUE) THEN
+  RAISE EXCEPTION 'Journal lifecycle did not reconcile the posted entry to the general ledger';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM ledger_test WHERE locked_ok IS TRUE AND unbalanced_ok IS TRUE) THEN
+  RAISE EXCEPTION 'Closed-period or unbalanced reversal posting was not rejected';
+ END IF;
+ IF NOT EXISTS (
+  SELECT 1 FROM ledger_test x JOIN bmk.journal_entries e ON e.id=x.reversal
+  WHERE x.reversal IS NOT NULL AND e.status='POSTED'
+    AND e.reverses_id=(SELECT entry_id FROM ledger_test WHERE entry_id IS NOT NULL ORDER BY entry_id LIMIT 1)
+ ) THEN
+  RAISE EXCEPTION 'Approved reversal was not posted and linked to its original';
+ END IF;
+ IF EXISTS (
+  SELECT 1 FROM (
+   SELECT sum(debit-credit) AS net FROM bmk.journal_lines
+   WHERE tenant_id='00000000-0000-4000-8000-000000000010'
+   GROUP BY account_id
+  ) balances WHERE net<>0
+ ) THEN
+  RAISE EXCEPTION 'Posted original and reversal do not net to zero by account';
+ END IF;
+ RAISE NOTICE 'PASS: distinct actors, same-user SoD denials, GL tie, closed-period guard, reversal and account-level zero balance';
+END $assert$;
 rollback;
