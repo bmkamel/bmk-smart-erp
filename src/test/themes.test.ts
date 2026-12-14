@@ -8,8 +8,8 @@ import {
 } from "@/lib/themes";
 
 describe("Appearance presets", () => {
-  it("provides the BMK default plus twenty additional choices", () => {
-    expect(DEFAULT_THEME).toBe("bmk");
+  it("provides Clean Slate as the default plus twenty-three additional choices", () => {
+    expect(DEFAULT_THEME).toBe("clean-slate");
     expect(THEMES.filter((theme) => theme.id !== DEFAULT_THEME)).toHaveLength(23);
     expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(24);
   });
@@ -45,8 +45,8 @@ describe("Appearance presets", () => {
   it("adds the three enterprise themes after the original presets", () => {
     expect(THEMES.map((theme) => theme.id).slice(21)).toEqual([...ENTERPRISE_THEMES]);
   });
-  it("falls back to BMK for invalid or missing choices", () => {
-    expect(resolveTheme("unknown")).toBe("bmk");
-    expect(resolveTheme(null)).toBe("bmk");
+  it("falls back to Clean Slate for invalid or missing choices", () => {
+    expect(resolveTheme("unknown")).toBe("clean-slate");
+    expect(resolveTheme(null)).toBe("clean-slate");
   });
 });

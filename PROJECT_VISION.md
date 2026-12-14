@@ -14,12 +14,13 @@ Commercial SaaS readiness, Mobile responsive.
 
 ## Approved visual identity and user appearance freedom (2026-12-11)
 
-BMK Nexus — Cloud ERP. The reference-inspired globe and teal/gold design is the
-default sign-in identity, not a mandatory user appearance. Preserve all 21
-existing appearance presets, stable theme IDs and the shared ThemePicker on
-sign-in and authenticated workspaces. A saved valid choice takes precedence
-over the default, survives reload and sign-in/sign-out on the same browser,
-and remains freely changeable, including light and dark presets. New UI uses
+BMK Nexus — Cloud ERP. Clean Slate is the default appearance; the
+reference-inspired globe and teal/gold sign-in layout remains available through
+the BMK preset, not a mandatory user appearance. Preserve all 24 appearance
+presets, stable theme IDs and the shared ThemePicker on sign-in and
+authenticated workspaces. A saved valid choice takes precedence over the
+default, survives reload and sign-in/sign-out on the same browser, and remains
+freely changeable, including light and dark presets. New UI uses
 shared semantic color tokens, never forces a theme or resets user preferences.
 The product name, logo and accessible functional controls remain consistent
 across themes. Internal ERP screens prioritize legible, efficient business

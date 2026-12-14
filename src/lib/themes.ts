@@ -26,7 +26,7 @@ export const THEMES = [
   { id: "warm-redwood", en: "Warm Redwood", ar: "خشب أحمر دافئ", light: true },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
-export const DEFAULT_THEME: ThemeId = "bmk";
+export const DEFAULT_THEME: ThemeId = "clean-slate";
 export const THEME_STORAGE_KEY = "bmk-appearance";
 export function resolveTheme(value: string | null): ThemeId {
   return THEMES.find((theme) => theme.id === value)?.id ?? DEFAULT_THEME;

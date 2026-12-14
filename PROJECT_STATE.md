@@ -1,3 +1,8 @@
+## Clean Slate default appearance (2026-12-14)
+- Clean Slate is now the default for missing or invalid saved appearance choices, including the server-rendered/no-JavaScript CSS fallback. The BMK preset and all 24 stable appearance IDs remain available under the unchanged `bmk-appearance` storage key.
+- Valid saved choices still take precedence and survive reload; no session, permission, accounting or database behavior changed.
+- Verified: 44 test files / 254 tests passed. Browser checks confirmed Clean Slate for a new browser and before JavaScript, BMK persistence after selection/reload, Clean Slate fallback for an invalid value, and no page errors. Not published in this batch.
+
 ## P0 finance and tenant security live verification (2026-12-14)
 - At main `4d2e4e35ecedea498dbde43dc4009f4c9e30f046`, read-only Lovable catalog and function-body review confirmed: `public.bmk_provision_company(...)` remains SECURITY DEFINER and executable by authenticated, and still creates tenant/group/company/branch membership and elevated finance roles without the signup policy enforced by `bmk_signup_group`.
 - The live `public.journal_entries` and `public.journal_lines` tables grant authenticated direct CRUD; RLS scopes rows to companies returned by `user_company_ids()`. The live `guard_journal_entry()` checks open period, balance and active same-company postable accounts, and blocks edits after posting, but permits a scoped authenticated caller to change a draft entry directly to POSTED without maker/checker/poster separation. The direct writer/transition endpoint was not invoked; no live data writes were made.

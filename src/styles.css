@@ -207,7 +207,7 @@
 }
 
 /* Shared appearance presets: the same semantic roles across every workspace. */
-:root[data-theme="bmk"], .theme-swatch[data-theme="bmk"], :root:not([data-theme]) {
+:root[data-theme="bmk"], .theme-swatch[data-theme="bmk"] {
   color-scheme: dark;
   --background: oklch(0.17 0.018 205);
   --foreground: oklch(0.96 0.018 205);
@@ -1228,7 +1228,7 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 }
 
 /* Enterprise command-center themes */
-:root[data-theme="clean-slate"], .theme-swatch[data-theme="clean-slate"] {
+:root[data-theme="clean-slate"], .theme-swatch[data-theme="clean-slate"], :root:not([data-theme]) {
   color-scheme: light;
   --background: #F8FAFC; --foreground: #0F172A; --card: #FFFFFF; --card-foreground: #0F172A;
   --popover: #FFFFFF; --popover-foreground: #0F172A; --primary: #0F62FE; --primary-foreground: #FFFFFF; --primary-hover: #0043CE;
