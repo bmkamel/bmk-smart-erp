@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { RpcError, resolveRpcConfiguration } from "@/lib/bmk/rpc";
+import { describe, expect, it, vi } from "vitest";
+import { RpcError, callRpc, resolveRpcConfiguration } from "@/lib/bmk/rpc";
+import { LEGACY_AUTOMATIC_POSTING_RPCS } from "@/lib/bmk/legacyPostingPolicy";
 
 describe("RPC transport configuration", () => {
   const publishableKey = "sb_publishable_test";
@@ -25,6 +26,26 @@ describe("RPC transport configuration", () => {
       resolveRpcConfiguration("https://user:password@project.supabase.co", publishableKey),
     ).toThrow(RpcError);
   });
+
+  it.each(LEGACY_AUTOMATIC_POSTING_RPCS)(
+    "blocks legacy automatic posting RPC %s before network transmission",
+    async (rpcName) => {
+      const fetch = vi.fn();
+      vi.stubGlobal("fetch", fetch);
+      try {
+        const error = await callRpc(rpcName, {}, "token").then(
+          () => undefined,
+          (cause: unknown) => cause,
+        );
+        expect(error).toBeInstanceOf(RpcError);
+        expect(error).toMatchObject({ status: 403, code: "42501" });
+        expect((error as RpcError).denied).toBe(true);
+        expect(fetch).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 
   const invalidKeys = [
     undefined,
