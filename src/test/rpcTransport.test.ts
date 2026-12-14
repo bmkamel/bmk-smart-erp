@@ -1,26 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { RpcError, resolveRpcConfiguration } from "@/lib/bmk/rpc";
+import { RpcError, resolveRpcOrigin } from "@/lib/bmk/rpc";
 
 describe("RPC transport configuration", () => {
   const publishableKey = "sb_publishable_test";
 
   it("uses the HTTPS project origin and discards URL paths", () => {
-    expect(resolveRpcConfiguration("https://project.supabase.co/rest/v1?ignored=1", publishableKey)).toEqual({
-      origin: "https://project.supabase.co",
-      publishableKey,
-    });
+    expect(resolveRpcOrigin("https://project.supabase.co/rest/v1?ignored=1", publishableKey)).toBe(
+      "https://project.supabase.co",
+    );
   });
 
   it.each(["http://project.supabase.co", "ftp://project.supabase.co", "not-a-url"])(
     "rejects non-HTTPS or malformed project URL %s",
     (projectUrl) => {
-      expect(() => resolveRpcConfiguration(projectUrl, publishableKey)).toThrow(RpcError);
+      expect(() => resolveRpcOrigin(projectUrl, publishableKey)).toThrow(RpcError);
     },
   );
 
   it("rejects project URLs containing embedded credentials", () => {
     expect(() =>
-      resolveRpcConfiguration("https://user:password@project.supabase.co", publishableKey),
+      resolveRpcOrigin("https://user:password@project.supabase.co", publishableKey),
     ).toThrow(RpcError);
   });
 
@@ -32,6 +31,6 @@ describe("RPC transport configuration", () => {
   ];
 
   it.each(invalidKeys)("rejects missing or non-publishable browser keys", (key) => {
-    expect(() => resolveRpcConfiguration("https://project.supabase.co", key)).toThrow(RpcError);
+    expect(() => resolveRpcOrigin("https://project.supabase.co", key)).toThrow(RpcError);
   });
 });
