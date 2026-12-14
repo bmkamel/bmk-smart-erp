@@ -188,6 +188,12 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             </li>
           </ul>
           <h5 className="font-medium">{l("Proposed module order", "ترتيب الوحدات المقترح")}</h5>
+          <p role="note" className="text-sm text-muted-foreground">
+            {l(
+              "The central module catalog does not provide complete dependency metadata. This order includes only known dependencies and is not sufficient to approve an implementation plan.",
+              "لا يوفّر كتالوج الوحدات المركزي حالياً بيانات التبعيات كاملة. يعرض هذا الترتيب التبعيات المعروفة فقط، ولا يكفي لاعتماد خطة التطبيق.",
+            )}
+          </p>
           <ol className="list-inside list-decimal break-words">
             {assessment.ordered.map((module) => (
               <li key={module}>{names.get(module)}</li>
