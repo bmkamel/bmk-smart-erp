@@ -6,7 +6,10 @@ const trialSignupReferenceListsSchema = z.object({
       code: z.string().min(2),
       name_en: z.string().trim().min(1),
       name_ar: z.string().trim().min(1).nullable(),
-      default_currency: z.string().regex(/^[A-Z]{3}$/).nullable(),
+      default_currency: z
+        .string()
+        .regex(/^[A-Z]{3}$/)
+        .nullable(),
     }),
   ),
   currencies: z.array(
