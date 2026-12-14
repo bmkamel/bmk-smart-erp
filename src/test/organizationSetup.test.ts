@@ -4,6 +4,7 @@ import { planChartCsvImport, CHART_CSV_TEMPLATE } from "@/lib/bmk/chartImport";
 import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
+  createTrialSignupSuffix,
   hasTrialSignupName,
   localizedTrialModuleName,
   parseTrialSignupReferenceLists,
@@ -222,6 +223,10 @@ describe("public account signup gate", () => {
 });
 
 describe("guided trial setup", () => {
+  it("generates a five-character alphanumeric setup code from browser cryptographic randomness", () => {
+    expect(createTrialSignupSuffix()).toMatch(/^[A-Z0-9]{5}$/);
+  });
+
   it("requires a localized group name and at least one explicit system selection", () => {
     expect(hasTrialSignupName("  ", " مجموعة النور ")).toBe(true);
     expect(hasTrialSignupName("  ", "  ")).toBe(false);

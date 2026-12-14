@@ -51,6 +51,7 @@ import { OrganizationAdministrationWorkspace } from "@/components/erp/Organizati
 import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
+  createTrialSignupSuffix,
   hasTrialSignupName,
   localizedTrialModuleName,
   parseTrialSignupReferenceLists,
@@ -4835,7 +4836,7 @@ function TrialSignup({
       )
     )
       return;
-    const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+    const suffix = createTrialSignupSuffix();
     const chosen = Object.entries(picked)
       .filter(([, v]) => v)
       .map(([k]) => k);
