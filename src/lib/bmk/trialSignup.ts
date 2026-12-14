@@ -80,6 +80,13 @@ export type TrialSignupProfile = {
   phone: string;
 };
 
+/** Generate the existing five-character setup code without predictable time-based collisions. */
+export function createTrialSignupSuffix(): string {
+  const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(5));
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
 export function hasTrialSignupName(nameEn: string, nameAr: string): boolean {
   return Boolean(nameEn.trim() || nameAr.trim());
 }
