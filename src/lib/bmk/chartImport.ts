@@ -10,6 +10,8 @@ export type ChartImportRow = {
 export type ExistingChartAccount = {
   code: string;
   category: string | null;
+  /** Existing server-supplied hierarchy level; omitted legacy callers are treated as root-level. */
+  depth?: number;
 };
 
 export type PlannedChartImportRow = ChartImportRow & { depth: number };
@@ -105,7 +107,14 @@ export function planChartCsvImport(
       if (!parentRow && !parentExisting) throw new Error(`csv_parent:${row.line}`);
       const parentCategory = parentRow?.category ?? parentExisting?.category;
       if (parentCategory !== row.category) throw new Error(`csv_parent_category:${row.line}`);
-      value = parentRow ? depth(parentRow) + 1 : 2;
+      if (parentRow) {
+        value = depth(parentRow) + 1;
+      } else {
+        const parentDepth = parentExisting.depth ?? 1;
+        if (!Number.isInteger(parentDepth) || parentDepth < 1)
+          throw new Error(`csv_parent_depth:${row.line}`);
+        value = parentDepth + 1;
+      }
     }
     visiting.delete(key);
     depthByCode.set(key, value);
