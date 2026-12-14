@@ -5,6 +5,8 @@ import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
   createTrialSignupSuffix,
+  defaultTrialSignupCurrency,
+  hasActiveTrialSignupLocation,
   hasTrialSignupName,
   localizedTrialModuleName,
   parseTrialSignupReferenceLists,
@@ -233,6 +235,17 @@ describe("guided trial setup", () => {
     expect(canContinueTrialSignup(["gl", "ap"], { gl: false, ap: false })).toBe(false);
     expect(canContinueTrialSignup(["gl", "ap"], { gl: true, ap: false })).toBe(true);
     expect(canContinueTrialSignup([], {})).toBe(false);
+  });
+
+  it("requires active country and currency and ignores a stale country default", () => {
+    const countries = [{ code: "AE", default_currency: "AED" }];
+    expect(defaultTrialSignupCurrency("AE", countries, ["AED"])).toBe("AED");
+    expect(defaultTrialSignupCurrency("AE", countries, ["USD"])).toBe("");
+    expect(defaultTrialSignupCurrency("XX", countries, ["AED"])).toBe("");
+    expect(hasActiveTrialSignupLocation("", "AED", ["AE"], ["AED"])).toBe(false);
+    expect(hasActiveTrialSignupLocation("AE", "", ["AE"], ["AED"])).toBe(false);
+    expect(hasActiveTrialSignupLocation("AE", "AED", ["AE"], ["AED"])).toBe(true);
+    expect(hasActiveTrialSignupLocation("AE", "USD", ["AE"], ["AED"])).toBe(false);
   });
 
   it("does not encode an empty system selection as all modules", () => {
