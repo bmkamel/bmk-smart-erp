@@ -365,6 +365,28 @@ describe("company chart CSV import preview", () => {
     expect(plan.find((row) => row.code === "1000")?.name).toBe("Assets, current");
   });
 
+  it("continues import depth from an existing multi-level parent", () => {
+    const csv = [
+      "code,name,parent_code,category,active",
+      "5000,New account,4000,ASSET,true",
+      "5100,Child account,5000,ASSET,true",
+    ].join("\n");
+    const plan = planChartCsvImport(csv, [{ code: "4000", category: "ASSET", depth: 4 }]);
+    expect(plan.map(({ code, depth }) => [code, depth])).toEqual([
+      ["5000", 5],
+      ["5100", 6],
+    ]);
+  });
+
+  it("fails closed when an existing parent depth is invalid", () => {
+    expect(() =>
+      planChartCsvImport(
+        "code,name,parent_code,category,active\n5000,New account,4000,ASSET,true",
+        [{ code: "4000", category: "ASSET", depth: 0 }],
+      ),
+    ).toThrow("csv_parent_depth:2");
+  });
+
   it("rejects duplicates, unknown parents, mismatched categories and hierarchy cycles before writes", () => {
     expect(() =>
       planChartCsvImport(

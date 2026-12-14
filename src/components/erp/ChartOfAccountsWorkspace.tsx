@@ -218,7 +218,7 @@ function ScopedChartWorkspace({
       setPlan(
         planChartCsvImport(
           await file.text(),
-          accounts.map(({ code, category }) => ({ code, category })),
+          accounts.map(({ code, category, depth }) => ({ code, category, depth })),
         ),
       );
     } catch (error) {
