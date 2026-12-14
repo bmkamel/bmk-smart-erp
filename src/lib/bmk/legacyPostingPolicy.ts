@@ -13,8 +13,22 @@ export const LEGACY_AUTOMATIC_POSTING_RPCS = [
   "bmk_dispose_asset",
 ] as const satisfies readonly RpcName[];
 
-const blockedRpcNames: ReadonlySet<string> = new Set(LEGACY_AUTOMATIC_POSTING_RPCS);
+/** The obsolete arbitrary bootstrap RPC must never be sent from the browser. */
+export const LEGACY_UNSAFE_PROVISIONING_RPCS = [
+  "bmk_provision_company",
+] as const satisfies readonly RpcName[];
+
+const legacyAutomaticPostingRpcNames: ReadonlySet<string> = new Set(LEGACY_AUTOMATIC_POSTING_RPCS);
+const browserBlockedRpcNames: ReadonlySet<string> = new Set([
+  ...LEGACY_AUTOMATIC_POSTING_RPCS,
+  ...LEGACY_UNSAFE_PROVISIONING_RPCS,
+]);
+
+/** Browser defense in depth only; server ACLs remain the authorization boundary. */
+export function isLegacyClientBlockedRpc(name: string): boolean {
+  return browserBlockedRpcNames.has(name);
+}
 
 export function isLegacyAutomaticPostingRpc(name: string): boolean {
-  return blockedRpcNames.has(name);
+  return legacyAutomaticPostingRpcNames.has(name);
 }
