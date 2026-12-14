@@ -23,13 +23,14 @@ describe("RPC transport configuration", () => {
     ).toThrow(RpcError);
   });
 
-  it.each([
+  const invalidKeys = [
     undefined,
     "",
     "sb_secret_test",
     "eyJhbGciOiJub25lIn0.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.sig",
-  ])("rejects missing or non-publishable browser keys", (key) => {
-      expect(() => resolveRpcOrigin("https://project.supabase.co", key)).toThrow(RpcError);
-    },
-  );
+  ];
+
+  it.each(invalidKeys)("rejects missing or non-publishable browser keys", (key) => {
+    expect(() => resolveRpcOrigin("https://project.supabase.co", key)).toThrow(RpcError);
+  });
 });
