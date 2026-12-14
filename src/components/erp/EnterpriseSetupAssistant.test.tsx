@@ -43,12 +43,13 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
       "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
     ),
   ).toBeTruthy();
+  await screen.findByText("تعذّر التحقق من كتالوج الإعداد.");
+  fireEvent.click(screen.getByRole("button", { name: "إعادة المحاولة" }));
+  const country = await screen.findByLabelText("الدولة");
   expect(
     screen.getByText("هذه الاختيارات مستقلة عن الاشتراك ولا تمنح صلاحية الوصول."),
   ).toBeTruthy();
-  await screen.findByText("تعذّر التحقق من كتالوج الإعداد.");
-  fireEvent.click(screen.getByRole("button", { name: "إعادة المحاولة" }));
-  fireEvent.change(await screen.findByLabelText("الدولة"), { target: { value: "AE" } });
+  fireEvent.change(country, { target: { value: "AE" } });
   fireEvent.change(screen.getByLabelText("خطة المحاسبة"), { target: { value: "deferred" } });
   fireEvent.click(screen.getByLabelText("المبيعات"));
   fireEvent.click(screen.getByRole("button", { name: "مراجعة المسودة" }));
