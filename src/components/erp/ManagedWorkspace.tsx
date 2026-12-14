@@ -4858,7 +4858,14 @@ function TrialSignup({
       setStep(1);
       return;
     }
-    if (!canContinueTrialSignup(modules.map((module) => module.code), picked)) return;
+    if (
+      !canContinueTrialSignup(
+        modules.map((module) => module.code),
+        picked,
+      )
+    ) {
+      return;
+    }
     const suffix = createTrialSignupSuffix();
     const chosen = Object.entries(picked)
       .filter(([, v]) => v)
