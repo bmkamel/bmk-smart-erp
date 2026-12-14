@@ -533,11 +533,19 @@ export function ModuleWorkspace({
           )}
         </p>
       )}
-      {blockedActions.includes("bmk_post_lease_period") && (
+      {blockedActions.some((action) =>
+        [
+          "bmk_post_lease_period",
+          "bmk_run_recurring",
+          "bmk_run_allocation",
+          "bmk_run_depreciation",
+          "bmk_dispose_asset",
+        ].includes(action),
+      ) && (
         <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
           {label(
-            "Lease posting is disabled in this workspace until an independent server-side maker-checker flow is available and verified. This UI guard does not restrict direct RPC calls.",
-            "تم إيقاف ترحيل عقود الإيجار من مساحة العمل حتى يتوفر مسار اعتماد مستقل على الخادم ويتم التحقق منه. هذا الحاجز في الواجهة لا يقيّد استدعاءات RPC المباشرة.",
+            "Automatic journal posting from this workspace is disabled until an independent server-side maker-checker flow is available and verified. This UI guard does not restrict direct RPC calls.",
+            "تم إيقاف الترحيل التلقائي للقيود من مساحة العمل حتى يتوفر مسار اعتماد مستقل على الخادم ويتم التحقق منه. هذا الحاجز في الواجهة لا يقيّد استدعاءات RPC المباشرة.",
           )}
         </p>
       )}
