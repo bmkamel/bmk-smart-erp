@@ -108,12 +108,26 @@ test("group planning captures independent country, currency and framework per en
   expect((screen.getAllByLabelText("Operating currency")[1] as HTMLSelectElement).value).toBe(
     "USD",
   );
+  expect((screen.getAllByLabelText("Parent legal entity")[1] as HTMLSelectElement).value).toBe(
+    "AE01",
+  );
   fireEvent.change(screen.getAllByLabelText("Accounting framework for this entity")[1]!, {
     target: { value: "us_gaap" },
   });
   fireEvent.click(screen.getByLabelText("Sales"));
+  fireEvent.change(screen.getAllByLabelText("Parent legal entity")[0]!, {
+    target: { value: "AE01" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   expect(screen.getByText("Entity codes and names must be unique.")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "A group must have one top-level entity, valid parent links and no hierarchy cycles.",
+    ),
+  ).toBeTruthy();
+  fireEvent.change(screen.getAllByLabelText("Parent legal entity")[0]!, {
+    target: { value: "" },
+  });
   fireEvent.change(screen.getAllByLabelText("Entity code")[1]!, {
     target: { value: "US01" },
   });
