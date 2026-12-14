@@ -147,6 +147,144 @@ BEGIN
   RAISE NOTICE 'PASS: 2 tenants, 4 companies, settings and branch scopes, GL reconciliation, module/subscription gates, RPC grants';
 END $uat$;
 
+-- COA workspace company and tenant read isolation.
+DO $coa_scope$
+DECLARE
+  t1 uuid; t2 uuid; c11 uuid; c12 uuid; c21 uuid;
+  reader_auth uuid; other_cash uuid; result jsonb; denied boolean;
+BEGIN
+  SELECT id INTO t1 FROM bmk.tenants WHERE name='Synthetic tenant one';
+  SELECT id INTO t2 FROM bmk.tenants WHERE name='Synthetic tenant two';
+  SELECT id INTO c11 FROM bmk.companies WHERE tenant_id=t1 AND code='C11';
+  SELECT id INTO c12 FROM bmk.companies WHERE tenant_id=t1 AND code='C12';
+  SELECT id INTO c21 FROM bmk.companies WHERE tenant_id=t2 AND code='C21';
+  SELECT ui.auth_user_id INTO reader_auth
+    FROM bmk.role_assignments ra
+    JOIN bmk.user_identities ui ON ui.user_id=ra.user_id
+    WHERE ra.tenant_id=t1 AND ra.company_id=c11 AND ra.role_code='ledger_reader' AND ra.branch_id IS NULL
+    LIMIT 1;
+  SELECT id INTO other_cash FROM bmk.chart_of_accounts WHERE tenant_id=t1 AND company_id=c12 AND code='1000';
+  IF t1 IS NULL OR t2 IS NULL OR c11 IS NULL OR c12 IS NULL OR c21 IS NULL
+     OR reader_auth IS NULL OR other_cash IS NULL THEN
+    RAISE EXCEPTION 'COA UAT fixture is incomplete';
+  END IF;
+
+  PERFORM set_config('test.uid',reader_auth::text,true);
+  result:=public.bmk_chart_workspace(t1,c11);
+  IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(result->'accounts') a WHERE a->>'code'='1000')
+     OR EXISTS (SELECT 1 FROM jsonb_array_elements(result->'accounts') a WHERE a->>'id'=other_cash::text) THEN
+    RAISE EXCEPTION 'Authorized COA workspace returned missing or out-of-company accounts: %',result;
+  END IF;
+
+  denied:=false;
+  BEGIN PERFORM public.bmk_chart_workspace(t1,c12);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'COA workspace exposed another company chart'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM public.bmk_chart_workspace(t2,c21);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'COA workspace exposed another tenant chart'; END IF;
+
+  RAISE NOTICE 'PASS: COA workspace company and tenant read isolation';
+END $coa_scope$;
+
+-- Opening-balance negative authorization and integrity boundaries.
+-- The successful posting path is intentionally not accepted here: the current RPC
+-- assigns maker/checker/poster to one actor; resolve that server-side SoD gap first.
+DO $opening_balance_scope$
+DECLARE
+  t1 uuid; t2 uuid; c11 uuid; c12 uuid; c21 uuid; fy uuid;
+  actor_auth uuid:=gen_random_uuid(); actor_user uuid:=gen_random_uuid(); reader_auth uuid;
+  cash uuid; capital uuid; lines jsonb; unbalanced_lines jsonb;
+  denied boolean; before_count bigint; after_count bigint; before_audit_count bigint; after_audit_count bigint;
+BEGIN
+  SELECT id INTO t1 FROM bmk.tenants WHERE name='Synthetic tenant one';
+  SELECT id INTO t2 FROM bmk.tenants WHERE name='Synthetic tenant two';
+  SELECT id INTO c11 FROM bmk.companies WHERE tenant_id=t1 AND code='C11';
+  SELECT id INTO c12 FROM bmk.companies WHERE tenant_id=t1 AND code='C12';
+  SELECT id INTO c21 FROM bmk.companies WHERE tenant_id=t2 AND code='C21';
+  SELECT id INTO fy FROM bmk.fiscal_years WHERE tenant_id=t1 AND company_id=c11 AND code='2026';
+  SELECT id INTO cash FROM bmk.chart_of_accounts WHERE tenant_id=t1 AND company_id=c11 AND code='1000';
+  SELECT id INTO capital FROM bmk.chart_of_accounts WHERE tenant_id=t1 AND company_id=c11 AND code='3000';
+  SELECT ui.auth_user_id INTO reader_auth
+    FROM bmk.role_assignments ra
+    JOIN bmk.user_identities ui ON ui.user_id=ra.user_id
+    WHERE ra.tenant_id=t1 AND ra.company_id=c11 AND ra.role_code='ledger_reader' AND ra.branch_id IS NULL
+    LIMIT 1;
+  IF t1 IS NULL OR t2 IS NULL OR c11 IS NULL OR c12 IS NULL OR c21 IS NULL
+     OR fy IS NULL OR cash IS NULL OR capital IS NULL OR reader_auth IS NULL THEN
+    RAISE EXCEPTION 'Opening-balance UAT fixture is incomplete';
+  END IF;
+
+  INSERT INTO auth.users(id) VALUES(actor_auth);
+  INSERT INTO bmk.users(id) VALUES(actor_user);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(actor_auth,actor_user);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,actor_user,true);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id)
+    VALUES(t1,actor_user,'journal_poster',c11);
+
+  lines:=jsonb_build_array(
+    jsonb_build_object('account_id',cash,'debit','10.00','credit','0.00'),
+    jsonb_build_object('account_id',capital,'debit','0.00','credit','10.00')
+  );
+  unbalanced_lines:=jsonb_build_array(
+    jsonb_build_object('account_id',cash,'debit','10.00','credit','0.00'),
+    jsonb_build_object('account_id',capital,'debit','0.00','credit','9.00')
+  );
+  SELECT count(*) INTO before_count FROM bmk.journal_entries WHERE tenant_id=t1 AND company_id=c11;
+  SELECT count(*) INTO before_audit_count FROM bmk.audit_events WHERE tenant_id=t1 AND company_id=c11;
+
+  -- A company ledger reader cannot execute the posting capability.
+  PERFORM set_config('test.uid',reader_auth::text,true);
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_enter_opening_balances(t1,c11,fy,DATE '2026-06-30',lines);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Ledger reader created an opening-balance journal'; END IF;
+
+  -- A poster scoped to C11 cannot post for another company or tenant.
+  PERFORM set_config('test.uid',actor_auth::text,true);
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_enter_opening_balances(t1,c12,fy,DATE '2026-06-30',lines);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Company-scoped poster created opening balances for C12'; END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_enter_opening_balances(t2,c21,fy,DATE '2026-06-30',lines);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Tenant-scoped poster created opening balances in tenant two'; END IF;
+
+  -- Invalid balances and dates must fail before any journal or audit row is left behind.
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_enter_opening_balances(t1,c11,fy,DATE '2026-06-30',unbalanced_lines);
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Unbalanced opening balances were accepted'; END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_enter_opening_balances(t1,c11,fy,DATE '2027-01-01',lines);
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Opening balance outside the fiscal year was accepted'; END IF;
+
+  SELECT count(*) INTO after_count FROM bmk.journal_entries WHERE tenant_id=t1 AND company_id=c11;
+  SELECT count(*) INTO after_audit_count FROM bmk.audit_events WHERE tenant_id=t1 AND company_id=c11;
+  IF after_count<>before_count OR after_audit_count<>before_audit_count THEN
+    RAISE EXCEPTION 'Rejected opening-balance requests left journal or audit rows behind';
+  END IF;
+  RAISE NOTICE 'PASS: opening-balance role, company, tenant, balance and fiscal-date denials';
+END $opening_balance_scope$;
+
 -- End-to-end synthetic AR/AP invoice, settlement and scope acceptance.
 DO $ar_ap$
 DECLARE
