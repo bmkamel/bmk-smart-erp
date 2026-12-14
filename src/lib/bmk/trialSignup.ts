@@ -99,6 +99,26 @@ export function canContinueTrialSignup(
   return availableModules.length > 0 && availableModules.some((code) => pickedModules[code]);
 }
 
+/** Signup requires both selected codes to exist in the current active server catalog. */
+export function hasActiveTrialSignupLocation(
+  country: string,
+  currency: string,
+  countries: string[],
+  currencies: string[],
+): boolean {
+  return Boolean(country && currency && countries.includes(country) && currencies.includes(currency));
+}
+
+/** Use a country's default only when that currency is also present in the active catalog. */
+export function defaultTrialSignupCurrency(
+  country: string,
+  countries: Array<{ code: string; default_currency: string | null }>,
+  currencies: string[],
+): string {
+  const preferred = countries.find((item) => item.code === country)?.default_currency;
+  return preferred && currencies.includes(preferred) ? preferred : "";
+}
+
 export function buildTrialSignupPayload(
   profile: TrialSignupProfile,
   suffix: string,
