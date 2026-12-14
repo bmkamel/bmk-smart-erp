@@ -96,6 +96,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci/lease_posting_sod_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/opening_balance_sod_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/legacy_autopost_sod_candidate.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/public_journal_direct_write_sod_candidate.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/composed_p0_release_gate.test.sql
           # UECOA candidates are rollback-only and guarded by disposable auth fixture.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/uecoa_usage_registry_candidate.test.sql
