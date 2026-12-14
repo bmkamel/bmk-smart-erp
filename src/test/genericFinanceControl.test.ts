@@ -82,4 +82,19 @@ describe("generic financial action routing", () => {
       blockedActions: ["bmk_post_lease_period"],
     });
   });
+
+  it("blocks legacy automatic posting actions from generic forms", () => {
+    const legacyPostingActions = [
+      "bmk_post_lease_period",
+      "bmk_run_recurring",
+      "bmk_run_allocation",
+      "bmk_run_depreciation",
+      "bmk_dispose_asset",
+    ] as const;
+    expect(genericActionPlan(["bmk_save_budget", ...legacyPostingActions], "financials")).toEqual({
+      actions: ["bmk_save_budget"],
+      destinations: [],
+      blockedActions: legacyPostingActions,
+    });
+  });
 });
