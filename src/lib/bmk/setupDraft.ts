@@ -73,25 +73,40 @@ export function assessSetup(
     return !parentCode || (parentCode !== code && entityByCode.has(parentCode));
   });
   const roots = draft.entities.filter((entity) => !entity.parentCode.trim());
+  const childrenByParent = new Map<string, SetupEntity[]>();
+  for (const entity of draft.entities) {
+    const parentCode = entity.parentCode.trim().toLowerCase();
+    if (!parentCode) continue;
+    const children = childrenByParent.get(parentCode) ?? [];
+    children.push(entity);
+    childrenByParent.set(parentCode, children);
+  }
   const orderedEntities: Array<{ entity: SetupEntity; depth: number }> = [];
   const visited = new Set<string>();
-  function visitEntity(entity: SetupEntity, depth: number): boolean {
-    const code = entity.code.trim().toLowerCase();
-    if (!code || visited.has(code)) return false;
-    visited.add(code);
-    orderedEntities.push({ entity, depth });
-    const children = draft.entities.filter(
-      (candidate) => candidate.parentCode.trim().toLowerCase() === code,
-    );
-    return children.every((child) => visitEntity(child, depth + 1));
+  let validHierarchy = draft.entities.length === 1 && !draft.entities[0]?.parentCode.trim();
+  if (draft.structure === "group") {
+    validHierarchy = roots.length === 1 && hasValidParents;
+    if (validHierarchy) {
+      const pending: Array<{ entity: SetupEntity; depth: number }> = [
+        { entity: roots[0]!, depth: 0 },
+      ];
+      while (pending.length > 0) {
+        const current = pending.pop()!;
+        const code = current.entity.code.trim().toLowerCase();
+        if (!code || visited.has(code)) {
+          validHierarchy = false;
+          break;
+        }
+        visited.add(code);
+        orderedEntities.push(current);
+        const children = childrenByParent.get(code) ?? [];
+        for (let index = children.length - 1; index >= 0; index -= 1) {
+          pending.push({ entity: children[index]!, depth: current.depth + 1 });
+        }
+      }
+      validHierarchy = validHierarchy && visited.size === draft.entities.length;
+    }
   }
-  const validHierarchy =
-    draft.structure === "group"
-      ? roots.length === 1 &&
-        hasValidParents &&
-        visitEntity(roots[0]!, 0) &&
-        visited.size === draft.entities.length
-      : draft.entities.length === 1 && !draft.entities[0]?.parentCode.trim();
   if (draft.structure !== "group" && draft.entities.length === 1) {
     orderedEntities.push({ entity: draft.entities[0]!, depth: 0 });
   }
