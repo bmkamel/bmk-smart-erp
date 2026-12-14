@@ -1864,6 +1864,10 @@ export type Database = {
         Args: { c: string; p_from: string; p_to: string; t: string }
         Returns: Json
       }
+      bmk_uecoa_manage: {
+        Args: { c: string; operation: string; payload: Json; t: string }
+        Returns: Json
+      }
       bmk_upsert_country: {
         Args: {
           p_active: boolean
