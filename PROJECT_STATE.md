@@ -1,3 +1,10 @@
+## Integrated commercial cycle quantity regression (2026-12-14)
+- PR #144 merged as `43972c3edcc9c7ae31658057c5306f15a21fa31c`. The rollback-only two-tenant UAT now attempts a small extra invoice quantity after a fully invoiced O2C and P2P order line, asserting rejection, no second invoice and unchanged billed quantity.
+- Exact test head `45589344ebb3a5727064342be9680efb89017104`: Release 1 run 49181937186 and Claude CI run 49181937235 passed, including PostgreSQL 16 migration replay, accounting/security RPC regressions and disposable restore. No schema or live-data change.
+- This verifies quantity caps in CI only. O2C/P2P source-order-to-invoice-line backlinks and the complete invoice/reversal/subledger traversal remain unverified. An initial reversal regression was removed after CI showed that live `bmk_create_reversal(uuid,uuid,uuid,uuid,uuid,date,text,uuid)` is absent from the replayed migration schema; do not claim reversal coverage or schema parity from the live object.
+- Lovable read-only project metadata matches the merge commit and reports ready/published; this confirms source sync only. No production deployment or live business-flow acceptance.
+- Resume: obtain an authorized managed-schema parity path, then implement durable source-line lineage and test reversal/tolerance traversal; next continue stage 11–20 integrations, training/UAT and close/consolidation.
+
 # PROJECT_STATE.md
 
 ## Trial signup policy candidate (2026-12-13)
