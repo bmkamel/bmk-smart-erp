@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { assessSetup, type SetupDraft } from "@/lib/bmk/setupDraft";
+import {
+  accountingFrameworks,
+  assessSetup,
+  type SetupDraft,
+  type SetupEntity,
+} from "@/lib/bmk/setupDraft";
 import { callRpc } from "@/lib/bmk/rpc";
 import {
   localizedTrialModuleName,
@@ -34,6 +39,12 @@ const accounting = {
   new: ["Plan a new chart", "التخطيط لدليل حسابات جديد"],
   deferred: ["Defer general ledger", "تأجيل دفتر الأستاذ العام"],
 };
+const framework: Record<(typeof accountingFrameworks)[number], string[]> = {
+  ifrs: ["IFRS", "المعايير الدولية للتقارير المالية (IFRS)"],
+  us_gaap: ["US GAAP", "المبادئ المحاسبية الأمريكية (US GAAP)"],
+  local_gaap: ["Local GAAP", "المعايير المحلية"],
+  other: ["Other framework", "إطار محاسبي آخر"],
+};
 const migration = {
   none: ["No data migration planned", "لا ترحيل بيانات في الخطة"],
   opening: ["Opening balances only", "الأرصدة الافتتاحية فقط"],
@@ -44,8 +55,16 @@ const initial: SetupDraft = {
   structure: "company",
   industry: "services",
   size: "small",
-  country: "",
-  currency: "",
+  entities: [
+    {
+      code: "",
+      name: "",
+      country: "",
+      currency: "",
+      accountingFramework: "ifrs",
+      frameworkDetails: "",
+    },
+  ],
   accounting: "existing",
   migration: "none",
   modules: [],
@@ -108,7 +127,18 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
       <select
         className="min-h-11 w-full rounded-md border bg-background px-2"
         value={draft[key]}
-        onChange={(event) => set(key, event.target.value as SetupDraft[K])}
+        onChange={(event) => {
+          const value = event.target.value as SetupDraft[K];
+          if (key === "structure" && value !== "group") {
+            setDraft((previous) => ({
+              ...previous,
+              structure: value as SetupDraft["structure"],
+              entities: previous.entities.slice(0, 1),
+            }));
+          } else {
+            set(key, value);
+          }
+        }}
       >
         {(Object.keys(values) as SetupDraft[K][]).map((value) => (
           <option key={value} value={value}>
@@ -124,6 +154,14 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
     if (!assessment.valid) return;
     focusStep.current = true;
     setReview(true);
+  }
+  function updateEntity(index: number, update: Partial<SetupEntity>) {
+    setDraft((previous) => ({
+      ...previous,
+      entities: previous.entities.map((entity, position) =>
+        position === index ? { ...entity, ...update } : entity,
+      ),
+    }));
   }
 
   return (
@@ -183,10 +221,25 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             ].map((pair) => (
               <li key={pair[0]}>{choice(pair)}</li>
             ))}
-            <li>
-              <bdi>{draft.country}</bdi> · <bdi>{draft.currency}</bdi>
-            </li>
           </ul>
+          <h5 className="font-medium">
+            {l("Planned legal entities", "الكيانات القانونية المخططة")}
+          </h5>
+          <ul className="grid gap-2">
+            {draft.entities.map((entity, index) => (
+              <li key={`${entity.code}-${index}`} className="rounded-md border p-3">
+                <bdi>{entity.code}</bdi> · {entity.name} · <bdi>{entity.country}</bdi> ·{" "}
+                <bdi>{entity.currency}</bdi> · {choice(framework[entity.accountingFramework])}
+                {entity.accountingFramework === "other" && ` · ${entity.frameworkDetails}`}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted-foreground">
+            {l(
+              "Accounting frameworks are proposed per entity and require confirmation against local requirements before implementation.",
+              "الأطر المحاسبية مقترحة لكل كيان، ويلزم التحقق من ملاءمتها للمتطلبات المحلية قبل التنفيذ.",
+            )}
+          </p>
           <h5 className="font-medium">{l("Proposed module order", "ترتيب الوحدات المقترح")}</h5>
           <p role="note" className="text-sm text-muted-foreground">
             {l(
@@ -243,52 +296,180 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
             {options("structure", l("Planned hierarchy", "الهيكل المقترح"), structure)}
             {options("industry", l("Industry", "القطاع"), industry)}
             {options("size", l("Business size", "حجم الشركة"), size)}
-            <label className="grid min-w-0 gap-1 text-sm">
-              {l("Country", "الدولة")}
-              <select
-                required
-                className="min-h-11 w-full rounded-md border bg-background px-2"
-                value={draft.country}
-                onChange={(event) => {
-                  const country = catalog.countries.find(
-                    (item) => item.code === event.target.value,
-                  );
-                  const currency = catalog.currencies.some(
-                    (item) => item.code === country?.default_currency,
-                  )
-                    ? (country?.default_currency ?? "")
-                    : "";
-                  setDraft((previous) => ({ ...previous, country: country?.code ?? "", currency }));
-                }}
-              >
-                <option value="">{l("Choose a country", "اختَر الدولة")}</option>
-                {catalog.countries.map((item) => (
-                  <option value={item.code} key={item.code}>
-                    {arabic ? (item.name_ar ?? item.name_en) : item.name_en}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid min-w-0 gap-1 text-sm">
-              {l("Currency", "العملة")}
-              <select
-                required
-                className="min-h-11 w-full rounded-md border bg-background px-2"
-                value={draft.currency}
-                onChange={(event) => set("currency", event.target.value)}
-              >
-                <option value="">{l("Choose a currency", "اختَر العملة")}</option>
-                {catalog.currencies.map((item) => (
-                  <option value={item.code} key={item.code}>
-                    {item.code} ·{" "}
-                    {(arabic ? (item.name_ar ?? item.name_en) : item.name_en) ?? item.code}
-                  </option>
-                ))}
-              </select>
-            </label>
             {options("accounting", l("Accounting plan", "خطة المحاسبة"), accounting)}
             {options("migration", l("Migration plan", "خطة ترحيل البيانات"), migration)}
           </div>
+          <fieldset className="grid min-w-0 gap-3 rounded-md border p-3">
+            <legend className="px-1 text-sm font-medium">
+              {l("Legal entities", "الكيانات القانونية")}
+            </legend>
+            <p className="text-sm text-muted-foreground">
+              {l(
+                "Plan country, operating currency and accounting framework separately for each legal entity. Values come from the verified reference catalog where available.",
+                "خطّط الدولة وعملة التشغيل والإطار المحاسبي لكل كيان قانوني على حدة. تُختار الدولة والعملة من الكتالوج المرجعي المتحقق منه.",
+              )}
+            </p>
+            {draft.entities.map((entity, index) => (
+              <div
+                key={index}
+                className="grid min-w-0 gap-3 rounded-md bg-muted/30 p-3 sm:grid-cols-2"
+              >
+                <label className="grid min-w-0 gap-1 text-sm">
+                  {l("Entity code", "رمز الكيان")}
+                  <input
+                    required
+                    maxLength={24}
+                    className="min-h-11 rounded-md border bg-background px-2"
+                    value={entity.code}
+                    onChange={(event) => updateEntity(index, { code: event.target.value })}
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                  {l("Legal entity name", "اسم الكيان القانوني")}
+                  <input
+                    required
+                    maxLength={120}
+                    className="min-h-11 rounded-md border bg-background px-2"
+                    value={entity.name}
+                    onChange={(event) => updateEntity(index, { name: event.target.value })}
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                  {l("Country", "الدولة")}
+                  <select
+                    required
+                    className="min-h-11 rounded-md border bg-background px-2"
+                    value={entity.country}
+                    onChange={(event) => {
+                      const country = catalog.countries.find(
+                        (item) => item.code === event.target.value,
+                      );
+                      const currency = catalog.currencies.some(
+                        (item) => item.code === country?.default_currency,
+                      )
+                        ? (country?.default_currency ?? "")
+                        : "";
+                      updateEntity(index, { country: country?.code ?? "", currency });
+                    }}
+                  >
+                    <option value="">{l("Choose a country", "اختَر الدولة")}</option>
+                    {catalog.countries.map((item) => (
+                      <option value={item.code} key={item.code}>
+                        {arabic ? (item.name_ar ?? item.name_en) : item.name_en}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                  {l("Operating currency", "عملة التشغيل")}
+                  <select
+                    required
+                    className="min-h-11 rounded-md border bg-background px-2"
+                    value={entity.currency}
+                    onChange={(event) => updateEntity(index, { currency: event.target.value })}
+                  >
+                    <option value="">{l("Choose a currency", "اختَر العملة")}</option>
+                    {catalog.currencies.map((item) => (
+                      <option value={item.code} key={item.code}>
+                        {item.code} ·{" "}
+                        {(arabic ? (item.name_ar ?? item.name_en) : item.name_en) ?? item.code}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">
+                  {l("Accounting framework for this entity", "الإطار المحاسبي لهذا الكيان")}
+                  <select
+                    required
+                    className="min-h-11 rounded-md border bg-background px-2"
+                    value={entity.accountingFramework}
+                    onChange={(event) =>
+                      updateEntity(index, {
+                        accountingFramework: event.target
+                          .value as SetupEntity["accountingFramework"],
+                      })
+                    }
+                  >
+                    {accountingFrameworks.map((item) => (
+                      <option key={item} value={item}>
+                        {choice(framework[item])}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {entity.accountingFramework === "other" && (
+                  <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">
+                    {l("Framework name", "اسم الإطار المحاسبي")}
+                    <input
+                      required
+                      maxLength={120}
+                      className="min-h-11 rounded-md border bg-background px-2"
+                      value={entity.frameworkDetails}
+                      onChange={(event) =>
+                        updateEntity(index, { frameworkDetails: event.target.value })
+                      }
+                    />
+                  </label>
+                )}
+                {draft.entities.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 sm:col-span-2"
+                    onClick={() =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        entities: previous.entities.filter((_, position) => position !== index),
+                      }))
+                    }
+                  >
+                    {l("Remove entity", "حذف الكيان")}
+                  </Button>
+                )}
+              </div>
+            ))}
+            {draft.structure === "group" && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 w-full sm:w-fit"
+                onClick={() =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    entities: [
+                      ...previous.entities,
+                      {
+                        code: "",
+                        name: "",
+                        country: "",
+                        currency: "",
+                        accountingFramework: "ifrs",
+                        frameworkDetails: "",
+                      },
+                    ],
+                  }))
+                }
+              >
+                {l("Add legal entity", "إضافة كيان قانوني")}
+              </Button>
+            )}
+            {attempted && assessment.duplicateEntities && (
+              <p role="alert" className="text-sm text-destructive">
+                {l(
+                  "Entity codes and names must be unique.",
+                  "يجب أن تكون رموز الكيانات وأسماؤها فريدة.",
+                )}
+              </p>
+            )}
+            {attempted && !assessment.validEntities && !assessment.duplicateEntities && (
+              <p role="alert" className="text-sm text-destructive">
+                {l(
+                  "Complete each entity with a unique code, name, catalog country and currency. A non-group plan supports one legal entity.",
+                  "أكمل لكل كيان رمزاً واسماً فريداً ودولة وعملة من الكتالوج. الخطة خارج هيكل المجموعة تدعم كياناً قانونياً واحداً.",
+                )}
+              </p>
+            )}
+          </fieldset>
           <fieldset className="grid min-w-0 gap-1">
             <legend className="text-sm font-medium">
               {l("Planned modules", "الوحدات المخططة")}
