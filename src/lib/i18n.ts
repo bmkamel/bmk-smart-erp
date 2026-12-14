@@ -362,9 +362,29 @@ export const implementationCenterCopy = {
     en: "Organization and subscription",
     ar: "الشركة والاشتراك",
   },
-  subscriptionBody: {
-    en: "Company and branch are selected. Server confirmed an active subscription for this company.",
-    ar: "تم اختيار الشركة والفرع، وأكّد الخادم وجود اشتراك نشط لهذه الشركة.",
+  subscriptionActive: {
+    en: "The server confirms an active subscription for this company.",
+    ar: "يؤكد الخادم وجود اشتراك نشط لهذه الشركة.",
+  },
+  subscriptionInactive: {
+    en: "The server does not confirm an active subscription for this company.",
+    ar: "لا يؤكد الخادم وجود اشتراك نشط لهذه الشركة.",
+  },
+  subscriptionUnknown: {
+    en: "Subscription status could not be verified from the server.",
+    ar: "تعذّر التحقق من حالة الاشتراك من الخادم.",
+  },
+  subscriptionModules: {
+    en: "Modules enabled for this company:",
+    ar: "الوحدات المفعّلة لهذه الشركة:",
+  },
+  subscriptionModulesUnknown: {
+    en: "Enabled modules could not be verified against the central catalog.",
+    ar: "تعذّر التحقق من الوحدات المفعّلة مقابل الكتالوج المركزي.",
+  },
+  subscriptionNoModules: {
+    en: "The server returned no active company modules.",
+    ar: "لم يُرجع الخادم وحدات مفعّلة لهذه الشركة.",
   },
   taxCurrency: {
     en: "Currency and tax settings",
@@ -381,6 +401,10 @@ export const implementationCenterCopy = {
   taxRegime: {
     en: "Tax regime",
     ar: "النظام الضريبي",
+  },
+  fiscalCalendar: {
+    en: "Fiscal calendar",
+    ar: "التقويم المالي",
   },
   openConfiguration: {
     en: "Open configuration",
