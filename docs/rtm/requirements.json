@@ -473,7 +473,7 @@
       "tests": "unknown",
       "ui": "partial",
       "live": "partial",
-      "evidence": "Read-only Lovable audit 2026-12-12: live bmk_transition_journal implements submit/approve/post, locks the journal FOR UPDATE, checks distinct maker/checker/poster, validates open fiscal period/date, currency precision and debit=credit, and writes an audit event. Journal rows have maker-checker constraints. Existing exact-head CI covers disposable DB suites; live workflow UAT and concurrency acceptance remain open.",
+      "evidence": "Read-only Lovable audit 2026-12-12: live bmk_transition_journal implements submit/approve/post, locks the journal FOR UPDATE, checks distinct maker/checker/poster, validates open fiscal period/date, currency precision and debit=credit, and writes an audit event. Journal rows have maker-checker constraints. Existing exact-head CI covers disposable DB suites; live workflow UAT and concurrency acceptance remain open. Source review at main 6bd99ac on 2026-12-14: repository migration 0013 bmk_enter_opening_balances and migration 0050 bmk.post_balanced_journal each write POSTED journals with created_by, approved_by and posted_by set to the same actor. Migration 0053 enforces period/date, balance/precision and posted-row immutability, but not distinct-actor separation for these writers. This is repository-source evidence only; live definitions/ACLs were not inspected or called. FIN-002 remains partial, tests unknown, accepted=false; owner-authorized managed DDL and isolated same-actor/distinct-actor workflow regression are required.",
       "acceptance": "Draft-submit-review-approve-post-reverse; rejected invalid transitions; distinct actors and audit",
       "accepted": false,
       "pkg001_id": null,
