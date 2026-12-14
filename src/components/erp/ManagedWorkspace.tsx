@@ -52,6 +52,9 @@ import {
   buildTrialSignupPayload,
   canContinueTrialSignup,
   hasTrialSignupName,
+  localizedTrialModuleName,
+  parseTrialSignupReferenceLists,
+  type TrialSignupReferenceLists,
 } from "@/lib/bmk/trialSignup";
 import {
   PublicSignupGateError,
@@ -4752,13 +4755,9 @@ function TrialSignup({
     phone: "",
   });
   const [profileError, setProfileError] = useState(false);
-  const [countries, setCountries] = useState<
-    Array<{ code: string; name_en: string; name_ar: string; default_currency: string | null }>
-  >([]);
-  const [currencies, setCurrencies] = useState<
-    Array<{ code: string; name_en: string; name_ar: string }>
-  >([]);
-  const [modules, setModules] = useState<Array<{ code: string; name: string }>>([]);
+  const [countries, setCountries] = useState<TrialSignupReferenceLists["countries"]>([]);
+  const [currencies, setCurrencies] = useState<TrialSignupReferenceLists["currencies"]>([]);
+  const [modules, setModules] = useState<TrialSignupReferenceLists["modules"]>([]);
   const [country, setCountry] = useState("");
   const [currency, setCurrency] = useState("");
   const [picked, setPicked] = useState<Record<string, boolean>>({});
@@ -4773,21 +4772,19 @@ function TrialSignup({
     setCatalogUnavailable(false);
     void request("/rest/v1/rpc/bmk_reference_lists", {}, token, controller.signal)
       .then((raw: unknown) => {
-        const r = (raw ?? {}) as {
-          countries?: unknown[];
-          currencies?: unknown[];
-          modules?: Array<{ code: string }>;
-        };
-        setCountries((r.countries ?? []) as never);
-        setCurrencies((r.currencies ?? []) as never);
-        const mods = (r.modules ?? []) as Array<{ code: string }>;
-        setModules(mods as never);
-        setPicked(Object.fromEntries(mods.map((m) => [m.code, false])));
-        setCatalogUnavailable(mods.length === 0);
+        if (controller.signal.aborted) return;
+        const catalog = parseTrialSignupReferenceLists(raw);
+        setCountries(catalog.countries);
+        setCurrencies(catalog.currencies);
+        setModules(catalog.modules);
+        setPicked(Object.fromEntries(catalog.modules.map((module) => [module.code, false])));
+        setCatalogUnavailable(catalog.modules.length === 0);
         setCatalogLoading(false);
       })
       .catch(() => {
         if (controller.signal.aborted) return;
+        setCountries([]);
+        setCurrencies([]);
         setModules([]);
         setPicked({});
         setCatalogUnavailable(true);
@@ -4922,7 +4919,7 @@ function TrialSignup({
               <option value="">{label("Select country", "اختر الدولة")}</option>
               {countries.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {arabic ? c.name_ar : c.name_en}
+                  {arabic ? c.name_ar ?? c.name_en : c.name_en}
                 </option>
               ))}
             </select>
@@ -4941,7 +4938,7 @@ function TrialSignup({
               <option value="">{label("Select currency", "اختر العملة")}</option>
               {currencies.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.code} — {arabic ? c.name_ar : c.name_en}
+                  {c.code} — {arabic ? c.name_ar ?? c.name_en ?? c.code : c.name_en ?? c.name_ar ?? c.code}
                 </option>
               ))}
             </select>
@@ -4978,7 +4975,7 @@ function TrialSignup({
                   checked={picked[m.code] ?? false}
                   onChange={(e) => setPicked((p) => ({ ...p, [m.code]: e.target.checked }))}
                 />
-                {m.name}
+                {localizedTrialModuleName(m.code, m.name, arabic)}
               </label>
             ))}
           </div>
