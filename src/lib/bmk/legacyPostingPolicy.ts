@@ -6,6 +6,7 @@ import type { RpcName } from "./contract";
  * authorization; direct API callers remain subject to server-side ACLs.
  */
 export const LEGACY_AUTOMATIC_POSTING_RPCS = [
+  "bmk_enter_opening_balances",
   "bmk_post_lease_period",
   "bmk_run_recurring",
   "bmk_run_allocation",
