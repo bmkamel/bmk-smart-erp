@@ -78,6 +78,7 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
 
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
   fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByLabelText("Inventory"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   const missingDependencies = screen
     .getAllByRole("listitem")
