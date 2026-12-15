@@ -18,7 +18,7 @@ CREATE TABLE bmk.business_groups (tenant_id uuid, id uuid PRIMARY KEY DEFAULT ge
 CREATE TABLE bmk.companies (tenant_id uuid, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), group_id uuid, code text, name text, base_currency text);
 CREATE TABLE bmk.branches (tenant_id uuid, company_id uuid, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code text, name text);
 CREATE TABLE bmk.fiscal_years (tenant_id uuid, company_id uuid, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code text, starts_on date, ends_on date);
-CREATE TABLE bmk.fiscal_periods (tenant_id uuid, company_id uuid, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), fiscal_year_id uuid, code text, starts_on date, ends_on date, is_open boolean DEFAULT true);
+CREATE TABLE bmk.fiscal_periods (tenant_id uuid NOT NULL, company_id uuid NOT NULL, id uuid NOT NULL DEFAULT gen_random_uuid(), fiscal_year_id uuid, code text, starts_on date, ends_on date, is_open boolean DEFAULT true, PRIMARY KEY (tenant_id, company_id, id));
 CREATE TABLE bmk.chart_of_accounts (tenant_id uuid, company_id uuid, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), parent_id uuid, code text, name text, active boolean DEFAULT true, UNIQUE (company_id, code));
 CREATE TABLE bmk.currencies (code text PRIMARY KEY, decimals smallint DEFAULT 2);
 CREATE TABLE bmk.tenant_currencies (tenant_id uuid, currency_code text, PRIMARY KEY (tenant_id, currency_code));
