@@ -118,7 +118,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
     countries: new Set(catalog?.countries.map((country) => country.code)),
     currencies: new Set(catalog?.currencies.map((currency) => currency.code)),
     modules: new Set(names.keys()),
-    moduleDependencies,
+    ...(moduleDependencies ? { moduleDependencies } : {}),
   });
   const options = <
     K extends "profile" | "structure" | "industry" | "size" | "accounting" | "migration",
