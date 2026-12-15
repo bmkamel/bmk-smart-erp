@@ -123,7 +123,7 @@ DECLARE
   fy uuid:=gen_random_uuid(); fy_other uuid:=gen_random_uuid();
   period_open uuid:=gen_random_uuid(); period_closed uuid:=gen_random_uuid(); period_other uuid:=gen_random_uuid();
   cash uuid:=gen_random_uuid(); equity uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
-  event_id uuid:=gen_random_uuid(); journal_id uuid; denied boolean; journal_count integer;
+  event_id uuid:=gen_random_uuid(); v_journal_id uuid; denied boolean; journal_count integer;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
     (t,'UPE-'||t::text,'Posting primitive test'),(t_other,'UPE-OTHER-'||t_other::text,'Other tenant');
@@ -159,16 +159,16 @@ BEGIN
     RAISE EXCEPTION 'Internal balanced-posting primitive is directly executable by API roles';
   END IF;
 
-  journal_id:=bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE valid',user_p,
+  v_journal_id:=bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE valid',user_p,
     'upe_ci',event_id,jsonb_build_array(
       jsonb_build_object('account_id',cash,'debit',12.34,'credit',0),
       jsonb_build_object('account_id',equity,'debit',0,'credit',12.34)));
   IF NOT EXISTS (
     SELECT 1 FROM bmk.journal_entries je
-    WHERE je.tenant_id=t AND je.company_id=c AND je.id=journal_id AND je.status='POSTED'
+    WHERE je.tenant_id=t AND je.company_id=c AND je.id=v_journal_id AND je.status='POSTED'
   ) OR NOT EXISTS (
     SELECT 1 FROM bmk.journal_lines jl WHERE jl.tenant_id=t AND jl.company_id=c
-      AND jl.journal_id=journal_id GROUP BY jl.journal_id
+      AND jl.journal_id=v_journal_id GROUP BY jl.journal_id
     HAVING count(*)=2 AND sum(jl.debit)=12.34 AND sum(jl.credit)=12.34
   ) OR NOT EXISTS (
     SELECT 1 FROM bmk.audit_events ae WHERE ae.tenant_id=t AND ae.company_id=c
