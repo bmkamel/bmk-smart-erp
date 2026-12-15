@@ -1,3 +1,17 @@
+# Current verified checkpoint — 2026-12-15
+
+This checkpoint is the current status at GitHub `main` commit `3d75379dca493d897a0706903467655335a2e819`; older dated entries below are preserved as history and must not override it.
+
+- **Database:** the owner-verified Lovable Cloud migration registry has 62 entries, through 0061. Migrations 0060 and 0061 are applied.
+- **P0 finance security:** the seven legacy write RPCs are revoked from `anon` and `authenticated`; `authenticated` has SELECT-only access to `public.journal_entries` and `public.journal_lines`; `bmk.lease_posting_requests` exists with RLS enabled. The earlier entries below that describe these exposures as still open are superseded by this checkpoint.
+- **CI:** PR #179 passed on tested head `6204f7648d464c83f5f21a5fc783c28dbdf7745c`: Claude CI run 49627592305 and Release 1 verification run 49627592399. PR #179 merged as `3d75379dca493d897a0706903467655335a2e819`.
+- **Source sync:** the owner-verified Lovable project source and GitHub `main` are synchronized at `3d75379dca493d897a0706903467655335a2e819`. This records source synchronization only.
+- **Readiness:** commercial readiness is estimated at 45–50/100. The RTM contains 106 mapped requirements and 0 formally accepted. No requirement acceptance is implied by this checkpoint.
+
+The RTM and its acceptance evidence remain authoritative. CI success, migration application and source synchronization do not establish full production release, end-to-end customer acceptance, or completion of the roadmap. Apply future database changes only through the owner-approved Lovable migration path. Preserve the historical checkpoints below for auditability.
+
+---
+
 ## Clean Slate default appearance (2026-12-14)
 - Clean Slate is now the default for missing or invalid saved appearance choices, including the server-rendered/no-JavaScript CSS fallback. The BMK preset and all 24 stable appearance IDs remain available under the unchanged `bmk-appearance` storage key.
 - Valid saved choices still take precedence and survive reload; no session, permission, accounting or database behavior changed.
