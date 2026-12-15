@@ -101,7 +101,7 @@ BEGIN
    VALUES(t,c,root_id,seed,1,7,1);
    account_parent:=root_id;
    FOR level IN 2..5 LOOP
-     expected_code:=repeat(seed,level)||repeat('0',9-level);
+     expected_code:=seed||repeat('1',level-1)||repeat('0',9-level);
      result:=public.bmk_uecoa_manage(t,c,'create',jsonb_build_object(
        'parent_id',account_parent,'name_ar','حساب المستوى','name_en','Level account',
        'postable',(seed='1' AND level=5)));
@@ -111,7 +111,7 @@ BEGIN
      account_parent:=(result->>'id')::uuid;
      IF level<5 OR seed='2' THEN
        INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
-       VALUES(t,c,account_parent,repeat(seed,level),1,8-level,1);
+       VALUES(t,c,account_parent,seed||repeat('1',level-1),1,8-level,1);
      END IF;
    END LOOP;
    IF seed='1' THEN
@@ -135,7 +135,7 @@ BEGIN
          'parent_id',deepest_id,'name_ar','المستوى السادس','name_en','Level six','postable',true));
      EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
      IF NOT denied OR EXISTS(SELECT 1 FROM bmk.uecoa_code_reservations
-       WHERE tenant_id=t AND company_id=c AND code=repeat(seed,6)||repeat('0',3))
+       WHERE tenant_id=t AND company_id=c AND code=seed||repeat('1',5)||repeat('0',3))
        OR (SELECT next_value FROM bmk.uecoa_code_ranges range_row WHERE range_row.tenant_id=t AND range_row.company_id=c AND range_row.parent_id=deepest_id) IS DISTINCT FROM 1 THEN
        RAISE EXCEPTION 'Sixth UECOA level was not rejected atomically';
      END IF;
