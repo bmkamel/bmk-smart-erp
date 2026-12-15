@@ -25,7 +25,7 @@ BEGIN
   INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(auth_actor,actor);
   INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t,actor,true);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id)
-    VALUES(t,actor,'company_admin',c),(t,actor,'ledger_reader',c);
+    VALUES(t,actor,'company_admin',c),(t,actor,'ledger_reader',c),(t,actor,'journal_poster',c);
 
   INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side,open_item_managed)
     VALUES(t,c,ar_account,'1100','Accounts receivable',true,true,'ASSET','D',true),
