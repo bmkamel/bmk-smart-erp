@@ -18,7 +18,7 @@ DECLARE t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random
  other_company uuid:=gen_random_uuid(); other_parent uuid:=gen_random_uuid();
  foreign_tenant uuid:=gen_random_uuid(); foreign_group uuid:=gen_random_uuid();
  foreign_company uuid:=gen_random_uuid(); foreign_parent uuid:=gen_random_uuid();
- root_id uuid; parent_id uuid; deepest_id uuid; level integer; seed text; expected_code text;
+ root_id uuid; account_parent uuid; deepest_id uuid; level integer; seed text; expected_code text;
  postability boolean[]; result jsonb; denied boolean; snapshot jsonb; attempt text;
 BEGIN
  INSERT INTO bmk.tenants(id,code,name) VALUES(t,'TEST-'||t,'Lifecycle');
@@ -99,19 +99,19 @@ BEGIN
    VALUES(t,c,root_id,seed||repeat('0',8),'Hierarchy root '||seed,true,false,'ASSET','D');
    INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
    VALUES(t,c,root_id,seed,1,7,1);
-   parent_id:=root_id;
+   account_parent:=root_id;
    FOR level IN 2..5 LOOP
      expected_code:=repeat(seed,level)||repeat('0',9-level);
      result:=public.bmk_uecoa_manage(t,c,'create',jsonb_build_object(
-       'parent_id',parent_id,'name_ar','حساب المستوى','name_en','Level account',
+       'parent_id',account_parent,'name_ar','حساب المستوى','name_en','Level account',
        'postable',(seed='1' AND level=5)));
-     IF result->>'code' IS DISTINCT FROM expected_code OR (result->>'parent_id')::uuid IS DISTINCT FROM parent_id THEN
+     IF result->>'code' IS DISTINCT FROM expected_code OR (result->>'parent_id')::uuid IS DISTINCT FROM account_parent THEN
        RAISE EXCEPTION 'UECOA hierarchy allocation failed at level %, seed %: %',level,seed,result;
      END IF;
-     parent_id:=(result->>'id')::uuid;
+     account_parent:=(result->>'id')::uuid;
      IF level<5 OR seed='2' THEN
        INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
-       VALUES(t,c,parent_id,repeat(seed,level),1,8-level,1);
+       VALUES(t,c,account_parent,repeat(seed,level),1,8-level,1);
      END IF;
    END LOOP;
    IF seed='1' THEN
@@ -128,7 +128,7 @@ BEGIN
        RAISE EXCEPTION 'Five-level UECOA hierarchy did not keep posting at the leaf: %',postability;
      END IF;
    ELSE
-     deepest_id:=parent_id;
+     deepest_id:=account_parent;
      denied:=false;
      BEGIN
        PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object(
