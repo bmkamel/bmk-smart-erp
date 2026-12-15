@@ -79,7 +79,9 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
   fireEvent.click(screen.getByLabelText("General Ledger"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
-  const missingDependencies = screen.getByRole("status").textContent;
+  const missingDependencies = screen
+    .getAllByRole("listitem")
+    .map((item) => item.textContent?.replace(/\s+/g, " ").trim());
   expect(missingDependencies).toContain("Consolidation: plan first Inventory");
   expect(missingDependencies).toContain("Inventory: plan first General Ledger");
 });
