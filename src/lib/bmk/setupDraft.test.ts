@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { assessSetup, type SetupDraft, type SetupEntity } from "@/lib/bmk/setupDraft";
+import { parseTrialSignupReferenceLists } from "@/lib/bmk/trialSignup";
 
 const catalog = {
   countries: new Set(["AE", "US"]),
@@ -113,5 +114,114 @@ describe("assessSetup legal entity hierarchy", () => {
     expect(result.valid).toBe(true);
     expect(result.orderedEntities).toHaveLength(5_000);
     expect(result.orderedEntities.at(-1)?.depth).toBe(4_999);
+  });
+});
+
+describe("assessSetup catalog dependency graph", () => {
+  const completeDependencies = new Map([
+    ["gl", []],
+    ["inventory", ["gl"]],
+    ["consolidation", ["inventory"]],
+  ]);
+
+  test("uses complete catalog relationships for transitive dependency-first order", () => {
+    const result = assessSetup(
+      { ...draft([entity("AE01")], "company"), modules: ["consolidation", "inventory", "gl"] },
+      { ...catalog, moduleDependencies: completeDependencies },
+    );
+
+    expect(result.dependencyMetadataComplete).toBe(true);
+    expect(result.missing).toEqual([]);
+    expect(result.ordered).toEqual(["gl", "inventory", "consolidation"]);
+    expect(result.valid).toBe(true);
+  });
+
+  test("reports transitive prerequisites that are available but not selected", () => {
+    const result = assessSetup(
+      { ...draft([entity("AE01")], "company"), modules: ["inventory"] },
+      { ...catalog, moduleDependencies: completeDependencies },
+    );
+
+    expect(result.missing).toEqual([{ module: "inventory", dependency: "gl", available: true }]);
+    expect(result.valid).toBe(false);
+  });
+
+  test("fails closed for unavailable prerequisites and dependency cycles", () => {
+    const unavailable = assessSetup(
+      { ...draft([entity("AE01")], "company"), modules: ["inventory"] },
+      {
+        ...catalog,
+        moduleDependencies: new Map([
+          ["gl", []],
+          ["inventory", ["warehouse"]],
+          ["consolidation", []],
+        ]),
+      },
+    );
+    expect(unavailable.missing).toEqual([
+      { module: "inventory", dependency: "warehouse", available: false },
+    ]);
+    expect(unavailable.valid).toBe(false);
+
+    const cycle = assessSetup(
+      { ...draft([entity("AE01")], "company"), modules: ["inventory"] },
+      {
+        ...catalog,
+        moduleDependencies: new Map([
+          ["gl", []],
+          ["inventory", ["consolidation"]],
+          ["consolidation", ["inventory"]],
+        ]),
+      },
+    );
+    expect(cycle.dependencyCycle).toBe(true);
+    expect(cycle.valid).toBe(false);
+  });
+
+  test("rejects duplicate selected module codes", () => {
+    const result = assessSetup(
+      { ...draft([entity("AE01")], "company"), modules: ["gl", "gl"] },
+      catalog,
+    );
+
+    expect(result.duplicateModules).toBe(true);
+    expect(result.valid).toBe(false);
+  });
+});
+
+describe("trial signup catalog dependency metadata", () => {
+  const base = {
+    countries: [{ code: "AE", name_en: "UAE", name_ar: null, default_currency: "AED" }],
+    currencies: [{ code: "AED", decimals: 2, name_en: "Dirham", name_ar: null }],
+  };
+
+  test("keeps optional catalog dependencies without requiring them from the current RPC", () => {
+    expect(
+      parseTrialSignupReferenceLists({
+        ...base,
+        modules: [{ code: "gl", name: "General Ledger" }],
+      }).modules[0]?.dependencies,
+    ).toBeUndefined();
+    expect(
+      parseTrialSignupReferenceLists({
+        ...base,
+        modules: [{ code: "sales", name: "Sales", dependencies: ["inventory"] }],
+      }).modules[0]?.dependencies,
+    ).toEqual(["inventory"]);
+  });
+
+  test("rejects malformed or duplicate dependency codes from an API response", () => {
+    expect(() =>
+      parseTrialSignupReferenceLists({
+        ...base,
+        modules: [{ code: "sales", name: "Sales", dependencies: ["bad-code"] }],
+      }),
+    ).toThrow();
+    expect(() =>
+      parseTrialSignupReferenceLists({
+        ...base,
+        modules: [{ code: "sales", name: "Sales", dependencies: ["inventory", "inventory"] }],
+      }),
+    ).toThrow();
   });
 });

@@ -49,6 +49,36 @@ test("real catalog, missing dependency, approval preview and edit without write"
   expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("enterprise");
   expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
 });
+
+test("orders dependencies from a complete catalog graph and blocks missing prerequisites", async () => {
+  const dynamicRef = {
+    ...ref,
+    modules: [
+      { code: "gl", name: "General Ledger", dependencies: [] },
+      { code: "inventory", name: "Inventory", dependencies: ["gl"] },
+      { code: "consolidation", name: "Consolidation", dependencies: ["inventory"] },
+    ],
+  };
+  vi.mocked(callRpc).mockResolvedValue(dynamicRef);
+  render(<EnterpriseSetupAssistant token="test" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
+  fireEvent.click(screen.getByLabelText("Consolidation"));
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByLabelText("Inventory"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+
+  expect(screen.getByText("Dependencies were ordered from the complete active module catalog. Review the proposed prerequisites before implementation approval.")).toBeTruthy();
+  expect(screen.getAllByRole("list")[2]?.textContent).toBe("General LedgerInventoryConsolidation");
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  expect(screen.getByText("Consolidation: plan first Inventory")).toBeTruthy();
+  expect(screen.getByText("Inventory: plan first General Ledger")).toBeTruthy();
+});
+
 test("catalog errors are not ready and Arabic drafts can explicitly defer GL", async () => {
   vi.mocked(callRpc).mockRejectedValueOnce(new Error("catalog missing")).mockResolvedValueOnce(ref);
   const { unmount } = render(<EnterpriseSetupAssistant token="actor" arabic />);

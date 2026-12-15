@@ -25,6 +25,17 @@ const trialSignupReferenceListsSchema = z.object({
       z.object({
         code: z.string().regex(/^[a-z][a-z0-9_]*$/),
         name: z.string().trim().min(1),
+        // Not present in the currently deployed reference RPC; accepted when a
+        // future governed catalog response publishes complete prerequisites.
+        dependencies: z
+          .array(z.string().regex(/^[a-z][a-z0-9_]*$/))
+          .optional()
+          .superRefine((dependencies, context) => {
+            if (!dependencies) return;
+            if (new Set(dependencies).size !== dependencies.length) {
+              context.addIssue({ code: "custom", message: "Duplicate module dependency" });
+            }
+          }),
       }),
     )
     .superRefine((modules, context) => {
