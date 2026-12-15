@@ -1,6 +1,6 @@
 # BMK Nexus
 
-BMK Nexus is a bilingual, multi-tenant ERP project in active development. Its canonical database is the Lovable Cloud-managed, Supabase-backed PostgreSQL `bmk` schema; application business operations use scoped `public.bmk_* ` RPCs.
+BMK Nexus is a bilingual, multi-tenant ERP project in active development. Its canonical database is the Lovable Cloud-managed, Supabase-backed PostgreSQL `bmk` schema; application business operations use scoped `public.bmk_*` RPCs.
 
 [Live site](https://bmknexus.com) · [Lovable project](https://lovable.dev/projects/39ea86b7-4dbf-430d-a36d-917b09637853)
 
