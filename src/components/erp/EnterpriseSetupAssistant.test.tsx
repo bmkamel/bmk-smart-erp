@@ -79,8 +79,9 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
   fireEvent.click(screen.getByLabelText("General Ledger"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
-  expect(screen.getByText("Consolidation: plan first Inventory")).toBeTruthy();
-  expect(screen.getByText("Inventory: plan first General Ledger")).toBeTruthy();
+  const missingDependencies = screen.getByRole("status").textContent;
+  expect(missingDependencies).toContain("Consolidation: plan first Inventory");
+  expect(missingDependencies).toContain("Inventory: plan first General Ledger");
 });
 
 test("catalog errors are not ready and Arabic drafts can explicitly defer GL", async () => {
