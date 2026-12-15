@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS bmk.lease_posting_requests (
   company_id uuid NOT NULL,
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   lease_id uuid NOT NULL REFERENCES bmk.leases(id) ON DELETE RESTRICT,
-  period_id uuid NOT NULL REFERENCES bmk.fiscal_periods(id) ON DELETE RESTRICT,
+  period_id uuid NOT NULL,
+  FOREIGN KEY (tenant_id, company_id, period_id)
+    REFERENCES bmk.fiscal_periods(tenant_id, company_id, id) ON DELETE RESTRICT,
   schedule_period_no int NOT NULL,
   cash_account_id uuid,
   snapshot jsonb NOT NULL,
@@ -290,3 +292,4 @@ BEGIN
 END $fn$;
 REVOKE EXECUTE ON FUNCTION public.bmk_lease_posting_workspace(uuid,uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bmk_lease_posting_workspace(uuid,uuid) TO authenticated;
+
