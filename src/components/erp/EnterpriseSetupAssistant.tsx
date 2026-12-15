@@ -111,9 +111,7 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
       localizedTrialModuleName(module.code, module.name, arabic),
     ]),
   );
-  const moduleDependencies = catalog?.modules.every(
-    (module) => module.dependencies !== undefined,
-  )
+  const moduleDependencies = catalog?.modules.every((module) => module.dependencies !== undefined)
     ? new Map(catalog.modules.map((module) => [module.code, module.dependencies!]))
     : undefined;
   const assessment = assessSetup(draft, {
