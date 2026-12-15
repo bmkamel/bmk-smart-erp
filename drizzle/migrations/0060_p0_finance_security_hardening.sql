@@ -105,7 +105,7 @@ BEGIN
   INSERT INTO bmk.audit_events(tenant_id,id,company_id,branch_id,actor_id,action,entity_type,entity_id,request_id,occurred_at)
     VALUES (v_tenant,gen_random_uuid(),NULL,NULL,v_user,'trial.signup','tenant',v_tenant,gen_random_uuid(),now());
   RETURN v_tenant;
-END $function$
+END; $function$;
 
 -- -----------------------------------------------------------------------------
 -- LEASE MAKER/CHECKER/POSTER WORKFLOW
