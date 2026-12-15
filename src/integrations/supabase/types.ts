@@ -611,6 +611,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bmk_action_lease_posting_request: {
+        Args: {
+          c: string
+          p_action: string
+          p_reason?: string
+          p_request: string
+          t: string
+        }
+        Returns: Json
+      }
       bmk_add_platform_admin: {
         Args: { p_auth_user_id: string; p_display_name: string }
         Returns: string
@@ -957,6 +967,10 @@ export type Database = {
         }
         Returns: Json
       }
+      bmk_lease_posting_workspace: {
+        Args: { c: string; t: string }
+        Returns: Json
+      }
       bmk_lease_schedule: {
         Args: { c: string; p_lease: string; t: string }
         Returns: Json
@@ -1118,6 +1132,16 @@ export type Database = {
       bmk_renew_subscription: {
         Args: { p_ends_on: string; p_starts_on: string; p_tenant_id: string }
         Returns: string
+      }
+      bmk_request_lease_period: {
+        Args: {
+          c: string
+          p_cash_account: string
+          p_lease: string
+          p_period_id: string
+          t: string
+        }
+        Returns: Json
       }
       bmk_review_period_close: {
         Args: { c: string; p_case: string; t: string }
