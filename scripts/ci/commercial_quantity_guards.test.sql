@@ -90,25 +90,6 @@ BEGIN
  BEGIN PERFORM public.bmk_save_po(other_t,other_c,NULL,NULL,supplier,'CROSS',current_date,'AED',NULL,'[]');
  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'cross-tenant RPC accepted'; END IF;
- INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
-   VALUES(t,current_date-1,current_date+1,'ACTIVE');
- denied:=false;
- BEGIN PERFORM public.bmk_save_account(t,c,NULL,'9900','Disabled GL account',NULL,'ASSET',true);
- EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled GL entitlement'; END IF;
- denied:=false;
- BEGIN PERFORM public.bmk_save_lease(t,c,NULL,'LEASE-DISABLED','Disabled lease',NULL,NULL,NULL,current_date,12,100,1,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
- EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled fixed_assets entitlement'; END IF;
- denied:=false;
- BEGIN PERFORM public.bmk_approve_po(t,c,b,empty_po);
- EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'PO approval bypassed disabled module'; END IF;
- denied:=false;
- BEGIN PERFORM public.bmk_confirm_so(t,c,b,empty_so);
- EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
- IF NOT denied THEN RAISE EXCEPTION 'SO confirmation bypassed disabled module'; END IF;
-
  IF has_function_privilege('authenticated', 'public.bmk_invoice_so_unchecked_amount_candidate(uuid,uuid,uuid,uuid,text,date,uuid,numeric,jsonb)', 'EXECUTE')
     OR has_function_privilege('authenticated', 'public.bmk_invoice_po_unchecked_amount_candidate(uuid,uuid,uuid,uuid,text,date,uuid,numeric,uuid,jsonb)', 'EXECUTE') THEN
    RAISE EXCEPTION 'renamed unchecked invoice RPC is still executable by authenticated';
@@ -145,6 +126,25 @@ BEGIN
  IF NOT denied OR denied_count<>0 OR (SELECT invoiced_qty FROM bmk.purchase_order_lines WHERE id=amount_po_line)<>0 THEN
    RAISE EXCEPTION 'P2P accepted a mismatched source price or left partial state';
  END IF;
+ INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
+   VALUES(t,current_date-1,current_date+1,'ACTIVE');
+ denied:=false;
+ BEGIN PERFORM public.bmk_save_account(t,c,NULL,'9900','Disabled GL account',NULL,'ASSET',true);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled GL entitlement'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_save_lease(t,c,NULL,'LEASE-DISABLED','Disabled lease',NULL,NULL,NULL,current_date,12,100,1,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'company admin bypassed disabled fixed_assets entitlement'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_approve_po(t,c,b,empty_po);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'PO approval bypassed disabled module'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.bmk_confirm_so(t,c,b,empty_so);
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'SO confirmation bypassed disabled module'; END IF;
+
  RAISE NOTICE 'PASS: PO/SO RPC validation, tenant scope, quantity caps, and commercial invoice amount match';
 END $test$;
 ROLLBACK;
