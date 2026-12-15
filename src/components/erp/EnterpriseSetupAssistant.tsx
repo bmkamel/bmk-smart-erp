@@ -111,10 +111,11 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
       localizedTrialModuleName(module.code, module.name, arabic),
     ]),
   );
-  const moduleDependencies =
-    catalog?.modules.every((module) => module.dependencies !== undefined)
-      ? new Map(catalog.modules.map((module) => [module.code, module.dependencies!]))
-      : undefined;
+  const moduleDependencies = catalog?.modules.every(
+    (module) => module.dependencies !== undefined,
+  )
+    ? new Map(catalog.modules.map((module) => [module.code, module.dependencies!]))
+    : undefined;
   const assessment = assessSetup(draft, {
     countries: new Set(catalog?.countries.map((country) => country.code)),
     currencies: new Set(catalog?.currencies.map((currency) => currency.code)),
@@ -593,7 +594,12 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                 </li>
               )}
               {assessment.duplicateModules && (
-                <li>{l("The module selection contains duplicates.", "يتضمن اختيار الوحدات عناصر مكررة.")}</li>
+                <li>
+                  {l(
+                    "The module selection contains duplicates.",
+                    "يتضمن اختيار الوحدات عناصر مكررة.",
+                  )}
+                </li>
               )}
               {assessment.accountingConflict && (
                 <li>

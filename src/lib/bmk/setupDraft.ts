@@ -54,11 +54,14 @@ function resolveModulePlan(
   const duplicateModules = selected.size !== selectedModules.length;
   const dependencyMetadataComplete = Boolean(
     catalog.moduleDependencies &&
-      [...catalog.modules].every((code) => catalog.moduleDependencies?.has(code)),
+    [...catalog.modules].every((code) => catalog.moduleDependencies?.has(code)),
   );
   const dependenciesFor = (code: string) =>
     catalog.moduleDependencies?.get(code) ?? prerequisites.get(code) ?? [];
-  const missingByKey = new Map<string, { module: string; dependency: string; available: boolean }>();
+  const missingByKey = new Map<
+    string,
+    { module: string; dependency: string; available: boolean }
+  >();
   const graph = new Map<string, string[]>();
   const nodes: string[] = [];
   const discovered = new Set<string>();
@@ -124,10 +127,7 @@ function resolveModulePlan(
   };
 }
 
-export function assessSetup(
-  draft: SetupDraft,
-  catalog: SetupCatalog,
-) {
+export function assessSetup(draft: SetupDraft, catalog: SetupCatalog) {
   const selected = new Set(draft.modules);
   const modulePlan = resolveModulePlan(draft.modules, catalog);
   const placement =

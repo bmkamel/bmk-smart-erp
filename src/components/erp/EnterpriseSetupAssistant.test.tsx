@@ -69,7 +69,11 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
   fireEvent.click(screen.getByLabelText("Inventory"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
 
-  expect(screen.getByText("Dependencies were ordered from the complete active module catalog. Review the proposed prerequisites before implementation approval.")).toBeTruthy();
+  expect(
+    screen.getByText(
+      "Dependencies were ordered from the complete active module catalog. Review the proposed prerequisites before implementation approval.",
+    ),
+  ).toBeTruthy();
   expect(screen.getAllByRole("list")[2]?.textContent).toBe("General LedgerInventoryConsolidation");
 
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
