@@ -13,6 +13,20 @@ export type CompanySetupInput = {
   endsOn: string;
 };
 
+export function defaultCompanyCurrency(
+  countryCode: string,
+  countries: readonly { code: string; default_currency: string | null }[],
+  currencies: readonly { code: string }[],
+): string {
+  const country = countries.find(
+    (item) => item.code.toUpperCase() === countryCode.trim().toUpperCase(),
+  );
+  const preferred = country?.default_currency?.toUpperCase();
+  return preferred && currencies.some((item) => item.code.toUpperCase() === preferred)
+    ? preferred
+    : "";
+}
+
 function validDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);

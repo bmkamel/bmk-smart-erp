@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { validateCompanySetupInput, type CompanySetupInput } from "@/lib/bmk/organizationSetup";
+import {
+  defaultCompanyCurrency,
+  validateCompanySetupInput,
+  type CompanySetupInput,
+} from "@/lib/bmk/organizationSetup";
 import { planChartCsvImport, CHART_CSV_TEMPLATE } from "@/lib/bmk/chartImport";
 import {
   buildTrialSignupPayload,
@@ -32,6 +36,22 @@ const validCompany: CompanySetupInput = {
   startsOn: "2026-01-01",
   endsOn: "2026-12-31",
 };
+
+describe("company currency defaults", () => {
+  const countries = [
+    { code: "AE", default_currency: "AED" },
+    { code: "US", default_currency: "USD" },
+    { code: "XX", default_currency: "XXX" },
+  ];
+  const currencies = [{ code: "AED" }, { code: "USD" }];
+
+  it("uses the selected country's default only when that currency is active", () => {
+    expect(defaultCompanyCurrency("ae", countries, currencies)).toBe("AED");
+    expect(defaultCompanyCurrency("US", countries, currencies)).toBe("USD");
+    expect(defaultCompanyCurrency("XX", countries, currencies)).toBe("");
+    expect(defaultCompanyCurrency("ZZ", countries, currencies)).toBe("");
+  });
+});
 
 describe("organization setup input", () => {
   it("accepts a scoped company and twelve-month fiscal year", () => {
