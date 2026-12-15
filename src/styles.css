@@ -1160,6 +1160,20 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 .nexus-brand { text-align: center; color: var(--auth-foreground); padding: 0; }
 .nexus-globe-stage { position: relative; display: grid; place-items: center; }
 .nexus-globe { width: 100%; max-width: 460px; aspect-ratio: 473 / 317; object-fit: contain; filter: drop-shadow(0 0 16px var(--auth-glow)); }
+.nexus-globe-3d { position: relative; display: grid; place-items: center; width: 100%; }
+.nexus-globe-3d > * { grid-area: 1 / 1; }
+.nexus-globe-canvas { width: min(100%, 360px); aspect-ratio: 1; opacity: 0; transition: opacity 0.8s ease; filter: drop-shadow(0 0 24px var(--auth-glow)); }
+.nexus-globe-canvas canvas { width: 100% !important; height: 100% !important; display: block; }
+.nexus-globe-fallback { transition: opacity 0.8s ease; }
+.nexus-globe-3d[data-ready="true"] .nexus-globe-canvas { opacity: 1; }
+.nexus-globe-3d[data-ready="true"] .nexus-globe-fallback { opacity: 0; }
+.nexus-globe-ripple { align-self: end; width: 78%; aspect-ratio: 6 / 1; border-radius: 50%; opacity: 0; transition: opacity 0.8s ease; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at center, color-mix(in oklab, var(--auth-glow) 70%, transparent) 0 2px, transparent 3px 14px);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%); }
+.nexus-globe-3d[data-ready="true"] .nexus-globe-ripple { opacity: 0.8; }
+@media (min-width: 1600px) { .nexus-globe-canvas { width: min(100%, 470px); } }
+@media (max-width: 980px) { .nexus-brand .nexus-globe-canvas { width: min(100%, 220px); } }
+@media (max-width: 640px) { .nexus-brand .nexus-globe-canvas { width: min(100%, 150px); } }
 .nexus-logo { display: grid; justify-content: center; text-align: center; margin-top: 8px; }
 .nexus-brand .bmk-wordmark { font-family: Arial, sans-serif; font-size: 76px; font-weight: 900; font-style: italic; color: var(--auth-foreground); line-height: .98; letter-spacing: 0; text-shadow: 0 2px 2px var(--auth-glow); }
 .nexus-product-name { font-size: 26px; font-weight: 500; letter-spacing: 0; margin-top: 0; white-space: nowrap; }

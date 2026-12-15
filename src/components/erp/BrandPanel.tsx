@@ -1,5 +1,5 @@
 import { BarChart3, Boxes, Handshake, Settings2, Users } from "lucide-react";
-import globe from "@/assets/nexus-earth-clean.png.asset.json";
+import { SpinningGlobe } from "@/components/erp/SpinningGlobe";
 import { t } from "@/lib/i18n";
 
 export function BrandPanel({ arabic }: { arabic: boolean }) {
@@ -14,7 +14,7 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
   return (
     <section className="bmk-brand nexus-brand" aria-label="BMK Nexus Cloud ERP">
       <div className="nexus-globe-stage">
-        <img src={globe.url} alt="" className="auth-globe nexus-globe" fetchPriority="high" />
+        <SpinningGlobe />
       </div>
       <div className="nexus-logo" dir="ltr">
         <div>
