@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS bmk.lease_posting_requests (
   company_id uuid NOT NULL,
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   lease_id uuid NOT NULL REFERENCES bmk.leases(id) ON DELETE RESTRICT,
-  period_id uuid NOT NULL REFERENCES bmk.fiscal_periods(id) ON DELETE RESTRICT,
+  period_id uuid NOT NULL,
   schedule_period_no int NOT NULL,
   cash_account_id uuid,
   snapshot jsonb NOT NULL,
@@ -135,7 +135,10 @@ CREATE TABLE IF NOT EXISTS bmk.lease_posting_requests (
   journal_id uuid UNIQUE,
   cancelled_by uuid,
   cancelled_at timestamptz,
-  cancellation_reason text
+  cancellation_reason text,
+  CONSTRAINT lease_posting_requests_period_fkey
+    FOREIGN KEY (tenant_id, company_id, period_id)
+    REFERENCES bmk.fiscal_periods(tenant_id, company_id, id) ON DELETE RESTRICT
 );
 ALTER TABLE bmk.lease_posting_requests ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE bmk.lease_posting_requests FROM PUBLIC, anon, authenticated;

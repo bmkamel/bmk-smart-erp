@@ -257,7 +257,7 @@
     {
       "idx": 36,
       "version": "7",
-      "when": 1796981177169,
+      "when": 1796981177170,
       "tag": "0035_bmk_cost_allocations",
       "breakpoints": true
     },
@@ -427,6 +427,13 @@
       "version": "7",
       "when": 1797317187000,
       "tag": "0060_p0_finance_security_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797361704692,
+      "tag": "0061_apply_pending_p0_finance_security_hardening",
       "breakpoints": true
     }
   ]
