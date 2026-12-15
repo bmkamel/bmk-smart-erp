@@ -421,6 +421,13 @@
       "when": 1797164968770,
       "tag": "0059_module_entitlement_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797317187000,
+      "tag": "0060_p0_finance_security_hardening",
+      "breakpoints": true
     }
   ]
 }
