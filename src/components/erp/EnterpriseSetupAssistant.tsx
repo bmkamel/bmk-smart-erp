@@ -111,10 +111,14 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
       localizedTrialModuleName(module.code, module.name, arabic),
     ]),
   );
+  const moduleDependencies = catalog?.modules.every((module) => module.dependencies !== undefined)
+    ? new Map(catalog.modules.map((module) => [module.code, module.dependencies!]))
+    : undefined;
   const assessment = assessSetup(draft, {
     countries: new Set(catalog?.countries.map((country) => country.code)),
     currencies: new Set(catalog?.currencies.map((currency) => currency.code)),
     modules: new Set(names.keys()),
+    ...(moduleDependencies ? { moduleDependencies } : {}),
   });
   const options = <
     K extends "profile" | "structure" | "industry" | "size" | "accounting" | "migration",
@@ -256,10 +260,15 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
           </p>
           <h5 className="font-medium">{l("Proposed module order", "ترتيب الوحدات المقترح")}</h5>
           <p role="note" className="text-sm text-muted-foreground">
-            {l(
-              "The central module catalog does not provide complete dependency metadata. This order includes only known dependencies and is not sufficient to approve an implementation plan.",
-              "لا يوفّر كتالوج الوحدات المركزي حالياً بيانات التبعيات كاملة. يعرض هذا الترتيب التبعيات المعروفة فقط، ولا يكفي لاعتماد خطة التطبيق.",
-            )}
+            {assessment.dependencyMetadataComplete
+              ? l(
+                  "Dependencies were ordered from the complete active module catalog. Review the proposed prerequisites before implementation approval.",
+                  "رُتّبت التبعيات استناداً إلى بيانات كتالوج الوحدات النشطة كاملةً. راجع المتطلبات المقترحة قبل اعتماد التنفيذ.",
+                )
+              : l(
+                  "The central module catalog does not provide complete dependency metadata. This order includes only known dependencies and is not sufficient to approve an implementation plan.",
+                  "لا يوفّر كتالوج الوحدات المركزي حالياً بيانات التبعيات كاملة. يعرض هذا الترتيب التبعيات المعروفة فقط، ولا يكفي لاعتماد خطة التطبيق.",
+                )}
           </p>
           <ol className="list-inside list-decimal break-words">
             {assessment.ordered.map((module) => (
@@ -560,6 +569,8 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
           {(assessment.missing.length > 0 ||
             assessment.accountingConflict ||
             assessment.migrationConflict ||
+            assessment.dependencyCycle ||
+            assessment.duplicateModules ||
             (attempted && !assessment.valid)) && (
             <ul role="status" className="list-inside list-disc text-sm">
               {attempted && !draft.modules.length && (
@@ -572,6 +583,22 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
                   {!available && l(" (not in catalog)", " (غير متاح في الكتالوج)")}
                 </li>
               ))}
+              {assessment.dependencyCycle && (
+                <li>
+                  {l(
+                    "The active module catalog contains a dependency cycle. Ask the catalog owner to correct it.",
+                    "يحتوي كتالوج الوحدات النشطة على دورة في التبعيات. اطلب من مسؤول الكتالوج تصحيحها.",
+                  )}
+                </li>
+              )}
+              {assessment.duplicateModules && (
+                <li>
+                  {l(
+                    "The module selection contains duplicates.",
+                    "يتضمن اختيار الوحدات عناصر مكررة.",
+                  )}
+                </li>
+              )}
               {assessment.accountingConflict && (
                 <li>
                   {l(

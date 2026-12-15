@@ -32,25 +32,106 @@ const prerequisites = new Map([
   ["manufacturing", ["inventory"]],
 ]);
 
-export function assessSetup(
-  draft: SetupDraft,
-  catalog: { countries: Set<string>; currencies: Set<string>; modules: Set<string> },
-) {
-  const selected = new Set(draft.modules);
-  const missing = draft.modules.flatMap((module) =>
-    (prerequisites.get(module) ?? [])
-      .filter((dependency) => !selected.has(dependency))
-      .map((dependency) => ({ module, dependency, available: catalog.modules.has(dependency) })),
+type SetupCatalog = {
+  countries: Set<string>;
+  currencies: Set<string>;
+  modules: Set<string>;
+  /** Optional complete dependency graph supplied by the central module catalog. */
+  moduleDependencies?: ReadonlyMap<string, readonly string[]>;
+};
+
+function resolveModulePlan(
+  selectedModules: string[],
+  catalog: SetupCatalog,
+): {
+  ordered: string[];
+  missing: Array<{ module: string; dependency: string; available: boolean }>;
+  cycle: boolean;
+  duplicateModules: boolean;
+  dependencyMetadataComplete: boolean;
+} {
+  const selected = new Set(selectedModules);
+  const duplicateModules = selected.size !== selectedModules.length;
+  const dependencyMetadataComplete = Boolean(
+    catalog.moduleDependencies &&
+    [...catalog.modules].every((code) => catalog.moduleDependencies?.has(code)),
   );
+  const dependenciesFor = (code: string) =>
+    catalog.moduleDependencies?.get(code) ?? prerequisites.get(code) ?? [];
+  const missingByKey = new Map<
+    string,
+    { module: string; dependency: string; available: boolean }
+  >();
+  const graph = new Map<string, string[]>();
+  const nodes: string[] = [];
+  const discovered = new Set<string>();
+  const pending = [...selected];
+
+  for (let cursor = 0; cursor < pending.length; cursor += 1) {
+    const module = pending[cursor]!;
+    if (discovered.has(module)) continue;
+    discovered.add(module);
+    nodes.push(module);
+    const dependencies = [...new Set(dependenciesFor(module))];
+    graph.set(module, dependencies);
+    for (const dependency of dependencies) {
+      if (!selected.has(dependency)) {
+        const key = `${module}\u0000${dependency}`;
+        missingByKey.set(key, {
+          module,
+          dependency,
+          available: catalog.modules.has(dependency),
+        });
+      }
+      if (catalog.modules.has(dependency) && !discovered.has(dependency)) {
+        pending.push(dependency);
+      }
+    }
+  }
+
+  // Kahn's algorithm over the selected modules and their active prerequisite closure.
+  const indegree = new Map(nodes.map((code) => [code, 0]));
+  const dependents = new Map<string, string[]>();
+  for (const [module, dependencies] of graph) {
+    for (const dependency of dependencies) {
+      if (!indegree.has(dependency)) continue;
+      indegree.set(module, indegree.get(module)! + 1);
+      const children = dependents.get(dependency) ?? [];
+      children.push(module);
+      dependents.set(dependency, children);
+    }
+  }
+  const ready = nodes.filter((code) => indegree.get(code) === 0);
+  const sorted: string[] = [];
+  for (let cursor = 0; cursor < ready.length; cursor += 1) {
+    const module = ready[cursor]!;
+    sorted.push(module);
+    for (const dependent of dependents.get(module) ?? []) {
+      const remaining = indegree.get(dependent)! - 1;
+      indegree.set(dependent, remaining);
+      if (remaining === 0) ready.push(dependent);
+    }
+  }
+  const cycle = sorted.length !== nodes.length;
+  const selectedOrder = sorted.filter((code) => selected.has(code));
+  for (const code of selectedModules) {
+    if (!selectedOrder.includes(code)) selectedOrder.push(code);
+  }
+
+  return {
+    ordered: selectedOrder,
+    missing: [...missingByKey.values()],
+    cycle,
+    duplicateModules,
+    dependencyMetadataComplete,
+  };
+}
+
+export function assessSetup(draft: SetupDraft, catalog: SetupCatalog) {
+  const selected = new Set(draft.modules);
+  const modulePlan = resolveModulePlan(draft.modules, catalog);
   const placement =
     draft.profile === "express" ? "core" : draft.profile === "professional" ? "staged" : "pilot";
-  const ordered = new Set<string>();
-  for (const module of draft.modules) {
-    for (const dependency of prerequisites.get(module) ?? []) {
-      if (selected.has(dependency)) ordered.add(dependency);
-    }
-    ordered.add(module);
-  }
   const accountingConflict = draft.accounting === "deferred" && selected.has("gl");
   const migrationConflict = draft.accounting === "deferred" && draft.migration !== "none";
   const entityCodes = draft.entities
@@ -127,13 +208,18 @@ export function assessSetup(
     validEntities &&
     selected.size > 0 &&
     draft.modules.every((module) => catalog.modules.has(module)) &&
-    !missing.length &&
+    !modulePlan.duplicateModules &&
+    !modulePlan.missing.length &&
+    !modulePlan.cycle &&
     !accountingConflict &&
     !migrationConflict;
   return {
     valid,
-    ordered: [...ordered],
-    missing,
+    ordered: modulePlan.ordered,
+    missing: modulePlan.missing,
+    dependencyCycle: modulePlan.cycle,
+    duplicateModules: modulePlan.duplicateModules,
+    dependencyMetadataComplete: modulePlan.dependencyMetadataComplete,
     duplicateEntities,
     validEntityFields,
     validEntities,
