@@ -1,8 +1,6 @@
 -- 0065 — Complete Maker/Checker close-out with an audited reject path and canonical reversals.
 -- Additive and replay-safe. Live application remains governed through Lovable Cloud.
 
-BEGIN;
-
 ALTER TABLE bmk.journal_entries
   ADD COLUMN IF NOT EXISTS rejected_by uuid,
   ADD COLUMN IF NOT EXISTS rejected_at timestamptz,
@@ -40,7 +38,7 @@ BEGIN
       ADD CONSTRAINT journal_entries_rejection_reason_ck
       CHECK (rejection_reason IS NULL OR length(btrim(rejection_reason)) BETWEEN 1 AND 1000);
   END IF;
-END
+END;
 $constraints$;
 
 -- A composite unique target allows the self-reference to prove tenant/company
@@ -59,7 +57,7 @@ BEGIN
       FOREIGN KEY (tenant_id,company_id,reverses_id)
       REFERENCES bmk.journal_entries (tenant_id,company_id,id);
   END IF;
-END
+END;
 $reversal_fk$;
 
 -- At most one reversal per original journal. Null links are ordinary entries.
@@ -114,7 +112,7 @@ BEGIN
     (tenant_id,company_id,branch_id,actor_id,action,entity_type,entity_id,request_id)
   VALUES (t,c,b,actor,'journal.reject','journal',p_entry_id,entry.request_key);
   RETURN 'REJECTED';
-END
+END;
 $fn$;
 
 CREATE OR REPLACE FUNCTION public.bmk_create_reversal(
@@ -205,4 +203,3 @@ GRANT EXECUTE ON FUNCTION
   public.bmk_create_reversal(uuid,uuid,uuid,uuid,uuid,date,text,uuid)
 TO authenticated;
 
-COMMIT;
