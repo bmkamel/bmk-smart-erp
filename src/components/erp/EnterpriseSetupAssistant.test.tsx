@@ -312,7 +312,6 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
   );
 });
 
-
 test("profile structure conflicts block review with English and Arabic guidance", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
   const renderInvalidEnterprise = async (arabic: boolean) => {
@@ -326,7 +325,9 @@ test("profile structure conflicts block review with English and Arabic guidance"
     await screen.findByLabelText(country);
     fireEvent.change(screen.getByLabelText(country), { target: { value: "AE" } });
     fireEvent.change(screen.getByLabelText(code), { target: { value: "AE01" } });
-    fireEvent.change(screen.getByLabelText(name), { target: { value: arabic ? "شركة الخليج" : "Gulf Co" } });
+    fireEvent.change(screen.getByLabelText(name), {
+      target: { value: arabic ? "شركة الخليج" : "Gulf Co" },
+    });
     fireEvent.change(screen.getByLabelText(profile), { target: { value: "enterprise" } });
     fireEvent.click(screen.getByLabelText(module));
     fireEvent.click(screen.getByRole("button", { name: review }));
