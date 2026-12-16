@@ -1,3 +1,15 @@
+# Current verified checkpoint — 2026-12-16 11:37 UTC
+
+This checkpoint supersedes the stale 2026-12-16 entry below.
+
+- **Main:** `178469b45034f046cfbd5856d4b34a71007b3296`, merge of PR #209. PR #208 also merged at `509eb54d8e3fecea707f6dcc8ebf7b27da8b0b93`.
+- **PR #208 — posted-journal immutability regression:** exact corrected head `a1e8773c3fc229e1df16f39a7776b67e92a23a7d`; Release 1 verification, Claude CI, Secret scan, Period close and posting race, Fixed asset category guard candidate, and Cost allocation config guard candidate all passed. The first CI attempt exposed PostgreSQL's pending deferred-trigger restriction on TRUNCATE; the invalid assertion was removed, with client TRUNCATE privilege already covered by the P0 ACL test. The final test covers direct posted-header/line update and deletion plus state preservation.
+- **PR #209 — chart depth regression:** exact head `e203c955e0d00baa2547d31c28168c43baf40ba1`; the same six exact-head workflows passed. The isolated lifecycle fixture now exercises posting through a five-level account tree, with only the deepest leaf postable, and rejects journal creation against the root without partial rows.
+- **Current CI evidence:** the six PR checks passed on each exact head; the push Secret scan for main `178469b` passed. These were test-only PRs. No live Lovable DB change or application deployment occurred or is inferred.
+- **RTM:** `docs/rtm/requirements.json` still contains 106 requirements with 0 formally accepted. The tests add evidence only; they do not change acceptance status.
+- **Workspace safety:** the available local checkout remains stale and dirty at `8ffe91a50bd9b05ec8b9008071142fcfa2d06e2e`; it was not reset or edited. Local PostgreSQL execution was unavailable because Docker socket access was denied; GitHub Actions supplied the isolated PostgreSQL results.
+- **Next P0 review:** assess the canonical journal RPC's server-side handling of amounts whose scale exceeds the stored `numeric(20,6)` precision, and reconcile the reversal RPC's Supabase migration with the Drizzle replay contract. `AGENTS.md` directs schema/migration edits through Lovable, while AI_COLLABORATION.md forbids live DDL and keeps Codex read-only; no such schema change is prepared or applied here. Validate the suspected precision behavior in disposable PostgreSQL and obtain the managed-schema path before a database fix.
+
 # Current verified checkpoint — 2026-12-16
 
 This checkpoint records the latest observed GitHub state at `main` commit `a102eecded967d82db16e31c0f6a3d993b0954f9`. It supersedes the 2026-12-15 status header below; older entries remain historical evidence and must not be read as current state.
