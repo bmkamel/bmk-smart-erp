@@ -21,7 +21,9 @@ export type SalesInvoiceInput = { quantity: string; amount: string };
 export function salesOrderInputLines(lines: readonly SalesOrderInputLine[]) {
   const selected = lines.filter(
     (line) =>
-      line.item_id || line.description?.trim() || line.quantity.trim() ||
+      line.item_id ||
+      line.description?.trim() ||
+      line.quantity.trim() ||
       line.unit_price.trim() ||
       line.revenue_account_id,
   );
