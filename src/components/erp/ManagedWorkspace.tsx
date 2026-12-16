@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable/index";
+import { completeProviderSignIn, type OAuthProvider } from "@/lib/bmk/providerSignIn";
 import { supabase } from "@/integrations/supabase/client";
 import { ModuleAdmin, ModuleWorkspace } from "@/components/erp/ModuleWorkspace";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
@@ -449,12 +450,14 @@ export function ManagedWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signInWithProvider(provider: "google" | "microsoft") {
+  async function signInWithProvider(provider: OAuthProvider) {
     setError(null);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) setError("signin");
+    const started = await completeProviderSignIn(
+      provider,
+      window.location.origin,
+      (selectedProvider, options) => lovable.auth.signInWithOAuth(selectedProvider, options),
+    );
+    if (!started) setError("signin");
   }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
