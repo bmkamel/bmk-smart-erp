@@ -1083,6 +1083,7 @@ export const RPC_SIGNATURES = {
     ["starts_on", "date"],
     ["ends_on", "date"],
   ],
+  // Migration 0064 — do not call until the additive migration is applied in Lovable Cloud.
   bmk_setup_draft_get: [
     ["t", "uuid"],
     ["p_id", "uuid"],
