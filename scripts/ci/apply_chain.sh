@@ -41,6 +41,8 @@ done
 
 echo "==> verifying P0 finance ACLs after both migration replays"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/p0_finance_security_migration.test.sql"
+echo "==> verifying legacy audit triggers cannot be redirected by authenticated temporary relations"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/legacy_audit_trigger_search_path_candidate.test.sql"
 echo "==> checking historical public table restrictions"
 "${PSQL[@]}" -c "DO \$\$ DECLARE r text; p text; BEGIN FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP IF has_table_privilege(r,'public.cash_accounts',p) OR has_table_privilege(r,'public.fiscal_periods',p) THEN RAISE EXCEPTION 'legacy table access remains: % %',r,p; END IF; END LOOP; FOREACH p IN ARRAY ARRAY['INSERT','UPDATE','DELETE'] LOOP IF has_table_privilege(r,'public.bank_reconciliations',p) THEN RAISE EXCEPTION 'legacy reconciliation write remains: % %',r,p; END IF; END LOOP; END LOOP; END \$\$;"
 echo "==> schema sanity"
