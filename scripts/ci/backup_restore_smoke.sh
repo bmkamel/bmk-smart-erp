@@ -58,9 +58,10 @@ if [[ "$source_counts" != "$restored_counts" ]]; then
   exit 1
 fi
 
-# A restore must preserve the P0 API boundary as well as data. Reuse the same
-# fail-closed ACL/RLS regression used after migration replay against the restored DB.
-docker exec -i "$service_id" psql -U postgres --dbname="$restore_db" --set ON_ERROR_STOP=1 \
-  < "$root/scripts/ci/p0_finance_security_migration.test.sql"
+# A restore must preserve the P0 API boundary as well as data. Run via the
+# runner's psql client so psql \\ir includes resolve from the checked-out test path.
+psql --host="${PGHOST:-localhost}" --port="${PGPORT:-5432}" \
+  --username="${PGUSER:-postgres}" --dbname="$restore_db" --set ON_ERROR_STOP=1 \
+  --file="$root/scripts/ci/p0_finance_security_migration.test.sql"
 
 echo "PASS: PostgreSQL 16 disposable backup restored; BMK objects, tenant/journal/PO counts, and P0 finance ACL/RLS gates match ($source_counts)."
