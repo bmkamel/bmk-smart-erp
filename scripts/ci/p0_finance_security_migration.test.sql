@@ -55,3 +55,6 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS: P0 server ACLs hold after replay; governed signup and posting flows remain available';
 END $p0$;
+
+-- The historical public chart table must not remain a parallel client write path.
+\ir legacy_account_table_acl_candidate.test.sql
