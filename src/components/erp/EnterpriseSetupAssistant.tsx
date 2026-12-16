@@ -92,7 +92,9 @@ export function EnterpriseSetupAssistant({
   const [review, setReview] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [savedDrafts, setSavedDrafts] = useState<SavedSetupDraft[]>([]);
-  const [draftListState, setDraftListState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
+  const [draftListState, setDraftListState] = useState<
+    "idle" | "loading" | "ready" | "unavailable"
+  >("idle");
   const [activeDraft, setActiveDraft] = useState<SavedSetupDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
@@ -204,10 +206,15 @@ export function EnterpriseSetupAssistant({
     try {
       const saved = await saveSetupDraft(tenantId, token, activeDraft, draft);
       setActiveDraft(saved);
-      setSavedDrafts((current) => [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 10));
+      setSavedDrafts((current) =>
+        [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 10),
+      );
       setDraftListState("ready");
       setSaveMessage(
-        l("Draft saved. It remains a proposal and was not applied.", "حُفظت المسودة كمقترح ولم تُطبّق."),
+        l(
+          "Draft saved. It remains a proposal and was not applied.",
+          "حُفظت المسودة كمقترح ولم تُطبّق.",
+        ),
       );
     } catch {
       setSaveMessage(
@@ -227,7 +234,10 @@ export function EnterpriseSetupAssistant({
     setAttempted(false);
     setReview(false);
     setSaveMessage(
-      l("Saved proposal resumed. Review it before saving changes.", "استُؤنف المقترح المحفوظ. راجعه قبل حفظ التعديلات."),
+      l(
+        "Saved proposal resumed. Review it before saving changes.",
+        "استُؤنف المقترح المحفوظ. راجعه قبل حفظ التعديلات.",
+      ),
     );
     focusStep.current = true;
   }
@@ -312,7 +322,11 @@ export function EnterpriseSetupAssistant({
               </Button>
             </div>
           ))}
-          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
+          {saveMessage && (
+            <p role="status" className="text-sm">
+              {saveMessage}
+            </p>
+          )}
         </div>
       )}
       {!catalog ? (
@@ -412,7 +426,11 @@ export function EnterpriseSetupAssistant({
               }[assessment.placement]
             }
           </p>
-          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
+          {saveMessage && (
+            <p role="status" className="text-sm">
+              {saveMessage}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button
               type="button"
@@ -749,7 +767,11 @@ export function EnterpriseSetupAssistant({
               )}
             </ul>
           )}
-          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
+          {saveMessage && (
+            <p role="status" className="text-sm">
+              {saveMessage}
+            </p>
+          )}
           <Button
             type="button"
             variant="outline"
