@@ -41,7 +41,9 @@ touches security, migrations, or auth without stating the evidence in the PR.
 8. **State** — Baz updates `docs/AI_STATE.md` in the same merge or an
    immediately following docs commit: what merged, current `main` SHA,
    open claims, next tasks, blockers. Both sides read `AI_STATE.md` before
-   starting any session; nobody works from an older state.
+   starting any session; nobody works from an older state. Both sides also
+   read `docs/AI_LESSONS.md` before starting and never repeat a recorded
+   failure; Baz adds a lesson there whenever a check failure is fixed.
 
 ## Task issue format
 

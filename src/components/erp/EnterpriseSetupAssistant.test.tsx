@@ -25,7 +25,7 @@ afterEach(() => {
 });
 test("real catalog, missing dependency, approval preview and edit without write", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="test" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
   expect((screen.getByLabelText("Operating currency") as HTMLSelectElement).value).toBe("AED");
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
@@ -60,7 +60,7 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
     ],
   };
   vi.mocked(callRpc).mockResolvedValue(dynamicRef);
-  render(<EnterpriseSetupAssistant token="test" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
   fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
@@ -89,10 +89,12 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
 
 test("catalog errors are not ready and Arabic drafts can explicitly defer GL", async () => {
   vi.mocked(callRpc).mockRejectedValueOnce(new Error("catalog missing")).mockResolvedValueOnce(ref);
-  const { unmount } = render(<EnterpriseSetupAssistant token="actor" arabic />);
+  const { unmount } = render(
+    <EnterpriseSetupAssistant token="actor" tenantId="tenant-test" arabic />,
+  );
   expect(
     await screen.findByText(
-      "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
+      "تُحذف التعديلات غير المحفوظة عند إغلاق المساعد أو تغيير نطاق المستأجر. يمكنك حفظ المقترح واستئنافه لاحقاً؛ الحفظ لا يعتمد الخطة ولا يطبّقها.",
     ),
   ).toBeTruthy();
   await screen.findByText("تعذّر التحقق من كتالوج الإعداد.");
@@ -116,7 +118,7 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   expect(screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية.")).toBeTruthy();
   unmount();
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="other" arabic />);
+  render(<EnterpriseSetupAssistant token="other" tenantId="tenant-test" arabic />);
   await waitFor(() =>
     expect((screen.getByLabelText("الدولة") as HTMLSelectElement).value).toBe(""),
   );
@@ -124,7 +126,7 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
 
 test("group planning captures independent country, currency and framework per entity and rejects duplicate codes", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="group" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="group" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Planned hierarchy"), {
     target: { value: "group" },
   });
@@ -174,4 +176,138 @@ test("group planning captures independent country, currency and framework per en
     "US01 · US Operations · US · USD · US GAAP",
   );
   expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
+});
+
+const savedDraft = {
+  id: "4e11b8d9-58a1-47db-b99e-7a465b919887",
+  version: 1,
+  payload: {
+    profile: "enterprise",
+    structure: "group",
+    industry: "services",
+    size: "medium",
+    entities: [
+      {
+        code: "ROOT",
+        name: "Gulf Holding",
+        parentCode: "",
+        country: "AE",
+        currency: "AED",
+        accountingFramework: "ifrs",
+        frameworkDetails: "",
+      },
+    ],
+    accounting: "existing",
+    migration: "none",
+    modules: ["gl"],
+  },
+  updated_at: "2026-12-16T12:00:00+00:00",
+  expires_at: "2027-01-15T12:00:00+00:00",
+};
+
+test("saves a valid proposal through the active tenant scope without approving it", async () => {
+  vi.mocked(callRpc).mockResolvedValueOnce(ref).mockResolvedValueOnce(savedDraft);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  expect(
+    screen.getByText("This is a proposal, not approval or evidence of readiness."),
+  ).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+  expect(
+    await screen.findByText("Draft saved. It remains a proposal and was not applied."),
+  ).toBeTruthy();
+  expect(callRpc).toHaveBeenNthCalledWith(
+    2,
+    "bmk_setup_draft_save",
+    expect.objectContaining({ t: "tenant-a", p_id: null, p_expected_version: null }),
+    "test",
+    undefined,
+  );
+});
+
+test("resumes only the server-returned draft and keeps it a proposal", async () => {
+  vi.mocked(callRpc).mockResolvedValueOnce(ref).mockResolvedValueOnce([savedDraft]);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Load saved drafts" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Resume saved proposal" }));
+
+  expect((screen.getByLabelText("Entity code") as HTMLInputElement).value).toBe("ROOT");
+  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
+    "Gulf Holding",
+  );
+  expect(screen.getByText("Saved proposal resumed. Review it before saving changes.")).toBeTruthy();
+  expect(callRpc).toHaveBeenNthCalledWith(
+    2,
+    "bmk_setup_draft_list",
+    { t: "tenant-a" },
+    "test",
+    undefined,
+  );
+});
+
+test("authorization or migration errors do not fall back to browser storage", async () => {
+  vi.mocked(callRpc).mockResolvedValueOnce(ref).mockRejectedValueOnce(new Error("denied"));
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-b" arabic={false} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Load saved drafts" }));
+  expect(
+    await screen.findByText(
+      "Saved drafts are unavailable for this account or server version. Nothing was saved locally.",
+    ),
+  ).toBeTruthy();
+  expect(callRpc).toHaveBeenNthCalledWith(
+    2,
+    "bmk_setup_draft_list",
+    { t: "tenant-b" },
+    "test",
+    undefined,
+  );
+});
+
+test("stale version conflicts never overwrite the saved proposal", async () => {
+  vi.mocked(callRpc)
+    .mockResolvedValueOnce(ref)
+    .mockResolvedValueOnce(savedDraft)
+    .mockRejectedValueOnce(new Error("stale version"));
+
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+  await screen.findByText("Draft saved. It remains a proposal and was not applied.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
+  fireEvent.change(screen.getByLabelText("Legal entity name"), {
+    target: { value: "Changed after another editor saved" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+
+  expect(
+    await screen.findByText(
+      "The draft could not be saved. Reload saved proposals in case another editor changed it. This plan remains unapplied.",
+    ),
+  ).toBeTruthy();
+  expect(callRpc).toHaveBeenNthCalledWith(
+    3,
+    "bmk_setup_draft_save",
+    expect.objectContaining({
+      t: "tenant-a",
+      p_id: savedDraft.id,
+      p_expected_version: savedDraft.version,
+    }),
+    "test",
+    undefined,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
+  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
+    "Changed after another editor saved",
+  );
 });
