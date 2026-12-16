@@ -9,7 +9,7 @@ DECLARE
   group_a uuid:=gen_random_uuid(); group_b uuid:=gen_random_uuid();
   company_a uuid:=gen_random_uuid(); company_b uuid:=gen_random_uuid();
   auth_user uuid:=gen_random_uuid(); account_a uuid:=gen_random_uuid(); account_b uuid:=gen_random_uuid();
-  entry_b uuid:=gen_random_uuid(); line_b uuid:=gen_random_uuid(); cash_a uuid:=gen_random_uuid();
+  entry_b uuid:=gen_random_uuid(); line_b uuid:=gen_random_uuid(); cash_a uuid:=gen_random_uuid(); cash_b uuid:=gen_random_uuid();
 BEGIN
   INSERT INTO public.tenants(id,code,name_en,name_ar) VALUES
     (tenant_a,'ACL-A-'||tenant_a::text,'ACL A','ACL A'),
@@ -27,8 +27,11 @@ BEGIN
     VALUES(entry_b,company_b,current_date,'Foreign company statement reference',auth_user);
   INSERT INTO public.journal_lines(id,entry_id,account_id,debit,credit)
     VALUES(line_b,entry_b,account_b,10,0);
-  INSERT INTO public.cash_accounts(id,company_id,gl_account_id,kind,name_en,name_ar)
-    VALUES(cash_a,company_a,account_a,'bank','Company A cash','Company A cash');
+  INSERT INTO public.cash_accounts(id,company_id,gl_account_id,kind,name_en,name_ar) VALUES
+    (cash_a,company_a,account_a,'bank','Company A cash','Company A cash'),
+    (cash_b,company_b,account_b,'bank','Company B cash','Company B cash');
+  INSERT INTO public.bank_statement_lines(company_id,cash_account_id,txn_date,description,amount,matched_line_id)
+    VALUES(company_b,cash_b,current_date,'foreign company statement row',9,line_b);
   PERFORM set_config('test.uid',auth_user::text,true);
   PERFORM set_config('test.bank_company_a',company_a::text,true);
   PERFORM set_config('test.bank_cash_a',cash_a::text,true);
@@ -78,6 +81,21 @@ BEGIN
   IF has_table_privilege('anon',relation_id,'SELECT') THEN
     RAISE EXCEPTION 'Anonymous bank-statement reads must remain denied';
   END IF;
+  -- The authenticated fixture is scoped only to company A. Row-level security
+  -- must hide both company B's statement and its referenced journal line.
+  IF (SELECT count(*) FROM public.bank_statement_lines
+      WHERE description='cross-company reference probe'
+        AND company_id=current_setting('test.bank_company_a')::uuid) <> 1 THEN
+    RAISE EXCEPTION 'Company A must retain read access to its own statement row';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.bank_statement_lines
+             WHERE description='foreign company statement row') THEN
+    RAISE EXCEPTION 'Company A read a company B bank-statement row';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.journal_lines
+             WHERE id=current_setting('test.bank_foreign_line')::uuid) THEN
+    RAISE EXCEPTION 'Company A read a company B journal line through its foreign reference';
+  END IF;
   FOREACH privilege_name IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
     IF NOT has_table_privilege('service_role',relation_id,privilege_name) THEN
       RAISE EXCEPTION 'Server-owned reconciliation access was removed: %', privilege_name;
@@ -97,10 +115,25 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
+  BEGIN
+    UPDATE public.bank_statement_lines
+      SET matched_line_id=current_setting('test.bank_foreign_line')::uuid
+      WHERE description='cross-company reference probe';
+    RAISE EXCEPTION 'Authenticated client updated a bank-statement line after ACL revocation';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    DELETE FROM public.bank_statement_lines
+      WHERE description='cross-company reference probe';
+    RAISE EXCEPTION 'Authenticated client deleted a bank-statement line after ACL revocation';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
   IF EXISTS (SELECT 1 FROM public.bank_statement_lines WHERE description='blocked cross-company reference probe') THEN
     RAISE EXCEPTION 'Denied bank-statement write left persistent state';
   END IF;
-  RAISE NOTICE 'PASS: legacy bank-statement API writes denied; scoped read, server grants and RLS retained';
+  RAISE NOTICE 'PASS: tenant-scoped reads, legacy bank-statement write denial, server grants and RLS retained';
 END $test$;
 RESET ROLE;
 ROLLBACK;
