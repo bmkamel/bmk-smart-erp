@@ -46,15 +46,23 @@ const salesSchema = z.object({
     z.object({ id: z.string(), sku: z.string(), name: z.string(), tracked: z.boolean() }),
   ),
   warehouses: z.array(z.object({ id: z.string(), code: z.string(), name: z.string() })),
+  accounts: z.array(z.object({ id: z.string(), code: z.string(), name: z.string() })),
 });
 type Data = z.infer<typeof salesSchema>;
-type DraftLine = { item_id: string; description: string; quantity: string; unit_price: string };
+type DraftLine = {
+  item_id: string;
+  description: string;
+  quantity: string;
+  unit_price: string;
+  revenue_account_id: string;
+};
 type Props = { scope: Scope; token: string; arabic: boolean };
 const emptyLine = (): DraftLine => ({
   item_id: "",
   description: "",
   quantity: "",
   unit_price: "",
+  revenue_account_id: "",
 });
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -164,6 +172,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
           description: x.description,
           quantity: x.quantity,
           unit_price: x.unit_price,
+          revenue_account_id: x.revenue_account_id || null,
         })),
       );
       void run("bmk_save_so", {
@@ -392,6 +401,30 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
                       }
                     />
                   </label>
+                  {!line.item_id && (
+                    <label className="grid gap-1 text-sm">
+                      {label("Revenue account (service)", "حساب إيراد الخدمة")}
+                      <select
+                        aria-label={`${label("Revenue account (service)", "حساب إيراد الخدمة")} ${i + 1}`}
+                        className="rounded-md border bg-background p-2"
+                        value={line.revenue_account_id}
+                        onChange={(e) =>
+                          setDraftLines((xs) =>
+                            xs.map((x, j) =>
+                              j === i ? { ...x, revenue_account_id: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      >
+                        <option value="">{label("Select account", "اختر الحساب")}</option>
+                        {data.accounts.map((account) => (
+                          <option key={account.id} value={account.id}>
+                            {account.code} — {account.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <label className="grid gap-1 text-sm">
                     {label("Quantity", "الكمية")}
                     <Input

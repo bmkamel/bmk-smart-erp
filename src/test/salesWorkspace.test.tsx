@@ -19,6 +19,7 @@ const emptyWorkspace = {
   customers: [{ id: "customer-1", code: "C1", name: "Customer One" }],
   items: [{ id: "item-1", sku: "SERVICE-1", name: "Consulting", tracked: false }],
   warehouses: [],
+  accounts: [{ id: "revenue-1", code: "4000", name: "Service revenue" }],
 };
 const line = {
   id: "line-1",
@@ -29,7 +30,7 @@ const line = {
 };
 
 describe("sales order, delivery and invoice inputs", () => {
-  it("keeps exact decimal strings and requires a company item", () => {
+  it("keeps exact decimals and allows mapped service lines without inventory items", () => {
     expect(
       salesOrderInputLines([
         {
@@ -45,18 +46,38 @@ describe("sales order, delivery and invoice inputs", () => {
         description: "Consulting",
         quantity: "0.125",
         unit_price: "9007199254740993.1234",
+        revenue_account_id: null,
+      },
+    ]);
+    expect(
+      salesOrderInputLines([
+        {
+          item_id: "",
+          description: "Consulting service",
+          quantity: "1",
+          unit_price: "2",
+          revenue_account_id: "revenue-1",
+        },
+      ]),
+    ).toEqual([
+      {
+        item_id: null,
+        description: "Consulting service",
+        quantity: "1",
+        unit_price: "2",
+        revenue_account_id: "revenue-1",
       },
     ]);
     expect(() =>
       salesOrderInputLines([
         {
           item_id: "",
-          description: "Consulting",
+          description: "Consulting service",
           quantity: "1",
           unit_price: "2",
         },
       ]),
-    ).toThrow(/item/i);
+    ).toThrow(/revenue account/i);
     expect(() =>
       salesOrderInputLines([
         {
@@ -167,6 +188,7 @@ describe("typed sales workspace", () => {
               description: "Consulting",
               quantity: "0.125",
               unit_price: "9007199254740993.1234",
+              revenue_account_id: null,
             },
           ],
         }),
@@ -174,6 +196,44 @@ describe("typed sales workspace", () => {
       ),
     );
     await screen.findByText("Saved. The sales workspace is refreshed.");
+  });
+
+  it("saves a service order line with its selected revenue account", async () => {
+    callRpcMock.mockImplementation((name: string) =>
+      name === "bmk_sales_workspace"
+        ? Promise.resolve(emptyWorkspace)
+        : Promise.resolve("so-service"),
+    );
+    render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
+    await screen.findByRole("combobox", { name: "Item 1" });
+    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "customer-1" } });
+    fireEvent.change(screen.getByLabelText("SO number"), { target: { value: "SO-SERVICE-1" } });
+    fireEvent.change(screen.getByLabelText("Description 1"), {
+      target: { value: "Consulting service" },
+    });
+    fireEvent.change(screen.getByLabelText("Revenue account (service) 1"), {
+      target: { value: "revenue-1" },
+    });
+    fireEvent.change(screen.getByLabelText("Quantity 1"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Unit price 1"), { target: { value: "50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_save_so",
+        expect.objectContaining({
+          p_lines: [
+            {
+              item_id: null,
+              description: "Consulting service",
+              quantity: "2",
+              unit_price: "50",
+              revenue_account_id: "revenue-1",
+            },
+          ],
+        }),
+        "token",
+      ),
+    );
   });
 
   it("keeps sales actions unavailable until migration 0054 is verified", async () => {
