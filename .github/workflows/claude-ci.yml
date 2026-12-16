@@ -88,6 +88,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f scripts/ci/trial_balance_report.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/posted_journal_guards.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/commercial_quantity_guards.test.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/ci/lead_to_cash_cycle.test.sql
           psql -v ON_ERROR_STOP=1 -f scripts/ci/two_tenant_uat.test.sql
           # Apply review candidate only in disposable fixture and roll it back.
           psql -v ON_ERROR_STOP=1 -f scripts/ci/entitlement_scope_candidate.test.sql
