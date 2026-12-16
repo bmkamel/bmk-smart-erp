@@ -16,7 +16,7 @@ DECLARE
   maker_auth uuid:=gen_random_uuid(); checker_auth uuid:=gen_random_uuid(); poster_auth uuid:=gen_random_uuid(); outsider_auth uuid:=gen_random_uuid();
   v_request_id uuid:=gen_random_uuid(); v_bad_request_id uuid:=gen_random_uuid();
   v_foreign_account_request uuid:=gen_random_uuid(); v_header_request uuid:=gen_random_uuid();
-  v_journal_id uuid; v_bad_journal_id uuid; result text; denied boolean; event_count integer;
+  v_journal_id uuid; v_bad_journal_id uuid; v_reject_journal_id uuid; v_reversal_id uuid;\n  v_reject_request_id uuid:=gen_random_uuid(); v_reversal_request_id uuid:=gen_random_uuid();\n  v_repeat_reversal_request_id uuid:=gen_random_uuid(); result text; denied boolean; event_count integer;
   balanced_lines jsonb; unbalanced_lines jsonb; foreign_account_lines jsonb; header_lines jsonb;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
@@ -262,7 +262,114 @@ BEGIN
      OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=v_header_request) THEN
     RAISE EXCEPTION 'Non-postable header account was accepted or left partial state'; END IF;
 
-  RAISE NOTICE 'PASS: five-level chart posting, idempotency, SoD, scope tampering, immutability, atomic rollback';
+  -- Rejection is a checker-only, reasoned terminal outcome; it cannot be used
+  -- to post a rejected entry, and only an identical checker retry is idempotent.
+  PERFORM set_config('test.uid',maker_auth::text,true);
+  v_reject_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-13','Rejected entry',v_reject_request_id,balanced_lines);
+  PERFORM public.bmk_transition_journal(t,c,b,v_reject_journal_id,'submit');
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_reject_journal(t,c,b,v_reject_journal_id,'   ');
+  EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true;
+  END;
+  IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
+      WHERE tenant_id=t AND company_id=c AND id=v_reject_journal_id AND status='SUBMITTED') THEN
+    RAISE EXCEPTION 'Empty rejection reason changed the submitted journal'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_reject_journal(t,c,b,v_reject_journal_id,'Insufficient support');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Maker rejected their own submitted journal'; END IF;
+  PERFORM set_config('test.uid',checker_auth::text,true);
+  result:=public.bmk_reject_journal(t,c,b,v_reject_journal_id,'Insufficient support');
+  IF result IS DISTINCT FROM 'REJECTED' OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND id=v_reject_journal_id
+        AND status='REJECTED' AND rejected_by=checker AND rejected_at IS NOT NULL
+        AND rejection_reason='Insufficient support' AND posted_by IS NULL AND posted_at IS NULL) THEN
+    RAISE EXCEPTION 'Checker rejection did not persist its actor, reason, and unposted status'; END IF;
+  IF public.bmk_reject_journal(t,c,b,v_reject_journal_id,'Insufficient support') IS DISTINCT FROM 'REJECTED'
+     OR (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c
+         AND entity_id=v_reject_journal_id AND action='journal.reject')<>1 THEN
+    RAISE EXCEPTION 'Identical rejection retry changed state or duplicated the audit event'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_reject_journal(t,c,b,v_reject_journal_id,'Different reason');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Rejected journal accepted a changed rejection reason'; END IF;
+
+  -- Reversal remains a draft, links to the same-tenant/company posted source,
+  -- and must use the canonical submit/approve/post lifecycle.
+  PERFORM set_config('test.uid',maker_auth::text,true);
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_create_reversal(t,c_peer,b_peer,v_journal_id,period_id,
+      DATE '2026-06-14','Cross-company reversal',gen_random_uuid());
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-company reversal scope tampering was accepted'; END IF;
+  v_reversal_id:=public.bmk_create_reversal(t,c,b,v_journal_id,period_id,
+    DATE '2026-06-14','Reverse balanced entry',v_reversal_request_id);
+  IF public.bmk_create_reversal(t,c,b,v_journal_id,period_id,
+      DATE '2026-06-14','Reverse balanced entry',v_reversal_request_id) IS DISTINCT FROM v_reversal_id THEN
+    RAISE EXCEPTION 'Identical reversal request retry did not return its existing draft'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND id=v_reversal_id
+      AND reverses_id=v_journal_id AND status='DRAFT' AND created_by=maker)
+     OR (SELECT count(*) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=v_reversal_id)<>2
+     OR EXISTS (
+       SELECT 1 FROM bmk.journal_lines original_line
+       JOIN bmk.journal_lines reversal_line
+         ON reversal_line.tenant_id=original_line.tenant_id
+        AND reversal_line.company_id=original_line.company_id
+        AND reversal_line.line_no=original_line.line_no
+        AND reversal_line.journal_id=v_reversal_id
+        AND reversal_line.account_id=original_line.account_id
+       WHERE original_line.tenant_id=t AND original_line.company_id=c
+         AND original_line.journal_id=v_journal_id
+         AND (reversal_line.debit<>original_line.credit OR reversal_line.credit<>original_line.debit)) THEN
+    RAISE EXCEPTION 'Reversal draft is not a scoped, exact debit/credit inverse'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_create_reversal(t,c,b,v_journal_id,period_id,
+      DATE '2026-06-14','Second reversal request',v_repeat_reversal_request_id);
+  EXCEPTION WHEN unique_violation THEN denied:=true;
+  END;
+  IF NOT denied OR (SELECT count(*) FROM bmk.journal_entries WHERE tenant_id=t
+      AND company_id=c AND reverses_id=v_journal_id)<>1 THEN
+    RAISE EXCEPTION 'A posted journal accepted more than one reversal'; END IF;
+
+  PERFORM public.bmk_transition_journal(t,c,b,v_reversal_id,'submit');
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_transition_journal(t,c,b,v_reversal_id,'approve');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Reversal maker approved their own journal'; END IF;
+  PERFORM set_config('test.uid',checker_auth::text,true);
+  PERFORM public.bmk_transition_journal(t,c,b,v_reversal_id,'approve');
+  IF public.bmk_transition_journal(t,c,b,v_reversal_id,'approve') IS DISTINCT FROM 'APPROVED'
+     OR (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c
+         AND entity_id=v_reversal_id)<>3 THEN
+    RAISE EXCEPTION 'Repeated reversal approval changed outcome or duplicated audit'; END IF;
+  PERFORM set_config('test.uid',poster_auth::text,true);
+  PERFORM public.bmk_transition_journal(t,c,b,v_reversal_id,'post');
+  IF public.bmk_transition_journal(t,c,b,v_reversal_id,'post') IS DISTINCT FROM 'POSTED'
+     OR (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c
+         AND entity_id=v_reversal_id)<>4 THEN
+    RAISE EXCEPTION 'Reversal post retry changed outcome or duplicated audit'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c
+      AND id=v_journal_id AND status='POSTED')
+     OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c
+      AND id=v_reversal_id AND status='POSTED' AND reverses_id=v_journal_id) THEN
+    RAISE EXCEPTION 'Reversal posting altered its source or did not post the linked reversal'; END IF;
+  IF EXISTS (
+    SELECT account_id FROM bmk.journal_lines
+    WHERE tenant_id=t AND company_id=c AND journal_id IN (v_journal_id,v_reversal_id)
+    GROUP BY account_id HAVING sum(debit)<>sum(credit)
+  ) THEN RAISE EXCEPTION 'Posted reversal did not offset the original per account'; END IF;
+
+  RAISE NOTICE 'PASS: post/reject/reversal lifecycle, scope, SoD, idempotency, audit, and rollback';
 END
 $journal_lifecycle$;
 ROLLBACK;
