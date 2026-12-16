@@ -8,6 +8,7 @@ import { genericActionPlan } from "@/lib/bmk/genericFinanceControl";
 import { displayDecimal } from "@/lib/bmk/decimalText";
 import { decimalTextSubtract } from "@/lib/bmk/financialWorkspace";
 import {
+  salesActionSuccessMessage,
   salesOrderInputLines,
   salesDeliveryInputLines,
   salesInvoiceInputLines,
@@ -167,7 +168,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
       if (name === "bmk_save_so" && typeof result === "string") setSelectedId(result);
       setNotice({
         ok: true,
-        text: label("Saved. The sales workspace is refreshed.", "تم الحفظ وتحديث مساحة المبيعات."),
+        text: salesActionSuccessMessage(name, arabic),
       });
       setRevision((value) => value + 1);
     } catch (error) {
