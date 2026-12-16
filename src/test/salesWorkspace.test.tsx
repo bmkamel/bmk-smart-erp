@@ -19,6 +19,13 @@ const emptyWorkspace = {
   customers: [{ id: "customer-1", code: "C1", name: "Customer One" }],
   items: [{ id: "item-1", sku: "SERVICE-1", name: "Consulting", tracked: false }],
   warehouses: [],
+  accounts: [{ id: "revenue-1", code: "4000", name: "Service revenue" }],
+};
+const emptyChart = {
+  accounts: [
+    { id: "revenue-1", code: "4000", name: "Service revenue", category: "REVENUE", postable: true },
+    { id: "asset-1", code: "1000", name: "Cash", category: "ASSET", postable: true },
+  ],
 };
 const line = {
   id: "line-1",
@@ -29,7 +36,7 @@ const line = {
 };
 
 describe("sales order, delivery and invoice inputs", () => {
-  it("keeps exact decimal strings and requires a company item", () => {
+  it("keeps exact decimals and allows mapped service lines without inventory items", () => {
     expect(
       salesOrderInputLines([
         {
@@ -45,18 +52,38 @@ describe("sales order, delivery and invoice inputs", () => {
         description: "Consulting",
         quantity: "0.125",
         unit_price: "9007199254740993.1234",
+        revenue_account_id: null,
+      },
+    ]);
+    expect(
+      salesOrderInputLines([
+        {
+          item_id: "",
+          description: "Consulting service",
+          quantity: "1",
+          unit_price: "2",
+          revenue_account_id: "revenue-1",
+        },
+      ]),
+    ).toEqual([
+      {
+        item_id: null,
+        description: "Consulting service",
+        quantity: "1",
+        unit_price: "2",
+        revenue_account_id: "revenue-1",
       },
     ]);
     expect(() =>
       salesOrderInputLines([
         {
           item_id: "",
-          description: "Consulting",
+          description: "Consulting service",
           quantity: "1",
           unit_price: "2",
         },
       ]),
-    ).toThrow(/item/i);
+    ).toThrow(/revenue account/i);
     expect(() =>
       salesOrderInputLines([
         {
@@ -135,7 +162,11 @@ describe("sales order, delivery and invoice inputs", () => {
 describe("typed sales workspace", () => {
   beforeEach(() =>
     callRpcMock.mockImplementation((name: string) =>
-      name === "bmk_sales_workspace" ? Promise.resolve(emptyWorkspace) : Promise.resolve("so-1"),
+      name === "bmk_sales_workspace"
+        ? Promise.resolve(emptyWorkspace)
+        : name === "bmk_chart_workspace"
+          ? Promise.resolve(emptyChart)
+          : Promise.resolve("so-1"),
     ),
   );
 
@@ -167,6 +198,7 @@ describe("typed sales workspace", () => {
               description: "Consulting",
               quantity: "0.125",
               unit_price: "9007199254740993.1234",
+              revenue_account_id: null,
             },
           ],
         }),
@@ -174,6 +206,48 @@ describe("typed sales workspace", () => {
       ),
     );
     await screen.findByText("Saved. The sales workspace is refreshed.");
+  });
+
+  it("saves a service order line with its selected revenue account", async () => {
+    callRpcMock.mockImplementation((name: string) =>
+      name === "bmk_sales_workspace"
+        ? Promise.resolve(emptyWorkspace)
+        : name === "bmk_chart_workspace"
+          ? Promise.resolve(emptyChart)
+          : Promise.resolve("so-service"),
+    );
+    render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
+    await screen.findByRole("combobox", { name: "Item 1" });
+    expect(screen.getByRole("option", { name: /Service revenue/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Cash/ })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "customer-1" } });
+    fireEvent.change(screen.getByLabelText("SO number"), { target: { value: "SO-SERVICE-1" } });
+    fireEvent.change(screen.getByLabelText("Description 1"), {
+      target: { value: "Consulting service" },
+    });
+    fireEvent.change(screen.getByLabelText("Revenue account (service) 1"), {
+      target: { value: "revenue-1" },
+    });
+    fireEvent.change(screen.getByLabelText("Quantity 1"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Unit price 1"), { target: { value: "50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_save_so",
+        expect.objectContaining({
+          p_lines: [
+            {
+              item_id: null,
+              description: "Consulting service",
+              quantity: "2",
+              unit_price: "50",
+              revenue_account_id: "revenue-1",
+            },
+          ],
+        }),
+        "token",
+      ),
+    );
   });
 
   it("keeps sales actions unavailable until migration 0054 is verified", async () => {
@@ -207,7 +281,9 @@ describe("typed sales workspace", () => {
               },
             ],
           })
-        : Promise.resolve(null),
+        : name === "bmk_chart_workspace"
+          ? Promise.resolve(emptyChart)
+          : Promise.resolve(null),
     );
     render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
     expect(
@@ -223,6 +299,7 @@ describe("typed sales workspace", () => {
     });
     const nextScope = { ...scope, branch_id: "branch-b" };
     callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name === "bmk_chart_workspace") return Promise.resolve(emptyChart);
       if (name !== "bmk_sales_workspace") return Promise.resolve(undefined);
       if (args.b === scope.branch_id) return oldResponse;
       return Promise.resolve({
@@ -253,6 +330,7 @@ describe("typed sales workspace", () => {
     });
     const nextScope = { ...scope, branch_id: "branch-b" };
     callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name === "bmk_chart_workspace") return Promise.resolve(emptyChart);
       if (name !== "bmk_sales_workspace") return Promise.resolve(undefined);
       if (args.b === scope.branch_id)
         return Promise.resolve({
@@ -302,7 +380,11 @@ describe("typed sales workspace", () => {
       ],
     };
     callRpcMock.mockImplementation((name: string) =>
-      name === "bmk_sales_workspace" ? Promise.resolve(workspace) : Promise.resolve(null),
+      name === "bmk_sales_workspace"
+        ? Promise.resolve(workspace)
+        : name === "bmk_chart_workspace"
+          ? Promise.resolve(emptyChart)
+          : Promise.resolve(null),
     );
 
     render(<SalesWorkspace scope={scope} token="token" arabic />);
