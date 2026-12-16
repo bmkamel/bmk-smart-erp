@@ -17,19 +17,65 @@ export interface Entry {
   lines: Line[];
 }
 
-const cents = (n: number) => Math.round(n * 100);
+const MAX_SAFE_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
+const MONEY_TEXT = /^(-?)(\d+)(?:\.(\d+))?$/;
+
+/** Convert a finite decimal number to exact cents without rounding excess precision. */
+function parseCents(amount: number): bigint | null {
+  if (!Number.isFinite(amount)) return null;
+  const match = MONEY_TEXT.exec(amount.toString());
+  if (!match) return null;
+
+  const fraction = match[3] ?? "";
+  if (fraction.length > 2) return null;
+
+  let value = BigInt(match[2]) * 100n + BigInt((fraction + "00").slice(0, 2));
+  if (match[1] === "-") value = -value;
+  return value >= -MAX_SAFE_CENTS && value <= MAX_SAFE_CENTS ? value : null;
+}
+
+function requireCents(amount: number): bigint {
+  const value = parseCents(amount);
+  if (value === null) throw new RangeError("Amount cannot be represented as safe cents");
+  return value;
+}
+
+function amountFromCents(cents: bigint): number {
+  if (cents < -MAX_SAFE_CENTS || cents > MAX_SAFE_CENTS)
+    throw new RangeError("Total cannot be represented as safe cents");
+  return Number(cents) / 100;
+}
 
 export function validateEntry(lines: Line[], accounts: Account[]): string | null {
   const codes = new Set(accounts.map((a) => a.code));
-  const used = lines.filter((l) => l.debit || l.credit);
+  const used = lines.filter((l) => l.debit !== 0 || l.credit !== 0);
   if (used.length < 2) return "minLines";
-  for (const l of used) {
-    if (!codes.has(l.account)) return "badAccount";
-    if (l.debit < 0 || l.credit < 0 || (l.debit > 0 && l.credit > 0)) return "badAmount";
+
+  let debitTotal = 0n;
+  let creditTotal = 0n;
+  for (const line of used) {
+    if (!codes.has(line.account)) return "badAccount";
+    const debit = parseCents(line.debit);
+    const credit = parseCents(line.credit);
+    if (
+      debit === null ||
+      credit === null ||
+      debit < 0n ||
+      credit < 0n ||
+      (debit > 0n && credit > 0n)
+    )
+      return "badAmount";
+    debitTotal += debit;
+    creditTotal += credit;
+    if (
+      debitTotal < -MAX_SAFE_CENTS ||
+      debitTotal > MAX_SAFE_CENTS ||
+      creditTotal < -MAX_SAFE_CENTS ||
+      creditTotal > MAX_SAFE_CENTS
+    )
+      return "badAmount";
   }
-  const d = used.reduce((s, l) => s + cents(l.debit), 0);
-  const c = used.reduce((s, l) => s + cents(l.credit), 0);
-  return d === c ? null : "unbalanced";
+  return debitTotal === creditTotal ? null : "unbalanced";
 }
 
 export interface TbRow {
@@ -40,44 +86,50 @@ export interface TbRow {
 }
 /** Trial balance; balance is natural-sign (debit-normal for assets/expenses). */
 export function trialBalance(entries: Entry[], accounts: Account[]): TbRow[] {
-  return accounts.map((a) => {
-    let d = 0,
-      c = 0;
-    for (const e of entries)
-      for (const l of e.lines)
-        if (l.account === a.code) {
-          d += cents(l.debit);
-          c += cents(l.credit);
+  return accounts.map((account) => {
+    let debitTotal = 0n;
+    let creditTotal = 0n;
+    for (const entry of entries) {
+      for (const line of entry.lines) {
+        if (line.account === account.code) {
+          debitTotal += requireCents(line.debit);
+          creditTotal += requireCents(line.credit);
         }
-    const debitNormal = a.type === "asset" || a.type === "expense";
+      }
+    }
+    const debitNormal = account.type === "asset" || account.type === "expense";
+    const balance = debitNormal ? debitTotal - creditTotal : creditTotal - debitTotal;
     return {
-      code: a.code,
-      debit: d / 100,
-      credit: c / 100,
-      balance: (debitNormal ? d - c : c - d) / 100,
+      code: account.code,
+      debit: amountFromCents(debitTotal),
+      credit: amountFromCents(creditTotal),
+      balance: amountFromCents(balance),
     };
   });
 }
 
 export function statements(entries: Entry[], accounts: Account[]) {
   const tb = trialBalance(entries, accounts);
-  const sum = (t: AccountType) =>
-    tb
-      .filter((r) => accounts.find((a) => a.code === r.code)!.type === t)
-      .reduce((s, r) => s + cents(r.balance), 0) / 100;
-  const revenue = sum("revenue"),
-    expenses = sum("expense"),
-    netIncome = (cents(revenue) - cents(expenses)) / 100;
-  const assets = sum("asset"),
-    liabilities = sum("liability"),
-    equity = (cents(sum("equity")) + cents(netIncome)) / 100;
+  const accountTypes = new Map(accounts.map((account) => [account.code, account.type]));
+  const sumCents = (type: AccountType) =>
+    tb.reduce((sum, row) => {
+      if (accountTypes.get(row.code) !== type) return sum;
+      return sum + requireCents(row.balance);
+    }, 0n);
+
+  const revenue = sumCents("revenue");
+  const expenses = sumCents("expense");
+  const netIncome = revenue - expenses;
+  const assets = sumCents("asset");
+  const liabilities = sumCents("liability");
+  const equity = sumCents("equity") + netIncome;
   return {
-    revenue,
-    expenses,
-    netIncome,
-    assets,
-    liabilities,
-    equity,
-    balanced: cents(assets) === cents(liabilities) + cents(equity),
+    revenue: amountFromCents(revenue),
+    expenses: amountFromCents(expenses),
+    netIncome: amountFromCents(netIncome),
+    assets: amountFromCents(assets),
+    liabilities: amountFromCents(liabilities),
+    equity: amountFromCents(equity),
+    balanced: assets === liabilities + equity,
   };
 }
