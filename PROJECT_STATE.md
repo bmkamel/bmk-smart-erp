@@ -1,4 +1,18 @@
-# Current verified checkpoint — 2026-12-16 11:43 UTC
+# Current verified checkpoint — 2026-12-16 14:28 UTC
+
+This checkpoint was read against GitHub `main` at `b1c738cebf5f37909d516797e5006c342f101a6f`. It supersedes earlier status headers below. Dated checkpoint and migration sections below are retained for history; conflicting older claims are not current.
+
+- **Main / merge:** `main` is `b1c738cebf5f37909d516797e5006c342f101a6f`, merge of PR #221. PR #220's Maker/Checker rejection and reversal change remains at `c47c5dfdff1ada5e4ca55caf49585db6618c2be1`; exact tested head `97b69fa7c50a7ddd8575334afce33fc2c33206fa`, all 10 checks green. PR #221 updated `docs/AI_STATE.md` at exact head `206ab13592e0c74986561a4c4bcdfb40c4cfbed9`; all 7 checks green.
+- **Open PRs:** at read-back, #222 (this README / PROJECT_STATE checkpoint PR) was the only open PR, based on this `main`.
+- **Migration boundary:** repository journal has 66 entries through index 65 / 0065. Read-only Lovable Cloud registry query returned 62 rows, latest id 62 (0061), recorded at `1797361704692` (`2026-12-15T19:08:24.692Z`). Thus 0060 and 0061 are registered live; the registry read-back does not show 0062–0065 applied. No live DDL was run.
+- **Lovable source metadata:** latest project commit matches `b1c738cebf5f37909d516797e5006c342f101a6f`, project status `ready`, `is_published=true`. This is source/project metadata, not independent production-site verification.
+- **P0 security baseline supplied by the owner:** seven legacy write RPCs are revoked from `anon` and `authenticated`; authenticated journal-table access is SELECT-only; `bmk.lease_posting_requests` has RLS enabled. ACLs were not re-queried in this docs-only checkpoint.
+- **RTM:** 106 mapped requirements, **0 formally accepted**; the RTM remains dated `2026-12-14`, source commit `43972c3edcc9c7ae31658057c5306f15a21fa31c`. No requirement acceptance is inferred.
+- **Branch rules:** active main ruleset requires a PR and `verify`, `static-and-migrations`, `db-reproducibility`; it has an Integration bypass actor. A second active ruleset blocks main deletion and non-fast-forward updates. `docs/AI_COORDINATION.md` assigns review and merge to Baz.
+
+No app deployment, live business-flow acceptance, or independent production verification is claimed. Merging repository files does not prove live application of migrations.
+
+# Historical checkpoint — 2026-12-16 11:43 UTC (superseded by 14:28 UTC read-back)
 
 This checkpoint supersedes the stale 2026-12-16 entry below.
 
@@ -11,7 +25,7 @@ This checkpoint supersedes the stale 2026-12-16 entry below.
 - **Workspace safety:** local checkout `8ffe91a50bd9b05ec8b9008071142fcfa2d06e2e` remains stale and dirty and was left untouched. Local PostgreSQL execution was unavailable because the Docker socket denied access; CI supplied the PostgreSQL 16 evidence.
 - **Next P0:** validate in disposable PostgreSQL whether the canonical create-journal JSON cast to `numeric(20,6)` rounds an input with excess decimal scale; inspect the reversal RPC's Supabase migration versus Drizzle replay. These are review candidates, not confirmed production defects. `AGENTS.md` directs schema changes through Lovable; AI_COLLABORATION.md keeps live DB access read-only and prohibits live DDL. No schema migration is authored or applied without an approved managed path.
 
-# Current verified checkpoint — 2026-12-16
+# Historical checkpoint — 2026-12-16
 
 This checkpoint records the latest observed GitHub state at `main` commit `a102eecded967d82db16e31c0f6a3d993b0954f9`. It supersedes the 2026-12-15 status header below; older entries remain historical evidence and must not be read as current state.
 
@@ -26,7 +40,7 @@ This checkpoint records the latest observed GitHub state at `main` commit `a102e
 
 ---
 
-# Current verified checkpoint — 2026-12-15
+# Historical checkpoint — 2026-12-15
 
 This checkpoint is the current status at GitHub `main` commit `3d75379dca493d897a0706903467655335a2e819`; older dated entries below are preserved as history and must not override it.
 
@@ -82,7 +96,7 @@ The RTM and its acceptance evidence remain authoritative. CI success, migration 
 - Merged in PR #115 (`8a9f8f0`): platform-admin UI access is bound to the exact token that passed `bmk_platform_overview`; changing sessions immediately invalidates prior UI privilege pending re-authorization. Server-side authorization was unchanged; no schema/live data change.
 - The separate 2026-12-12 direct-entitlement finding was corrected by live definition review on 2026-12-13: `bmk_my_entitlements` now validates membership and company/group/branch role scope. PLT-003 remains blocked by the legacy provisioning RPC described below.
 
-## Verified current checkpoint (2026-12-13)
+## Historical checkpoint (2026-12-13)
 - Repository `main`: `a031ff95221d48d2d15093b2ebabafc8994cbc17` (PR #131, approved journey and benchmark queue merged). Current work branch: `chatgpt/feat/public-signup-preflight`, based on this `main`; local live-audit RTM changes from the prior session were preserved and are included for continuity.
 - Read-only Lovable project check after PR #131: latest source commit matches `main` at `a031ff95221d48d2d15093b2ebabafc8994cbc17`; project reports `ready` and `published`. This confirms the docs-only source sync, not deployment of the current feature branch or any database change.
 - Read-only database audit: 60 live migration records (ids 1–60); all 60 repository SQL migration hashes match. This verifies recorded hashes, not full live object equivalence, backup/restore operations, or release acceptance.
@@ -143,7 +157,7 @@ _Updated: 2026-12-11_
 
 > **Architecture baseline review (2026-12-11):** see [NEXUS_MASTER_BLUEPRINT.md](docs/architecture/NEXUS_MASTER_BLUEPRINT.md) and [NEXUS_CAPABILITY_MAP.json](docs/architecture/NEXUS_CAPABILITY_MAP.json). The historical Phase 1 COMPLETE label below is not independent release acceptance. At inspected commit 4c1c5306, RTM accepted 0/106; live close/FX tables absent, repo journal 56 entries vs recorded ledger 31 (out-of-band history), and client decimal/server entitlement authorization require further review. Prior state retained for history. No live changes in this architecture batch.
 
-## Current phase
+## Historical phase snapshot
 
 **Phase 1 (advanced financials) COMPLETE** on the canonical `bmk` schema. Moving into
 **Phase 2 (operational cycles: Procurement / Sales / Inventory)**. Live app runs on `bmk`
@@ -177,7 +191,7 @@ via `public.bmk_*` RPCs (`ManagedWorkspace`).
   not fixed name_ar/name_en on tenant entities. Dual codes: immutable `code` +
   auto-generated `display_code` (numbering schemes).
 
-## Migrations shipped (live + merged) — repo record 0010–0035
+## Historical migration snapshot (repo record; not a current live-state claim) — repo record 0010–0035
 
 - 0010–0018 — P0 foundation extensions.
 - 0019 bilingual codes/numbering + platform_settings; 0020 reference data (59 countries,
@@ -251,7 +265,7 @@ Independent verification of ChatGPT's audit (full log + task ownership in `AI_CO
 - CLD-ARCH-001: split `ManagedWorkspace.tsx` (~4141 lines) incrementally.
 - CGP-FIN-001 (ChatGPT): Universal Posting Engine spec (posting logic duplicated across AR/AP/stock/asset/lease).
 
-## Migration ledger (repo record; applied directly to live) — head 0045
+## Historical migration ledger (repo record; old live-application note superseded) — head 0045
 
 Phase 1 financials 0029–0035 (budgeting, fixed assets IAS 16, leases IFRS 16, cash flow + BS fix, tax/VAT,
 recurring journals, cost allocations). Phase 2: 0036 Procurement P2P, 0037 Sales O2C.
