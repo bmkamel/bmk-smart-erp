@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
-import { validateCompanySetupInput, type CompanySetupInput } from "@/lib/bmk/organizationSetup";
+import {
+  defaultCompanyCurrency,
+  validateCompanySetupInput,
+  type CompanySetupInput,
+} from "@/lib/bmk/organizationSetup";
 import { callRpc, RpcError } from "@/lib/bmk/rpc";
 import { z } from "zod";
 
@@ -86,7 +90,7 @@ function initialSetup(groups: Overview["groups"], country: string | null): Compa
     groupId: groups[0]?.id ?? "",
     companyCode: "",
     companyName: "",
-    baseCurrency: "AED",
+    baseCurrency: "",
     branchCode: "MAIN",
     branchName: "Head Office",
     countryCode: country ?? "",
@@ -137,6 +141,7 @@ function ScopedOrganizationAdministrationWorkspace({
   const [setup, setSetup] = useState<SetupState | null>(null);
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
   const [currencyDraft, setCurrencyDraft] = useState("");
+  const [companyCurrencyChosen, setCompanyCurrencyChosen] = useState(false);
   const [referenceLists, setReferenceLists] = useState<ReferenceLists>({});
   const [notice, setNotice] = useState<string | null>(null);
   const label = (en: string, ar: string) => (arabic ? ar : en);
@@ -178,6 +183,18 @@ function ScopedOrganizationAdministrationWorkspace({
     // refresh intentionally depends only on the authenticated scope.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, token]);
+
+  useEffect(() => {
+    if (companyCurrencyChosen || !draft.countryCode) return;
+    const suggested = defaultCompanyCurrency(
+      draft.countryCode,
+      referenceLists.countries ?? [],
+      referenceLists.currencies ?? [],
+    );
+    setDraft((current) =>
+      current.baseCurrency === suggested ? current : { ...current, baseCurrency: suggested },
+    );
+  }, [companyCurrencyChosen, draft.countryCode, referenceLists]);
 
   const groupOptions = useMemo(() => overview?.groups ?? [], [overview]);
 
@@ -614,9 +631,10 @@ function ScopedOrganizationAdministrationWorkspace({
                         className="rounded-md border bg-card p-2"
                         required
                         value={draft.baseCurrency}
-                        onChange={(event) =>
-                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() })
-                        }
+                        onChange={(event) => {
+                          setCompanyCurrencyChosen(true);
+                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() });
+                        }}
                         dir="ltr"
                       >
                         <option value="">{label("Select currency", "اختر العملة")}</option>
@@ -632,9 +650,10 @@ function ScopedOrganizationAdministrationWorkspace({
                         required
                         maxLength={3}
                         value={draft.baseCurrency}
-                        onChange={(event) =>
-                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() })
-                        }
+                        onChange={(event) => {
+                          setCompanyCurrencyChosen(true);
+                          setDraft({ ...draft, baseCurrency: event.target.value.toUpperCase() });
+                        }}
                         dir="ltr"
                       />
                     )}
