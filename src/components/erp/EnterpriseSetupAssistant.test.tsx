@@ -281,7 +281,9 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
   fireEvent.click(screen.getByLabelText("General Ledger"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
-  await screen.findByText("Draft saved. It remains a proposal and was not applied.");
+  expect(
+    await screen.findAllByText("Draft saved. It remains a proposal and was not applied."),
+  ).toHaveLength(2);
 
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
   fireEvent.change(screen.getByLabelText("Legal entity name"), {
@@ -291,10 +293,10 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
 
   expect(
-    await screen.findByText(
+    await screen.findAllByText(
       "The draft could not be saved. Reload saved proposals in case another editor changed it. This plan remains unapplied.",
     ),
-  ).toBeTruthy();
+  ).toHaveLength(2);
   expect(callRpc).toHaveBeenNthCalledWith(
     3,
     "bmk_setup_draft_save",
