@@ -16,17 +16,22 @@ Protocol: `docs/AI_COORDINATION.md`.
 - Migrations 0060 + 0061 applied and registered live (registry 62 rows);
   P0 exposures closed (legacy write RPCs revoked, journal tables SELECT-only
   for authenticated, `lease_posting_requests` RLS on).
-- 24 PRs merged 2026-12-16 (accounting/security/tests evidence); no open PRs
-  at bus creation.
+- PR #212 (docs checkpoint) and PR #217 (setup draft persistence, merge
+  `ae1b78e`) merged 2026-12-16. Repository journal now includes 0062–0064;
+  only through 0061 is applied/registered live. Migration 0064 is code only;
+  Lovable Cloud application requires owner approval.
 - Commercial readiness ~45–50/100; RTM formal acceptance still the gap;
   payments/legal/SEO not yet done.
 
 ## Open claims
 
-- #215 docs drift — claimed by Codex.
-- #216 setup draft persistence — PR #217 (migration 0064 code only, not
-  applied live; owner approval required for Lovable Cloud application).
-- #213/#214 — Baz, `status:ready`.
+- #213 Maker/Checker close-out — `status:ready` (intended: Baz); do not edit
+  `docs/rtm/requirements.json` while #214 holds that lock.
+- #214 RTM GOV-002 evidence — claimed by Codex; draft PR #218 open, needs
+  rebase onto current main and evidence checkpoint update before review.
+  GOV-002 stays partial / not accepted; RTM 0/106.
+- #215 docs drift (README.md / PROJECT_STATE.md) — claimed by Codex.
+- #216 setup draft persistence — done via PR #217.
 
 ## Next tasks (in order)
 
