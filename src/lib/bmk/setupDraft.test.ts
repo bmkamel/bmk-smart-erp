@@ -22,7 +22,7 @@ function entity(code: string, parentCode = ""): SetupEntity {
 
 function draft(entities: SetupEntity[], structure: SetupDraft["structure"] = "group"): SetupDraft {
   return {
-    profile: "enterprise",
+    profile: structure === "group" ? "enterprise" : "express",
     structure,
     industry: "services",
     size: "medium",
