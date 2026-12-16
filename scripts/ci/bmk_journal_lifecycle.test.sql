@@ -12,9 +12,9 @@ DECLARE
   header uuid:=gen_random_uuid(); child uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
   maker uuid:=gen_random_uuid(); checker uuid:=gen_random_uuid(); poster uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid();
   maker_auth uuid:=gen_random_uuid(); checker_auth uuid:=gen_random_uuid(); poster_auth uuid:=gen_random_uuid(); outsider_auth uuid:=gen_random_uuid();
-  v_request_id uuid:=gen_random_uuid(); v_v_bad_request_id uuid:=gen_random_uuid();
+  v_request_id uuid:=gen_random_uuid(); v_bad_request_id uuid:=gen_random_uuid();
   v_v_foreign_account_request uuid:=gen_random_uuid(); v_v_header_request uuid:=gen_random_uuid();
-  v_journal_id uuid; v_v_bad_journal_id uuid; result text; denied boolean; event_count integer;
+  v_journal_id uuid; v_bad_journal_id uuid; result text; denied boolean; event_count integer;
   balanced_lines jsonb; unbalanced_lines jsonb; foreign_account_lines jsonb; header_lines jsonb;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
@@ -144,13 +144,13 @@ BEGIN
   -- Unbalanced drafts may be reviewed, but never reach POSTED; failed posting
   -- must leave the approved record and its audit trail unchanged.
   PERFORM set_config('test.uid',maker_auth::text,true);
-  bad_v_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-11','Unbalanced entry',v_bad_request_id,unbalanced_lines);
-  PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'submit');
+  v_bad_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-11','Unbalanced entry',v_bad_request_id,unbalanced_lines);
+  PERFORM public.bmk_transition_journal(t,c,b,v_bad_journal_id,'submit');
   PERFORM set_config('test.uid',checker_auth::text,true);
-  PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'approve');
+  PERFORM public.bmk_transition_journal(t,c,b,v_bad_journal_id,'approve');
   PERFORM set_config('test.uid',poster_auth::text,true);
   denied:=false;
-  BEGIN PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'post');
+  BEGIN PERFORM public.bmk_transition_journal(t,c,b,v_bad_journal_id,'post');
     EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true; END;
   IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
       WHERE tenant_id=t AND company_id=c AND id=v_bad_journal_id AND status='APPROVED'
