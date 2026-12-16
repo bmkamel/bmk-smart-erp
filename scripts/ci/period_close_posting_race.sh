@@ -208,7 +208,7 @@ BEGIN
      OR (SELECT sum(debit) = 10 AND sum(credit) = 10 AND sum(debit-credit) = 0 FROM bmk.journal_lines jl JOIN bmk.journal_entries je
       ON je.tenant_id=jl.tenant_id AND je.company_id=jl.company_id AND je.id=jl.journal_id
       WHERE je.tenant_id=v_post_first.tenant_id AND je.company_id=v_post_first.company_id
-        AND je.description='CI post-first race')<>0 THEN
+        AND je.description='CI post-first race') IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Post-first race did not retain exactly one balanced journal before close';
   END IF;
   IF (SELECT count(*) FROM bmk.audit_events ae JOIN bmk.journal_entries je
