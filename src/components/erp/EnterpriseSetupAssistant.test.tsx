@@ -232,9 +232,7 @@ test("saves a valid proposal through the active tenant scope without approving i
 
 test("resumes only the server-returned draft and keeps it a proposal", async () => {
   vi.mocked(callRpc).mockResolvedValueOnce(ref).mockResolvedValueOnce([savedDraft]);
-  render(
-    <EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />,
-  );
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />);
   fireEvent.click(await screen.findByRole("button", { name: "Load saved drafts" }));
   fireEvent.click(await screen.findByRole("button", { name: "Resume saved proposal" }));
 
