@@ -23,7 +23,10 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Open claims
 
-- None. Claim work via AI Task issues (`status:ready` → `status:claimed`).
+- #215 docs drift — claimed by Codex.
+- #216 setup draft persistence — PR #217 (migration 0064 code only, not
+  applied live; owner approval required for Lovable Cloud application).
+- #213/#214 — Baz, `status:ready`.
 
 ## Next tasks (in order)
 
