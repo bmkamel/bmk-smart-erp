@@ -1,3 +1,18 @@
+# Current verified checkpoint — 2026-12-16
+
+This checkpoint records the latest observed GitHub state at `main` commit `a102eecded967d82db16e31c0f6a3d993b0954f9`. It supersedes the 2026-12-15 status header below; older entries remain historical evidence and must not be read as current state.
+
+- **Main and recent merges:** `main` is `a102eecded967d82db16e31c0f6a3d993b0954f9`. PR #205 (head `87b0b77ed7402e7e71f5b3869c5cfa9e5d960732`) is merged; its Secret scan, Release 1 verification, and Claude CI workflows all completed successfully on that exact head. This verifies CI for that PR head, not a live deployment.
+- **Open PR review:** the only open PR returned by the repository's open-PR listing was #183, head `092d6cad905f48f89ffb5189a2f3145d194171b8`. It is 64 commits behind current `main` from merge base `0e91594cb0b04e666113bd54ef2a3319e874df30`, has no submitted reviews, and must not be merged with its current failing check.
+- **#183 exact-head evidence:** Claude CI run `49649981607` failed in `db-reproducibility` at `scripts/ci/opening_balance_sod_candidate.test.sql`: PostgreSQL reports `public.bmk_create_journal(uuid,uuid,uuid,uuid,date,text,uuid,jsonb)` does not exist after the Drizzle migration replay. The static-and-migration job succeeded; Release 1 verification run `49649981634` succeeded, but does not clear the failed DB gate. A review comment with this evidence was added to #183 (comment `7766938158`).
+- **Migration/reproducibility boundary:** the current repository's `drizzle/migrations` directory lists migrations through `0062_bmk_inventory_transfers.sql`. This run did not inspect or modify the live Lovable database and does not infer that 0062 is applied there. Do not weaken the test or edit managed migration/DDL paths until the owner-approved Lovable migration workflow resolves the source-of-truth conflict.
+- **RTM:** current `docs/rtm/requirements.json` still has 106 requirements and 0 formally accepted; its `source_commit` is `43972c3edcc9c7ae31658057c5306f15a21fa31c` (`as_of` 2026-12-14), so its evidence has not been re-based to this main SHA. No acceptance or completion percentage is claimed.
+- **Deployment:** no deployment action or independent production verification was observed in this run.
+
+**Next step:** the Lovable database owner must clarify/authorize the migration source and approved application workflow for the canonical journal lifecycle. Once the reproducible Drizzle chain includes the governed lifecycle through that process, rebase/update #183 from current `main`, rerun exact-head DB and release checks, obtain independent review, and only then consider merge. GOV-001 and related P0 accounting requirements remain unaccepted.
+
+---
+
 # Current verified checkpoint — 2026-12-15
 
 This checkpoint is the current status at GitHub `main` commit `3d75379dca493d897a0706903467655335a2e819`; older dated entries below are preserved as history and must not override it.
