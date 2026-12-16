@@ -1218,6 +1218,16 @@ export function ManagedWorkspace() {
               </span>
             </>
           )}
+          <span>
+            {label("Contact", "تواصل معنا")}:{" "}
+            <a dir="ltr" href="mailto:info@bmknexus.com">
+              info@bmknexus.com
+            </a>{" "}
+            ·{" "}
+            <a dir="ltr" href="tel:+971559276944">
+              +971 55 927 6944
+            </a>
+          </span>
         </footer>
       </main>
     </EnterpriseWorkspaceShell>

@@ -5,7 +5,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "BMK Nexus — Cloud ERP" },
-      { name: "description", content: "Cloud ERP" },
+      { name: "description", content: "BMK Nexus Cloud ERP — Contact: info@bmknexus.com · +971559276944" },
       { property: "og:title", content: "BMK Nexus — Cloud ERP" },
       { property: "og:description", content: "Cloud ERP" },
       { property: "og:type", content: "website" },
