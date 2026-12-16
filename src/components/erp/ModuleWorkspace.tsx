@@ -15,6 +15,7 @@ import { OpenItemsWorkspace } from "@/components/erp/OpenItemsWorkspace";
 import { ProcurementWorkspace } from "@/components/erp/ProcurementWorkspace";
 import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
+import { InventoryTransferWorkspace } from "@/components/erp/InventoryTransferWorkspace";
 import { FxRevaluationWorkspace } from "@/components/erp/FxRevaluationWorkspace";
 import { PeriodCloseWorkspace } from "@/components/erp/PeriodCloseWorkspace";
 import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWorkspace";
@@ -34,6 +35,8 @@ const recurringTemplateMigrationVerified =
   import.meta.env["VITE_BMK_RECURRING_TEMPLATE_0034_APPLIED"] === "true";
 const leasePostingMigrationVerified =
   import.meta.env["VITE_BMK_LEASE_POSTING_0056_APPLIED"] === "true";
+const inventoryTransfersMigrationVerified =
+  import.meta.env["VITE_BMK_INVENTORY_TRANSFERS_0062_APPLIED"] === "true";
 const SCOPE_ARGS = new Set(["t", "c", "b", "p_tenant_id"]);
 const userArgs = (name: RpcName) => RPC_SIGNATURES[name].filter(([a]) => !SCOPE_ARGS.has(a));
 const argLabel = (a: string) => a.replace(/^p_/, "").replace(/_/g, " ");
@@ -413,7 +416,14 @@ export function ModuleWorkspace({
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "inventory")
-    return <InventoryWorkspace scope={scope} token={token} arabic={arabic} />;
+    return (
+      <>
+        <InventoryWorkspace scope={scope} token={token} arabic={arabic} />
+        {inventoryTransfersMigrationVerified && (
+          <InventoryTransferWorkspace scope={scope} token={token} arabic={arabic} />
+        )}
+      </>
+    );
   if (area.id === "chart")
     return (
       <ChartOfAccountsWorkspace
