@@ -1,0 +1,58 @@
+name: Legacy bank-statement ACL
+
+on:
+  pull_request:
+    paths:
+      - 'drizzle/migrations/**'
+      - 'drizzle/migrations/meta/_journal.json'
+      - 'scripts/ci/apply_chain.sh'
+      - 'scripts/ci/bmk_foundation.test.sql'
+      - 'scripts/ci/p0_finance_security_migration.test.sql'
+      - 'scripts/ci/candidates/legacy_bank_statement_lines_acl.sql'
+      - 'scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql'
+      - '.github/workflows/legacy-bank-statement-acl.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'drizzle/migrations/**'
+      - 'drizzle/migrations/meta/_journal.json'
+      - 'scripts/ci/apply_chain.sh'
+      - 'scripts/ci/bmk_foundation.test.sql'
+      - 'scripts/ci/p0_finance_security_migration.test.sql'
+      - 'scripts/ci/candidates/legacy_bank_statement_lines_acl.sql'
+      - 'scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql'
+      - '.github/workflows/legacy-bank-statement-acl.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  legacy-bank-statement-acl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Replay migrations into disposable PostgreSQL
+        run: bash scripts/ci/apply_chain.sh
+      - name: Verify legacy bank-statement write revocation candidate
+        run: psql -v ON_ERROR_STOP=1 -f scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql
