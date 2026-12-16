@@ -1,3 +1,18 @@
+# Current verified checkpoint — 2026-12-16
+
+This checkpoint records the latest observed GitHub state at `main` commit `a102eecded967d82db16e31c0f6a3d993b0954f9`. It supersedes the 2026-12-15 status header below; older entries remain historical evidence and must not be read as current state.
+
+- **Main and recent merges:** `main` is `a102eecded967d82db16e31c0f6a3d993b0954f9` (merge of PR #205, head `87b0b77ed7402e7e71f5b3869c5cfa9e5d960732`). This verifies that merge, not a live deployment.
+- **Open PRs:** #183 and this documentation PR #206. #183 was updated with current `main` and its head is now `4f2b08063cdb18716f64b63da3c14940ea2aa979`, which adds `drizzle/migrations/0063_bmk_canonical_journal_lifecycle.sql` (owner-directed port of the canonical journal RPCs) on top of the opening-balance SoD regression, plus the runner-side `psql -f` backup/restore fix. Its exact-head Actions runs completed successfully (9 workflows, including Claude CI, Release 1 verification, and Secret scan), but it remains unmerged pending behavioral lifecycle tests, migration-compatibility rationale, and independent governance review; do not merge it on the strength of this checkpoint.
+- **#183 prior-head evidence:** at prior head `092d6cad905f48f89ffb5189a2f3145d194171b8`, Claude CI run `49649981607` failed in `db-reproducibility` at `scripts/ci/opening_balance_sod_candidate.test.sql` because `public.bmk_create_journal(uuid,uuid,uuid,uuid,date,text,uuid,jsonb)` did not exist after the Drizzle migration replay; Release 1 verification run `49649981634` succeeded but did not clear that DB gate. That failure is the reason 0063 was added. At `c78e6ef9353fe4e934c829ba97ef2adcc8b9125f` backup/restore then failed resolving a relative psql include from stdin inside the PostgreSQL container; commit `4f2b080` runs that regression via the runner's `psql -f` instead. The same backup/restore correction is included in this PR because Claude CI on `main` fails the same way for any PR.
+- **Migration/reproducibility boundary:** on `main`, `drizzle/migrations` lists migrations through `0062_bmk_inventory_transfers.sql`; 0063 exists only on the #183 branch. This checkpoint did not inspect or modify the live Lovable database and does not infer that 0062 or 0063 is applied there. Live application remains via Lovable governance; merging a migration file does not apply it to the live database.
+- **RTM:** current `docs/rtm/requirements.json` still has 106 requirements and 0 formally accepted; its `source_commit` is `43972c3edcc9c7ae31658057c5306f15a21fa31c` (`as_of` 2026-12-14), so its evidence has not been re-based to this main SHA. No acceptance or completion percentage is claimed.
+- **Deployment:** no deployment action or independent production verification was observed in this run.
+
+**Next step:** complete #183's behavioral lifecycle tests and migration-compatibility rationale, obtain independent review, and only then consider merge; keep live-database application on the approved Lovable workflow. GOV-001 and related P0 accounting requirements remain unaccepted.
+
+---
+
 # Current verified checkpoint — 2026-12-15
 
 This checkpoint is the current status at GitHub `main` commit `3d75379dca493d897a0706903467655335a2e819`; older dated entries below are preserved as history and must not override it.
