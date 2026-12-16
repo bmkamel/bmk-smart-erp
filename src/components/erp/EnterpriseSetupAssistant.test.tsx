@@ -311,3 +311,41 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
     "Changed after another editor saved",
   );
 });
+
+
+test("profile structure conflicts block review with English and Arabic guidance", async () => {
+  vi.mocked(callRpc).mockResolvedValue(ref);
+  const renderInvalidEnterprise = async (arabic: boolean) => {
+    render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={arabic} />);
+    const country = arabic ? "الدولة" : "Country";
+    const code = arabic ? "رمز الكيان" : "Entity code";
+    const name = arabic ? "اسم الكيان القانوني" : "Legal entity name";
+    const profile = arabic ? "مسار الإعداد" : "Setup profile";
+    const module = arabic ? "دفتر الأستاذ العام" : "General Ledger";
+    const review = arabic ? "مراجعة المسودة" : "Review draft";
+    await screen.findByLabelText(country);
+    fireEvent.change(screen.getByLabelText(country), { target: { value: "AE" } });
+    fireEvent.change(screen.getByLabelText(code), { target: { value: "AE01" } });
+    fireEvent.change(screen.getByLabelText(name), { target: { value: arabic ? "شركة الخليج" : "Gulf Co" } });
+    fireEvent.change(screen.getByLabelText(profile), { target: { value: "enterprise" } });
+    fireEvent.click(screen.getByLabelText(module));
+    fireEvent.click(screen.getByRole("button", { name: review }));
+  };
+
+  await renderInvalidEnterprise(false);
+  expect(
+    screen.getByText(
+      "Express requires one company; Professional supports one company or branches, not a group; Enterprise requires a group with at least two legal entities.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("2 of 2 · Approval preview")).toBeNull();
+
+  cleanup();
+  await renderInvalidEnterprise(true);
+  expect(
+    screen.getByText(
+      "يتطلب المسار السريع شركة واحدة؛ ويدعم المسار الاحترافي شركة واحدة أو فروعاً لا مجموعة؛ ويتطلب المسار المؤسسي مجموعة تضم كيانين قانونيين على الأقل.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeNull();
+});
