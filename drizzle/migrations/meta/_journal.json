@@ -442,6 +442,13 @@
       "when": 1797407214513,
       "tag": "0062_bmk_inventory_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797415905761,
+      "tag": "0063_bmk_canonical_journal_lifecycle",
+      "breakpoints": true
     }
   ]
 }
