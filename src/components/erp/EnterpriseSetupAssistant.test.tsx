@@ -25,7 +25,7 @@ afterEach(() => {
 });
 test("real catalog, missing dependency, approval preview and edit without write", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="test" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
   expect((screen.getByLabelText("Operating currency") as HTMLSelectElement).value).toBe("AED");
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
@@ -60,7 +60,7 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
     ],
   };
   vi.mocked(callRpc).mockResolvedValue(dynamicRef);
-  render(<EnterpriseSetupAssistant token="test" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
   fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
@@ -89,10 +89,10 @@ test("orders dependencies from a complete catalog graph and blocks missing prere
 
 test("catalog errors are not ready and Arabic drafts can explicitly defer GL", async () => {
   vi.mocked(callRpc).mockRejectedValueOnce(new Error("catalog missing")).mockResolvedValueOnce(ref);
-  const { unmount } = render(<EnterpriseSetupAssistant token="actor" arabic />);
+  const { unmount } = render(<EnterpriseSetupAssistant token="actor" tenantId="tenant-test" arabic />);
   expect(
     await screen.findByText(
-      "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
+      "تُحذف التعديلات غير المحفوظة عند إغلاق المساعد أو تغيير نطاق المستأجر. يمكنك حفظ المقترح واستئنافه لاحقاً؛ الحفظ لا يعتمد الخطة ولا يطبّقها.",
     ),
   ).toBeTruthy();
   await screen.findByText("تعذّر التحقق من كتالوج الإعداد.");
@@ -116,7 +116,7 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
   expect(screen.getByText("هذا مقترح، وليس اعتماداً أو دليلاً على الجاهزية.")).toBeTruthy();
   unmount();
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="other" arabic />);
+  render(<EnterpriseSetupAssistant token="other" tenantId="tenant-test" arabic />);
   await waitFor(() =>
     expect((screen.getByLabelText("الدولة") as HTMLSelectElement).value).toBe(""),
   );
@@ -124,7 +124,7 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
 
 test("group planning captures independent country, currency and framework per entity and rejects duplicate codes", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
-  render(<EnterpriseSetupAssistant token="group" arabic={false} />);
+  render(<EnterpriseSetupAssistant token="group" tenantId="tenant-test" arabic={false} />);
   fireEvent.change(await screen.findByLabelText("Planned hierarchy"), {
     target: { value: "group" },
   });
