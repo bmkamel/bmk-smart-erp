@@ -83,7 +83,7 @@ export function EnterpriseSetupAssistant({
 }: {
   token: string;
   arabic: boolean;
-  tenantId?: string;
+  tenantId: string;
 }) {
   const [catalog, setCatalog] = useState<TrialSignupReferenceLists | null>(null);
   const [failed, setFailed] = useState(false);
