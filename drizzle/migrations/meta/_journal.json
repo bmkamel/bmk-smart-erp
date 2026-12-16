@@ -449,6 +449,13 @@
       "when": 1797415905761,
       "tag": "0063_bmk_canonical_journal_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797424879000,
+      "tag": "0064_bmk_setup_drafts",
+      "breakpoints": true
     }
   ]
 }
