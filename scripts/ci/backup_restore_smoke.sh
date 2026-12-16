@@ -59,7 +59,7 @@ if [[ "$source_counts" != "$restored_counts" ]]; then
 fi
 
 # A restore must preserve the P0 API boundary as well as data. Run via the
-# runner's psql client so psql \\ir includes resolve from the checked-out test path.
+# runner's psql client so psql \ir includes resolve from the checked-out test path.
 psql --host="${PGHOST:-localhost}" --port="${PGPORT:-5432}" \
   --username="${PGUSER:-postgres}" --dbname="$restore_db" --set ON_ERROR_STOP=1 \
   --file="$root/scripts/ci/p0_finance_security_migration.test.sql"
