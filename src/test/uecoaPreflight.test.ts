@@ -37,6 +37,76 @@ describe("UECOA preflight", () => {
     const contra = { ...leaf, is_contra: true, normal_balance: "C" };
     expect(preflightUecoa([root, contra]).ordered[1]).toEqual(contra);
   });
+  it("accepts a complete five-level hierarchy with posting limited to the leaf", () => {
+    const level2 = {
+      ...root,
+      code: "110000000",
+      parent_code: root.code,
+      level: 2,
+      template_account_id: "33333333-3333-5333-8333-333333333333",
+    };
+    const level3 = {
+      ...level2,
+      code: "110100000",
+      parent_code: level2.code,
+      level: 3,
+      template_account_id: "44444444-4444-5444-8444-444444444444",
+    };
+    const level4 = {
+      ...level3,
+      code: "110101000",
+      parent_code: level3.code,
+      level: 4,
+      template_account_id: "55555555-5555-5555-8555-555555555555",
+    };
+    const level5 = {
+      ...leaf,
+      code: "110101001",
+      parent_code: level4.code,
+      level: 5,
+    };
+
+    const result = preflightUecoa([level5, level3, root, level4, level2]);
+
+    expect(result.errors).toEqual([]);
+    expect(result.ordered.map((row) => row.level)).toEqual([1, 2, 3, 4, 5]);
+    expect(result.ordered.at(-1)?.is_postable).toBe(true);
+  });
+  it("rejects a postable intermediate account in a five-level hierarchy", () => {
+    const level2 = {
+      ...root,
+      code: "110000000",
+      parent_code: root.code,
+      level: 2,
+      template_account_id: "33333333-3333-5333-8333-333333333333",
+    };
+    const level3 = {
+      ...level2,
+      code: "110100000",
+      parent_code: level2.code,
+      level: 3,
+      template_account_id: "44444444-4444-5444-8444-444444444444",
+    };
+    const level4 = {
+      ...level3,
+      code: "110101000",
+      parent_code: level3.code,
+      level: 4,
+      template_account_id: "55555555-5555-5555-8555-555555555555",
+      is_postable: true,
+    };
+    const level5 = {
+      ...leaf,
+      code: "110101001",
+      parent_code: level4.code,
+      level: 5,
+    };
+
+    const result = preflightUecoa([root, level2, level3, level4, level5]);
+
+    expect(result.errors).toContain(level4.code + ":posting");
+    expect(result.ordered).toEqual([]);
+  });
   it.each([
     ["duplicate_code", [root, leaf, leaf]],
     ["posting", [{ ...root, is_postable: true }, leaf]],
