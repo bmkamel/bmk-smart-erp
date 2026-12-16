@@ -1,3 +1,16 @@
+# Current verified checkpoint — 2026-12-16 11:43 UTC
+
+This checkpoint supersedes the stale 2026-12-16 entry below.
+
+- **Main:** `6aa50909af17cdb623e803e9240dc6bbee3498ff`; no open PRs were reported at 11:43 UTC.
+- **PR #208 — posted journal immutability:** merged at `509eb54d8e3fecea707f6dcc8ebf7b27da8b0b93`. Corrected exact head `a1e8773c3fc229e1df16f39a7776b67e92a23a7d); all six PR workflows passed. The lifecycle regression covers direct posted header/line update and deletion and verifies data remains unchanged. The first attempt's TRUNCATE assertion hit PostgreSQL's pending deferred-trigger restriction and was removed.
+- **PR #209 — five-level COA leaf posting:** merged at `178469b45034f046cfbd5856d4b34a71007b3296`. Exact head `e203c955e0d00baa2547d31c28168c43baf40ba1); all six PR workflows passed. The disposable PostgreSQL fixture posts on a fifth-level leaf and rejects a root account without partial journal/audit state.
+- **PR #210 — canonical journal TRUNCATE guard:** merged at `6aa50909af17cdb623e803e9240dc6bbee3498ff`. Exact head `14bfd6ce9c1cf4f71dd0bb2f0dc122a8e36c31fc); all six PR workflows passed. The test flushes deferred constraints, then confirms TRUNCATE on canonical `bmk.journal_entries` and `bmk.journal_lines` is denied and preserves the posted rows.
+- **CI/release boundary:** the post-merge Secret scan on `6aa5090` passed. All changes above are rollback-only tests; no live Lovable database changes or app deployment are claimed.
+- **RTM:** `docs/rtm/requirements.json` has 106 requirements, 0 formally accepted. These tests provide evidence only and do not change acceptance.
+- **Workspace safety:** local checkout `8ffe91a50bd9b05ec8b9008071142fcfa2d06e2e` remains stale and dirty and was left untouched. Local PostgreSQL execution was unavailable because the Docker socket denied access; CI supplied the PostgreSQL 16 evidence.
+- **Next P0:** validate in disposable PostgreSQL whether the canonical create-journal JSON cast to `numeric(20,6)` rounds an input with excess decimal scale; inspect the reversal RPC's Supabase migration versus Drizzle replay. These are review candidates, not confirmed production defects. `AGENTS.md` directs schema changes through Lovable; AI_COLLABORATION.md keeps live DB access read-only and prohibits live DDL. No schema migration is authored or applied without an approved managed path.
+
 # Current verified checkpoint — 2026-12-16
 
 This checkpoint records the latest observed GitHub state at `main` commit `a102eecded967d82db16e31c0f6a3d993b0954f9`. It supersedes the 2026-12-15 status header below; older entries remain historical evidence and must not be read as current state.
