@@ -43,6 +43,8 @@ done
 
 echo "==> verifying P0 finance ACLs after both migration replays"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/p0_finance_security_migration.test.sql"
+echo "==> running rollback-only canonical journal lifecycle behavior UAT"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/bmk_journal_lifecycle.test.sql"
 echo "==> verifying legacy audit triggers cannot be redirected by authenticated temporary relations"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/legacy_audit_trigger_search_path_candidate.test.sql"
 echo "==> checking historical public table restrictions"
