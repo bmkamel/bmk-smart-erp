@@ -114,7 +114,7 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
       ),
       callRpc<unknown>(
         "bmk_chart_workspace",
-        scopedArgs("bmk_chart_workspace", { tenant_id, company_id }),
+        scopedArgs("bmk_chart_workspace", scope),
         token,
         controller.signal,
       ),
