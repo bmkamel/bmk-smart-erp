@@ -156,6 +156,60 @@ BEGIN
   IF (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND entity_id=v_journal_id)<>event_count THEN
     RAISE EXCEPTION 'Post retry duplicated the audit event'; END IF;
 
+  -- A posted journal is immutable through direct table access. The guarded
+  -- canonical path permits only the explicit reversal workflow.
+  denied:=false;
+  BEGIN
+    UPDATE bmk.journal_entries SET description='Tampered after posting'
+     WHERE tenant_id=t AND company_id=c AND id=v_journal_id;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
+      WHERE tenant_id=t AND company_id=c AND id=v_journal_id
+        AND status='POSTED' AND description='Balanced entry'
+        AND created_by=maker AND approved_by=checker AND posted_by=poster) THEN
+    RAISE EXCEPTION 'Direct update changed or failed to protect a posted journal header'; END IF;
+
+  denied:=false;
+  BEGIN
+    UPDATE bmk.journal_lines SET debit=99
+     WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id AND debit>0;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR (SELECT sum(debit) FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id) IS DISTINCT FROM 10::numeric THEN
+    RAISE EXCEPTION 'Direct update changed or failed to protect posted journal lines'; END IF;
+
+  denied:=false;
+  BEGIN
+    DELETE FROM bmk.journal_lines
+     WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id AND debit>0;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR (SELECT count(*) FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id)<>2 THEN
+    RAISE EXCEPTION 'Direct delete changed or failed to protect posted journal lines'; END IF;
+
+  denied:=false;
+  BEGIN
+    DELETE FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND id=v_journal_id;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
+      WHERE tenant_id=t AND company_id=c AND id=v_journal_id AND status='POSTED') THEN
+    RAISE EXCEPTION 'Direct delete changed or failed to protect posted journal header'; END IF;
+
+  denied:=false;
+  BEGIN
+    TRUNCATE TABLE bmk.journal_entries, bmk.journal_lines;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
+      WHERE tenant_id=t AND company_id=c AND id=v_journal_id AND status='POSTED')
+     OR (SELECT count(*) FROM bmk.journal_lines
+         WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id)<>2 THEN
+    RAISE EXCEPTION 'TRUNCATE changed or failed to protect posted journal data'; END IF;
+
   -- Unbalanced drafts may be reviewed, but never reach POSTED; failed posting
   -- must leave the approved record and its audit trail unchanged.
   PERFORM set_config('test.uid',maker_auth::text,true);
