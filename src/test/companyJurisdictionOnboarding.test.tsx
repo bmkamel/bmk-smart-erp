@@ -207,7 +207,9 @@ describe("multi-company jurisdiction onboarding", () => {
           ),
         );
 
-        expect(card.getByLabelText(countryLabel)).toHaveValue(company.country);
+        await waitFor(() =>
+          expect(card.getByLabelText(countryLabel)).toHaveValue(company.country),
+        );
         expect(card.getByLabelText(taxLabel)).toHaveValue(company.tax);
         const calendar = card.getByLabelText(calendarLabel);
         expect(calendar).toHaveValue(company.calendar);
