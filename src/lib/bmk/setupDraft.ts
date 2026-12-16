@@ -132,6 +132,12 @@ export function assessSetup(draft: SetupDraft, catalog: SetupCatalog) {
   const modulePlan = resolveModulePlan(draft.modules, catalog);
   const placement =
     draft.profile === "express" ? "core" : draft.profile === "professional" ? "staged" : "pilot";
+  const profileConflict =
+    draft.profile === "express"
+      ? draft.structure !== "company" || draft.entities.length !== 1
+      : draft.profile === "professional"
+        ? draft.structure === "group" || draft.entities.length !== 1
+        : draft.structure !== "group" || draft.entities.length < 2;
   const accountingConflict = draft.accounting === "deferred" && selected.has("gl");
   const migrationConflict = draft.accounting === "deferred" && draft.migration !== "none";
   const entityCodes = draft.entities
@@ -205,6 +211,7 @@ export function assessSetup(draft: SetupDraft, catalog: SetupCatalog) {
     );
   const validEntities = validEntityFields && validHierarchy;
   const valid =
+    !profileConflict &&
     validEntities &&
     selected.size > 0 &&
     draft.modules.every((module) => catalog.modules.has(module)) &&
@@ -224,6 +231,7 @@ export function assessSetup(draft: SetupDraft, catalog: SetupCatalog) {
     validEntityFields,
     validEntities,
     validHierarchy,
+    profileConflict,
     orderedEntities,
     accountingConflict,
     migrationConflict,
