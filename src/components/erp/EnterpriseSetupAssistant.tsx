@@ -8,6 +8,11 @@ import {
 } from "@/lib/bmk/setupDraft";
 import { callRpc } from "@/lib/bmk/rpc";
 import {
+  listSetupDrafts,
+  saveSetupDraft,
+  type SavedSetupDraft,
+} from "@/lib/bmk/setupDraftPersistence";
+import {
   localizedTrialModuleName,
   parseTrialSignupReferenceLists,
   type TrialSignupReferenceLists,
@@ -71,13 +76,26 @@ const initial: SetupDraft = {
   modules: [],
 };
 
-export function EnterpriseSetupAssistant({ token, arabic }: { token: string; arabic: boolean }) {
+export function EnterpriseSetupAssistant({
+  token,
+  arabic,
+  tenantId,
+}: {
+  token: string;
+  arabic: boolean;
+  tenantId?: string;
+}) {
   const [catalog, setCatalog] = useState<TrialSignupReferenceLists | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const [draft, setDraft] = useState<SetupDraft>(initial);
   const [review, setReview] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [savedDrafts, setSavedDrafts] = useState<SavedSetupDraft[]>([]);
+  const [draftListState, setDraftListState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
+  const [activeDraft, setActiveDraft] = useState<SavedSetupDraft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const step = useRef<HTMLHeadingElement>(null);
   const focusStep = useRef(false);
   const l = (en: string, ar: string) => (arabic ? ar : en);
@@ -163,6 +181,57 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
     focusStep.current = true;
     setReview(true);
   }
+  async function loadSavedDrafts() {
+    if (!tenantId) {
+      setDraftListState("unavailable");
+      return;
+    }
+    setDraftListState("loading");
+    setSavedDrafts([]);
+    try {
+      const records = await listSetupDrafts(tenantId, token);
+      setSavedDrafts(records);
+      setDraftListState("ready");
+    } catch {
+      setDraftListState("unavailable");
+    }
+  }
+
+  async function persistDraft() {
+    if (!tenantId || !assessment.valid || saving) return;
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      const saved = await saveSetupDraft(tenantId, token, activeDraft, draft);
+      setActiveDraft(saved);
+      setSavedDrafts((current) => [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 10));
+      setDraftListState("ready");
+      setSaveMessage(
+        l("Draft saved. It remains a proposal and was not applied.", "حُفظت المسودة كمقترح ولم تُطبّق."),
+      );
+    } catch {
+      setSaveMessage(
+        l(
+          "The draft could not be saved. This plan remains unsaved and unapplied.",
+          "تعذّر حفظ المسودة. تظل هذه الخطة غير محفوظة وغير مطبّقة.",
+        ),
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function resumeSavedDraft(saved: SavedSetupDraft) {
+    setDraft(saved.payload);
+    setActiveDraft(saved);
+    setAttempted(false);
+    setReview(false);
+    setSaveMessage(
+      l("Saved proposal resumed. Review it before saving changes.", "استُؤنف المقترح المحفوظ. راجعه قبل حفظ التعديلات."),
+    );
+    focusStep.current = true;
+  }
+
   function updateEntity(index: number, update: Partial<SetupEntity>) {
     setDraft((previous) => ({
       ...previous,
@@ -188,11 +257,64 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
         </h3>
         <p className="text-sm text-muted-foreground">
           {l(
-            "A planning draft for this workspace only. Closing it or changing scope clears it. Nothing is saved or applied.",
-            "هذه مسودة تخطيط خاصة بمساحة العمل الحالية. تُحذف عند إغلاقها أو تغيير النطاق. لا تُحفظ التعديلات ولا تُطبّق.",
+            tenantId
+              ? "Unsaved edits clear when this assistant closes or its tenant scope changes. You can save a proposal and resume it later; saving never approves or applies it."
+              : "This proposal is not saved because a tenant scope is unavailable; nothing will be saved locally.",
+            tenantId
+              ? "تُحذف التعديلات غير المحفوظة عند إغلاق المساعد أو تغيير نطاق المستأجر. يمكنك حفظ المقترح واستئنافه لاحقاً؛ الحفظ لا يعتمد الخطة ولا يطبّقها."
+              : "لن يُحفظ هذا المقترح لعدم توفر نطاق مستأجر، ولن يُحفظ محلياً.",
           )}
         </p>
       </div>
+      {catalog && tenantId && (
+        <div className="grid gap-2 rounded-md border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-medium">
+              {l("Saved setup proposals", "مقترحات الإعداد المحفوظة")}
+            </h4>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={draftListState === "loading"}
+              onClick={() => void loadSavedDrafts()}
+            >
+              {draftListState === "loading"
+                ? l("Loading saved drafts…", "جارٍ تحميل المسودات المحفوظة…")
+                : l("Load saved drafts", "تحميل المسودات المحفوظة")}
+            </Button>
+          </div>
+          {draftListState === "unavailable" && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {l(
+                "Saved drafts are unavailable for this account or server version. Nothing was saved locally.",
+                "المسودات المحفوظة غير متاحة لهذا الحساب أو إصدار الخادم. لم يُحفظ شيء محلياً.",
+              )}
+            </p>
+          )}
+          {draftListState === "ready" && savedDrafts.length === 0 && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {l("No resumable drafts were found.", "لم يتم العثور على مسودات قابلة للاستئناف.")}
+            </p>
+          )}
+          {savedDrafts.map((saved) => (
+            <div key={saved.id} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm">
+                {l("Updated", "آخر تحديث")} <bdi>{new Date(saved.updated_at).toLocaleString()}</bdi>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => resumeSavedDraft(saved)}
+              >
+                {l("Resume saved proposal", "استئناف المقترح المحفوظ")}
+              </Button>
+            </div>
+          ))}
+          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
+        </div>
+      )}
       {!catalog ? (
         <div role="status" className="space-y-2 text-sm">
           <p>
@@ -290,7 +412,17 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
               }[assessment.placement]
             }
           </p>
+          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
           <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={!tenantId || !assessment.valid || saving}
+              onClick={() => void persistDraft()}
+            >
+              {saving ? l("Saving…", "جارٍ الحفظ…") : l("Save proposal", "حفظ المقترح")}
+            </Button>
             <Button
               variant="outline"
               className="min-h-11"
@@ -617,6 +749,16 @@ export function EnterpriseSetupAssistant({ token, arabic }: { token: string; ara
               )}
             </ul>
           )}
+          {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 w-full sm:w-fit"
+            disabled={!assessment.valid || saving}
+            onClick={() => void persistDraft()}
+          >
+            {saving ? l("Saving…", "جارٍ الحفظ…") : l("Save proposal", "حفظ المقترح")}
+          </Button>
           <Button type="submit" className="min-h-11 w-full sm:w-fit">
             {l("Review draft", "مراجعة المسودة")}
           </Button>
