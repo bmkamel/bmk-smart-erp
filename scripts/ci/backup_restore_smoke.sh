@@ -24,10 +24,10 @@ cleanup() {
 trap cleanup EXIT
 
 # Run matching PostgreSQL 16 client binaries inside the PostgreSQL 16 service container.
-docker exec "$service_id" pg_dump -U postgres --format=custom --no-owner --no-privileges \
+docker exec "$service_id" pg_dump -U postgres --format=custom --no-owner \
   --dbname="$source_db" > "$dump_file"
 docker exec "$service_id" createdb -U postgres --template=template0 "$restore_db"
-docker exec -i "$service_id" pg_restore --exit-on-error --no-owner --no-privileges \
+docker exec -i "$service_id" pg_restore --exit-on-error --no-owner \
   --clean --if-exists -U postgres --dbname="$restore_db" < "$dump_file"
 
 docker exec -i "$service_id" psql -U postgres --dbname="$restore_db" --set ON_ERROR_STOP=1 <<'SQL'
