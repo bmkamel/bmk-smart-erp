@@ -7,10 +7,14 @@ export const Route = createFileRoute("/")({
       { title: "BMK Nexus — Cloud ERP" },
       {
         name: "description",
-        content: "BMK Nexus — bilingual cloud ERP workspace by BMK, in active development. Contact: info@bmknexus.com",
+        content:
+          "BMK Nexus — bilingual cloud ERP workspace by BMK, in active development. Contact: info@bmknexus.com",
       },
       { property: "og:title", content: "BMK Nexus — Cloud ERP" },
-      { property: "og:description", content: "Bilingual cloud ERP workspace by BMK, in active development." },
+      {
+        property: "og:description",
+        content: "Bilingual cloud ERP workspace by BMK, in active development.",
+      },
       { property: "og:url", content: "https://bmknexus.com/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
