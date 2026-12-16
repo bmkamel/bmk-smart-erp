@@ -226,7 +226,6 @@ describe("trial signup catalog dependency metadata", () => {
   });
 });
 
-
 describe("assessSetup profile structure requirements", () => {
   test("Express accepts only one company", () => {
     const valid = assessSetup(
