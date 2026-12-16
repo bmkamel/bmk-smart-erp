@@ -45,6 +45,41 @@ describe("organization administration workspace", () => {
     });
   });
 
+  it("defaults company currency from its selected country and preserves a manual override", async () => {
+    render(
+      <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
+    );
+    await screen.findByRole("combobox", { name: "Base currency" });
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Base currency" })).toHaveValue("AED"),
+    );
+
+    fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
+    fireEvent.change(screen.getByLabelText("Company legal name"), {
+      target: { value: "Acme Trading" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Country code" }), {
+      target: { value: "US" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Base currency" })).toHaveValue("USD"),
+    );
+
+    const currency = screen.getByRole("combobox", { name: "Base currency" });
+    fireEvent.change(currency, { target: { value: "AED" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Country code" }), {
+      target: { value: "AE" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Country code" }), {
+      target: { value: "US" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("combobox", { name: "Base currency" })).toHaveValue("AED");
+  });
+
   it("provisions a company, seeds the starter chart, creates fiscal periods and saves legal settings", async () => {
     render(
       <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
@@ -229,6 +264,9 @@ describe("organization administration workspace", () => {
       <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={false} />,
     );
     await screen.findByRole("combobox", { name: "Base currency" });
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Base currency" })).toHaveValue("AED"),
+    );
     fireEvent.change(screen.getByLabelText("Company code"), { target: { value: "ACME-01" } });
     fireEvent.change(screen.getByLabelText("Company legal name"), {
       target: { value: "Acme Trading" },

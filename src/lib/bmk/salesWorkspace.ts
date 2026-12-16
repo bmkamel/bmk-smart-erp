@@ -2,10 +2,11 @@ import { decimalText, decimalTextCompare } from "./decimalText";
 import { decimalTextSubtract } from "./financialWorkspace";
 
 export type SalesOrderInputLine = {
-  item_id: string;
+  item_id: string | null;
   description: string | null;
   quantity: string;
   unit_price: string;
+  revenue_account_id?: string | null;
 };
 export type SalesOrderLineRef = {
   id: string;
@@ -20,17 +21,24 @@ export type SalesInvoiceInput = { quantity: string; amount: string };
 export function salesOrderInputLines(lines: readonly SalesOrderInputLine[]) {
   const selected = lines.filter(
     (line) =>
-      line.item_id || line.description?.trim() || line.quantity.trim() || line.unit_price.trim(),
+      line.item_id ||
+      line.description?.trim() ||
+      line.quantity.trim() ||
+      line.unit_price.trim() ||
+      line.revenue_account_id,
   );
   if (!selected.length) throw new Error("At least one sales order line is required");
   return selected.map((line) => {
     const description = line.description?.trim() || null;
-    if (!line.item_id) throw new Error("Choose a company item");
+    if (!line.item_id && !description) throw new Error("Choose an item or describe the service");
+    if (!line.item_id && !line.revenue_account_id)
+      throw new Error("Choose a revenue account for a service line");
     return {
-      item_id: line.item_id,
+      item_id: line.item_id || null,
       description,
       quantity: decimalText(line.quantity, "positive"),
       unit_price: decimalText(line.unit_price, "nonnegative"),
+      revenue_account_id: line.revenue_account_id || null,
     };
   });
 }

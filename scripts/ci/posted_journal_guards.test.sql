@@ -111,3 +111,120 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Journal entry truncate accepted'; END IF;
   RAISE NOTICE 'PASS: posted entry and lines immutable after commit, including truncate';
 END $verify$;
+-- Universal posting primitive regression: keep the internal writer private and
+-- prove valid, balanced posting plus fail-closed authorization/scope/precision.
+DO $upe$
+DECLARE
+  t uuid:=gen_random_uuid(); t_other uuid:=gen_random_uuid();
+  g uuid:=gen_random_uuid(); g_other uuid:=gen_random_uuid();
+  c uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
+  b_other uuid:=gen_random_uuid(); auth_p uuid:=gen_random_uuid(); user_p uuid:=gen_random_uuid();
+  auth_m uuid:=gen_random_uuid(); user_m uuid:=gen_random_uuid();
+  fy uuid:=gen_random_uuid(); fy_other uuid:=gen_random_uuid();
+  period_open uuid:=gen_random_uuid(); period_closed uuid:=gen_random_uuid(); period_other uuid:=gen_random_uuid();
+  cash uuid:=gen_random_uuid(); equity uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
+  event_id uuid:=gen_random_uuid(); v_journal_id uuid; denied boolean; journal_count integer;
+BEGIN
+  INSERT INTO bmk.tenants(id,code,name) VALUES
+    (t,'UPE-'||t::text,'Posting primitive test'),(t_other,'UPE-OTHER-'||t_other::text,'Other tenant');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES
+    (t,g,'G','Posting group'),(t_other,g_other,'G','Other group');
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
+    (t,c,g,'C','Posting company','AED'),(t_other,c_other,g_other,'C','Other company','AED');
+  INSERT INTO bmk.branches(tenant_id,company_id,id,code,name)
+    VALUES(t_other,c_other,b_other,'OTHER','Other company branch');
+  INSERT INTO auth.users(id) VALUES(auth_p),(auth_m);
+  INSERT INTO bmk.users(id) VALUES(user_p),(user_m);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(auth_p,user_p),(auth_m,user_m);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t,user_p,true),(t,user_m,true);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id)
+    VALUES(t,user_p,'journal_poster',c),(t,user_m,'journal_maker',c);
+  INSERT INTO bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on,closed) VALUES
+    (t,c,fy,'FY-UPE',DATE '2026-01-01',DATE '2026-12-31',false),
+    (t_other,c_other,fy_other,'FY-UPE-OTHER',DATE '2026-01-01',DATE '2026-12-31',false);
+  INSERT INTO bmk.fiscal_periods(tenant_id,company_id,id,fiscal_year_id,code,starts_on,ends_on,is_open) VALUES
+    (t,c,period_open,fy,'OPEN',DATE '2026-01-01',DATE '2026-06-30',true),
+    (t,c,period_closed,fy,'CLOSED',DATE '2026-07-01',DATE '2026-12-31',false),
+    (t_other,c_other,period_other,fy_other,'OTHER',DATE '2026-01-01',DATE '2026-12-31',true);
+  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side) VALUES
+    (t,c,cash,'1000','Cash',true,true,'ASSET','D'),
+    (t,c,equity,'3000','Equity',true,true,'EQUITY','C'),
+    (t_other,c_other,other_cash,'1000','Other cash',true,true,'ASSET','D');
+
+  PERFORM set_config('test.uid',auth_p::text,true);
+  IF has_function_privilege('authenticated',
+       'bmk.post_balanced_journal(uuid,uuid,uuid,uuid,date,text,uuid,text,uuid,jsonb)','EXECUTE')
+     OR has_function_privilege('anon',
+       'bmk.post_balanced_journal(uuid,uuid,uuid,uuid,date,text,uuid,text,uuid,jsonb)','EXECUTE') THEN
+    RAISE EXCEPTION 'Internal balanced-posting primitive is directly executable by API roles';
+  END IF;
+
+  v_journal_id:=bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE valid',user_p,
+    'upe_ci',event_id,jsonb_build_array(
+      jsonb_build_object('account_id',cash,'debit',12.34,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',12.34)));
+  IF NOT EXISTS (
+    SELECT 1 FROM bmk.journal_entries je
+    WHERE je.tenant_id=t AND je.company_id=c AND je.id=v_journal_id AND je.status='POSTED'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.journal_lines jl WHERE jl.tenant_id=t AND jl.company_id=c
+      AND jl.journal_id=v_journal_id GROUP BY jl.journal_id
+    HAVING count(*)=2 AND sum(jl.debit)=12.34 AND sum(jl.credit)=12.34
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.audit_events ae WHERE ae.tenant_id=t AND ae.company_id=c
+      AND ae.action='journal.post' AND ae.entity_type='upe_ci' AND ae.entity_id=event_id
+  ) THEN RAISE EXCEPTION 'Valid UPE call did not create one balanced posted journal and audit record'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE unbalanced',user_p,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',cash,'debit',12,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',11)));
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'UPE accepted unbalanced lines'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE subprecision',user_p,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',cash,'debit',12.341,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',12.341)));
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'UPE accepted sub-currency precision'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE foreign account',user_p,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',other_cash,'debit',12,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',12)));
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'UPE accepted an account from another tenant/company'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,period_closed,DATE '2026-08-15','UPE closed period',user_p,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',cash,'debit',12,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',12)));
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'UPE accepted a closed period'; END IF;
+
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t_other,c_other,NULL,period_other,DATE '2026-03-15','UPE forged tenant',user_p,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',other_cash,'debit',12,'credit',0),
+      jsonb_build_object('account_id',other_cash,'debit',0,'credit',12)));
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'UPE allowed an actor to post in another tenant'; END IF;
+
+  PERFORM set_config('test.uid',auth_m::text,true);
+  denied:=false;
+  BEGIN PERFORM bmk.post_balanced_journal(t,c,NULL,period_open,DATE '2026-03-15','UPE maker without poster',user_m,
+    'upe_ci',gen_random_uuid(),jsonb_build_array(
+      jsonb_build_object('account_id',cash,'debit',12,'credit',0),
+      jsonb_build_object('account_id',equity,'debit',0,'credit',12)));
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Journal maker bypassed the poster permission'; END IF;
+
+  SELECT count(*) INTO journal_count FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c;
+  IF journal_count<>1 THEN RAISE EXCEPTION 'Rejected UPE calls left partial journal rows'; END IF;
+  RAISE NOTICE 'PASS: UPE balances, currency precision, account/tenant scope, open-period, poster authorization, API ACL and atomic failures';
+END $upe$;

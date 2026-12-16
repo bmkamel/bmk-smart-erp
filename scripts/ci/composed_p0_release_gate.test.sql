@@ -8,6 +8,9 @@ BEGIN
   END IF;
 END $fixture$;
 
+-- Assert the production migration chain's real ACLs before candidate overrides.
+\ir p0_finance_security_migration.test.sql
+
 BEGIN;
 \ir candidates/legacy_provisioning_scope.sql
 \ir candidates/trial_signup_policy.sql

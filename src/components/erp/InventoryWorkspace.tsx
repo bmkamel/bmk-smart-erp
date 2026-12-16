@@ -53,6 +53,17 @@ type Data = z.infer<typeof inventorySchema>;
 type Props = { scope: Scope; token: string; arabic: boolean };
 const labeler = (arabic: boolean) => (en: string, ar: string) => (arabic ? ar : en);
 const dateToday = () => new Date().toISOString().slice(0, 10);
+const emptyMovementDraft = () => ({
+  item_id: "",
+  warehouse_id: "",
+  date: dateToday(),
+  kind: "RECEIPT" as StockMovementKind,
+  quantity: "",
+  unit_cost: "",
+  offset_account_id: "",
+  number: "",
+  reference: "",
+});
 
 export function InventoryWorkspace({ scope, token, arabic }: Props) {
   const label = useMemo(() => labeler(arabic), [arabic]);
@@ -65,17 +76,9 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
   const requestLock = useRef(false);
   const { tenant_id, company_id, branch_id } = scope;
   const scopeKey = JSON.stringify([tenant_id, company_id, branch_id, token]);
-  const [draft, setDraft] = useState({
-    item_id: "",
-    warehouse_id: "",
-    date: dateToday(),
-    kind: "RECEIPT" as StockMovementKind,
-    quantity: "",
-    unit_cost: "",
-    offset_account_id: "",
-    number: "",
-    reference: "",
-  });
+  const activeScopeKey = useRef(scopeKey);
+  activeScopeKey.current = scopeKey;
+  const [draft, setDraft] = useState(emptyMovementDraft);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -84,6 +87,8 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
     setLoadedScope("");
     setError(null);
     setLoading(true);
+    setDraft(emptyMovementDraft());
+    setNotice(null);
     callRpc<unknown>(
       "bmk_inventory_workspace",
       scopedArgs("bmk_inventory_workspace", { tenant_id, company_id, branch_id }),
@@ -147,12 +152,14 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
     requestLock.current = true;
     setBusy(true);
     setNotice(null);
+    const operationScopeKey = scopeKey;
     try {
       await callRpc(
         "bmk_create_stock_movement",
         scopedArgs("bmk_create_stock_movement", scope, args),
         token,
       );
+      if (activeScopeKey.current !== operationScopeKey) return;
       setNotice({
         ok: true,
         text: label("Movement saved as a draft.", "حُفظت الحركة كمسودة."),
@@ -166,6 +173,7 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
       }));
       setRevision((value) => value + 1);
     } catch (reason) {
+      if (activeScopeKey.current !== operationScopeKey) return;
       setNotice({
         ok: false,
         text:
@@ -184,12 +192,14 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
     requestLock.current = true;
     setBusy(true);
     setNotice(null);
+    const operationScopeKey = scopeKey;
     try {
       await callRpc(
         "bmk_post_stock_movement",
         scopedArgs("bmk_post_stock_movement", scope, { p_id: id }),
         token,
       );
+      if (activeScopeKey.current !== operationScopeKey) return;
       setNotice({
         ok: true,
         text: label(
@@ -199,6 +209,7 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
       });
       setRevision((value) => value + 1);
     } catch (reason) {
+      if (activeScopeKey.current !== operationScopeKey) return;
       setNotice({
         ok: false,
         text:

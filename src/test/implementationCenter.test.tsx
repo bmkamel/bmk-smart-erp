@@ -107,6 +107,30 @@ describe("read-only Implementation Center", () => {
     expect(props.onConfiguration).toHaveBeenCalled();
   });
 
+  it("shows proposed task dependencies and roles without inventing readiness or assignments", async () => {
+    calls.mockImplementation((name) => {
+      if (name === "bmk_company_settings_get") return Promise.resolve(settings("company-a", "AED"));
+      if (name === "bmk_my_entitlements") return Promise.resolve(activeEntitlements);
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
+    });
+
+    render(<ImplementationCenter {...props} />);
+    const tasks = screen.getByRole("heading", {
+      name: "Remaining implementation tasks",
+    }).parentElement;
+    expect(tasks?.textContent).toContain("Suggested order and accountable roles only");
+    expect(tasks?.textContent).toContain("Suggested responsible roles (not assignments)");
+    expect(tasks?.textContent).toContain("Data migration");
+    expect(tasks?.textContent).toContain("Journal maker");
+    expect(tasks?.textContent).toContain("Journal checker");
+    expect(tasks?.textContent).toContain("Journal poster");
+    const taskStatuses = Array.from(tasks?.querySelectorAll('[role="status"]') ?? []);
+    expect(taskStatuses).toHaveLength(5);
+    expect(taskStatuses.every((status) => status.textContent === "Not verified")).toBe(true);
+    expect(tasks?.textContent).not.toContain("assigned to");
+  });
+
   it("does not carry prior-company entitlements or chart data across a scope switch", async () => {
     let resolveChart!: (value: unknown) => void;
     const firstChart = new Promise((resolve) => {
@@ -188,6 +212,7 @@ describe("read-only Implementation Center", () => {
     expect(
       screen.getByRole("heading", { name: "مركز التنفيذ" }).closest("[dir]")?.getAttribute("dir"),
     ).toBe("rtl");
+    expect(screen.getByText(/ترتيب مقترح وأدوار مسؤولة مقترحة فقط/)).toBeTruthy();
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
     expect(screen.queryByRole("button", { name: "معاينة دليل الشركة" })).toBeNull();
     expect(calls.mock.calls.map(([name]) => name).sort()).toEqual([

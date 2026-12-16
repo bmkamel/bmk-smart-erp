@@ -1,0 +1,56 @@
+name: Procurement approval authorization
+
+on:
+  pull_request:
+    paths:
+      - 'drizzle/migrations/**'
+      - 'scripts/ci/procurement_approval_authorization.test.sql'
+      - 'scripts/ci/apply_chain.sh'
+      - 'scripts/ci/bmk_foundation.test.sql'
+      - 'scripts/ci/p0_finance_security_migration.test.sql'
+      - 'drizzle/migrations/meta/_journal.json'
+      - '.github/workflows/procurement-approval-authorization.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'drizzle/migrations/**'
+      - 'scripts/ci/procurement_approval_authorization.test.sql'
+      - 'scripts/ci/apply_chain.sh'
+      - 'scripts/ci/bmk_foundation.test.sql'
+      - 'scripts/ci/p0_finance_security_migration.test.sql'
+      - 'drizzle/migrations/meta/_journal.json'
+      - '.github/workflows/procurement-approval-authorization.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  procurement-approval-authorization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Replay migrations into disposable PostgreSQL
+        run: bash scripts/ci/apply_chain.sh
+      - name: Verify procurement approval permission and tenant boundaries
+        run: psql -v ON_ERROR_STOP=1 -f scripts/ci/procurement_approval_authorization.test.sql

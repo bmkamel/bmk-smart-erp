@@ -15,13 +15,28 @@ BEGIN;
 DO $test$
 DECLARE t uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
  p uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); u uuid:=gen_random_uuid(); aid uuid;
- result jsonb; denied boolean; snapshot jsonb; attempt text;
+ other_company uuid:=gen_random_uuid(); other_parent uuid:=gen_random_uuid();
+ foreign_tenant uuid:=gen_random_uuid(); foreign_group uuid:=gen_random_uuid();
+ foreign_company uuid:=gen_random_uuid(); foreign_parent uuid:=gen_random_uuid();
+ root_id uuid; account_parent uuid; deepest_id uuid; level integer; seed text; expected_code text;
+ postability boolean[]; result jsonb; denied boolean; snapshot jsonb; attempt text;
 BEGIN
  INSERT INTO bmk.tenants(id,code,name) VALUES(t,'TEST-'||t,'Lifecycle');
  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t,g,'G','Group');
  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES(t,c,g,'C','Company','AED');
+ INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency)
+ VALUES(t,other_company,g,'C2','Other company','USD');
  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
  VALUES(t,c,p,'110101000','Banks',true,false,'ASSET','D');
+ INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+ VALUES(t,other_company,other_parent,'990000000','Other company parent',true,false,'ASSET','D');
+ INSERT INTO bmk.tenants(id,code,name) VALUES(foreign_tenant,'TEST-'||foreign_tenant,'Foreign tenant');
+ INSERT INTO bmk.business_groups(tenant_id,id,code,name)
+ VALUES(foreign_tenant,foreign_group,'G','Foreign group');
+ INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency)
+ VALUES(foreign_tenant,foreign_company,foreign_group,'C','Foreign company','AED');
+ INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+ VALUES(foreign_tenant,foreign_company,foreign_parent,'990000000','Foreign tenant parent',true,false,'ASSET','D');
  INSERT INTO bmk.uecoa_code_ranges VALUES(t,c,p,'110101',3,0,1);
  INSERT INTO auth.users(id) VALUES(a);
  INSERT INTO bmk.users(id) VALUES(u);
@@ -64,10 +79,75 @@ BEGIN
  denied:=false;
  BEGIN PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object('parent_id',p,'name_ar','اختبار','name_en','Test','postable',true,'code','999999999')); EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'API accepted manual code'; END IF;
+ denied:=false;
+ BEGIN
+   PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object('parent_id',other_parent,'name_ar','اختبار','name_en','Cross-company','postable',true));
+ EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+ IF NOT denied OR EXISTS(SELECT 1 FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=other_company AND parent_id=other_parent AND name='Cross-company') THEN
+   RAISE EXCEPTION 'Company-scoped UECOA API accepted a foreign-company parent';
+ END IF;
+ denied:=false;
+ BEGIN
+   PERFORM public.bmk_uecoa_manage(foreign_tenant,foreign_company,'create',jsonb_build_object('parent_id',foreign_parent,'name_ar','اختبار','name_en','Cross-tenant','postable',true));
+ EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied OR EXISTS(SELECT 1 FROM bmk.chart_of_accounts WHERE tenant_id=foreign_tenant AND company_id=foreign_company AND parent_id=foreign_parent AND name='Cross-tenant') THEN
+   RAISE EXCEPTION 'UECOA API accepted a foreign-tenant scope';
+ END IF;
+ FOREACH seed IN ARRAY ARRAY['1','2'] LOOP
+   root_id:=gen_random_uuid();
+   INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+   VALUES(t,c,root_id,seed||repeat('0',8),'Hierarchy root '||seed,true,false,'ASSET','D');
+   INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
+   VALUES(t,c,root_id,seed,1,7,1);
+   account_parent:=root_id;
+   FOR level IN 2..5 LOOP
+     expected_code:=seed||repeat('1',level-1)||repeat('0',9-level);
+     result:=public.bmk_uecoa_manage(t,c,'create',jsonb_build_object(
+       'parent_id',account_parent,'name_ar','حساب المستوى','name_en','Level account',
+       'postable',(seed='1' AND level=5)));
+     IF result->>'code' IS DISTINCT FROM expected_code OR (result->>'parent_id')::uuid IS DISTINCT FROM account_parent THEN
+       RAISE EXCEPTION 'UECOA hierarchy allocation failed at level %, seed %: %',level,seed,result;
+     END IF;
+     account_parent:=(result->>'id')::uuid;
+     IF level<5 OR seed='2' THEN
+       INSERT INTO bmk.uecoa_code_ranges(tenant_id,company_id,parent_id,prefix,segment_width,trailing_zeros,next_value)
+       VALUES(t,c,account_parent,seed||repeat('1',level-1),1,8-level,1);
+     END IF;
+   END LOOP;
+   IF seed='1' THEN
+     WITH RECURSIVE hierarchy(id,parent_id,is_postable,depth) AS (
+       SELECT id,parent_id,is_postable,1 FROM bmk.chart_of_accounts
+       WHERE tenant_id=t AND company_id=c AND id=root_id
+       UNION ALL
+       SELECT account.id,account.parent_id,account.is_postable,hierarchy.depth+1
+       FROM hierarchy JOIN bmk.chart_of_accounts account
+         ON account.tenant_id=t AND account.company_id=c AND account.parent_id=hierarchy.id
+     )
+     SELECT array_agg(is_postable ORDER BY depth) INTO postability FROM hierarchy;
+     IF postability IS DISTINCT FROM ARRAY[false,false,false,false,true]::boolean[] THEN
+       RAISE EXCEPTION 'Five-level UECOA hierarchy did not keep posting at the leaf: %',postability;
+     END IF;
+   ELSE
+     deepest_id:=account_parent;
+     denied:=false;
+     BEGIN
+       PERFORM public.bmk_uecoa_manage(t,c,'create',jsonb_build_object(
+         'parent_id',deepest_id,'name_ar','المستوى السادس','name_en','Level six','postable',true));
+     EXCEPTION WHEN invalid_parameter_value THEN denied:=true; END;
+     IF NOT denied OR EXISTS(SELECT 1 FROM bmk.uecoa_code_reservations
+       WHERE tenant_id=t AND company_id=c AND code=seed||repeat('1',5)||repeat('0',3))
+       OR (SELECT next_value FROM bmk.uecoa_code_ranges range_row WHERE range_row.tenant_id=t AND range_row.company_id=c AND range_row.parent_id=deepest_id) IS DISTINCT FROM 1 THEN
+       RAISE EXCEPTION 'Sixth UECOA level was not rejected atomically';
+     END IF;
+   END IF;
+ END LOOP;
  IF has_function_privilege('anon','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') OR NOT has_function_privilege('authenticated','public.bmk_uecoa_manage(uuid,uuid,text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'API grants invalid'; END IF;
  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t,u,'ledger_reader',c);
  SELECT value INTO result FROM jsonb_array_elements(public.bmk_chart_workspace(t,c)->'accounts') WHERE value->>'id'=aid::text;
  IF result->>'name_ar' IS DISTINCT FROM 'بنك جديد' OR result->>'name_en' IS DISTINCT FROM 'New Bank' OR result->>'name' IS DISTINCT FROM 'New Bank' THEN RAISE EXCEPTION 'Localized chart response failed'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.bmk_chart_workspace(t,c)->'accounts') WHERE value->>'id'=other_parent::text) THEN
+   RAISE EXCEPTION 'Chart workspace disclosed a foreign-company account';
+ END IF;
  DELETE FROM bmk.role_assignments WHERE tenant_id=t AND user_id=u;
  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES(t,u,'ledger_reader',c);
  denied:=false;
@@ -76,6 +156,6 @@ BEGIN
  denied:=false;
  BEGIN PERFORM public.bmk_uecoa_manage(t,c,'set_active',jsonb_build_object('account_id',aid,'active',false)); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'Reader API mutation allowed'; END IF;
- RAISE NOTICE 'PASS UECOA integrated creation, lifecycle, audit, deletion gate and batch rollback';
+ RAISE NOTICE 'PASS UECOA lifecycle, five-level posting leaf, sixth-level rollback, cross-company and cross-tenant denial';
 END $test$;
 ROLLBACK;

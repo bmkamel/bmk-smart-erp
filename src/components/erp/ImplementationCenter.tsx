@@ -7,6 +7,10 @@ import { settingsSchema } from "@/lib/bmk/financialWorkspace";
 import { localizedName } from "@/lib/bmk/localizedName";
 import { callRpc, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import {
+  implementationTasks,
+  type ImplementationDependencyId,
+} from "@/lib/bmk/implementationTasks";
+import {
   companyModuleSelection,
   type CompanyEntitlements,
   type ModuleCatalog,
@@ -176,13 +180,26 @@ function ScopedImplementationCenter({
       return null;
     }
   }, [entitlements, moduleCatalog]);
-  const unverified = [
-    l("postingRules"),
-    l("usersRoles"),
-    l("dataMigration"),
-    l("uat"),
-    l("goLive"),
-  ];
+  const dependencyLabels: Record<
+    ImplementationDependencyId,
+    keyof typeof implementationCenterCopy
+  > = {
+    subscription: "subscriptionTitle",
+    companySettings: "taxCurrency",
+    chart: "chart",
+    postingRules: "postingRules",
+    usersRoles: "usersRoles",
+    dataMigration: "dataMigration",
+    uat: "uat",
+    goLive: "goLive",
+  };
+  const roleLabels = {
+    groupAdmin: l("groupAdminRole"),
+    companyAdmin: l("companyAdminRole"),
+    journalMaker: l("journalMakerRole"),
+    journalChecker: l("journalCheckerRole"),
+    journalPoster: l("journalPosterRole"),
+  };
   const box = "min-w-0 space-y-2 rounded-lg border bg-card p-4 text-start";
 
   return (
@@ -340,14 +357,34 @@ function ScopedImplementationCenter({
         </section>
         <section className={box}>
           <h3 className="font-semibold">{l("remaining")}</h3>
-          <dl className="grid gap-2 text-sm">
-            {unverified.map((entry) => (
-              <div key={entry} className="flex flex-wrap justify-between gap-1">
-                <dt>{entry}</dt>
-                <dd>{unknown}</dd>
-              </div>
+          <p className="text-sm text-muted-foreground">{l("taskPlanDisclaimer")}</p>
+          <ol className="grid gap-3">
+            {implementationTasks.map((task) => (
+              <li key={task.id} className="min-w-0 rounded-md border p-3 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <h4 className="font-medium">{l(task.id)}</h4>
+                  <span role="status">{unknown}</span>
+                </div>
+                <dl className="mt-2 grid gap-2">
+                  <div>
+                    <dt className="font-medium">{l("taskDependencies")}</dt>
+                    <dd>
+                      {task.dependencies.map((dependency, index) => (
+                        <span key={dependency}>
+                          {index > 0 ? ", " : ""}
+                          {l(dependencyLabels[dependency])}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">{l("taskSuggestedRoles")}</dt>
+                    <dd>{task.suggestedRoles.map((role) => roleLabels[role]).join(", ")}</dd>
+                  </div>
+                </dl>
+              </li>
             ))}
-          </dl>
+          </ol>
         </section>
       </div>
     </section>
