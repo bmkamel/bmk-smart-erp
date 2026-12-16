@@ -47,18 +47,22 @@ describe("ledger rules", () => {
         A,
       ),
     ).toBe("badAmount"));
-  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0.001, 100_000_000_000_000])(
-    "rejects invalid or unsafe cent amounts (%s)",
-    (amount) =>
-      expect(
-        validateEntry(
-          [
-            { account: "1100", debit: amount, credit: 0 },
-            { account: "4100", debit: 0, credit: amount },
-          ],
-          A,
-        ),
-      ).toBe("badAmount"),
+  it.each([
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    0.001,
+    100_000_000_000_000,
+  ])("rejects invalid or unsafe cent amounts (%s)", (amount) =>
+    expect(
+      validateEntry(
+        [
+          { account: "1100", debit: amount, credit: 0 },
+          { account: "4100", debit: 0, credit: amount },
+        ],
+        A,
+      ),
+    ).toBe("badAmount"),
   );
   it("trial balance and statements aggregate decimal values as exact cents", () => {
     const entries: Entry[] = [
