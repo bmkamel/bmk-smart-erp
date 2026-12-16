@@ -225,3 +225,73 @@ describe("trial signup catalog dependency metadata", () => {
     ).toThrow();
   });
 });
+
+
+describe("assessSetup profile structure requirements", () => {
+  test("Express accepts only one company", () => {
+    const valid = assessSetup(
+      { ...draft([entity("AE01")], "company"), profile: "express" },
+      catalog,
+    );
+    expect(valid.profileConflict).toBe(false);
+    expect(valid.valid).toBe(true);
+
+    for (const structure of ["branches", "group"] as const) {
+      const invalid = assessSetup(
+        { ...draft([entity("AE01")], structure), profile: "express" },
+        catalog,
+      );
+      expect(invalid.profileConflict).toBe(true);
+      expect(invalid.valid).toBe(false);
+    }
+  });
+
+  test("Professional accepts company or branches but not a legal-entity group", () => {
+    for (const structure of ["company", "branches"] as const) {
+      const valid = assessSetup(
+        { ...draft([entity("AE01")], structure), profile: "professional" },
+        catalog,
+      );
+      expect(valid.profileConflict).toBe(false);
+      expect(valid.valid).toBe(true);
+    }
+
+    const invalid = assessSetup(
+      {
+        ...draft([entity("AE01"), entity("AE02", "AE01")], "group"),
+        profile: "professional",
+      },
+      catalog,
+    );
+    expect(invalid.profileConflict).toBe(true);
+    expect(invalid.valid).toBe(false);
+  });
+
+  test("Enterprise requires a group with at least two legal entities", () => {
+    const valid = assessSetup(
+      {
+        ...draft([entity("AE01"), entity("AE02", "AE01")], "group"),
+        profile: "enterprise",
+      },
+      catalog,
+    );
+    expect(valid.profileConflict).toBe(false);
+    expect(valid.valid).toBe(true);
+
+    for (const structure of ["company", "branches"] as const) {
+      const invalid = assessSetup(
+        { ...draft([entity("AE01")], structure), profile: "enterprise" },
+        catalog,
+      );
+      expect(invalid.profileConflict).toBe(true);
+      expect(invalid.valid).toBe(false);
+    }
+
+    const oneEntityGroup = assessSetup(
+      { ...draft([entity("AE01")], "group"), profile: "enterprise" },
+      catalog,
+    );
+    expect(oneEntityGroup.profileConflict).toBe(true);
+    expect(oneEntityGroup.valid).toBe(false);
+  });
+});
