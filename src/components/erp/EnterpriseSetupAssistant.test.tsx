@@ -268,3 +268,46 @@ test("authorization or migration errors do not fall back to browser storage", as
     undefined,
   );
 });
+
+test("stale version conflicts never overwrite the saved proposal", async () => {
+  vi.mocked(callRpc)
+    .mockResolvedValueOnce(ref)
+    .mockResolvedValueOnce(savedDraft)
+    .mockRejectedValueOnce(new Error("stale version"));
+
+  render(<EnterpriseSetupAssistant token="test" tenantId="tenant-a" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Country"), { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+  await screen.findByText("Draft saved. It remains a proposal and was not applied.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
+  fireEvent.change(screen.getByLabelText("Legal entity name"), {
+    target: { value: "Changed after another editor saved" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+
+  expect(
+    await screen.findByText(
+      "The draft could not be saved. Reload saved proposals in case another editor changed it. This plan remains unapplied.",
+    ),
+  ).toBeTruthy();
+  expect(callRpc).toHaveBeenNthCalledWith(
+    3,
+    "bmk_setup_draft_save",
+    expect.objectContaining({
+      t: "tenant-a",
+      p_id: savedDraft.id,
+      p_expected_version: savedDraft.version,
+    }),
+    "test",
+    undefined,
+  );
+  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
+    "Changed after another editor saved",
+  );
+});
