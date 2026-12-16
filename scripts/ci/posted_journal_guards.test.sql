@@ -228,3 +228,91 @@ BEGIN
   IF journal_count<>1 THEN RAISE EXCEPTION 'Rejected UPE calls left partial journal rows'; END IF;
   RAISE NOTICE 'PASS: UPE balances, currency precision, account/tenant scope, open-period, poster authorization, API ACL and atomic failures';
 END $upe$;
+
+-- Roll back this isolated authorization fixture so CI leaves no test tenant behind.
+BEGIN;
+-- Branch-scoped manual-journal authorization: a checker assigned only to
+-- branch B must not approve a submitted journal from sibling branch A.
+DO $branch_scope$
+DECLARE
+  t uuid:=gen_random_uuid(); g uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
+  branch_a uuid:=gen_random_uuid(); branch_b uuid:=gen_random_uuid();
+  auth_maker uuid:=gen_random_uuid(); user_maker uuid:=gen_random_uuid();
+  auth_checker uuid:=gen_random_uuid(); user_checker uuid:=gen_random_uuid();
+  fy uuid:=gen_random_uuid(); period_id uuid:=gen_random_uuid();
+  cash uuid:=gen_random_uuid(); equity uuid:=gen_random_uuid();
+  entry_id uuid; transition_result text; denied boolean;
+  entry_status text; approved_actor uuid;
+  balanced_lines jsonb;
+BEGIN
+  INSERT INTO bmk.tenants(id,code,name)
+    VALUES(t,'BRANCH-SCOPE-'||t::text,'Disposable branch-role scope test');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name)
+    VALUES(t,g,'BRANCH-SCOPE-G','Branch scope group');
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency)
+    VALUES(t,c,g,'BRANCH-SCOPE-C','Branch scope company','AED');
+  INSERT INTO bmk.branches(tenant_id,company_id,id,code,name) VALUES
+    (t,c,branch_a,'BRANCH-A','Branch A'),
+    (t,c,branch_b,'BRANCH-B','Branch B');
+  INSERT INTO auth.users(id) VALUES(auth_maker),(auth_checker);
+  INSERT INTO bmk.users(id) VALUES(user_maker),(user_checker);
+  INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES
+    (auth_maker,user_maker),(auth_checker,user_checker);
+  INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES
+    (t,user_maker,true),(t,user_checker,true);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id) VALUES
+    (t,user_maker,'journal_maker',c,branch_a),
+    (t,user_checker,'journal_checker',c,branch_b);
+  INSERT INTO bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on,closed)
+    VALUES(t,c,fy,'BRANCH-FY',DATE '2026-01-01',DATE '2026-12-31',false);
+  INSERT INTO bmk.fiscal_periods(tenant_id,company_id,id,fiscal_year_id,code,starts_on,ends_on,is_open)
+    VALUES(t,c,period_id,fy,'BRANCH-P01',DATE '2026-01-01',DATE '2026-12-31',true);
+  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
+    VALUES
+      (t,c,cash,'BRANCH-1000','Cash',true,true,'ASSET','D'),
+      (t,c,equity,'BRANCH-3000','Equity',true,true,'EQUITY','C');
+  balanced_lines:=jsonb_build_array(
+    jsonb_build_object('account_id',cash,'debit',12.34,'credit',0),
+    jsonb_build_object('account_id',equity,'debit',0,'credit',12.34));
+
+  PERFORM set_config('test.uid',auth_maker::text,true);
+  entry_id:=public.bmk_create_journal(
+    t,c,branch_a,period_id,DATE '2026-06-10','Branch A journal',gen_random_uuid(),balanced_lines);
+  transition_result:=public.bmk_transition_journal(t,c,branch_a,entry_id,'submit');
+  IF transition_result IS DISTINCT FROM 'SUBMITTED' THEN
+    RAISE EXCEPTION 'Branch A maker could not submit its journal';
+  END IF;
+
+  PERFORM set_config('test.uid',auth_checker::text,true);
+  IF bmk.journal_actor(t,c,branch_b,'journal.check') IS DISTINCT FROM user_checker
+     OR bmk.journal_actor(t,c,branch_a,'journal.check') IS NOT NULL THEN
+    RAISE EXCEPTION 'Branch checker permission was not isolated to its assigned branch';
+  END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_transition_journal(t,c,branch_a,entry_id,'approve');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN
+    RAISE EXCEPTION 'Branch B checker approved Branch A journal using Branch A scope';
+  END IF;
+
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_transition_journal(t,c,branch_b,entry_id,'approve');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN
+    RAISE EXCEPTION 'Branch B checker accessed Branch A journal by changing branch parameter';
+  END IF;
+
+  SELECT status,approved_by INTO entry_status,approved_actor
+    FROM bmk.journal_entries
+    WHERE tenant_id=t AND company_id=c AND id=entry_id;
+  IF entry_status IS DISTINCT FROM 'SUBMITTED' OR approved_actor IS NOT NULL THEN
+    RAISE EXCEPTION 'Rejected cross-branch approval changed journal state';
+  END IF;
+  RAISE NOTICE 'PASS: branch-A maker submits; branch-B checker is denied direct and parameter-tampered approval';
+END $branch_scope$;
+ROLLBACK;
