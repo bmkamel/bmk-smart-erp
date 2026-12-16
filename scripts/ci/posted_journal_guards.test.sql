@@ -229,6 +229,8 @@ BEGIN
   RAISE NOTICE 'PASS: UPE balances, currency precision, account/tenant scope, open-period, poster authorization, API ACL and atomic failures';
 END $upe$;
 
+-- Roll back this isolated authorization fixture so CI leaves no test tenant behind.
+BEGIN;
 -- Branch-scoped manual-journal authorization: a checker assigned only to
 -- branch B must not approve a submitted journal from sibling branch A.
 DO $branch_scope$
@@ -313,3 +315,4 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS: branch-A maker submits; branch-B checker is denied direct and parameter-tampered approval';
 END $branch_scope$;
+ROLLBACK;
