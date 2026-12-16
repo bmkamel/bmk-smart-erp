@@ -211,6 +211,20 @@ BEGIN
       WHERE tenant_id=t AND company_id=c AND id=v_journal_id AND status='POSTED') THEN
     RAISE EXCEPTION 'Direct delete changed or failed to protect posted journal header'; END IF;
 
+  -- Flush the deferred posted-journal validator before testing the
+  -- statement-level truncate trigger in the same disposable transaction.
+  SET CONSTRAINTS ALL IMMEDIATE;
+  denied:=false;
+  BEGIN
+    TRUNCATE TABLE bmk.journal_entries, bmk.journal_lines;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
+      WHERE tenant_id=t AND company_id=c AND id=v_journal_id AND status='POSTED')
+     OR (SELECT count(*) FROM bmk.journal_lines
+         WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id)<>2 THEN
+    RAISE EXCEPTION 'TRUNCATE changed or failed to protect posted journal data'; END IF;
+
   -- Unbalanced drafts may be reviewed, but never reach POSTED; failed posting
   -- must leave the approved record and its audit trail unchanged.
   PERFORM set_config('test.uid',maker_auth::text,true);
