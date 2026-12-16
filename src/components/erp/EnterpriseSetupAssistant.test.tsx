@@ -30,7 +30,7 @@ test("real catalog, missing dependency, approval preview and edit without write"
   expect((screen.getByLabelText("Operating currency") as HTMLSelectElement).value).toBe("AED");
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
   fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
-  fireEvent.change(screen.getByLabelText("Setup profile"), { target: { value: "enterprise" } });
+  fireEvent.change(screen.getByLabelText("Setup profile"), { target: { value: "professional" } });
   fireEvent.click(screen.getByLabelText("Fixed Assets"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   expect(screen.queryByText("2 of 2 · Approval preview")).toBeNull();
@@ -46,7 +46,7 @@ test("real catalog, missing dependency, approval preview and edit without write"
   expect(screen.getAllByRole("list")[2]?.textContent).toBe("General LedgerFixed Assets");
   expect(screen.getAllByRole("list")[1]?.textContent).toContain("AE01 · BMK Gulf · AE · AED");
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
-  expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("enterprise");
+  expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("professional");
   expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
 });
 
@@ -127,6 +127,9 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
 test("group planning captures independent country, currency and framework per entity and rejects duplicate codes", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
   render(<EnterpriseSetupAssistant token="group" tenantId="tenant-test" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Setup profile"), {
+    target: { value: "enterprise" },
+  });
   fireEvent.change(await screen.findByLabelText("Planned hierarchy"), {
     target: { value: "group" },
   });
