@@ -18,7 +18,7 @@ DECLARE
   source_account uuid:=gen_random_uuid(); parent_account uuid:=gen_random_uuid();
   child_account uuid:=gen_random_uuid(); inactive_account uuid:=gen_random_uuid();
   other_company_account uuid:=gen_random_uuid(); other_tenant_account uuid:=gen_random_uuid();
-  rule_id uuid; target1 uuid:=gen_random_uuid(); target2 uuid:=gen_random_uuid();
+  v_rule_id uuid; target1 uuid:=gen_random_uuid(); target2 uuid:=gen_random_uuid();
   rejected boolean;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
@@ -56,13 +56,13 @@ BEGIN
 
   -- Company admin can save valid rules with exact 100% allocation.
   PERFORM set_config('test.uid',admin_auth::text,true);
-  rule_id:=public.bmk_save_allocation(t1,c1,NULL,'ALLOC-1','Valid distribution',
+  v_rule_id:=public.bmk_save_allocation(t1,c1,NULL,'ALLOC-1','Valid distribution',
     source_account,NULL,
     jsonb_build_array(jsonb_build_object('target_cost_center_id',target1,'pct',60),
                       jsonb_build_object('target_cost_center_id',target2,'pct',40)),true);
-  IF NOT EXISTS (SELECT 1 FROM bmk.allocation_rules WHERE id=rule_id
+  IF NOT EXISTS (SELECT 1 FROM bmk.allocation_rules WHERE id=v_rule_id
       AND tenant_id=t1 AND company_id=c1 AND source_account_id=source_account)
-     OR (SELECT round(sum(pct),6) FROM bmk.allocation_targets WHERE rule_id=rule_id)<>100 THEN
+     OR (SELECT round(sum(pct),6) FROM bmk.allocation_targets WHERE allocation_targets.rule_id=v_rule_id)<>100 THEN
     RAISE EXCEPTION 'Authorized allocation rule was not persisted correctly';
   END IF;
 
@@ -82,11 +82,11 @@ BEGIN
   PERFORM set_config('test.uid',admin_auth::text,true);
   rejected:=false;
   BEGIN
-    PERFORM public.bmk_save_allocation(t1,c2,rule_id,'MOVED','Wrong company',source_account,NULL,
+    PERFORM public.bmk_save_allocation(t1,c2,v_rule_id,'MOVED','Wrong company',source_account,NULL,
       jsonb_build_array(jsonb_build_object('target_cost_center_id',target1,'pct',100)),true);
   EXCEPTION WHEN insufficient_privilege THEN rejected:=true;
   END;
-  IF NOT rejected OR NOT EXISTS (SELECT 1 FROM bmk.allocation_rules WHERE id=rule_id AND company_id=c1) THEN
+  IF NOT rejected OR NOT EXISTS (SELECT 1 FROM bmk.allocation_rules WHERE id=v_rule_id AND company_id=c1) THEN
     RAISE EXCEPTION 'Allocation rule update crossed company scope';
   END IF;
   rejected:=false;
