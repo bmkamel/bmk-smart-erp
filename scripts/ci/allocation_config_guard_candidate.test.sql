@@ -103,7 +103,7 @@ BEGIN
       jsonb_build_array(jsonb_build_object('target_cost_center_id',target1,'pct',80)),true);
   EXCEPTION WHEN SQLSTATE '22023' THEN rejected:=true;
   END;
-  IF NOT rejected THEN RAISE EXCEPTION 'Allocation total other than 100% was accepted'; END IF;
+  IF NOT rejected THEN RAISE EXCEPTION 'Allocation total other than 100%% was accepted'; END IF;
 
   rejected:=false;
   BEGIN
@@ -159,6 +159,6 @@ BEGIN
     'public.bmk_save_allocation(uuid,uuid,uuid,text,text,uuid,uuid,jsonb,boolean)','EXECUTE') THEN
     RAISE EXCEPTION 'Allocation RPC grants changed unexpectedly';
   END IF;
-  RAISE NOTICE 'PASS: cost allocation writer enforces permission, company scope, GL entitlement, active postable source and nonnegative 100% totals';
+  RAISE NOTICE 'PASS: cost allocation writer enforces permission, company scope, GL entitlement, active postable source and nonnegative 100%% totals';
 END $test$;
 ROLLBACK;
