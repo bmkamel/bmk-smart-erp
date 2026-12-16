@@ -456,6 +456,13 @@
       "when": 1797424879000,
       "tag": "0064_bmk_setup_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797430000000,
+      "tag": "0065_bmk_journal_rejection_and_reversal",
+      "breakpoints": true
     }
   ]
 }
