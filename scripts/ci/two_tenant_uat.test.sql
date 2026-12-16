@@ -442,7 +442,7 @@ BEGIN
     jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
   SELECT journal_id INTO cycle_so_invoice_journal FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED';
   cycle_so_receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-SO-CYCLE-REC-001',DATE '2026-06-14',cash,'AED',105,
-    jsonb_build_array(jsonb_build_object('invoice_id',cycle_so_invoice,'amount','100.0000')));
+    jsonb_build_array(jsonb_build_object('invoice_id',cycle_so_invoice,'amount','105.0000')));
   cycle_so_receipt_journal:=public.bmk_post_ar_receipt(t,c,b,cycle_so_receipt);
 
   IF NOT EXISTS (
