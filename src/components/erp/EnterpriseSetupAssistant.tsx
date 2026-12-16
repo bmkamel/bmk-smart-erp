@@ -322,11 +322,6 @@ export function EnterpriseSetupAssistant({
               </Button>
             </div>
           ))}
-          {saveMessage && (
-            <p role="status" className="text-sm">
-              {saveMessage}
-            </p>
-          )}
         </div>
       )}
       {!catalog ? (
