@@ -289,7 +289,7 @@ END $opening_balance_scope$;
 DO $ar_ap$
 DECLARE
   t uuid; t_other uuid; c uuid; c_other uuid; b uuid; actor uuid;
-  cash uuid; ar_control uuid; ap_control uuid; revenue uuid; expense uuid;
+  cash uuid; ar_control uuid; ap_control uuid; revenue uuid; expense uuid; vat_payable uuid; actor_other uuid;
   customer uuid:=gen_random_uuid(); supplier uuid:=gen_random_uuid();
   ar_invoice uuid; ap_invoice uuid; receipt uuid; payment uuid;
   ar_journal uuid; ap_journal uuid; receipt_journal uuid; payment_journal uuid;
@@ -310,14 +310,21 @@ BEGIN
     WHERE a.tenant_id=t AND a.company_id=c AND a.role_code='company_admin'
     LIMIT 1;
   SELECT id INTO cash FROM bmk.chart_of_accounts WHERE tenant_id=t AND company_id=c AND code='1000';
+  SELECT i.auth_user_id INTO actor_other
+    FROM bmk.role_assignments a
+    JOIN bmk.user_identities i ON i.user_id=a.user_id
+    WHERE a.tenant_id=t_other AND a.company_id=c_other AND a.role_code='ledger_reader'
+    LIMIT 1;
+  IF actor_other IS NULL THEN RAISE EXCEPTION 'Tenant two UAT reader fixture is missing'; END IF;
 
   ar_control:=gen_random_uuid(); ap_control:=gen_random_uuid();
-  revenue:=gen_random_uuid(); expense:=gen_random_uuid();
+  revenue:=gen_random_uuid(); expense:=gen_random_uuid(); vat_payable:=gen_random_uuid();
   INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,code,name,active,is_postable,account_category,normal_side)
   VALUES (t,c,ar_control,'1100','UAT receivables control',true,true,'ASSET','D'),
          (t,c,ap_control,'2100','UAT payables control',true,true,'LIABILITY','C'),
          (t,c,revenue,'4001','UAT revenue',true,true,'REVENUE','C'),
-         (t,c,expense,'5001','UAT expense',true,true,'EXPENSE','D');
+         (t,c,expense,'5001','UAT expense',true,true,'EXPENSE','D'),
+         (t,c,vat_payable,'2201','UAT VAT payable',true,true,'LIABILITY','C');
   INSERT INTO bmk.customers(tenant_id,company_id,id,code,name,currency,receivable_account_id)
   VALUES (t,c,customer,'UAT-CUST','Synthetic customer','AED',ar_control);
   INSERT INTO bmk.suppliers(tenant_id,company_id,id,code,name,currency,payable_account_id)
@@ -431,10 +438,10 @@ BEGIN
      OR (SELECT count(*) FROM bmk.deliveries WHERE so_id=cycle_so)<>1 THEN
     RAISE EXCEPTION 'O2C excess delivery was accepted or left partial state';
   END IF;
-  cycle_so_invoice:=public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
+  cycle_so_invoice:=public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',vat_payable,5,
     jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
   SELECT journal_id INTO cycle_so_invoice_journal FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED';
-  cycle_so_receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-SO-CYCLE-REC-001',DATE '2026-06-14',cash,'AED',100,
+  cycle_so_receipt:=public.bmk_save_ar_receipt(t,c,b,NULL,customer,'UAT-SO-CYCLE-REC-001',DATE '2026-06-14',cash,'AED',105,
     jsonb_build_array(jsonb_build_object('invoice_id',cycle_so_invoice,'amount','100.0000')));
   cycle_so_receipt_journal:=public.bmk_post_ar_receipt(t,c,b,cycle_so_receipt);
 
@@ -449,19 +456,20 @@ BEGIN
     WHERE d.id=cycle_delivery AND d.so_id=cycle_so AND dl.so_line_id=cycle_so_line AND dl.quantity=2
   ) OR NOT EXISTS (
     SELECT 1 FROM bmk.ar_invoices WHERE id=cycle_so_invoice AND status='POSTED'
-      AND journal_id=cycle_so_invoice_journal AND total=100 AND paid_amount=100
+      AND journal_id=cycle_so_invoice_journal AND total=105 AND tax_amount=5
+      AND tax_account_id=vat_payable AND paid_amount=105
   ) OR NOT EXISTS (
     SELECT 1 FROM bmk.ar_receipts r JOIN bmk.ar_receipt_allocations al
       ON al.tenant_id=r.tenant_id AND al.company_id=r.company_id AND al.receipt_id=r.id
     WHERE r.id=cycle_so_receipt AND r.status='POSTED' AND r.journal_id=cycle_so_receipt_journal
-      AND al.invoice_id=cycle_so_invoice AND al.amount=100
+      AND al.invoice_id=cycle_so_invoice AND al.amount=105
   ) THEN
     RAISE EXCEPTION 'O2C order/delivery/invoice/receipt link or settlement is incomplete';
   END IF;
 
   denied:=false;
   BEGIN
-    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',NULL,0,
+    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-INV-001',DATE '2026-06-13',vat_payable,5,
       jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','2.0000','amount','100.0000')));
   EXCEPTION WHEN check_violation OR unique_violation THEN denied:=true;
   END;
@@ -472,7 +480,7 @@ BEGIN
   END IF;
   denied:=false;
   BEGIN
-    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-OVERBILL-001',DATE '2026-06-13',NULL,0,
+    PERFORM public.bmk_invoice_so(t,c,b,cycle_so,'UAT-SO-CYCLE-OVERBILL-001',DATE '2026-06-13',vat_payable,5,
       jsonb_build_array(jsonb_build_object('so_line_id',cycle_so_line,'quantity','0.0001','amount','0.0100')));
   EXCEPTION WHEN check_violation THEN denied:=true;
   END;
@@ -536,16 +544,21 @@ BEGIN
 
   -- Verify document-to-ledger account determination, not only journal balance.
   IF (SELECT count(*) FROM bmk.journal_lines
-      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal)<>2
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal)<>3
      OR NOT EXISTS (
       SELECT 1 FROM bmk.journal_lines
       WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal
-        AND account_id=ar_control AND debit=100 AND credit=0
+        AND account_id=ar_control AND debit=105 AND credit=0
      )
      OR NOT EXISTS (
       SELECT 1 FROM bmk.journal_lines
       WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal
         AND account_id=revenue AND debit=0 AND credit=100
+     )
+     OR NOT EXISTS (
+      SELECT 1 FROM bmk.journal_lines
+      WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_invoice_journal
+        AND account_id=vat_payable AND debit=0 AND credit=5
      )
      OR (SELECT count(*) FROM bmk.journal_lines
          WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal)<>2
@@ -553,12 +566,12 @@ BEGIN
       SELECT 1 FROM bmk.journal_lines
       WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal
         AND account_id=(SELECT gl_account_id FROM bmk.cash_accounts WHERE id=cash)
-        AND debit=100 AND credit=0
+        AND debit=105 AND credit=0
      )
      OR NOT EXISTS (
       SELECT 1 FROM bmk.journal_lines
       WHERE tenant_id=t AND company_id=c AND journal_id=cycle_so_receipt_journal
-        AND account_id=ar_control AND debit=0 AND credit=100
+        AND account_id=ar_control AND debit=0 AND credit=105
      )
      OR (SELECT count(*) FROM bmk.journal_lines
          WHERE tenant_id=t AND company_id=c AND journal_id=cycle_po_invoice_journal)<>2
@@ -641,6 +654,20 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant AP invoice creation was allowed'; END IF;
 
-  RAISE NOTICE 'PASS: AR/AP and O2C/P2P cycles, retry guards, settlement/GL reconciliation and cross-scope denial';
+  PERFORM set_config('test.uid',actor_other::text,true);
+  denied:=false;
+  BEGIN
+    result:=public.bmk_ar_workspace(t,c,NULL);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Tenant two user read tenant one AR invoice data'; END IF;
+  denied:=false;
+  BEGIN
+    result:=public.bmk_sales_workspace(t,c,NULL);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Tenant two user read tenant one sales order data'; END IF;
+
+  RAISE NOTICE 'PASS: AR/AP and O2C/P2P cycles, VAT account mapping, retry guards, settlement/GL reconciliation and cross-scope denial';
 END $ar_ap$;
 ROLLBACK;
