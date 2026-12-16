@@ -25,9 +25,9 @@ describe("OAuth provider sign-in", () => {
     const rejected = vi.fn().mockRejectedValue(new Error("network unavailable"));
     const missing = vi.fn().mockResolvedValue(null);
 
-    await expect(
-      completeProviderSignIn("google", "https://nexus.example", rejected),
-    ).resolves.toBe(false);
+    await expect(completeProviderSignIn("google", "https://nexus.example", rejected)).resolves.toBe(
+      false,
+    );
     await expect(
       completeProviderSignIn("microsoft", "https://nexus.example", missing),
     ).resolves.toBe(false);

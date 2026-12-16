@@ -6,10 +6,7 @@ type OAuthResult = { error?: unknown } | null | undefined;
 export async function completeProviderSignIn(
   provider: OAuthProvider,
   redirectUri: string,
-  signIn: (
-    provider: OAuthProvider,
-    options: { redirect_uri: string },
-  ) => Promise<OAuthResult>,
+  signIn: (provider: OAuthProvider, options: { redirect_uri: string }) => Promise<OAuthResult>,
 ): Promise<boolean> {
   try {
     const result = await signIn(provider, { redirect_uri: redirectUri });
