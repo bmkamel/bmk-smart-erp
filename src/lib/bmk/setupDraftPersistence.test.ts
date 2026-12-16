@@ -38,11 +38,18 @@ afterEach(() => vi.clearAllMocks());
 test("lists only validated saved draft records for the caller-provided tenant scope", async () => {
   vi.mocked(callRpc).mockResolvedValue([record]);
   await expect(listSetupDrafts("tenant-a", "token")).resolves.toEqual([record]);
-  expect(callRpc).toHaveBeenCalledWith("bmk_setup_draft_list", { t: "tenant-a" }, "token", undefined);
+  expect(callRpc).toHaveBeenCalledWith(
+    "bmk_setup_draft_list",
+    { t: "tenant-a" },
+    "token",
+    undefined,
+  );
 });
 
 test("returns null for unavailable/expired drafts and validates a returned draft", async () => {
-  vi.mocked(callRpc).mockResolvedValueOnce(null).mockResolvedValueOnce(record);
+  vi.mocked(callRpc)
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(record);
   await expect(getSetupDraft("tenant-a", record.id, "token")).resolves.toBeNull();
   await expect(getSetupDraft("tenant-a", record.id, "token")).resolves.toEqual(record);
   expect(callRpc).toHaveBeenNthCalledWith(
