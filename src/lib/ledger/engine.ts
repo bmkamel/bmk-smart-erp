@@ -26,10 +26,12 @@ function parseCents(amount: number): bigint | null {
   const match = MONEY_TEXT.exec(amount.toString());
   if (!match) return null;
 
+  const whole = match[2];
+  if (whole === undefined) return null;
   const fraction = match[3] ?? "";
   if (fraction.length > 2) return null;
 
-  let value = BigInt(match[2]) * 100n + BigInt((fraction + "00").slice(0, 2));
+  let value = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
   if (match[1] === "-") value = -value;
   return value >= -MAX_SAFE_CENTS && value <= MAX_SAFE_CENTS ? value : null;
 }
