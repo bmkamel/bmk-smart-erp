@@ -1,0 +1,14 @@
+title = "BMK Nexus gitleaks config"
+
+[extend]
+useDefault = true
+
+# Lovable requires VITE_ build-time values in .env; the tracked .env holds
+# only the public sb_publishable_ key shipped to every browser. Allowlist
+# exactly that shape in exactly that file; any other secret still fails.
+[[allowlists]]
+description = "Publishable-only Lovable Cloud key in tracked .env"
+condition = "AND"
+paths = ['''^\.env$''']
+regexTarget = "line"
+regexes = ['''^(VITE_)?SUPABASE_PUBLISHABLE_KEY="sb_publishable_[A-Za-z0-9_-]+"$''']
