@@ -1,0 +1,49 @@
+name: Opening balance workflow candidate
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/opening-balance-workflow-candidate.yml'
+      - 'drizzle/migrations/**'
+      - 'scripts/ci/apply_chain.sh'
+      - 'scripts/ci/bmk_foundation.test.sql'
+      - 'scripts/ci/candidates/opening_balance_workflow.sql'
+      - 'scripts/ci/opening_balance_workflow_candidate.test.sql'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disposable-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexus_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexus_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: nexus_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Replay and verify repository migration chain
+        run: bash scripts/ci/apply_chain.sh
+      - name: Verify opening balance maker/checker/poster lifecycle
+        run: psql -v ON_ERROR_STOP=1 -q -f scripts/ci/opening_balance_workflow_candidate.test.sql
