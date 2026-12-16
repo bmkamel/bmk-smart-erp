@@ -16,7 +16,9 @@ DECLARE
   maker_auth uuid:=gen_random_uuid(); checker_auth uuid:=gen_random_uuid(); poster_auth uuid:=gen_random_uuid(); outsider_auth uuid:=gen_random_uuid();
   v_request_id uuid:=gen_random_uuid(); v_bad_request_id uuid:=gen_random_uuid();
   v_foreign_account_request uuid:=gen_random_uuid(); v_header_request uuid:=gen_random_uuid();
-  v_journal_id uuid; v_bad_journal_id uuid; v_reject_journal_id uuid; v_reversal_id uuid;\n  v_reject_request_id uuid:=gen_random_uuid(); v_reversal_request_id uuid:=gen_random_uuid();\n  v_repeat_reversal_request_id uuid:=gen_random_uuid(); result text; denied boolean; event_count integer;
+  v_journal_id uuid; v_bad_journal_id uuid; v_reject_journal_id uuid; v_reversal_id uuid;
+  v_reject_request_id uuid:=gen_random_uuid(); v_reversal_request_id uuid:=gen_random_uuid();
+  v_repeat_reversal_request_id uuid:=gen_random_uuid(); result text; denied boolean; event_count integer;
   balanced_lines jsonb; unbalanced_lines jsonb; foreign_account_lines jsonb; header_lines jsonb;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
