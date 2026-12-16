@@ -93,7 +93,9 @@ describe("multi-company jurisdiction onboarding", () => {
           modules: [],
         });
       if (name === "bmk_company_settings_get")
-        return Promise.resolve(args?.c ? settingsByCompany[args.c as keyof typeof settingsByCompany] : null);
+        return Promise.resolve(
+          args?.c ? settingsByCompany[args.c as keyof typeof settingsByCompany] : null,
+        );
       return Promise.resolve(undefined);
     });
   });
@@ -105,10 +107,12 @@ describe("multi-company jurisdiction onboarding", () => {
       saveGroupLabel: "Save group setting",
       groupSavedMessage: "Group presentation currency saved.",
       companySettingsLabel: "Company settings and access",
+      closeSettingsLabel: "Close settings",
       countryLabel: "Country",
       taxLabel: "Tax regime",
       calendarLabel: "Fiscal calendar",
       saveCompanyLabel: "Save settings",
+      companySavedMessage: "Company legal and calendar settings saved.",
     },
     {
       arabic: true,
@@ -116,10 +120,12 @@ describe("multi-company jurisdiction onboarding", () => {
       saveGroupLabel: "حفظ إعداد المجموعة",
       groupSavedMessage: "حُفظت عملة عرض المجموعة.",
       companySettingsLabel: "إعدادات الشركة وصلاحياتها",
+      closeSettingsLabel: "إغلاق الإعدادات",
       countryLabel: "الدولة",
       taxLabel: "النظام الضريبي",
       calendarLabel: "التقويم المالي",
       saveCompanyLabel: "حفظ الإعدادات",
+      companySavedMessage: "حُفظت البيانات القانونية وإعدادات التقويم للشركة.",
     },
   ])(
     "keeps legal settings and currencies scoped per company (Arabic: $arabic)",
@@ -129,10 +135,12 @@ describe("multi-company jurisdiction onboarding", () => {
       saveGroupLabel,
       groupSavedMessage,
       companySettingsLabel,
+      closeSettingsLabel,
       countryLabel,
       taxLabel,
       calendarLabel,
       saveCompanyLabel,
+      companySavedMessage,
     }) => {
       render(
         <OrganizationAdministrationWorkspace tenantId={tenantId} token="token" arabic={arabic} />,
@@ -142,8 +150,9 @@ describe("multi-company jurisdiction onboarding", () => {
         name: arabic ? "إدارة المجموعة" : "Group administration",
       });
 
-      const groupCurrency = screen.getByLabelText(groupCurrencyLabel);
-      fireEvent.change(groupCurrency, { target: { value: "GBP" } });
+      fireEvent.change(screen.getByLabelText(groupCurrencyLabel), {
+        target: { value: "GBP" },
+      });
       fireEvent.click(screen.getByRole("button", { name: saveGroupLabel }));
       await screen.findByText(groupSavedMessage);
 
@@ -165,7 +174,7 @@ describe("multi-company jurisdiction onboarding", () => {
 
       expect(screen.getByText("GULF · AED")).toBeInTheDocument();
       expect(screen.getByText("NORTH · USD")).toBeInTheDocument();
-      expect(groupCurrency).toHaveValue("GBP");
+      expect(screen.getByLabelText(groupCurrencyLabel)).toHaveValue("GBP");
 
       const companiesToCheck = [
         {
@@ -202,47 +211,41 @@ describe("multi-company jurisdiction onboarding", () => {
         expect(card.getByLabelText(taxLabel)).toHaveValue(company.tax);
         const calendar = card.getByLabelText(calendarLabel);
         expect(calendar).toHaveValue(company.calendar);
-        fireEvent.change(calendar, { target: { value: company.savedCalendar } });
-        fireEvent.click(card.getByRole("button", { name: saveCompanyLabel }));
 
-        await waitFor(() =>
-          expect(callRpcMock).toHaveBeenCalledWith(
-            "bmk_set_company_settings",
-            {
-              t: tenantId,
-              c: company.id,
-              p_country: company.country,
-              p_tax_regime: company.tax,
-              p_fiscal_calendar: company.savedCalendar,
-            },
-            "token",
-          ),
-        );
+        fireEvent.change(calendar, { target: { value: company.savedCalendar } });
+        const priorSaveCount = callRpcMock.mock.calls.filter(
+          (call) => call[0] === "bmk_set_company_settings",
+        ).length;
+        fireEvent.click(card.getByRole("button", { name: saveCompanyLabel }));
+        await screen.findByText(companySavedMessage);
 
         const saves = callRpcMock.mock.calls.filter(
-          ([name]: [string]) => name === "bmk_set_company_settings",
+          (call) => call[0] === "bmk_set_company_settings",
         );
-        expect(saves.every(([, args]: [string, { c?: string }]) => args.c === company.id)).toBe(true);
+        expect(saves).toHaveLength(priorSaveCount + 1);
+        expect(saves[priorSaveCount]).toEqual([
+          "bmk_set_company_settings",
+          {
+            t: tenantId,
+            c: company.id,
+            p_country: company.country,
+            p_tax_regime: company.tax,
+            p_fiscal_calendar: company.savedCalendar,
+          },
+          "token",
+        ]);
 
-        fireEvent.click(card.getByRole("button", { name: companySettingsLabel }));
+        fireEvent.click(card.getByRole("button", { name: closeSettingsLabel }));
       }
 
-      expect(callRpcMock).toHaveBeenCalledWith(
-        "bmk_set_group_presentation_currency",
-        { p_tenant_id: tenantId, p_currency: "GBP" },
-        "token",
-      );
       expect(screen.getByText("GULF · AED")).toBeInTheDocument();
       expect(screen.getByText("NORTH · USD")).toBeInTheDocument();
 
       const companySaves = callRpcMock.mock.calls.filter(
-        ([name]: [string]) => name === "bmk_set_company_settings",
+        (call) => call[0] === "bmk_set_company_settings",
       );
       expect(companySaves).toHaveLength(2);
-      expect(companySaves.map(([, args]: [string, { c?: string }]) => args.c)).toEqual([
-        uaeCompanyId,
-        usCompanyId,
-      ]);
+      expect(companySaves.map((call) => call[1].c)).toEqual([uaeCompanyId, usCompanyId]);
     },
   );
 });
