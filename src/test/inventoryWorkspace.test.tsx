@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InventoryWorkspace } from "@/components/erp/InventoryWorkspace";
 import { inventoryMovementArgs } from "@/lib/bmk/inventoryWorkspace";
@@ -215,6 +215,138 @@ describe("typed inventory workspace", () => {
     await screen.findByText("Movement register");
     expect(screen.queryByRole("button", { name: "Save draft" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Post" })).not.toBeInTheDocument();
+  });
+
+  it("clears prior-company draft data and ignores a late create response after a scope switch", async () => {
+    let resolveCreate!: (value: unknown) => void;
+    const pendingCreate = new Promise((resolve) => {
+      resolveCreate = resolve;
+    });
+    const companyB = {
+      ...data,
+      warehouses: [{ id: "warehouse-b", code: "WH-B", name: "Company B warehouse" }],
+      accounts: [{ id: "account-b", code: "INV-B", name: "Company B offset" }],
+      items: [
+        {
+          ...data.items[0]!,
+          id: "item-b",
+          sku: "SKU-B",
+          name: "Company B item",
+        },
+      ],
+    };
+    const companyAScope = { ...scope, company_id: "company-a" };
+    callRpcMock.mockImplementation((name: string, args: { c?: string }) => {
+      if (name === "bmk_inventory_workspace")
+        return Promise.resolve(args.c === "company-a" ? data : companyB);
+      if (name === "bmk_create_stock_movement") return pendingCreate;
+      return Promise.resolve("journal-1");
+    });
+
+    const { rerender } = render(
+      <InventoryWorkspace scope={companyAScope} token="token" arabic={false} />,
+    );
+    await screen.findByLabelText("Movement number");
+    fireEvent.change(screen.getByLabelText("Movement number"), { target: { value: "A-GR-1" } });
+    fireEvent.change(screen.getByLabelText("Quantity"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Unit cost"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Reference"), {
+      target: { value: "Company A invoice" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_create_stock_movement",
+        expect.objectContaining({ c: "company-a", p_number: "A-GR-1" }),
+        "token",
+      ),
+    );
+
+    rerender(
+      <InventoryWorkspace
+        scope={{ ...scope, company_id: "company-b" }}
+        token="token"
+        arabic={false}
+      />,
+    );
+    await waitFor(() =>
+      expect((screen.getByLabelText("Warehouse") as HTMLSelectElement).value).toBe("warehouse-b"),
+    );
+    expect((screen.getByLabelText("Movement number") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Quantity") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Unit cost") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Reference") as HTMLInputElement).value).toBe("");
+
+    await act(async () => resolveCreate("movement-a"));
+    expect(screen.queryByText("Movement saved as a draft.")).toBeNull();
+    expect((screen.getByLabelText("Tracked item") as HTMLSelectElement).value).toBe("item-b");
+  });
+
+  it("does not show a prior-company posting result after the active scope changes", async () => {
+    let resolvePost!: (value: unknown) => void;
+    const pendingPost = new Promise((resolve) => {
+      resolvePost = resolve;
+    });
+    const companyAScope = { ...scope, company_id: "company-a" };
+    const companyB = {
+      ...data,
+      warehouses: [{ id: "warehouse-b", code: "WH-B", name: "Company B warehouse" }],
+      accounts: [{ id: "account-b", code: "INV-B", name: "Company B offset" }],
+      items: [
+        {
+          ...data.items[0]!,
+          id: "item-b",
+          sku: "SKU-B",
+          name: "Company B item",
+        },
+      ],
+    };
+    const companyAMovement = {
+      id: "movement-a",
+      number: "A-GI-1",
+      date: "2026-12-12",
+      item_id: "item-1",
+      warehouse_id: "warehouse-1",
+      type: "ISSUE",
+      quantity: "1",
+      unit_cost: "4.2",
+      value: "4.2",
+      status: "DRAFT",
+      journal_id: null,
+    };
+    callRpcMock.mockImplementation((name: string, args: { c?: string }) => {
+      if (name === "bmk_inventory_workspace")
+        return Promise.resolve(
+          args.c === "company-a" ? { ...data, movements: [companyAMovement] } : companyB,
+        );
+      if (name === "bmk_post_stock_movement") return pendingPost;
+      return Promise.resolve("journal-a");
+    });
+
+    const { rerender } = render(
+      <InventoryWorkspace scope={companyAScope} token="token" arabic={false} />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Post" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_post_stock_movement",
+        expect.objectContaining({ c: "company-a", p_id: "movement-a" }),
+        "token",
+      ),
+    );
+
+    rerender(
+      <InventoryWorkspace
+        scope={{ ...scope, company_id: "company-b" }}
+        token="token"
+        arabic={false}
+      />,
+    );
+    await waitFor(() =>
+      expect((screen.getByLabelText("Warehouse") as HTMLSelectElement).value).toBe("warehouse-b"),
+    );
+    await act(async () => resolvePost("journal-a"));
+    expect(screen.queryByText("Movement posted to stock and the general ledger.")).toBeNull();
   });
 });
 
