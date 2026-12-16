@@ -310,5 +310,7 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
     "test",
     undefined,
   );
-  expect(screen.getByText("Changed after another editor saved")).toBeTruthy();
+  expect(screen.getAllByRole("list")[1]?.textContent).toContain(
+    "Changed after another editor saved",
+  );
 });
