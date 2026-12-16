@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SalesWorkspace } from "@/components/erp/SalesWorkspace";
 import {
+  salesActionSuccessMessage,
   salesOrderInputLines,
   salesDeliveryInputLines,
   salesInvoiceInputLines,
@@ -36,6 +37,18 @@ const line = {
 };
 
 describe("sales order, delivery and invoice inputs", () => {
+  it("uses distinct, bilingual success notices for each workflow action", () => {
+    const cases = [
+      ["bmk_save_so", "Sales order draft saved and data refreshed.", "تم حفظ مسودة أمر البيع وتحديث البيانات."],
+      ["bmk_confirm_so", "Sales order confirmed and data refreshed.", "تم تأكيد أمر البيع وتحديث البيانات."],
+      ["bmk_deliver_so", "Delivery recorded and data refreshed.", "تم تسجيل التسليم وتحديث البيانات."],
+      ["bmk_invoice_so", "AR invoice posted and data refreshed.", "تم ترحيل فاتورة العميل وتحديث البيانات."],
+    ] as const;
+    for (const [action, english, arabic] of cases) {
+      expect(salesActionSuccessMessage(action, false)).toBe(english);
+      expect(salesActionSuccessMessage(action, true)).toBe(arabic);
+    }
+  });
   it("keeps exact decimals and allows mapped service lines without inventory items", () => {
     expect(
       salesOrderInputLines([
@@ -205,7 +218,7 @@ describe("typed sales workspace", () => {
         "token",
       ),
     );
-    await screen.findByText("Saved. The sales workspace is refreshed.");
+    await screen.findByText("Sales order draft saved and data refreshed.");
   });
 
   it("saves a service order line with its selected revenue account", async () => {
