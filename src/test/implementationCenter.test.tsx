@@ -125,8 +125,9 @@ describe("read-only Implementation Center", () => {
     expect(tasks?.textContent).toContain("Journal maker");
     expect(tasks?.textContent).toContain("Journal checker");
     expect(tasks?.textContent).toContain("Journal poster");
-    expect(tasks?.querySelectorAll('[role="status"]').length).toBe(5);
-    expect(tasks?.textContent?.match(/Not verified/g)).toHaveLength(5);
+    const taskStatuses = Array.from(tasks?.querySelectorAll('[role="status"]') ?? []);
+    expect(taskStatuses).toHaveLength(5);
+    expect(taskStatuses.every((status) => status.textContent === "Not verified")).toBe(true);
     expect(tasks?.textContent).not.toContain("assigned to");
   });
 
