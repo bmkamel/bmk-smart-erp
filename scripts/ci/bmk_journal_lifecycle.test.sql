@@ -5,8 +5,8 @@ BEGIN;
 DO $journal_lifecycle$
 DECLARE
   t uuid:=gen_random_uuid(); t_other uuid:=gen_random_uuid();
-  g uuid:=gen_random_uuid(); g_other uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
-  b uuid:=gen_random_uuid(); b_other uuid:=gen_random_uuid();
+  g uuid:=gen_random_uuid(); g_other uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); c_peer uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
+  b uuid:=gen_random_uuid(); b_peer uuid:=gen_random_uuid(); b_other uuid:=gen_random_uuid();
   fy uuid:=gen_random_uuid(); period_id uuid:=gen_random_uuid();
   cash uuid:=gen_random_uuid(); capital uuid:=gen_random_uuid();
   header uuid:=gen_random_uuid(); child uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
@@ -23,9 +23,11 @@ BEGIN
     (t,g,'JL-G','Journal test group'),(t_other,g_other,'JLX-G','Other group');
   INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
     (t,c,g,'JL-C','Journal test company','AED'),
+    (t,c_peer,g,'JL-P','Peer company','AED'),
     (t_other,c_other,g_other,'JLX-C','Other company','AED');
   INSERT INTO bmk.branches(tenant_id,company_id,id,code,name) VALUES
     (t,c,b,'JL-B','Journal test branch'),
+    (t,c_peer,b_peer,'JL-PB','Peer branch'),
     (t_other,c_other,b_other,'JLX-B','Other branch');
   INSERT INTO bmk.currencies(code,decimals) VALUES('AED',2) ON CONFLICT(code) DO NOTHING;
   INSERT INTO bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on,closed)
@@ -39,7 +41,7 @@ BEGIN
       (t,c,capital,NULL,'JL-3000','Capital',true,true,'EQUITY','C'),
       (t,c,header,NULL,'JL-1100','Cash header',true,false,'ASSET','D'),
       (t,c,child,header,'JL-1110','Petty cash',true,true,'ASSET','D'),
-      (t_other,c_other,other_cash,NULL,'JLX-1000','Other company cash',true,true,'ASSET','D');
+      (t,c_peer,other_cash,NULL,'JLP-1000','Peer company cash',true,true,'ASSET','D');
 
   INSERT INTO auth.users(id,email) VALUES
     (maker_auth,'maker-'||maker_auth::text||'@example.invalid'),
@@ -99,6 +101,19 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN denied:=true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant create scope tampering was accepted'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_create_journal(t,c_peer,b_peer,period_id,DATE '2026-06-10','Tampered company',
+      gen_random_uuid(),balanced_lines);
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-company create scope tampering was accepted'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.bmk_transition_journal(t,c_peer,b_peer,v_journal_id,'approve');
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-company transition scope tampering was accepted'; END IF;
   denied:=false;
   BEGIN
     PERFORM public.bmk_transition_journal(t_other,c_other,b_other,v_journal_id,'approve');
