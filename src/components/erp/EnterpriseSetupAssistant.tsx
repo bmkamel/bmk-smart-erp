@@ -212,8 +212,8 @@ export function EnterpriseSetupAssistant({
     } catch {
       setSaveMessage(
         l(
-          "The draft could not be saved. This plan remains unsaved and unapplied.",
-          "تعذّر حفظ المسودة. تظل هذه الخطة غير محفوظة وغير مطبّقة.",
+          "The draft could not be saved. Reload saved proposals in case another editor changed it. This plan remains unapplied.",
+          "تعذّر حفظ المسودة. أعد تحميل المقترحات فقد يكون مستخدم آخر قد عدّلها. تظل هذه الخطة غير مطبّقة.",
         ),
       );
     } finally {
