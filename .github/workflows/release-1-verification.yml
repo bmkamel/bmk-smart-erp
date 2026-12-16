@@ -2,7 +2,7 @@ name: Release 1 verification
 
 on:
   push:
-    branches: [codex/bmk-database-foundation]
+    branches: [main, codex/bmk-database-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
