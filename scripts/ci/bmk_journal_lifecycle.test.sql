@@ -5,24 +5,25 @@ BEGIN;
 DO $journal_lifecycle$
 DECLARE
   t uuid:=gen_random_uuid(); t_other uuid:=gen_random_uuid();
-  g uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
+  g uuid:=gen_random_uuid(); g_other uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
   b uuid:=gen_random_uuid(); b_other uuid:=gen_random_uuid();
   fy uuid:=gen_random_uuid(); period_id uuid:=gen_random_uuid();
   cash uuid:=gen_random_uuid(); capital uuid:=gen_random_uuid();
   header uuid:=gen_random_uuid(); child uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
   maker uuid:=gen_random_uuid(); checker uuid:=gen_random_uuid(); poster uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid();
   maker_auth uuid:=gen_random_uuid(); checker_auth uuid:=gen_random_uuid(); poster_auth uuid:=gen_random_uuid(); outsider_auth uuid:=gen_random_uuid();
-  request_id uuid:=gen_random_uuid(); bad_request_id uuid:=gen_random_uuid();
-  foreign_account_request uuid:=gen_random_uuid(); header_request uuid:=gen_random_uuid();
-  journal_id uuid; bad_journal_id uuid; result text; denied boolean; event_count integer;
+  v_request_id uuid:=gen_random_uuid(); v_v_bad_request_id uuid:=gen_random_uuid();
+  v_v_foreign_account_request uuid:=gen_random_uuid(); v_v_header_request uuid:=gen_random_uuid();
+  v_journal_id uuid; v_v_bad_journal_id uuid; result text; denied boolean; event_count integer;
   balanced_lines jsonb; unbalanced_lines jsonb; foreign_account_lines jsonb; header_lines jsonb;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES
     (t,'JL-'||t::text,'Journal lifecycle test'),(t_other,'JLX-'||t_other::text,'Other tenant');
-  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t,g,'JL-G','Journal test group');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES
+    (t,g,'JL-G','Journal test group'),(t_other,g_other,'JLX-G','Other group');
   INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
     (t,c,g,'JL-C','Journal test company','AED'),
-    (t_other,c_other,NULL,'JLX-C','Other company','AED');
+    (t_other,c_other,g_other,'JLX-C','Other company','AED');
   INSERT INTO bmk.branches(tenant_id,company_id,id,code,name) VALUES
     (t,c,b,'JL-B','Journal test branch'),
     (t_other,c_other,b_other,'JLX-B','Other branch');
@@ -73,19 +74,19 @@ BEGIN
     jsonb_build_object('account_id',capital,'debit',0,'credit',10));
 
   PERFORM set_config('test.uid',maker_auth::text,true);
-  journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Balanced entry',request_id,balanced_lines);
-  IF public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Balanced entry',request_id,balanced_lines)
-       IS DISTINCT FROM journal_id THEN
+  v_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Balanced entry',v_request_id,balanced_lines);
+  IF public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Balanced entry',v_request_id,balanced_lines)
+       IS DISTINCT FROM v_journal_id THEN
     RAISE EXCEPTION 'Identical request retry did not return the original journal';
   END IF;
   denied:=false;
   BEGIN
-    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Changed payload',request_id,balanced_lines);
+    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-10','Changed payload',v_request_id,balanced_lines);
   EXCEPTION WHEN SQLSTATE '23505' THEN denied:=true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Idempotency key accepted a changed payload'; END IF;
-  IF (SELECT count(*) FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=request_id)<>1
-     OR (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND entity_id=journal_id AND action='journal.create')<>1 THEN
+  IF (SELECT count(*) FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=v_request_id)<>1
+     OR (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND entity_id=v_journal_id AND action='journal.create')<>1 THEN
     RAISE EXCEPTION 'Create retry duplicated journal or create audit event';
   END IF;
 
@@ -100,59 +101,59 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant create scope tampering was accepted'; END IF;
   denied:=false;
   BEGIN
-    PERFORM public.bmk_transition_journal(t_other,c_other,b_other,journal_id,'approve');
+    PERFORM public.bmk_transition_journal(t_other,c_other,b_other,v_journal_id,'approve');
   EXCEPTION WHEN insufficient_privilege THEN denied:=true;
   END;
   IF NOT denied THEN RAISE EXCEPTION 'Cross-tenant transition scope tampering was accepted'; END IF;
 
-  result:=public.bmk_transition_journal(t,c,b,journal_id,'submit');
+  result:=public.bmk_transition_journal(t,c,b,v_journal_id,'submit');
   IF result IS DISTINCT FROM 'SUBMITTED' THEN RAISE EXCEPTION 'Submit returned unexpected status: %',result; END IF;
   denied:=false;
-  BEGIN PERFORM public.bmk_transition_journal(t,c,b,journal_id,'approve');
+  BEGIN PERFORM public.bmk_transition_journal(t,c,b,v_journal_id,'approve');
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Maker approved their own journal despite overlapping checker permission'; END IF;
 
   PERFORM set_config('test.uid',checker_auth::text,true);
-  result:=public.bmk_transition_journal(t,c,b,journal_id,'approve');
+  result:=public.bmk_transition_journal(t,c,b,v_journal_id,'approve');
   IF result IS DISTINCT FROM 'APPROVED' THEN RAISE EXCEPTION 'Approve returned unexpected status: %',result; END IF;
   denied:=false;
-  BEGIN PERFORM public.bmk_transition_journal(t,c,b,journal_id,'post');
+  BEGIN PERFORM public.bmk_transition_journal(t,c,b,v_journal_id,'post');
     EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Checker posted their own approval despite overlapping poster permission'; END IF;
 
   PERFORM set_config('test.uid',poster_auth::text,true);
-  result:=public.bmk_transition_journal(t,c,b,journal_id,'post');
+  result:=public.bmk_transition_journal(t,c,b,v_journal_id,'post');
   IF result IS DISTINCT FROM 'POSTED' THEN RAISE EXCEPTION 'Post returned unexpected status: %',result; END IF;
   IF NOT EXISTS (
     SELECT 1 FROM bmk.journal_entries
-    WHERE tenant_id=t AND company_id=c AND id=journal_id AND status='POSTED'
+    WHERE tenant_id=t AND company_id=c AND id=v_journal_id AND status='POSTED'
       AND created_by=maker AND approved_by=checker AND posted_by=poster AND posted_at IS NOT NULL
   ) THEN RAISE EXCEPTION 'Posted journal actors/status are incorrect'; END IF;
-  IF (SELECT count(*) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=journal_id)<>2
-     OR (SELECT sum(debit) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=journal_id)
-       IS DISTINCT FROM (SELECT sum(credit) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=journal_id) THEN
+  IF (SELECT count(*) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id)<>2
+     OR (SELECT sum(debit) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id)
+       IS DISTINCT FROM (SELECT sum(credit) FROM bmk.journal_lines WHERE tenant_id=t AND company_id=c AND journal_id=v_journal_id) THEN
     RAISE EXCEPTION 'Posted journal lines are missing or unbalanced'; END IF;
   SELECT count(*) INTO event_count FROM bmk.audit_events
-    WHERE tenant_id=t AND company_id=c AND entity_id=journal_id;
+    WHERE tenant_id=t AND company_id=c AND entity_id=v_journal_id;
   IF event_count<>4 THEN RAISE EXCEPTION 'Expected one create/submit/approve/post audit chain, found %',event_count; END IF;
-  IF public.bmk_transition_journal(t,c,b,journal_id,'post') IS DISTINCT FROM 'POSTED' THEN
+  IF public.bmk_transition_journal(t,c,b,v_journal_id,'post') IS DISTINCT FROM 'POSTED' THEN
     RAISE EXCEPTION 'Idempotent post retry returned an unexpected status'; END IF;
-  IF (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND entity_id=journal_id)<>event_count THEN
+  IF (SELECT count(*) FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND entity_id=v_journal_id)<>event_count THEN
     RAISE EXCEPTION 'Post retry duplicated the audit event'; END IF;
 
   -- Unbalanced drafts may be reviewed, but never reach POSTED; failed posting
   -- must leave the approved record and its audit trail unchanged.
   PERFORM set_config('test.uid',maker_auth::text,true);
-  bad_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-11','Unbalanced entry',bad_request_id,unbalanced_lines);
-  PERFORM public.bmk_transition_journal(t,c,b,bad_journal_id,'submit');
+  bad_v_journal_id:=public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-11','Unbalanced entry',v_bad_request_id,unbalanced_lines);
+  PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'submit');
   PERFORM set_config('test.uid',checker_auth::text,true);
-  PERFORM public.bmk_transition_journal(t,c,b,bad_journal_id,'approve');
+  PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'approve');
   PERFORM set_config('test.uid',poster_auth::text,true);
   denied:=false;
-  BEGIN PERFORM public.bmk_transition_journal(t,c,b,bad_journal_id,'post');
+  BEGIN PERFORM public.bmk_transition_journal(t,c,b,bad_v_journal_id,'post');
     EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true; END;
   IF NOT denied OR NOT EXISTS (SELECT 1 FROM bmk.journal_entries
-      WHERE tenant_id=t AND company_id=c AND id=bad_journal_id AND status='APPROVED'
+      WHERE tenant_id=t AND company_id=c AND id=v_bad_journal_id AND status='APPROVED'
         AND posted_by IS NULL AND posted_at IS NULL) THEN
     RAISE EXCEPTION 'Unbalanced journal posting was not rejected atomically'; END IF;
 
@@ -161,20 +162,20 @@ BEGIN
   PERFORM set_config('test.uid',maker_auth::text,true);
   denied:=false;
   BEGIN
-    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-12','Foreign account',foreign_account_request,foreign_account_lines);
+    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-12','Foreign account',v_foreign_account_request,foreign_account_lines);
   EXCEPTION WHEN foreign_key_violation THEN denied:=true;
   END;
-  IF NOT denied OR EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=foreign_account_request)
-     OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=foreign_account_request) THEN
+  IF NOT denied OR EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=v_foreign_account_request)
+     OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=v_foreign_account_request) THEN
     RAISE EXCEPTION 'Foreign-company account was accepted or left partial state'; END IF;
 
   denied:=false;
   BEGIN
-    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-12','Header account',header_request,header_lines);
+    PERFORM public.bmk_create_journal(t,c,b,period_id,DATE '2026-06-12','Header account',v_header_request,header_lines);
   EXCEPTION WHEN SQLSTATE '22023' THEN denied:=true;
   END;
-  IF NOT denied OR EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=header_request)
-     OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=header_request) THEN
+  IF NOT denied OR EXISTS (SELECT 1 FROM bmk.journal_entries WHERE tenant_id=t AND company_id=c AND request_key=v_header_request)
+     OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=v_header_request) THEN
     RAISE EXCEPTION 'Non-postable header account was accepted or left partial state'; END IF;
 
   RAISE NOTICE 'PASS: canonical journal lifecycle balance, idempotency, SoD, scope tampering, atomic rollback';
