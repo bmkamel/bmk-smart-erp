@@ -9,7 +9,9 @@ DECLARE
   b uuid:=gen_random_uuid(); b_peer uuid:=gen_random_uuid(); b_other uuid:=gen_random_uuid();
   fy uuid:=gen_random_uuid(); period_id uuid:=gen_random_uuid();
   cash uuid:=gen_random_uuid(); capital uuid:=gen_random_uuid();
-  header uuid:=gen_random_uuid(); child uuid:=gen_random_uuid(); other_cash uuid:=gen_random_uuid();
+  header uuid:=gen_random_uuid(); child uuid:=gen_random_uuid();
+  level3 uuid:=gen_random_uuid(); level4 uuid:=gen_random_uuid(); leaf uuid:=gen_random_uuid();
+  other_cash uuid:=gen_random_uuid();
   maker uuid:=gen_random_uuid(); checker uuid:=gen_random_uuid(); poster uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid();
   maker_auth uuid:=gen_random_uuid(); checker_auth uuid:=gen_random_uuid(); poster_auth uuid:=gen_random_uuid(); outsider_auth uuid:=gen_random_uuid();
   v_request_id uuid:=gen_random_uuid(); v_bad_request_id uuid:=gen_random_uuid();
@@ -40,8 +42,18 @@ BEGIN
       (t,c,cash,NULL,'JL-1000','Cash',true,true,'ASSET','D'),
       (t,c,capital,NULL,'JL-3000','Capital',true,true,'EQUITY','C'),
       (t,c,header,NULL,'JL-1100','Cash header',true,false,'ASSET','D'),
-      (t,c,child,header,'JL-1110','Petty cash',true,true,'ASSET','D'),
+      (t,c,child,header,'JL-1110','Cash group',true,false,'ASSET','D'),
       (t,c_peer,other_cash,NULL,'JLP-1000','Peer company cash',true,true,'ASSET','D');
+  -- The successful journal below uses a fifth-level leaf; every ancestor is non-postable.
+  INSERT INTO bmk.chart_of_accounts
+    (tenant_id,company_id,id,parent_id,code,name,active,is_postable,account_category,normal_side)
+    VALUES(t,c,level3,child,'JL-1111','Cash subgroup',true,false,'ASSET','D');
+  INSERT INTO bmk.chart_of_accounts
+    (tenant_id,company_id,id,parent_id,code,name,active,is_postable,account_category,normal_side)
+    VALUES(t,c,level4,level3,'JL-1112','Cash detail',true,false,'ASSET','D');
+  INSERT INTO bmk.chart_of_accounts
+    (tenant_id,company_id,id,parent_id,code,name,active,is_postable,account_category,normal_side)
+    VALUES(t,c,leaf,level4,'JL-1113','Petty cash leaf',true,true,'ASSET','D');
 
   INSERT INTO auth.users(id,email) VALUES
     (maker_auth,'maker-'||maker_auth::text||'@example.invalid'),
@@ -63,7 +75,7 @@ BEGIN
     (t_other,outsider,'journal_maker',c_other,b_other);
 
   balanced_lines:=jsonb_build_array(
-    jsonb_build_object('account_id',cash,'debit',10,'credit',0),
+    jsonb_build_object('account_id',leaf,'debit',10,'credit',0),
     jsonb_build_object('account_id',capital,'debit',0,'credit',10));
   unbalanced_lines:=jsonb_build_array(
     jsonb_build_object('account_id',cash,'debit',10,'credit',0),
@@ -236,7 +248,7 @@ BEGIN
      OR EXISTS (SELECT 1 FROM bmk.audit_events WHERE tenant_id=t AND company_id=c AND request_id=v_header_request) THEN
     RAISE EXCEPTION 'Non-postable header account was accepted or left partial state'; END IF;
 
-  RAISE NOTICE 'PASS: canonical journal lifecycle balance, idempotency, SoD, scope tampering, immutability, atomic rollback';
+  RAISE NOTICE 'PASS: five-level chart posting, idempotency, SoD, scope tampering, immutability, atomic rollback';
 END
 $journal_lifecycle$;
 ROLLBACK;
