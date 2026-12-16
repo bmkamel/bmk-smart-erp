@@ -95,11 +95,23 @@ export function remainingInvoiceQuantity(
 }
 export function salesActionSuccessMessage(action: string, arabic: boolean): string {
   const messages: Record<string, [string, string]> = {
-    bmk_save_so: ["Sales order draft saved and data refreshed.", "تم حفظ مسودة أمر البيع وتحديث البيانات."],
-    bmk_confirm_so: ["Sales order confirmed and data refreshed.", "تم تأكيد أمر البيع وتحديث البيانات."],
+    bmk_save_so: [
+      "Sales order draft saved and data refreshed.",
+      "تم حفظ مسودة أمر البيع وتحديث البيانات.",
+    ],
+    bmk_confirm_so: [
+      "Sales order confirmed and data refreshed.",
+      "تم تأكيد أمر البيع وتحديث البيانات.",
+    ],
     bmk_deliver_so: ["Delivery recorded and data refreshed.", "تم تسجيل التسليم وتحديث البيانات."],
-    bmk_invoice_so: ["AR invoice posted and data refreshed.", "تم ترحيل فاتورة العميل وتحديث البيانات."],
+    bmk_invoice_so: [
+      "AR invoice posted and data refreshed.",
+      "تم ترحيل فاتورة العميل وتحديث البيانات.",
+    ],
   };
-  const [english, arabicText] = messages[action] ?? ["Sales action completed.", "تم تنفيذ إجراء المبيعات."];
+  const [english, arabicText] = messages[action] ?? [
+    "Sales action completed.",
+    "تم تنفيذ إجراء المبيعات.",
+  ];
   return arabic ? arabicText : english;
 }
