@@ -24,6 +24,7 @@ DECLARE
   a3 uuid:=gen_random_uuid(); u3 uuid:=gen_random_uuid(); a4 uuid:=gen_random_uuid(); u4 uuid:=gen_random_uuid();
   a5 uuid:=gen_random_uuid(); a6 uuid:=gen_random_uuid();
   row_data jsonb; target record; denied boolean; invite_id uuid; invite_scope record; new_company uuid;
+  unsafe_rpc text;
 BEGIN
   INSERT INTO bmk.tenants(id,code,name) VALUES(t1,'TEST-'||t1,'Tenant A'),(t2,'TEST-'||t2,'Tenant B');
   INSERT INTO bmk.business_groups(tenant_id,id,code,name) VALUES(t1,g1,'G1','Group A'),(t1,g2,'G2','Group B'),(t2,g3,'G3','Group C');
@@ -155,6 +156,23 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Anonymous lookup accepted'; END IF;
   IF has_function_privilege('anon','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') OR
     NOT has_function_privilege('authenticated','public.bmk_my_entitlements(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'Incorrect RPC grants'; END IF;
+  SELECT p.oid::regprocedure::text INTO unsafe_rpc
+  FROM pg_catalog.pg_proc p
+  JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public'
+    AND pg_catalog.left(p.proname,4)='bmk_'
+    AND p.prosecdef
+    AND (pg_catalog.has_function_privilege('anon',p.oid,'EXECUTE')
+      OR pg_catalog.has_function_privilege('authenticated',p.oid,'EXECUTE'))
+    AND NOT EXISTS (
+      SELECT 1
+      FROM pg_catalog.unnest(coalesce(p.proconfig,ARRAY[]::text[])) AS setting(value)
+      WHERE setting.value = 'search_path=""'
+    )
+  LIMIT 1;
+  IF unsafe_rpc IS NOT NULL THEN
+    RAISE EXCEPTION 'API-exposed SECURITY DEFINER RPC must pin an empty search_path: %',unsafe_rpc;
+  END IF;
   RAISE NOTICE 'PASS entitlement scope: company/group/branch roles, roleless and inactive members, tenant isolation, subscription and RPC grants; related scope candidate RPCs';
 END $test$;
 ROLLBACK;
