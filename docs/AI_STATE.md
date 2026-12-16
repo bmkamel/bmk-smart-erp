@@ -3,9 +3,9 @@
 Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
-- **Last updated:** 2026-12-16 (Asia/Dubai)
-- **main at last update:** `bf4acecb936b1caaf5139577fcea45e444e06cc8`
-  (merge of PR #222).
+- **Last updated:** 2026-12-17 (Asia/Dubai)
+- **main at last update:** `badd2b4f139e6bb3031bbe799774550868a5c330`
+  (merge of PR #240; later docs commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
@@ -24,13 +24,24 @@ Protocol: `docs/AI_COORDINATION.md`.
   only through 0061 is applied/registered live. Migrations 0062–0065 are
   code only; Lovable Cloud application requires owner approval.
 - GOV-002 remains partial / not accepted; RTM 0/106.
+- 2026-12-17 merges (all 7/7 checks on exact head, verified independently):
+  PR #232 (#231 onboarding jurisdiction test), PR #234 (#233 bank-statement
+  ACL CI wiring; production cross-company `bank_statement_lines` exposure
+  still NOT fixed live, pending reviewed Lovable managed change + owner
+  approval), PR #236 (#235 PLT-009 evidence), PR #242 (#241 FIN-002 opening
+  balance CI), PR #237 (#228 O2C VAT/tenant isolation), PR #238 (#229 Sales
+  action notices), PR #240 (#239 branch-scoped journal authorization).
+- Lovable free Publish 2026-12-17 exposed that untracking `.env` (PR #226)
+  broke the live build config; `.env` restored publishable-only (see
+  AI_LESSONS). Verify live after every publish.
 - Commercial readiness ~45–50/100; RTM formal acceptance still the gap;
   payments/legal/SEO not yet done.
 
 ## Open claims
 
-- None. #213, #214, #215, #216 — done (PRs #220, #218, #222, #217).
-  No open `ai-task` issues and no open PRs at this update.
+- #224 claimed by Baz (contact info; live verification pending publish fix),
+  #227 claimed by chatgpt (GOV-005, no PR yet), #230 `status:ready`
+  (Inventory + Purchasing audit). No open PRs at this update.
 
 ## Next tasks (in order)
 
