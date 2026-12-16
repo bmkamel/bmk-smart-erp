@@ -30,7 +30,7 @@ test("real catalog, missing dependency, approval preview and edit without write"
   expect((screen.getByLabelText("Operating currency") as HTMLSelectElement).value).toBe("AED");
   fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "AE01" } });
   fireEvent.change(screen.getByLabelText("Legal entity name"), { target: { value: "BMK Gulf" } });
-  fireEvent.change(screen.getByLabelText("Setup profile"), { target: { value: "enterprise" } });
+  fireEvent.change(screen.getByLabelText("Setup profile"), { target: { value: "professional" } });
   fireEvent.click(screen.getByLabelText("Fixed Assets"));
   fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
   expect(screen.queryByText("2 of 2 · Approval preview")).toBeNull();
@@ -46,7 +46,7 @@ test("real catalog, missing dependency, approval preview and edit without write"
   expect(screen.getAllByRole("list")[2]?.textContent).toBe("General LedgerFixed Assets");
   expect(screen.getAllByRole("list")[1]?.textContent).toContain("AE01 · BMK Gulf · AE · AED");
   fireEvent.click(screen.getByRole("button", { name: "Edit draft" }));
-  expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("enterprise");
+  expect((screen.getByLabelText("Setup profile") as HTMLSelectElement).value).toBe("professional");
   expect(vi.mocked(callRpc).mock.calls.map(([name]) => name)).toEqual(["bmk_reference_lists"]);
 });
 
@@ -127,6 +127,9 @@ test("catalog errors are not ready and Arabic drafts can explicitly defer GL", a
 test("group planning captures independent country, currency and framework per entity and rejects duplicate codes", async () => {
   vi.mocked(callRpc).mockResolvedValue(ref);
   render(<EnterpriseSetupAssistant token="group" tenantId="tenant-test" arabic={false} />);
+  fireEvent.change(await screen.findByLabelText("Setup profile"), {
+    target: { value: "enterprise" },
+  });
   fireEvent.change(await screen.findByLabelText("Planned hierarchy"), {
     target: { value: "group" },
   });
@@ -310,4 +313,43 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
   expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
     "Changed after another editor saved",
   );
+});
+
+test("profile structure conflicts block review with English and Arabic guidance", async () => {
+  vi.mocked(callRpc).mockResolvedValue(ref);
+  const renderInvalidEnterprise = async (arabic: boolean) => {
+    render(<EnterpriseSetupAssistant token="test" tenantId="tenant-test" arabic={arabic} />);
+    const country = arabic ? "الدولة" : "Country";
+    const code = arabic ? "رمز الكيان" : "Entity code";
+    const name = arabic ? "اسم الكيان القانوني" : "Legal entity name";
+    const profile = arabic ? "مسار الإعداد" : "Setup profile";
+    const module = arabic ? "دفتر الأستاذ العام" : "General Ledger";
+    const review = arabic ? "مراجعة المسودة" : "Review draft";
+    await screen.findByLabelText(country);
+    fireEvent.change(screen.getByLabelText(country), { target: { value: "AE" } });
+    fireEvent.change(screen.getByLabelText(code), { target: { value: "AE01" } });
+    fireEvent.change(screen.getByLabelText(name), {
+      target: { value: arabic ? "شركة الخليج" : "Gulf Co" },
+    });
+    fireEvent.change(screen.getByLabelText(profile), { target: { value: "enterprise" } });
+    fireEvent.click(screen.getByLabelText(module));
+    fireEvent.click(screen.getByRole("button", { name: review }));
+  };
+
+  await renderInvalidEnterprise(false);
+  expect(
+    screen.getByText(
+      "Express requires one company; Professional supports one company or branches, not a group; Enterprise requires a group with at least two legal entities.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("2 of 2 · Approval preview")).toBeNull();
+
+  cleanup();
+  await renderInvalidEnterprise(true);
+  expect(
+    screen.getByText(
+      "يتطلب المسار السريع شركة واحدة؛ ويدعم المسار الاحترافي شركة واحدة أو فروعاً لا مجموعة؛ ويتطلب المسار المؤسسي مجموعة تضم كيانين قانونيين على الأقل.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeNull();
 });

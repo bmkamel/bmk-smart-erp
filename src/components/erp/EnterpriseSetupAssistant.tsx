@@ -716,8 +716,17 @@ export function EnterpriseSetupAssistant({
             assessment.migrationConflict ||
             assessment.dependencyCycle ||
             assessment.duplicateModules ||
+            assessment.profileConflict ||
             (attempted && !assessment.valid)) && (
             <ul role="status" className="list-inside list-disc text-sm">
+              {assessment.profileConflict && (
+                <li>
+                  {l(
+                    "Express requires one company; Professional supports one company or branches, not a group; Enterprise requires a group with at least two legal entities.",
+                    "يتطلب المسار السريع شركة واحدة؛ ويدعم المسار الاحترافي شركة واحدة أو فروعاً لا مجموعة؛ ويتطلب المسار المؤسسي مجموعة تضم كيانين قانونيين على الأقل.",
+                  )}
+                </li>
+              )}
               {attempted && !draft.modules.length && (
                 <li>{l("Select at least one module.", "اختَر وحدة واحدة على الأقل.")}</li>
               )}
