@@ -1083,6 +1083,17 @@ export const RPC_SIGNATURES = {
     ["starts_on", "date"],
     ["ends_on", "date"],
   ],
+  bmk_setup_draft_get: [
+    ["t", "uuid"],
+    ["p_id", "uuid"],
+  ],
+  bmk_setup_draft_list: [["t", "uuid"]],
+  bmk_setup_draft_save: [
+    ["t", "uuid"],
+    ["p_id", "uuid"],
+    ["p_expected_version", "integer"],
+    ["p_payload", "jsonb"],
+  ],
   bmk_signup_group: [
     ["p_tenant_code", "text"],
     ["p_tenant_name", "text"],
