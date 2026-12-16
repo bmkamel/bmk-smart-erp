@@ -32,6 +32,8 @@ echo "==> applying ${#TAGS[@]} migrations in journal order"
 for tag in "${TAGS[@]}"; do
   "${PSQL[@]}" -f "$MIG/$tag.sql"
 done
+echo "==> running rollback-only inventory transfer lifecycle UAT"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/inventory_transfers.test.sql"
 echo "==> verifying P0 finance ACLs after migration replay"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/p0_finance_security_migration.test.sql"
 echo "==> re-applying the chain to prove idempotency"
