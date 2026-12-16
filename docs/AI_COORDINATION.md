@@ -13,7 +13,7 @@ Database: Lovable Cloud (managed). Lovable credits are for necessity only
 | Role | Who | Authority |
 |---|---|---|
 | Lead / reviewer / merger | **Baz** | Plans and prioritises, opens task issues, reviews every PR, merges when gates pass, owns `docs/AI_STATE.md`, escalates owner-only decisions to Bassem. |
-| Implementer | **ChatGPT / Codex** | Claims task issues, implements on parallel `chatgpt/*` branches, opens PRs with evidence, fixes review findings. Never merges its own PR. |
+| Implementer | **ChatGPT / Codex** | Claims task issues, implements on parallel `chatgpt/*` branches, opens PRs with evidence, and fixes review findings. May merge and publish only for a task-scoped written owner delegation under the rules below; otherwise never merges its own PR. |
 | Owner | **Bassem** | Approves live DDL, publishing, auth/secret changes, payments/legal, and any scope change. Replies to him in Arabic. |
 
 Baz may also implement (`baz/*` branches) when a fix is urgent or ChatGPT is
@@ -99,14 +99,23 @@ Files touched: <list>
 - Stale PR (no activity 48h): Baz pings on the PR; 7 days: close and reopen
   the issue as `status:ready`.
 
+## Explicit owner delegation for merge/publish
+
+Baz remains the default lead, reviewer, and merger; ChatGPT's default is not to merge its own PR. Bassem may grant a written, task-scoped delegation that authorizes ChatGPT to merge and/or publish the named repository/PRs. The current instruction explicitly delegates merge and Lovable publish authority for the BMK Nexus work in this task. This is a scoped exception, not a permanent role transfer.
+
+Under that delegation, ChatGPT may merge only after rechecking the latest `main`, exact PR head, mergeability, and every required status check; the PR must link its issue, have complete acceptance evidence, and have no unresolved review findings or conflicts. Delegation does not permit direct pushes, bypassing branch protection, weakening tests/security/accounting controls, or merging a red/pending check. Required independent reviews enforced by repository protection still apply.
+
+Publishing is allowed only after the delegated changes are merged and release/build gates pass. Deploy through the managed Lovable path, then verify the published project state and live result. Merge/publish delegation does not authorize live DDL, direct Lovable database edits, authentication/secrets changes, or other owner-controlled actions unless Bassem separately and explicitly delegates that exact action. Post a `HANDOFF: chatgpt -> baz` with the merged SHA, evidence, deployment result, and remaining work. Baz retains ownership of `docs/AI_STATE.md`.
+
 ## Merge gates (all required)
 
 1. Required status checks green on the exact head SHA:
    `verify`, `static-and-migrations`, `db-reproducibility`.
 2. PR template complete, issue linked, acceptance criteria evidenced.
 3. No weakened security gate or test to make work pass.
-4. No live DDL / publish / auth / secret change without owner approval
-   recorded on the issue.
+4. No live DDL / publish / auth / secret change without owner authorization
+   recorded on the issue; task-scoped merge/publish delegation under the section
+   above is valid only for those expressly named actions.
 5. No secrets in diff; `.env` never committed with real values.
 6. `docs/AI_STATE.md` updated by Baz after merge.
 
