@@ -219,8 +219,8 @@ test("saves a valid proposal through the active tenant scope without approving i
 
   fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
   expect(
-    await screen.findByText("Draft saved. It remains a proposal and was not applied."),
-  ).toBeTruthy();
+    await screen.findAllByText("Draft saved. It remains a proposal and was not applied."),
+  ).toHaveLength(2);
   expect(callRpc).toHaveBeenNthCalledWith(
     2,
     "bmk_setup_draft_save",
@@ -240,7 +240,9 @@ test("resumes only the server-returned draft and keeps it a proposal", async () 
   expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
     "Gulf Holding",
   );
-  expect(screen.getByText("Saved proposal resumed. Review it before saving changes.")).toBeTruthy();
+  expect(
+    screen.getAllByText("Saved proposal resumed. Review it before saving changes."),
+  ).toHaveLength(2);
   expect(callRpc).toHaveBeenNthCalledWith(
     2,
     "bmk_setup_draft_list",
@@ -308,7 +310,5 @@ test("stale version conflicts never overwrite the saved proposal", async () => {
     "test",
     undefined,
   );
-  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
-    "Changed after another editor saved",
-  );
+  expect(screen.getByText("Changed after another editor saved")).toBeTruthy();
 });
