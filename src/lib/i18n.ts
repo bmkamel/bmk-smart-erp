@@ -435,7 +435,39 @@ export const implementationCenterCopy = {
     ar: "تظهر أول خمسة حسابات.",
   },
   remaining: {
-    en: "Other readiness evidence",
-    ar: "باقي أدلة الجاهزية",
+    en: "Remaining implementation tasks",
+    ar: "مهام التنفيذ المتبقية",
+  },
+  taskPlanDisclaimer: {
+    en: "Suggested order and accountable roles only. No users are assigned, and each milestone stays Not verified until server evidence is available.",
+    ar: "هذا ترتيب مقترح وأدوار مسؤولة مقترحة فقط. لم يُعيّن مستخدمون، وتظل كل مهمة غير متحقق منها حتى تتوفر أدلة من الخادم.",
+  },
+  taskDependencies: {
+    en: "Depends on",
+    ar: "تعتمد على",
+  },
+  taskSuggestedRoles: {
+    en: "Suggested responsible roles (not assignments)",
+    ar: "الأدوار المسؤولة المقترحة (ليست تعيينات)",
+  },
+  groupAdminRole: {
+    en: "Group administrator",
+    ar: "مدير المجموعة",
+  },
+  companyAdminRole: {
+    en: "Company administrator",
+    ar: "مدير الشركة",
+  },
+  journalMakerRole: {
+    en: "Journal maker",
+    ar: "مُعدّ القيود",
+  },
+  journalCheckerRole: {
+    en: "Journal checker",
+    ar: "مراجع القيود",
+  },
+  journalPosterRole: {
+    en: "Journal poster",
+    ar: "مرحل القيود",
   },
 } as const;
