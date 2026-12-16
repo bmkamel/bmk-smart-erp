@@ -103,10 +103,7 @@ export function salesActionSuccessMessage(action: string, arabic: boolean): stri
       "Sales order confirmed and data refreshed.",
       "تم تأكيد أمر البيع وتحديث البيانات.",
     ],
-    bmk_deliver_so: [
-      "Delivery recorded and data refreshed.",
-      "تم تسجيل التسليم وتحديث البيانات.",
-    ],
+    bmk_deliver_so: ["Delivery recorded and data refreshed.", "تم تسجيل التسليم وتحديث البيانات."],
     bmk_invoice_so: [
       "AR invoice posted and data refreshed.",
       "تم ترحيل فاتورة العميل وتحديث البيانات.",
