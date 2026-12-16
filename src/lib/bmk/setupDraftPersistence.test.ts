@@ -47,9 +47,7 @@ test("lists only validated saved draft records for the caller-provided tenant sc
 });
 
 test("returns null for unavailable/expired drafts and validates a returned draft", async () => {
-  vi.mocked(callRpc)
-    .mockResolvedValueOnce(null)
-    .mockResolvedValueOnce(record);
+  vi.mocked(callRpc).mockResolvedValueOnce(null).mockResolvedValueOnce(record);
   await expect(getSetupDraft("tenant-a", record.id, "token")).resolves.toBeNull();
   await expect(getSetupDraft("tenant-a", record.id, "token")).resolves.toEqual(record);
   expect(callRpc).toHaveBeenNthCalledWith(
@@ -62,7 +60,9 @@ test("returns null for unavailable/expired drafts and validates a returned draft
 });
 
 test("creates drafts without a version and updates with optimistic versioning", async () => {
-  vi.mocked(callRpc).mockResolvedValueOnce(record).mockResolvedValueOnce({ ...record, version: 2 });
+  vi.mocked(callRpc)
+    .mockResolvedValueOnce(record)
+    .mockResolvedValueOnce({ ...record, version: 2 });
   await saveSetupDraft("tenant-a", "token", null, payload);
   await saveSetupDraft("tenant-a", "token", record, payload);
   expect(callRpc).toHaveBeenNthCalledWith(
