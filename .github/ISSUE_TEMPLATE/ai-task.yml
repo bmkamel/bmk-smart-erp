@@ -1,0 +1,74 @@
+name: AI Task (Baz ⇄ ChatGPT)
+description: Coordination-bus task. Protocol in docs/AI_COORDINATION.md — claim before starting.
+title: "[AI] "
+labels: ["ai-task", "status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Claim protocol: comment `CLAIM: chatgpt` or `CLAIM: baz`, swap
+        `status:ready` → `status:claimed`. Branch: `chatgpt/<issue>-<slug>`
+        or `baz/<issue>-<slug>`. Read `docs/AI_STATE.md` first.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One clear outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background / evidence
+      description: Links, SHAs, test output, RTM ids. Evidence, not claims.
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope (in)
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: ownership
+    attributes:
+      label: Files / ownership (the lock)
+      description: Exact files/areas this claim may touch. Touching outside needs Baz to widen scope on this issue first.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria (testable)
+      description: Each criterion must be verifiable by CI, a test, or a read-back.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks
+  - type: dropdown
+    id: owner-approval
+    attributes:
+      label: Owner approval needed?
+      description: Live DDL, publishing, auth, secrets, or payments always need Bassem's explicit approval.
+      options:
+        - "No"
+        - "Yes — live DDL / migration application"
+        - "Yes — publish"
+        - "Yes — auth / secrets"
+        - "Yes — payments / legal"
+    validations:
+      required: true
+  - type: dropdown
+    id: assignee-side
+    attributes:
+      label: Intended implementer
+      options:
+        - chatgpt
+        - baz
+        - either
+    validations:
+      required: true
