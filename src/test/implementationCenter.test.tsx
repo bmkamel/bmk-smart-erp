@@ -57,8 +57,7 @@ afterEach(cleanup);
 describe("read-only Implementation Center", () => {
   it("shows only server-confirmed subscription modules and reads the selected chart on request", async () => {
     calls.mockImplementation((name) => {
-      if (name === "bmk_company_settings_get")
-        return Promise.resolve(settings("company-a", "AED"));
+      if (name === "bmk_company_settings_get") return Promise.resolve(settings("company-a", "AED"));
       if (name === "bmk_my_entitlements") return Promise.resolve(activeEntitlements);
       if (name === "bmk_module_catalog") return Promise.resolve(catalog);
       if (name === "bmk_chart_workspace")
