@@ -15,6 +15,17 @@ import {
 } from "@/lib/bmk/salesWorkspace";
 
 const enabled = import.meta.env["VITE_BMK_COMMERCIAL_QUANTITY_GUARDS_0054_APPLIED"] === "true";
+const chartAccountsSchema = z.object({
+  accounts: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      category: z.string().nullable(),
+      postable: z.boolean(),
+    }),
+  ),
+});
 const salesSchema = z.object({
   sales_orders: z.array(
     z.object({
@@ -94,14 +105,29 @@ export function SalesWorkspace({ scope, token, arabic }: Props) {
     const controller = new AbortController();
     setLoading(true);
     setLoadError(false);
-    callRpc<unknown>(
-      "bmk_sales_workspace",
-      scopedArgs("bmk_sales_workspace", { tenant_id, company_id, branch_id }),
-      token,
-      controller.signal,
-    )
-      .then((raw) => {
-        const parsed = salesSchema.parse(raw);
+    Promise.all([
+      callRpc<unknown>(
+        "bmk_sales_workspace",
+        scopedArgs("bmk_sales_workspace", { tenant_id, company_id, branch_id }),
+        token,
+        controller.signal,
+      ),
+      callRpc<unknown>(
+        "bmk_chart_workspace",
+        scopedArgs("bmk_chart_workspace", { tenant_id, company_id }),
+        token,
+        controller.signal,
+      ),
+    ])
+      .then(([rawSales, rawChart]) => {
+        const sales = salesSchema.parse(rawSales);
+        const chart = chartAccountsSchema.parse(rawChart);
+        const parsed = {
+          ...sales,
+          accounts: chart.accounts
+            .filter((account) => account.category?.toUpperCase() === "REVENUE" && account.postable)
+            .map(({ id, code, name }) => ({ id, code, name })),
+        };
         if (!controller.signal.aborted) {
           setDataState({
             scopeKey: JSON.stringify([tenant_id, company_id, branch_id, token]),
