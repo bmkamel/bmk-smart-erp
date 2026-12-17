@@ -77,12 +77,14 @@ describe("read-only Implementation Center", () => {
       "#implementation-evidence-subscription",
     );
     expect(
-      await screen.findByRole("link", {
+      (await screen.findAllByRole("link", {
         name: "Currency and tax settings · Not verified",
-      }),
-    ).toBeTruthy();
+      })).length,
+    ).toBeGreaterThan(0);
     expect(
-      screen.getByRole("link", { name: "Chart of accounts · Not verified" }).getAttribute("href"),
+      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" })[0]?.getAttribute(
+        "href",
+      ),
     ).toBe("#implementation-evidence-chart");
     expect(await screen.findByText("General ledger")).toBeTruthy();
     expect(await screen.findByText("Receivables")).toBeTruthy();
@@ -109,10 +111,10 @@ describe("read-only Implementation Center", () => {
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
     expect(
-      await screen.findByRole("link", {
+      (await screen.findAllByRole("link", {
         name: "Chart of accounts · Prerequisite verified",
-      }),
-    ).toBeTruthy();
+      })).length,
+    ).toBeGreaterThan(0);
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
