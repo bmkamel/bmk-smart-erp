@@ -76,16 +76,14 @@ describe("read-only Implementation Center", () => {
     expect(subscriptionEvidence[0]?.getAttribute("href")).toBe(
       "#implementation-evidence-subscription",
     );
-    expect(
-      (await screen.findAllByRole("link", {
-        name: "Currency and tax settings · Not verified",
-      })).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" })[0]?.getAttribute(
-        "href",
-      ),
-    ).toBe("#implementation-evidence-chart");
+    const incompleteSettingsEvidence = await screen.findAllByRole("link", {
+      name: "Currency and tax settings · Not verified",
+    });
+    expect(incompleteSettingsEvidence.length).toBeGreaterThan(0);
+    const chartEvidenceLinks = screen.getAllByRole("link", {
+      name: "Chart of accounts · Not verified",
+    });
+    expect(chartEvidenceLinks[0]?.getAttribute("href")).toBe("#implementation-evidence-chart");
     expect(await screen.findByText("General ledger")).toBeTruthy();
     expect(await screen.findByText("Receivables")).toBeTruthy();
     expect(screen.queryByText("Payables")).toBeNull();
@@ -110,11 +108,10 @@ describe("read-only Implementation Center", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
-    expect(
-      (await screen.findAllByRole("link", {
-        name: "Chart of accounts · Prerequisite verified",
-      })).length,
-    ).toBeGreaterThan(0);
+    const verifiedChartEvidence = await screen.findAllByRole("link", {
+      name: "Chart of accounts · Prerequisite verified",
+    });
+    expect(verifiedChartEvidence.length).toBeGreaterThan(0);
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
@@ -143,11 +140,10 @@ describe("read-only Implementation Center", () => {
     });
 
     render(<ImplementationCenter {...props} />);
-    expect(
-      (await screen.findAllByRole("link", {
-        name: "Currency and tax settings · Prerequisite verified",
-      })).length,
-    ).toBeGreaterThan(0);
+    const completeSettingsEvidence = await screen.findAllByRole("link", {
+      name: "Currency and tax settings · Prerequisite verified",
+    });
+    expect(completeSettingsEvidence.length).toBeGreaterThan(0);
     expect(
       screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
     ).toBeGreaterThan(0);
@@ -266,8 +262,9 @@ describe("read-only Implementation Center", () => {
     ).toBe("rtl");
     expect(screen.getByText(/ترتيب مقترح وأدوار مسؤولة مقترحة فقط/)).toBeTruthy();
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
+    const subscriptionEvidenceLinks = screen.getAllByRole("link");
     expect(
-      screen.getAllByRole("link").some(
+      subscriptionEvidenceLinks.some(
         (link) =>
           link.getAttribute("href") === "#implementation-evidence-subscription" &&
           link.textContent?.includes("الشركة والاشتراك"),
