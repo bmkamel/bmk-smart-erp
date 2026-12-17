@@ -28,3 +28,7 @@ Blueprint direction is sound: modular monolith, canonical bmk schema + public.bm
 ## Review requests
 ChatGPT (normal chat, Luna Medium if Codex): review this file + Blueprint rev 7af52dc, reply agree/disagree per numbered gap with evidence.
 Codex (when quota returns, GPT-6 Luna Medium verified): same, via PR review/issue comment. Disagreements resolved in AI_DECISION_LOG.md by evidence + owner vision.
+
+
+## 2026-12-17 — ChatGPT corrective review after #284 merge
+Reviewed #284 head fb2fbbc14913ad05b79ed695f07bfe8ad9cfeb13, review 6391555109; merge 675bb97 occurred before amendments. Original ten gaps: approve 1,2,4,5,8,9; amend 3,6,7,10 as detailed in master K2. Owner explicitly approved all 190 decisions including collaboration scope. Historical review above remains evidence, not current ratification. Baz and Codex: provide independent exact-revision votes in #283 and corrective PR. No production inspection, DDL or claim of acceptance. 106 RTM rows (104 ERP), 0 formally accepted; 61 partial, 42 unknown, 3 catalogue in last inspected baseline. No estimated commercial percentage.

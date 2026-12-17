@@ -1,12 +1,16 @@
-# BMK Nexus — AI Decision Log
-Single record of agreed architectural decisions. Ratified 2026-12-17 by Baz + regular ChatGPT explicitly in direct chat (Final Blueprint Ratification, sections 1–59 with Baz corrections). Codex review pending (credit exhausted); its agreement is not claimed.
+# BMK Nexus — AI Decision Log | سجل القرارات
+2026-12-17 — Owner approved 190 design decisions (A–K) in normal ChatGPT conversation; ChatGPT consolidation review supports the direction. Baz and Codex independent review on the exact corrective PR head is pending. No three-party ratification, merge authorization, or implementation acceptance inferred.
 
-| ID | Date | Decision | Status | Evidence |
-|---|---|---|---|---|
-| ADR-001 | 2026-12-17 | Final Blueprint sections 1–59 is the single governing source of truth; conflicts resolved in its favor | ACCEPTED (Baz+ChatGPT; Codex pending) | docs/blueprint/FINAL_BLUEPRINT_AR_EN.md; BLUEPRINT_REVIEW.md |
-| ADR-002 | 2026-12-17 | Giant all-industry ERP ready out-of-box; SAP/Oracle capability ceiling, exceed Zoho/Odoo, low price; no duplicate rebuild | ACCEPTED | Blueprint §§44–45 |
-| ADR-003 | 2026-12-17 | Required CI checks must always report, incl. docs-only PRs (remove paths-ignore) | ACCEPTED | PR #280/#284 deadlock |
-| ADR-004 | 2026-12-17 | Migrations only via Lovable managed path, additive, owner approval; zero Lovable credits for code/docs; free publish only | ACCEPTED | Blueprint §57 |
-| ADR-005 | 2026-12-17 | Baz corrections binding: RTM 0/106 formal acceptance; Smart Accountant/Auditor/Recommendations + Report/Screen Designers A/P only, no proven implementation; pricing open, no invented numbers; no consensus claim on unapproved details | ACCEPTED | Blueprint §59 |
-| ADR-006 | 2026-12-17 | Five hourly scheduled tasks updated 5/5, staggered 12 min Asia/Dubai (RTM :07, Accounting :19, Onboarding :31, Cycles :43, P0 Security :55), Medium model, governed full merge/publish on green checks | ACCEPTED | Blueprint §59 |
-| ADR-007 | 2026-12-17 | Execution cycle: inspect → pick → claim → implement slice → test → independent review → merge green → publish free → live verify → update RTM/report; AI proposes, humans approve, governed engines post | ACCEPTED | Blueprint §58 |
+Canonical document: [FINAL_BLUEPRINT_AR_EN.md](blueprint/FINAL_BLUEPRINT_AR_EN.md). Machine-readable [DECISION_REGISTER_V2.json](blueprint/DECISION_REGISTER_V2.json) and its generated presentation in the master are the 190-decision register. Do not maintain competing votes. Review evidence: #283, #284 and review 6391555109. Record explicit exact-head votes and resolve findings before supersession of v0.1.
+
+## Historical ADR crosswalk (not current ratification)
+| Legacy ID | DEC-V2 mapping | Disposition |
+|---|---|---|
+| ADR-001 | 001–004,162,176,181–185,188–189 | Governing direction; supersession pending independent reviews |
+| ADR-002 | 001–010,063,122 | Shared core, giant ERP, no duplicate rebuild |
+| ADR-003 | 004,119,175 | Required checks always report; never bypass |
+| ADR-004 | 061–063,075–076,166 | Managed additive migrations, owner approval for live DDL |
+| ADR-005 | 038–040,050–058,161,175–179 | Evidence first, no pricing or progress guesses |
+| ADR-006 | 168–170 | Five documented slots; actual model/run state not inferred |
+| ADR-007 | 006,051,069,108–110,171–176,190 | Governed delivery and posting |
+Legacy assertions of ratification are preserved in Git history at 675bb97e253474f08b54637d04ec074cb5650aa2; they are not evidence of exact-revision votes.

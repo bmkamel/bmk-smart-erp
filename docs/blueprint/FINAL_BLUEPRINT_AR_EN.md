@@ -1,903 +1,608 @@
-# BMK Nexus — Final Blueprint | المخطط النهائي الشامل عربي/إنجليزي
+# BMK Nexus — Master Blueprint v2.0 | المخطط المعماري والتنفيذي الموحد
 
-> 2026-12-17. مصادر: PROJECT_VISION، NEXUS_MASTER_BLUEPRINT، RTM 106، سجل 60 مرجعاً، فحص رحلة المستخدم، جرد الإمكانيات، BLUEPRINT_REVIEW، AI_DECISION_LOG.
-> **تنبيه صدق:** نص رد ChatGPT العادي الكامل (40 قسماً) لم يكن موجوداً في ملفات مساحة العمل المتاحة لهذه الجولة، فلم يُختلق؛ هذا الدمج من المصادر الموثقة أعلاه وينتظر إلحاق النص حرفياً ومراجعة ChatGPT/Codex على نفس النسخة. **لا إجماع مُدعى.**
-> الصور/الشاشات التصورية: `mockups.html` (8 شاشات). لا قدرة تُسوّق قبل دليل قبول حي.
+**Date / التاريخ:** 2026-12-17 · Asia/Dubai  
+**Status / الحالة:** Owner-approved design baseline (DEC-V2-001–190); ChatGPT consolidation candidate; Baz and Codex exact-revision review pending. **Not a production acceptance or three-party ratification.**  
+**Repository:** [bmkamel/bmk-smart-erp](https://github.com/bmkamel/bmk-smart-erp) · [PR #284](https://github.com/bmkamel/bmk-smart-erp/pull/284) · [Issue #283](https://github.com/bmkamel/bmk-smart-erp/issues/283).  
+**Integration base:** `675bb97e253474f08b54637d04ec074cb5650aa2` (PR #284 merged 2026-12-17; amendments remain). **Evidence baseline:** main `1e6763e4ab20b70f0c56e69804ddea40decc06ad`; reviewed PR head `fb2fbbc14913ad05b79ed695f07bfe8ad9cfeb13`.
 
-## جدول الشاشات | Screens
-| # | الشاشة / Screen | الحالة / State |
+هذه وثيقة عربية أولاً بمصطلحات وعناوين إنجليزية مقابلة. توحد قرارات المالك في المناقشة A–K ومقترح Baz؛ ليست ترجمة حرفية لكل رسائل المناقشة أو دليلاً على تنفيذ كل كيان أو شاشة. الأسماء والحقول والواجهات المستهدفة تحتاج Crosswalk مع الموجود قبل التنفيذ. / Arabic-first consolidated review candidate with English terminology; not a verbatim transcript or proof of implementation. Candidate identifiers require reconciliation before implementation.
+
+## 0. الرؤية والمرجعية | Vision & authority
+
+**AR:** نظام ERP مؤسسي ذكي عالمي واحد، متعدد المستأجرين والمجموعات والشركات والكيانات والفروع ووحدات الأعمال والدول والعملات واللغات والمستخدمين والصناعات والدفاتر والمعايير والفترات والمخازن؛ جاهز عبر قوالب صناعية ومحلية مع عمق وظيفي يستهدف SAP/Oracle وتجاوز Zoho/Odoo في القدرات المتكاملة، بسعر اشتراك مستدام ومتاح. لا تفصيل برمجي لكل عميل، ولا تكرار للنواة. لا ادعاء تفوق أو اعتماد أو جاهزية قبل أدلة مستقلة.
+
+**EN:** One intelligent global multi-tenant, multi-group, multi-company, multi-entity, multi-branch, multi-country, multi-currency, bilingual, multi-user, multi-industry and multi-ledger ERP. Ready-to-configure industry/country packs on a shared core, targeting SAP/Oracle depth and greater integrated capability than Zoho/Odoo at sustainable affordable pricing. No bespoke forks or unsupported commercial claims.
+
+**Non-negotiables:** deterministic double-entry posting; exact decimals; immutable posted journals and linked reversals; SoD; tenant/company isolation at server and database; Lovable-managed PostgreSQL `bmk`; typed `public.bmk_*` contracts; modular monolith first; progressive complexity; central settings; separate industry and country packs; Arabic RTL and English LTR; 24 themes; governed AI and human accountability; evidence-first acceptance; open interoperability and data export; no duplicate rebuild, unauthorized production changes or paid services. BADP remains independent. Regulated clinical/banking/insurance processing is integration-first, not an implied specialist certification.
+
+**Authority hierarchy / ترتيب المرجعية:** mandatory law and provider controls, explicit owner-approved decisions and vision, original PKG-001 when recovered, approved enterprise journey, ratified v2.0 (only after reviews), capability registry and RTM, operational coordination/state, licensed pinned benchmark registry. Historical v0.1 and PR #282 are archived review evidence, not final implementation authority. Requested `0a9e1a5` historical revision was not resolved in prior lookup; do not invent an archive tag. Safe independent development continues during reconciliation.
+
+| Evidence / المصدر | Purpose / الغرض |
+|---|---|
+| [PROJECT_VISION.md](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/PROJECT_VISION.md) | Owner direction, subscription, brand, accounting and scope |
+| [APPROVED_ENTERPRISE_JOURNEY.md](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/architecture/APPROVED_ENTERPRISE_JOURNEY.md) | 20 stages, profiles, families, engines and cycles |
+| [NEXUS_MASTER_BLUEPRINT.md](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/architecture/NEXUS_MASTER_BLUEPRINT.md) | Historical v0.1 |
+| [RTM](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/rtm/requirements.json) | Acceptance evidence, not estimated completion |
+| [AI_STATE](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/AI_STATE.md) / [PROJECT_STATE](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/PROJECT_STATE.md) | Dated operational evidence, not fresh live query |
+| [AI_COORDINATION](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/AI_COORDINATION.md) | Claims, review, merge, file ownership |
+| [Reference registry](https://github.com/bmkamel/bmk-smart-erp/blob/1e6763e/docs/references/GLOBAL_REFERENCE_REGISTRY.json) | 60 pinned reference records; inspect license and applicability per slice |
+
+Benchmark SAP/Fiori, Oracle Fusion/NetSuite, Dynamics, Odoo, ERPNext/Frappe, ADempiere/iDempiere, OFBiz, Tryton, Zoho, APQC, Moodle/1EdTech, Superset, Keycloak and workflow engines. Record source/revision/license/capability/gap/design/test/RTM. No wholesale imports or competitor screenshots as product assets. Verify any comparative marketing claim separately.
+
+## A. الوحدات والقدرات | Modules & capabilities
+
+### A1. 30 functional families / العائلات الوظيفية
+| Family | Scope / النطاق |
+|---|---|
+| Financial Management | GL, AR/AP, bank, assets, leases, close, revenue recognition / المالية |
+| Controlling | Cost/profit centers, allocations, product/project costing / الرقابة |
+| Group Finance | Intercompany, ownership, consolidation, NCI, FX translation / مالية المجموعة |
+| EPM & FP&A | Budget, forecast, scenario, planning / التخطيط |
+| Treasury | Cash, liquidity, financing, payment status / الخزينة |
+| Tax & Compliance | Effective-dated jurisdiction rules, filings, e-invoicing / الضرائب |
+| Sales Management | Quote, order, delivery, invoice, returns, credit / المبيعات |
+| CRM & CX | Leads, opportunities, contacts, service / العملاء |
+| Procurement & SRM | Requisition, RFQ, supplier evaluation, PO, receipt, match / المشتريات |
+| Inventory & WMS | Stock, bins, batches, serials, count, valuation / المخزون |
+| TMS & Logistics | Shipments, fleet, freight / النقل |
+| SCM & S&OP | Demand, supply, planning / سلسلة الإمداد |
+| MRP & Manufacturing | BOM, routing, work order, WIP and variance / التصنيع |
+| MES | Shop-floor execution and downtime / تنفيذ الإنتاج |
+| QMS | Inspection, nonconformance, corrective action / الجودة |
+| PLM | Product versions and engineering change / دورة المنتج |
+| EAM & CMMS | Assets, maintenance, spare parts / الصيانة |
+| FSM | Service requests, visits, schedules / الخدمة الميدانية |
+| HCM | Employees, recruitment, lifecycle, training / الموارد البشرية |
+| Payroll & WFM | Salary, attendance, shifts, local payroll, EOS / الرواتب |
+| PPM & PSA | Projects, WBS, resources, billing, profitability / المشروعات |
+| CLM & Billing | Contracts, obligations, renewals, billing / العقود |
+| Commerce & POS | Stores, POS, online channels, settlement / التجارة |
+| DMS & ECM | Documents, versions, retention / المستندات |
+| GRC | Risk, controls, compliance, audit / الحوكمة |
+| ITSM & ITAM | Service desk, IT assets / تقنية المعلومات |
+| ESG | Sustainability data and evidence / الاستدامة |
+| BI & Analytics | Semantic reports, KPIs, dashboards / التحليلات |
+| BPM & RPA | Workflow, approvals, governed automation / العمليات |
+| Enterprise AI | Assistants, agents, proposals, evaluation / الذكاء الاصطناعي |
+
+### A2. 24 shared engines / المحركات المشتركة
+Organization; Identity & Access; Entitlements; Master Data; Business Partner; Provisioning; Numbering; Document Lifecycle; Workflow; Business Rules; Approvals; Business Events; Account Determination; Posting; Tax; Currency; Cost & Valuation; Reconciliation; Consolidation; Reporting; Integration; Audit; Localization; AI Orchestration. Each engine owns contracts, policy, transaction boundaries, audit and tests; no implied separate microservices.
+
+### A3. Industry packs / حزم الصناعات
+| Pack | Specialized capability / التخصص |
+|---|---|
+| Retail/commerce | POS, stores, loyalty, stock, settlement |
+| Manufacturing | BOM, MRP, MES, QMS, WIP, standard/actual costing |
+| Construction | BOQ, certificates, retention, advances, subcontract, claims, EAC |
+| Real estate | Property/unit, leases, occupancy, rent, maintenance |
+| Education | SCH schools; UNI university; ACM academic management, independent entitlements |
+| Healthcare administration | Billing, administrative claims, supplies; specialist clinical integration only |
+| Hospitality | Reservation, room, stay, housekeeping, revenue; restaurant/POS subpack |
+| Transport/distribution | Fleet, route/dispatch, delivery, freight costing |
+| Agriculture | Farm, plot, crop cycle, inputs, harvest |
+| Automotive | Vehicle, workshop, parts, warranty |
+| Professional services | Engagement, billable time, fees, resource planning |
+| Nonprofit/grants | Restricted funds, grants, donations, expenditure |
+| Public sector | Appropriations, commitments, procurement, applicable reporting |
+| Energy/utilities | Assets, meters, consumption, billing |
+
+Each pack: versioned module manifest, dependency map, COA template, dimensions, numbering, transaction types, workflows, permissions, screens, reports, KPIs, migration/activation tests. Country packs independent: UAE, Saudi Arabia, Egypt first as candidate sequence; currencies, tax/e-invoice, payroll, banking, statutory reporting, fiscal calendars, privacy, language and effective dates. Verify local law before release. No automatic tax conclusions from industry or country selection alone. Education migration: map old entitlement to existing rights, preserve data, explicitly authorize independent SCH/UNI/ACM activation; no silent entitlement expansion or fee/grade conflation.
+
+### A4. Setup profiles / مستويات الإعداد
+Express = approved defaults with mandatory controls; Professional = branches, warehouses, dimensions, workflows; Enterprise = legal entities, jurisdictions, currencies, ledgers, consolidation, integrations. A single-company tenant uses same core and can expand. Group/single-company question is a logical first assessment, not compulsory new architecture. Draft/resume, preview/diff, validate, approve, idempotent provision, handoff to Implementation Center. Templates versioned; do not alter historical accounts/rules retroactively.
+
+### A5. 20 customer stages and 15 cycles
+Discover → Sandbox trial → Register/verify → Assess organization/industry → Design legal structure → Select subscriptions/packages → Provision templates → Implementation Center → Invite/assign users → Migrate data/opening balances → Connect systems → Train/simulate → UAT → Approve go-live → Operate → Monitor tasks/exceptions → Analyze/forecast → Close/consolidate → Expand → Support/renew/export.
+
+Cycles: Lead-to-Cash; Source-to-Pay; Record-to-Report; Plan-to-Produce; Design-to-Release; Forecast-to-Fulfill; Hire-to-Retire; Acquire-to-Retire; Project-to-Profit; Contract-to-Renewal; Issue-to-Resolution; Budget-to-Control; Close-to-Consolidate; Admit-to-Graduate; Idea-to-Product. Each must prove source-line lineage, scope, approvals, exceptions/reversal, reconciliation and positive/negative UAT.
+
+## B. الشاشات | Screens & specifications
+
+Five experiences: public website, platform owner console, group console, company workspaces, self-service portals; same UI architecture. Screen specification: stable SCR ID, AR/EN labels, capability, role/scope, route, fields/types/defaults/validation, actions/states, permissions/SoD, data/API binding, accounting impact, lineage, search/export, error/loading/empty, accessibility/RTL, tests/RTM. Candidate IDs are not orders to create duplicate screens.
+
+| Family / proposed logical screens | Fields / actions / outputs |
+|---|---|
+| PUB-001–015 | Home, product, solutions, industries, modules, country availability, pricing, demo, trial, sales contact, documentation, trust, legal, status, sign-in; publish accepted claims only |
+| AUTH-001–010 / SUB-001–010 | Sign-in/register/verify/recover/MFA/invitation/scope/session/denied/security; trial, packages, subscription, billing, payment, history, renew, expiry, cancellation/export. Name/email/mobile/language/country/terms version; marketing consent separate |
+| SET-001–025 | Welcome, assessment, industry, country, group, entity, org units, modules, GAAP, calendar, COA, dimensions, tax, types, mappings, banks, users, approvals, import, opening plan, integrations, review, preview, apply, handoff |
+| IMP-001–016 | Plan/dashboard, config/security/COA/posting checks, migration, opening, integration, training, simulation, UAT, exceptions, go-live checklist, approval, hypercare; evidence not checkbox |
+| OWN-001–018 | Tenants, plans, entitlements, billing, usage, packs, catalogue, templates, health/security/support/audit/release/AI/commercial analytics; separate control plane |
+| GRP-001–013 / CMP-001–013 | Group structure/company activation/users/roles/COA mappings/consolidation/intercompany/reporting/policies/audit/subscription; company profile, branches, departments, BU, centers, warehouses, users, roles, approvals, numbering, module settings |
+| GL-001–020 | Dashboard, COA, journals, entry, approval, posting, reversal, inquiry, TB, fiscal calendar, period control, opening, recurring, accrual, allocations, FX, close, statements, ledger config, exceptions |
+| AR-001–012 / AP-001–012 | Partner, invoices, notes, receipt/payment, allocation, aging, statement, collection/credit/bank-change controls, reconciliation, confirmations |
+| BNK-001–012 / TRS-001–004 | Accounts, imports, reconciliation, unmatched, transfers, petty cash, cash receipt/payment, position, forecast, cheques, confirmation; loans, investments, liquidity, risk |
+| FA-001–008 / LSE-001–003 | Register, acquisition, depreciation setup/run, transfer, impairment, disposal, recon; lease register/schedule/change |
+| BUD-001–005 / EPM / CON-001–010 | Budget version/entry/approval/control/actual; planning; ownership, mapping, packages, translation, intercompany, elimination, NCI, run, statements, audit |
+| PUR-001–013 / SAL-001–011 / CRM-001–003 | Requisition, RFQ, bids, comparison, PO, receipt/service acceptance, 3-way match, return, supplier eval/contracts/commitments; quote/order/reserve/deliver/invoice/return/pricing/discount/contract/commission; leads/opportunities/activities |
+| INV-001–017 | Item/category, receive/issue/transfer/reserve/adjust/count/batch/serial/valuation/landed/reorder/bin/pick/recon/dashboard |
+| MFG-001–012 / QMS / PLM / SCM / TMS | BOM, routing, work centers, MRP, schedule, order, consume, completion, WIP/cost/variance; inspection and CAPA; engineering changes; forecasts/supply/S&OP; shipment/tracking |
+| HR-001–014 / PAY-001–009 | Employees, contracts, positions, recruit/candidate/offer/onboard, attendance/shifts/leave/performance/training/movement; salary structure, input, run, review, post, file, payslip, EOS, recon |
+| PRJ-001–012 / CLM / EAM / FSM / FAC | WBS, budget, schedule, resources, time, procurement, cost, progress, billing, profitability; obligations/variations/renewal; equipment/plan/orders/history/spares; requests/visits; facilities |
+| CST-001–015 | Tender, BOQ, estimate, budget, measurement, certificate, retention, advance recovery, subcontract, claims, variations, cashflow, WIP/revenue, closeout; engineering progress != revenue |
+| SCH-001–016 | Admissions, student, guardian, enrollment, classes, attendance, affairs, fee plan, accounts, transport, library, canteen, transfer, rollover, parent portal |
+| UNI-001–019 | Faculties, programs, courses, admission, registration, prerequisites, advising, degree audit/GPA, scholarships, faculty load, research/postgrad, career, graduation/transcript, alumni, accreditation |
+| ACM-001–020 | Calendar/curriculum/plan/teacher/timetable/lesson/substitute/assignment/exam/question bank/mark/gradebook/moderation/approval/publication/appeal/outcome/LMS/teacher portal |
+| DMS / BPM / GRC / AUD / ITSM / ITAM / ESG | Document center/version/retention; workflow designer/monitor/inbox/task/rules; risks/controls/compliance; audit plan/engagement/findings; service desk, IT assets, ESG |
+| BI / INT / AI / SEC | Analytics, report/dashboard designer; integration hub, mappings, jobs; AI control center/assistants/providers/models/agents/tools/policies/approvals/eval/cost/audit; identity/roles/scope/SoD/sessions/privacy/incidents |
+| Portals | Employee, manager, customer, supplier, student, guardian, teacher, contractor, time-limited external auditor |
+
+**Detailed screen exemplar GL-004 / Journal entry:** header company, branch, ledger, fiscal period/date, currency/rate, source, description, document number, version; lines account, dimensions, debit/credit exact decimal, partner/source line, memo; attachments/history/approval. Draft → Submitted → Approved → Posted → Reversed; rejection returns to permitted draft/revision. Validate leaf account, open period, balanced lines, scope, tax/currency, SoD and source uniqueness. No direct status PATCH or posted deletion. API crosswalk `bmk_create_journal`, transition/reversal functions; verify live contract. Outputs journal, audit, TB and reports. Negative tests for foreign company, same-actor approval, closed period, imbalance and duplicate request.
+
+**Central settings / الإعدادات:** organization, finance, tax, master data, numbering, document types, account determination, workflows, approvals, inventory, commercial, payroll, reporting, integrations, AI, security, appearance. Account determination rule: scope, module/event, conditions, account role, debit/credit, dimensions, priority, currency, effective date/version/status. Preview, validate, independent approval; immutable historical rule references. Governed Screen Designer supports approved components, custom fields, validation, role visibility, workflow, bilingual labels, versions and rollback; no arbitrary code or removal of mandatory controls.
+
+## C. التقارير والتحليلات | Reporting & analytics
+
+Canonical data → governed semantic layer → universal reporting engine → reports/dashboards/exports/AI insights. Native PostgreSQL read models first; warehouse/replicas only measured need. Report standard RPT ID, AR/EN name, purpose/owner, source/grain, measures and formulas, scope/ledger/currency/period/as-of, filters, groupings, comparisons, drill, security, refresh, quality, export, print, version, tests/RTM.
+
+| Catalogue | Reports / التقارير |
+|---|---|
+| GL | COA, TB, dimensional/multi-period TB, ledger/account inquiry, journal/source/reversal/opening, BS, P&L, OCI, direct/indirect cash flow, equity, notes, multi-ledger, FX, accrual, close, comparatives |
+| AR/AP | Statements, aging as-of, balances, due/unpaid, receipts/payments, allocations, advances, credit/overdue, cash forecast, credit/debit notes, ECL policy, subledger recon, confirmations, bank changes |
+| Treasury/Bank | Position, account balance, statement/reconciliation/unmatched, cheques, transfers, cash forecasts, liquidity, loans, investments, FX exposure, confirmations |
+| Assets/Lease/Tax | Register, movement, depreciation, NBV, impairment, CWIP, recon; ROU, lease schedules; tax detail, return, recovery, withholding, deferred, e-invoice, statutory by country |
+| Budget/EPM | Actual vs budget, commitments, availability, dimension/capex, rolling forecast, scenarios, allocation, break-even, sensitivity |
+| Consolidation | Entity/combined/consolidated TB and statements, packages, mapping, FX/CTA, intercompany match/elimination, ownership/NCI, related parties, audit |
+| Operations | Procurement spend/lead time/match/commitments; sales pipeline/returns/margin; stock movements/aging/valuation/count/reorder; production/WIP/variance/quality; HR/payroll; projects/cost/EAC; assets/maintenance |
+| Industry | 14 sector-specific catalogues; education fees, enrollment, outcomes and attendance; construction progress/retention/claims/EAC separate from revenue/cash; real estate occupancy; hotel performance; fleet, energy, nonprofit fund controls |
+| Audit | Control changes, SoD, access, duplicate flags, source lineage, exceptions, recon, post-close, exports, AI logs; PBC requests, confirmations, evidence, findings, adjustments, temporary read-only auditor |
+
+Financial Statement Designer: approved account mappings, versioned rows/formulas/signs/currency/notes/columns, detect unmapped and duplicate mappings; reconciliation to GL. Combined reports != consolidated reports; apply ownership, FX, elimination and NCI under approved accounting basis. External Audit Workspace does not claim an independent confirmation merely because a letter was generated.
+
+KPI registry: ID, owner, numerator/denominator/formula, grain, dimensions, period, unit, direction, aggregation, targets/thresholds, source/freshness, drill, exceptions, version. Examples: gross margin=(revenue–COGS)/revenue; DSO=average AR/net credit sales×days; DPO=average AP/net credit purchases×days; DIO=average inventory/COGS×days; CCC=DSO+DIO–DPO; inventory turns=COGS/average stock; OTIF, OEE, scrap, employee turnover, project CPI/SPI/EAC, MTTR/MTBF, school attendance, progression, same-cohort fee collection. Zero denominator = N/A; ratios aggregate underlying components, not average percentages. Distinguish actual/forecast, cause/hypothesis, favorable/arithmetic variance.
+
+Role dashboards: owner, group CEO/CFO, company management, controller, accountant, treasury, procurement, sales, inventory, production, HR, projects, education, auditors, IT and employee. Designer supports governed data sources, dimensions, formulas/safe DSL, grouping/pivot, chart, conditional format, drill, saved views, preview/version/approval; no free SQL. Filters include scope, ledger, date/as-of, fiscal calendar, currency, dimensions, partner/account/item, status, scenario and custom fields. Export XLSX/PDF/CSV/JSON, statutory XML/XBRL only when applicable, Arabic RTL, numeric cell types, report version and parameters, formula-injection protection. Scheduling: verify authorization at generation and delivery, secure links, retry/dedupe, retention. Alerts: owner, severity, escalation, resolution. No unauthorized action from alert. Performance targets provisional P95 2s KPI/3s dashboard/5s standard/15s complex after workload definition; async big exports. Acceptance: source/formula accuracy, GL reconciliations, scope/field/export/drill parity, i18n, UAT, evidence.
+
+## D. الذكاء الاصطناعي | Enterprise AI
+
+**AI-native, not AI-controlled accounting.** AI assists; deterministic engines execute; authorized humans remain accountable. ERP continues manually if every AI provider fails. AI Gateway → scope/classification → orchestrator → policy/model router → retrieval and registered tools → output validator → human approval where required → business API → audit/evaluation/cost. No arbitrary SQL, direct GL posting, payment, permissions or salary change by AI; no raw credentials in model context. BADP development agents have no automatic customer-data access.
+
+| Component | Mandatory specification / المواصفة |
+|---|---|
+| Provider registry | Endpoint, supported models/modalities, security, residency, retention, terms, quotas, cost, health, tenant eligibility |
+| Model registry | Version, license, capability, Arabic/English quality, structured output, tool use, measured accuracy/latency/cost, approval |
+| Vault | Multiple approved keys per provider, masked display, test/rotate/revoke, tenant BYOK and platform keys, no bypass of quota/terms |
+| Router | Eligibility and privacy first, quality threshold, capability, budget/quota, measured latency/cost; bounded retries/circuit breaker and approved fallback |
+| Cost ledger | Per tenant/user/agent/task budget, hard cap, token/tool/hosting cost, alerts and forecast; no unlimited cost commitment |
+| Agent registry | Identity, role, tool allowlist, scope, autonomy, policy, version, evaluation, kill switch |
+| RAG | Tenant/record ACL, current approved source version, effective dates, citations, deletion propagation, prompt injection defenses; no common model training on customer data by default |
+| Tool registry | Typed input/output, permission, read/draft/controlled write, risk, idempotency, error and audit; no unrestricted DB access |
+| Human approval | Bound to exact payload/version and scope; changed payload invalidates approval; high-stakes HR/education/financial decisions reviewed |
+| Evaluation | Per AUC, model/prompt/tool revision; Arabic/English, extraction accuracy, grounding, financial reference results, prompt injection, cross-tenant denial, budget, failure/retry, latency and cost |
+| Audit | Request, actor/scope, provider/model/prompt version, references, tool calls, approval, result, cost and errors; redact secrets and unnecessary personal data; no need for private chain of thought |
+
+Candidate adapters: OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Groq, Cloudflare Workers AI, Mistral, xAI, Azure OpenAI, Bedrock, Vertex, Hugging Face, Ollama, vLLM and custom provider. These are integration candidates, not active subscriptions. Open-weight families Llama, Qwen, DeepSeek, Mistral/Mixtral, Gemma, Phi and specialist embedding/reranking/OCR models require version-specific license, security and cost checks. Local inference is not costless. No unauthorized Lovable AI calls or new paid subscriptions; reconcile provider-managed gateway constraints before activating alternate routes.
+
+Autonomy levels: L0 disabled; L1 read/explain; L2 recommend; L3 draft; L4 explicitly allowed low-risk actions (e.g. create internal task); L5 unrestricted prohibited. L4 does not permit sensitive financial execution, payroll, access change, academic result publication, deletion or override.
+
+| AUC candidate / use case | Inputs → outputs | Authorization and validation |
 |---|---|---|
-| 1 | لوحة مجموعة/Group Dashboard | مستهدف/جزئي — انظر الحالة |
-| 2 | Setup Wizard | مستهدف/جزئي — انظر الحالة |
-| 3 | قيد+محاسب ذكي/Journal+Smart Accountant | مستهدف/جزئي — انظر الحالة |
-| 4 | مدقق ذكي/Smart Auditor | مستهدف/جزئي — انظر الحالة |
-| 5 | مصمم تقارير/Report Designer | مستهدف/جزئي — انظر الحالة |
-| 6 | مصمم شاشات/Screen Designer | مستهدف/جزئي — انظر الحالة |
-| 7 | تقرير مجمع/Consolidated Report | مستهدف/جزئي — انظر الحالة |
-| 8 | حزم صناعات/Industry Packs | مستهدف/جزئي — انظر الحالة |
-| 9 | دليل حسابات/COA | مستهدف/جزئي — انظر الحالة |
-| 10 | ميزان مراجعة/Trial Balance | مستهدف/جزئي — انظر الحالة |
-| 11 | قوائم مالية/Financial Statements | مستهدف/جزئي — انظر الحالة |
-| 12 | إقفال/Close | مستهدف/جزئي — انظر الحالة |
-| 13 | خزينة وتسوية/Treasury & Reconciliation | مستهدف/جزئي — انظر الحالة |
-| 14 | VAT/ZATCA/ETA | مستهدف/جزئي — انظر الحالة |
-| 15 | O2C | مستهدف/جزئي — انظر الحالة |
-| 16 | P2P | مستهدف/جزئي — انظر الحالة |
-| 17 | مخزون/WMS | مستهدف/جزئي — انظر الحالة |
-| 18 | CRM | مستهدف/جزئي — انظر الحالة |
-| 19 | تصنيع/Manufacturing | مستهدف/جزئي — انظر الحالة |
-| 20 | HCM/رواتب/Payroll | مستهدف/جزئي — انظر الحالة |
-| 21 | مشاريع/Projects | مستهدف/جزئي — انظر الحالة |
-| 22 | تعليم/Education | مستهدف/جزئي — انظر الحالة |
-| 23 | بوابات/Portals | مستهدف/جزئي — انظر الحالة |
-| 24 | إعدادات وصلاحيات/Settings & Access | مستهدف/جزئي — انظر الحالة |
-| 25 | بريد داخلي/Internal Mail | غائب — قسم 41 |
-| 26 | تقويم واجتماعات/Calendar & Meetings | غائب — قسم 41 |
-| 27 | محضر اجتماع ومهام متابعة/Minutes & Follow-up Tasks | غائب — قسم 41 |
-| 28 | صندوق موافقات/Approvals Inbox | غائب — قسم 41 |
+| AUC-FIN-JOURNAL / AI Accountant | Invoice, COA, policy → draft lines and evidence | Decimal, scope, tax, source, balance; independent Maker/Checker/Poster |
+| AUC-AP-OCR / AP Assistant | Invoice, PO, receipt → extracted fields, discrepancy | Human review per risk; no automatic final acceptance |
+| AUC-BNK-MATCH | Statement + ledger → proposed matches | Authorized bank scope; approved recon, no duplicate clearing |
+| AUC-CFO-ANALYSIS | Governed KPI/GL → liquidity, variance, forecast | Source links; uncertainty, independent calculations |
+| AUC-AUD-EXCEPTION | Journals, controls, evidence → flags, samples, findings | Read only; no unsupported fraud conclusion or evidence alteration |
+| AUC-AR-COLLECT | Open items → priorities and draft reminders | Approved communication policy, authorized recipients |
+| AUC-TAX-CLASSIFY | Transaction + effective local rules → suggestion | Qualified tax review where applicable; no invented rate |
+| AUC-OPS-PUR/SAL | Bids/prices/customer history → compare/draft | Procurement approval, pricing and credit rules |
+| AUC-OPS-INV/MFG | Stock/demand/capacity → reorder/production plan | Authorized planner approval; no direct purchase/stock posting |
+| AUC-HR/PAY | HR inputs/payroll totals → anomalies and summaries | Restricted data; no autonomous hiring, dismissal or salary decision |
+| AUC-PRJ/CLM | WBS/cost/contract → EAC, obligation and risk summary | Documented assumptions, legal/PM review |
+| AUC-EDU | Academic timetable/authorized results → suggestions | Guardian/student ACL; no autonomous grade/admission/progression |
+| AUC-SET/MDM | Assessment/templates/import → setup or mapping proposals | Validate/approve provisioning; do not widen entitlements |
+| AUC-BI/KNOW | Semantic queries and approved policies → answers | Reproduce source figures; cite sources or abstain |
+| AUC-IND | Industry-specific allowed records → specialized analyses | Same engines and permissions; regulated integration-first |
 
-## جدول التقارير | Reports
-| # | التقرير / Report |
+AUC standard: ID, purpose, module/SCR, roles, input/output schema, authorized sources, permitted/prohibited tools, model requirements, data classification, autonomy, approval, validation, cost, failure, evaluation dataset, acceptance and RTM. Multi-agent execution only when needed; shared budget, max steps/time, scoped handoffs, cancellation and independently validated outputs. Test zero unauthorized postings/payments, secret disclosure or cross-tenant leaks in defined adversarial suites; this is test evidence, not a guarantee of invulnerability. Register → evaluate → security/cost approval → pilot → production approval → suspend/deprecate. Never invent confidence percentages; calibrate if displayed.
+
+## E. نموذج البيانات | Database architecture
+
+Lovable-managed PostgreSQL, canonical `bmk`, public RPC boundary, private/internal helpers and managed auth/storage where applicable. One shared DB/schema with scoped rows and constraints; isolated deployment only when justified. Current generated `drizzle/schema.ts` is not a schema inventory; reconcile repo SQL, live catalog, registry and active RPCs. No production DDL without owner-approved managed path. Preserve generated files and applied migrations. Drizzle/Supabase folders do not imply two live databases.
+
+| Domain | Candidate tables/entities / الكيانات المقترحة (reuse existing first) |
 |---|---|
-| 1 | ميزان مراجعة/Trial Balance |
-| 2 | قائمة دخل/P&L |
-| 3 | ميزانية/Balance Sheet |
-| 4 | تدفق نقدي/Cash Flow |
-| 5 | تجميع/Consolidation |
-| 6 | أعمار AR/AP Aging |
-| 7 | VAT Return |
-| 8 | ربحية مراكز تكلفة/Cost Center Profitability |
-| 9 | موازنة مقابل فعلي/Budget vs Actual |
-| 10 | مخزون وتقييم/Inventory Valuation |
-| 11 | رواتب/Payroll |
-| 12 | مشاريع/Projects |
-| 13 | رسوم تعليم/Education Fees |
-| 14 | تدقيق وضوابط/Audit & Controls |
-| 15 | KPI/BI Dashboards |
-| 16 | نشاط بريد واجتماعات/Mail & Meeting Activity |
-| 17 | مهام متابعة متأخرة/Overdue Follow-up Tasks |
+| Organization/IAM | tenants, business_groups, companies, branches, business_units, departments, cost_centers, profit_centers, company_ownership, ownership_history, users, user_identities, tenant_memberships, roles, permissions, role_permissions, role_assignments, scope assignments, sod_rules |
+| SaaS/config | subscriptions, subscription_plans/events, modules, entitlements, company_module_activations, setup_drafts, provisioning_runs/steps, implementation_plans/tasks/evidence, company/module_settings, configuration_versions |
+| Master data | business_partners, partner_roles, customers, suppliers, contacts, addresses, bank_account_versions, items, item_categories, units_of_measure, uom_conversions, currencies, exchange_rates/types, tax_codes/rates/registrations, payment_terms, number_sequences, document_types, dimension_values, custom_fields |
+| GL | chart_of_accounts, ledgers, fiscal_years/periods, period_locks, journal_entries, journal_lines, opening_balance_batches/lines, posting_requests/events, posting_rules/versions, account_determination_rules, journal_line_dimensions, recurring_templates/runs, allocation_rules/runs, fx_revaluation_runs/lines |
+| AR/AP/bank | ar_invoices/lines, ar_receipts/allocations, ap_invoices/lines, ap_payments/allocations, open_items/clearing_documents, bank_accounts/statements/statement_lines, reconciliation_runs/matches, cash_accounts/transactions, petty_cash_sessions, loans/schedules, investments |
+| Finance advanced | fixed_assets/categories/books, depreciation_runs/schedules, transfers/disposals/impairments, lease_contracts/schedules/modifications, budgets/versions/lines/commitments, forecasts, group_accounts/mappings, consolidation_runs/packages/entries, intercompany_transactions/matches, elimination_rules/journals, NCI snapshots, performance_obligations/revenue_schedules |
+| P2P/O2C | purchase_requisitions/lines, RFQs/quotations, purchase_orders/lines, goods_receipts/lines, service_acceptances, invoice_matches, purchase_returns, leads/opportunities/activities, sales_quotations/orders/lines, deliveries, returns, price_lists, discount_rules, commissions, POS sessions/orders/payments, loyalty, sales_channels |
+| Inventory/SCM | warehouses/locations/bins, stock_movements/lines, item_stock, reservations, transfers/lines, valuation_layers/cost_events, batches/serials, counts/adjustments, landed_cost_allocations, demand_forecasts/supply_plans, shipments/carriers/trips |
+| Manufacturing | BOM/versions/lines, routings/operations, work_centers/capacity, mrp_runs/requirements/planned_orders, production_orders/operations, consumptions/receipts, production_costs/WIP/variances, machine_events, quality_inspections/results/incidents, corrective_actions, engineering_change_orders |
+| HCM/payroll | employees/profiles/contracts/assignments, positions/grades, recruitment/candidates/applications/offers, attendance/shifts, leave_types/balances/requests, salary_versions/components, payroll_runs/payslips/lines/payment_batches, EOS/settlements, benefits, goals/reviews/training |
+| Projects/assets/services | projects/tasks/milestones/WBS/dependencies, budgets/resources/allocations/timesheets/expenses, cost_events, billing schedules/events, contracts/versions/obligations/variations/renewals, equipment, maintenance_plans/orders/tasks, service_requests/visits, facilities/spaces |
+| Education | academic_years/terms, students/guardians/student_guardians, admissions/enrollments, grade_levels/sections, attendance, transfers, programs/courses/registrations, degree requirements/audits, scholarships, research/theses/graduation/alumni, curricula/study_plans/timetables, examinations/assessment_results/gradebook, result_approvals/appeals/promotion_runs, fee_plans/assessments linked to AR, LMS integrations |
+| Industry extensions | BOQ/progress/certificates/retentions/claims, properties/units/tenancies, reservations/rooms/stays, farm/plots/crop_cycles, vehicles/workshop/warranty, restricted funds/grants, appropriations/commitments, meters/readings, administrative claims; reuse shared core |
+| Shared services | workflows/versions/instances/steps, approval_requests/actions/delegations, documents/versions/attachments/links, business_events/outbox, audit/security events, notifications/tasks, report_definitions/versions/snapshots, KPI definitions/versions, dashboards/widgets/semantic_models, integrations/webhooks/jobs, AI providers/models/credential_refs/agents/tools/use_cases/policies/jobs/evals/usage/cost, knowledge documents/chunks, country/industry pack versions |
 
-## 1. الرؤية الحاكمة | Governing Vision
+**Relationships and invariants:** tenant 1:N groups, group 1:N companies, company 1:N branches/ledgers/dimensions; user N:M memberships/roles/scopes; company N:M enabled modules with subscription intersection; group ownership graph separate from administrative hierarchy. Header 1:N lines; partner 1:N customer/supplier roles; invoices N:M settlements via allocations; source lines N:M subsequent documents with quantities/amounts; accounts hierarchical, five levels minimum as required, leaf only; journals and lines scoped by tenant/company/ledger; group reporting separate from legal books. Use UUID where existing convention, scoped FK/unique constraints, NOT NULL/CHECK, transaction/state guards, effective dating, concurrency version and idempotency keys. No cross-company references except explicitly authorized group operations with both sides scoped. Avoid universal free-form JSONB for financial records.
 
-ERP عملاق بضخامة SAP/Oracle، كل القطاعات والصناعات جاهزة دون تفصيل، سعر رخيص، إمكانيات فوق Zoho/Odoo. Giant SAP/Oracle-scale ERP, every industry ready out-of-box, low price, beyond Zoho/Odoo.
+**Accounting kernel:** source document → business event → account determination/tax/currency/valuation → posting request → independent Maker/Checker/Poster → atomic posting → GL/subledger/audit → reports. Double entry, at least two valid single-sided lines, exact numeric, active leaf accounts, open period, immutable posted data, linked approved reversal, no parallel writers; balance and source idempotency in transaction; prevent concurrent period close/posting conflicts. Opening balance prior-year process: staged imports, open items, reconcile, approved prior close, carry BS and retained earnings, no duplication. Functional, transaction, group/presentation currencies separate; preserve effective FX/rate/type, realized/unrealized, translation, currency rounding. Proposed numeric(24,8) amounts/quantity, numeric(24,12) FX subject to impact review; existing numeric(20,6) observed, do not mass alter. Derived balances/read models rebuildable from posted journals.
 
-| البند / Item | التفصيل / Detail |
+**Audit/history:** append-only for business users, event ID, scope, actor, record, action, timestamp, request/correlation, approved version, redacted before/after, reason/result. Effective-dated rules, ownership, tax, payroll, templates, report/AI versions. Bitemporal only when needed; no deletion of posted history. Retention per jurisdiction and legal hold. Archive master records referenced by transactions; governed tenant export/offboarding.
+
+**Migration/reliability:** inventory live catalog and migration hashes → reconcile → design additive managed change → isolated PG replay and backward compatibility → backup evidence → explicit owner approval → managed application → read-back → smoke/reconciliation/UAT → registry. Expand–Migrate–Switch–Verify–Contract; destructive cleanup separately authorized. Indexes by measured queries (scoped composites, FK/unique, partial, BRIN/GIN/vector where justified); pagination, pooling, read models, bounded jobs; partitioning/replicas only measured need. Backup covers DB and files, encryption, isolated restore, measured RPO/RTO and recovery runbook. Proposed targets Standard 24h/8h, Professional 1h/4h, Enterprise 15m/1h are not confirmed SLA; validate service/cost. DoD: scoped constraints, RLS/RPC/SoD, precision, concurrency, rollback, audit, replay, restore, live read-back and RTM evidence.
+
+## F. واجهات البرمجة والتكامل | APIs & interoperability
+
+Preserve typed internal `public.bmk_*` RPC; external versioned REST gateway over same services; no duplicate business logic. Existing `src/lib/bmk/rpc.ts` and `contract.ts` are starting points (159 contract entries observed at prior baseline, not proof of live endpoints). Reconcile direct `bmk` reads, separate Supabase-client comments, worker path and actual active environment. No external SQL or direct financial writes. GraphQL/microservices optional only with evidence.
+
+| API family (candidate /api/v1) | Resources/actions |
 |---|---|
-| الهدف / Goal | Governing Vision بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+| Identity/platform | me, scopes, permissions, tenants/groups/companies/branches, invitations, entitlements, subscriptions, provisioning plan/approve |
+| Finance | accounts, ledgers, fiscal-periods, journals/create/submit/approve/reject/post/reversals, open-items, reconciliations, trial-balance, statements |
+| Commercial | business-partners, ar/invoices/receipts, ap/invoices/payments/submit, purchase-requisitions/orders/approve, goods-receipts, invoice-matches, quotations/orders/deliveries/returns, statements |
+| Operations | items/warehouses/stock-balances/movements/transfers/reservations/valuation, BOM, MRP runs, production orders/receipts, quality inspections, shipments |
+| HCM/projects/assets | employees/contracts/attendance/leave/payroll-runs/payslips, projects/timesheets/costs, contracts, assets/depreciation, maintenance, budgets, consolidation |
+| Industry/education | students/admissions/enrollments/attendance/timetables/assessments/results/fees/courses, BOQ/certificates, properties/tenancies, reservations/trips/crop-cycles/grants/meter-readings |
+| Shared | reports/report-runs/KPIs/dashboards, imports/exports, integrations/jobs/webhook-subscriptions, AI jobs/proposals/evals/usage, audit-events |
 
-## 2. التموضع والسوق | Positioning & Market
+Contract API ID, method/version, scope/permission/entitlement, request and response schema, validation, business rules, states, transaction, idempotency, side effects/GL impact, events, errors, pagination, audit, version/deprecation, tests/RTM. UTF-8, exact decimal strings and large integer strings, ISO dates and timezone-aware timestamps, explicit null, cursor pagination, allowlisted filters/sorts, version/ETag and correlation ID. Authenticated caller scope determined server-side, not trusted from supplied company ID. Standardized safe errors: 401/403/404/409/422/429/503 as applicable; no SQL/secret leak. Idempotency key bound to caller, tenant, operation and payload; changed payload conflict, repeated matching request returns original authorized result; check outcome before retrying money movement.
 
-عربي أصيل للمجموعات خليج/مصر أولاً. Arabic-native for groups, Gulf/Egypt first.
+**Events:** transactional outbox alongside committed business operation; at-least-once delivery and idempotent consumers. Event ID/type/version/time/scope/resource/correlation. Examples tenant.provisioned, purchase_order.approved, goods_receipt.accepted, delivery.completed, invoice.issued, payment.approved vs payment.settled, journal.posted/reversed, period.closed, payroll.approved, student.enrolled, academic_results.published, report.generated, ai.proposal.created. Webhook HTTPS, signing/timestamp/replay protection, rotation, minimized payload, SSRF protection, retry/backoff, delivery log/DLQ, controlled replay. Integration Hub: registry, connections, Vault, mapping/transformation, staging, validation, jobs, exceptions, reconciliation and usage audit.
 
-| البند / Item | التفصيل / Detail |
+| Integration domain | Candidate scope |
 |---|---|
-| الهدف / Goal | Positioning & Market بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+| Banking/payments | Statement import, feeds, files, payment API/status, gateway, confirmations, open banking by jurisdiction; internal approval != bank settlement; subscription billing separate |
+| Country | UAE/Saudi/Egypt first candidates; e-invoice, tax, payroll and statutory services per official effective requirements |
+| Commerce/CRM | Shopify, WooCommerce, Adobe Commerce, Amazon seller, Salesforce, HubSpot, Dynamics, Odoo/ERPNext migration |
+| Education | Moodle, Canvas, Teams; OneRoster, LTI, QTI, CASE, Edu-API, Open Badges, CLR, Ed-Fi as applicable |
+| Productivity/BI | Microsoft 365, Google Workspace, Power BI, Tableau, Superset, email/SMS/approved WhatsApp, e-sign, secure storage |
+| Standards | OpenAPI, JSON Schema, OAuth/OIDC, SAML/SCIM when needed, ISO 8601/4217/3166/20022, XBRL/iXBRL, UBL, Peppol, EDI/EDIFACT, CloudEvents, BPMN, GS1; verify current version/licensing/eligibility |
 
-## 3. الهيكل التنظيمي | Organization Model
+Import: source → isolated staging → mapping/dedup/validation → preview/dry run → approval → batches/checkpoints → reconciliation/error report; opening balances obey financial controls. Credentials per app/service identity, scoped companies/operations, expiry/revoke/rotate, secrets in Vault. Async jobs queued/running/waiting approval/retry/completed/failed/cancelled/DLQ/reconciled; Completed != reconciled. Rate limits, request sizes, scoped auth, error redaction, monitoring P50/P95/P99, queue age, delivery, cost, drift and exceptions. Developer portal/sandbox, examples, SDKs TypeScript/Python first if demand, compatibility tests, documented version migration. No claim of working connectors until acceptance.
 
-Tenant→Group→Company→Branch→BU→Dept→Cost/Profit Center→Warehouse→Project.
+## G. الأمن والحوكمة | Security, privacy & enterprise governance
 
-| البند / Item | التفصيل / Detail |
+Security by design, privacy by design, zero trust, defense in depth and default deny. Verify identity/session, membership, subscription, entitlement, company/branch/record/field scope, RBAC/ABAC, SoD, workflow state and business validation on every relevant action. Client filtering never replaces server authorization. Platform admin does not automatically see customer data. Global references, platform metadata, tenant, group, company, branch, personal and restricted data have explicit owners. RLS and scoped FK/GRANTs, restricted `SECURITY DEFINER` search_path and EXECUTE, safe storage/cache/export/RAG scopes; test cross-tenant and cross-company reads, writes, links, downloads, search and reports. 
+
+| Control domain | Requirement |
 |---|---|
-| الهدف / Goal | Organization Model بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+| IAM | Unique identity, verify/invite/recover, MFA for sensitive/admin roles, session/device management, step-up, revocation, service accounts, time-limited emergency access, SSO/SCIM/passkeys as appropriate |
+| RBAC/ABAC | Platform, group, company, finance, treasury, operational, HCM, education, auditor, portal, integration and AI roles; action, record, field, amount, state, time and delegation scopes |
+| SoD | Static and dynamic conflicts, distinct human actors for Maker/Checker/Poster; bank changes, payment, payroll, grading, role/config changes independently approved; no self-approval via multiple roles |
+| Approval | Versioned policy, threshold, sequence/quorum, delegation/expiry, escalation, reason, payload binding; material change requires reapproval |
+| Financial | Single governed posting path, immutable posted data, authorized reversal, period lock/reopen, opening balance controls, subledger reconciliation; P0 for bypass |
+| App/API | TLS, XSS/CSRF/SSRF/injection defenses, input/output validation, mass assignment protection, rate/size limits, dependency and secret scan, CSP rollout tested |
+| Encryption | Managed storage/backup encryption, secret Vault, key rotation/revocation, field masking; BYOK subject to platform support |
+| Privacy | Classification, purpose/minimization, lawful basis, notice, retention, legal hold, subject requests, residency/transfers, subprocessors, DPIA where applicable, children data protection, incident notification per law |
+| GRC | Policy/risk/control registers, independent audit, evidence, exceptions, third-party risk, continuous control monitoring; Three Lines Model |
+| Incidents | Detect/classify/contain/preserve evidence/remediate/recover/notify as required; P0 isolation or unauthorized posting; do not infer containment from a merge |
+| Secure SDLC | Threat model, independent review, SAST/SCA/secret scan, authorized DAST/pen test, isolated DB/UAT, exact-head checks, deployment read-back |
+| Environments | Dev/CI/testing/staging/sandbox separated from production and secrets; sanitized data; isolated restore; shared responsibility documented |
 
-## 4. Setup Wizard | Setup Wizard
+Role matrix example: Maker creates/submits own draft; Checker independently approves/rejects; Poster posts approved journal; Auditor reads evidence only. Posted journal cannot be edited/deleted by any role; reversal is a new governed transaction. Small company lacking independent actors must use genuinely independent authorized approvers, not waive financial controls. Security targets OWASP ASVS L2 with enhanced sensitive controls, OWASP API guidance, NIST CSF; ISO 27001/27701/22301, SOC 2, COSO, COBIT and PCI DSS only as applicable references, not certified status. Legal country/ownership and actual applicability unresolved. Release gate: no open P0 or unresolved release-blocking P1; verify MFA, actual grants/RLS/RPCs, sensitive data flows, audit, restore, penetration assessment, privacy and RTM. Security metrics MFA coverage, tested RLS coverage, SoD conflicts, critical vulnerabilities, access review completion, detect/contain/recover times, restore success; coverage alone is not correctness.
 
-أول سؤال مجموعة/شركة واحدة؛ مجموعة أولاً ثم كل شركة؛ حفظ/استكمال/إعادة تشغيل.
+## H. تجربة المستخدم | UX, RTL, localization & accessibility
 
-| البند / Item | التفصيل / Detail |
+Preserve Brand and shared Design System. Role launchpad, global header/scope, sidebar, tabs, breadcrumbs, favorites/recent, search, task inbox, notifications, AI panel, help and settings. Company switch cancels stale requests and clears/revalidates tabs/data. No fake production success or placeholder data. Public site, console and workspaces use same semantic tokens; financial workflows prioritize keyboard efficiency and dense, legible data. Existing 47 UI component files, i18n and shell verified in prior review; full visual acceptance not proven.
+
+**24 stable theme IDs:** bmk, onyx, sapphire, emerald, platinum, amethyst, navy, sand, nordic, crimson, titanium, forest, cobalt, amber, graphite, steel, burgundy, bronze, sunset, carbon, pearl, clean-slate, midnight-executive, warm-redwood. `clean-slate` default; `bmk-appearance` key; preserve saved valid choice before/after sign-in, reload and scope/language change; shared ThemePicker, no forced reset or business logic dependent on theme. Test all presets, Arabic/English and devices.
+
+| UX domain | Specification |
 |---|---|
-| الهدف / Goal | Setup Wizard بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+| Tokens/components | Semantic surface/text/primary/status/focus, typography/spacing/radius/elevation/motion/breakpoints/density; reusable button, form, table/grid/tree, dialog/drawer, skeleton, chart, scope selector, journal editor, approval/AI evidence panel |
+| Devices | Desktop full workspace; tablet collapsible panels; mobile task-focused drawer/cards and guided forms; test widths 320, 480, 768, 1024, 1440, 1920 CSS px; no uncontrolled offline posting |
+| Localization | Central keys/namespaces, glossary, plural/message formatting, errors, fallback/coverage validation; bilingual entity names and reports, approved legal terminology; no hard-coded local labels |
+| RTL/LTR | Dynamic document lang/dir, logical CSS, mirror directional controls only, bdi/LTR codes/email/URLs, mixed text, preserve draft/scope on language switch; PDF shaping/fonts |
+| Formatting | Independent language/locale/timezone/calendar/numbering/currency, exact decimal parsing/storage, display precision, negative amounts, zero vs null; calendar display does not change fiscal date; currency format != FX conversion |
+| Accessibility | WCAG 2.2 AA target: 4.5:1 normal text, 3:1 large text and applicable nontext, keyboard/focus, labels/errors/status, reflow 320px, 200% text, 24px minimum target with exceptions; internal 44px primary controls, reduced motion, screen reader tests |
+| Screen states | Loading, empty/no results, ready, draft, saving/saved, validation, denied, expired/disabled/session, conflict, stale/partial, network/offline, maintenance and safe unexpected error |
+| Search | Authorized bilingual screens, reports, records, documents, accounts, partners, items, projects, tasks and knowledge; exact codes and Arabic normalization; suggestions do not leak foreign records |
+| Data grid/forms | Sort/filter/pagination, saved views, resize/pin/group/totals, virtualize when justified, keyboard/drill/export, scoped bulk action; draft/unsaved warning, field/server validation, approval/accounting preview |
+| Personalization | Appearance, language, density, favorites, dashboard, saved filters, shortcuts, notifications; no sensitive financial cache in localStorage |
+| Performance | LCP <=2.5s, INP <=200ms, CLS <=0.1 at p75 target; responsive skeleton, code splitting, scoped cache, cancellation, async reports; no optimistic posting success |
 
-## 5. الهوية والصلاحيات | Identity & Access
+UX acceptance includes role-based UAT, all themes, filled forms on phone/tablet/desktop, RTL/LTR, central translation coverage, keyboard and screen reader/manual audit, actual performance, browser regression, source/scope integrity. Proposed tools Playwright/axe-core/Lighthouse/NVDA/VoiceOver/TalkBack subject to verification. No WCAG certification claimed.
 
-RBAC/ABAC، MFA/SSO، SoD، عزل خادمي RLS.
+## I. الصور والوسائط | Media & brand governance
 
-| البند / Item | التفصيل / Detail |
+BMK Nexus Cloud ERP, Teal & Gold signature and Clean Slate default; existing globe and brand wordmark as live HTML, not embedded UI text. Keep logo variants, favicon, icon and social preview aligned with approved identity. No decorative burden on financial workspaces. Existing asset references: bmk-brand-globe.png 176442 B, bmk-globe.png 232792 B, nexus-earth-clean.png 280610 B, nexus-office-clean.webp 12082 B, nexus-skyline-clean.webp 14942 B; favicon.ico 20373 B. Sizes from metadata only, no original image inspection or license proof. Verify content, use, dimensions, rights, duplication and delivery before replacing.
+
+| Asset class | Target format/size (provisional) |
 |---|---|
-| الهدف / Goal | Identity & Access بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+| Logo/icon | SVG <=30KB logo, <=5KB icon; 16/20/24px functional, 24–32px modules |
+| Hero | 1920x1080 desktop <=250KB; tablet 1024x768 <=150KB; mobile 720x960 <=120KB; AVIF/WebP |
+| Industry thumbnail/illustration | 480x320 <=40KB / 640x480 <=100KB |
+| Empty state/globe | SVG 320x240 <=30KB / WebP/PNG <=200KB if quality permits |
+| Screenshot/social | 1440x900 <=300KB / 1200x630 <=300KB |
+| App/avatars/items | PNG 192/512px, WebP 256x256 avatar, 800x800 product |
+| Training | MP4/WebM, captions/WebVTT and transcript; WOFF2 fonts where licensed |
 
-## 6. البيانات الرئيسية | Master Data
+Public website: hero/product screenshots, industries, solutions, demo and trust; sign-in existing scenery; setup diagrams; launchpad icons; reports real charts; documentation version-bound screenshots; training only stable accepted flows. Each of 14 industry families: hero/thumbnail, process diagram, solution illustration, 3–5 verified screenshots when available, optional video. Icon Registry covers 30 families. Media budget per page targets sign-in 350KB, registration 150KB, marketing 600KB, industry 500KB, launchpad 100KB, workspaces 50KB public media, excluding requested attachments; measure and revise. Responsive image sources, explicit dimensions, lazy noncritical images, priority only for actual LCP, caching/versioning and font optimization.
 
-شريك أعمال موحد BP/TCA، MDM، منع تكرار.
+Asset registry ID/category/source/owner/license/attribution/hash/version/mime/size/dimensions/AR+EN alt/usage/approval/retention/AI origin; public assets separate from private tenant documents. Original financial/audit evidence immutable, previews separate. Authorized storage references and expiring URLs, MIME/content checks, quarantine/scanning, size limits, sanitized SVG, strip unnecessary EXIF from previews, access and download audit. Decorative alt empty; meaningful/functional alt, chart table/summary and diagram text; captions, keyboard access and reduced motion. No third-party rights assumed; asset-specific license checks and AI generation provenance; no fake customer screenshots, certificates or evidence. Lifecycle request → reuse review → acquire/create → rights/security/optimization/accessibility/brand review → approve/publish → monitor/version/archive. Owner approves material brand changes; no additional costs without approval.
 
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Master Data بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
+## J. خارطة التنفيذ | Delivery roadmap and acceptance
 
-## 7. دليل الحسابات | Chart of Accounts
+**Evidence baseline (2026-12-17):** 106 provisional RTM rows: 104 ERP + 2 separate BADP. 51 candidate R1, 53 expansion, 24 P0. Code partial 61, unknown 42, catalogue 3; tests verified 29, reported 5, unknown 72; live partial 52, unknown 50, absent 3, N/A 1. 0 accepted, 0 PKG-001 mapped. These are register statuses, not independently measured labor completion. Four exact-main GitHub checks successful (`verify`, `static-and-migrations`, `db-reproducibility`, secret scan). [Checks](https://github.com/bmkamel/bmk-smart-erp/commit/1e6763e4ab20b70f0c56e69804ddea40decc06ad/checks). 66 repo migration entries observed, 62 live reported through 0061, 0062–0065 code-only per dated AI_STATE; bank_statement_lines exposure reported still open live. No new live query, DDL, deployment or tests in this review.
 
-≥5 مستويات، ترحيل للأوراق، قوالب صناعة/دولة، مراكز تكلفة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Chart of Accounts بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 8. محرك الترحيل | Posting Kernel
-
-حتمي، متوازن، ذري، Maker/Checker/Poster، ثابت يعكس فقط.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Posting Kernel بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 9. Record-to-Report | Record-to-Report
-
-ميزان، قوائم، إقفال، تجميع.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Record-to-Report بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 10. Multi-GAAP والتجميع | Multi-GAAP & Consolidation
-
-دفاتر متوازية، ترجمة عملة عرض، حذف Intercompany، أقلية.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Multi-GAAP & Consolidation بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 11. الخزينة والبنوك | Treasury & Banking
-
-نقد، تسوية بنكية، سيولة، أدوات دفع.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Treasury & Banking بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 12. الضرائب والامتثال | Tax & Compliance
-
-VAT، ZATCA، ETA، Peppol، WPS/EOS بحزم دول.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Tax & Compliance بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 13. AR/AP والائتمان | AR/AP & Credit
-
-أعمار، تحصيل، حدود ائتمان، مطابقة رقابة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | AR/AP & Credit بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 14. الأصول والإيجارات | Assets & Leases
-
-إهلاك، IFRS16، استبعاد، اضمحلال.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Assets & Leases بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 15. الموازنات وEPM | Budgets & EPM
-
-FP&A، انحراف، توقع، توزيع تكاليف.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Budgets & EPM بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 16. O2C والمبيعات | O2C & Sales
-
-عرض→طلب→تسليم→فاتورة→تحصيل، CPQ.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | O2C & Sales بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 17. P2P والمشتريات | P2P & Procurement
-
-طلب→RFQ→PO→استلام→مطابقة ثلاثية→دفع، SRM.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | P2P & Procurement بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 18. المخزون وWMS | Inventory & WMS
-
-مواقع/دفعات/سيريال، تقييم، جرد، إعادة طلب.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Inventory & WMS بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 19. CRM/CX | CRM/CX
-
-خط مبيعات، خدمة، بوابات.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | CRM/CX بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 20. التصنيع | Manufacturing
-
-MRP/MES/QMS/PLM، BOM، تكلفة إنتاج.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Manufacturing بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 21. HCM والرواتب | HCM & Payroll
-
-توظيف→تقاعد، حضور، رواتب محلية.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | HCM & Payroll بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 22. المشاريع | Projects PPM/PSA
-
-WBS، وقت/مصروف، فوترة، ربحية.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Projects PPM/PSA بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 23. الصيانة والخدمة | EAM/FSM
-
-CMMS، وقائية، ميدانية.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | EAM/FSM بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 24. التجارة وPOS | Commerce & POS
-
-تجزئة، إلكتروني، ولاء، تسوية دفع.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Commerce & POS بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 25. التعليم | Education
-
-SCH/UNI/ACM على AR/أستاذ واحد، بوابات، خصوصية قاصرين.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Education بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 26. حزم الصناعات | Industry Packs
-
-14 حزمة جاهزة: تجزئة، تصنيع، إنشاءات، عقارات، تعليم، صحة إدارية، ضيافة، نقل، زراعة، سيارات، خدمات، غير ربحي، عام، طاقة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Industry Packs بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 27. المستندات وسير العمل | DMS & Workflow
-
-DMS/ECM، BPM، اعتمادات، إشعارات، مهام.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | DMS & Workflow بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 28. GRC والتدقيق | GRC & Audit
-
-مخاطر/ضوابط/أدلة، سجل شامل.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | GRC & Audit بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 29. BI والتقارير | BI & Reporting
-
-KPI، لوحات، جدولة، تصدير.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | BI & Reporting بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 30. مصمم التقارير | Report Designer
-
-سحب حقول، تجميع/فلاتر، معاينة حية، قوالب PDF عربية تفقيط/هجري، جدولة/مشاركة، إصدارات وصلاحيات.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Report Designer بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 31. مصمم الشاشات | Screen Designer
-
-سحب مكونات، حقول مخصصة/تحقق، تسميات AR/EN، صلاحية حقل، workflow، معاينة/نشر بإصدارات دون كود.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Screen Designer بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 32. AI المدمج | Embedded AI
-
-وكيل لكل وحدة/قطاع، محايد مزود، توجيه/تجاوز/موازنات/تكلفة، أدوات مقيدة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Embedded AI بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 33. المحاسب الذكي | Smart Accountant
-
-OCR→اقتراح توجيه بمرجع وثقة→مراجعة بشرية→ترحيل حتمي→مطابقة→إقفال→إقرار مسودة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Smart Accountant بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 34. المدقق الذكي | Smart Auditor
-
-تدقيق مستمر، شذوذ/احتيال/تكرار/SoD، عينات/أدلة، متابعة إغلاق.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Smart Auditor بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 35. حوكمة AI | AI Governance
-
-AI يقترح فقط، لا ترحيل ذاتي، eval لكل سطح، دقة/هلوسة/تكلفة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | AI Governance بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 36. التكاملات وAPI | Integrations & API
-
-API-first مرقمة، EDI، webhooks، عدم تكرار.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Integrations & API بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 37. الأمن والتشغيل | Security & Ops
-
-نسخ/استعادة RPO/RTO مقاسة، مراقبة، pen-test.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Security & Ops بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 38. التجاري والتسعير | Commercial & Pricing
-
-أسعار رخيصة، تجربة 90 يوماً، فوترة اشتراك، قانوني.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | Commercial & Pricing بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 39. المراجع والكتالوجات | References & Catalogs
-
-60 مرجعاً مثبتاً SAP22/Oracle12/مفتوح24، مقارنة مستمرة.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | References & Catalogs بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 40. الحالة والطريق والقبول | State, Roadmap & Acceptance
-
-~40% رؤية، 35/100 بيع، RTM 0/106؛ لا تسويق قبل دليل حي.
-
-| البند / Item | التفصيل / Detail |
-|---|---|
-| الهدف / Goal | State, Roadmap & Acceptance بعمق SAP/Oracle وسعر رخيص |
-| القبول / Acceptance | اختبار E2E + عزل مستأجر + مطابقة أستاذ + دليل حي |
-
-## 41. البريد الداخلي والاجتماعات | Internal Mail & Meetings
-
-> توجيه Bassem 2026-12-17. **الحالة: غائب اليوم** — لا يُسوَّق قبل دليل قبول حي. بريد واجتماعات داخل Nexus نفسه لموظفي شركات المجموعة، لا بديل بريد خارجي عام.
-
-### 41.1 البريد الداخلي | Internal Mail
-| الإمكانية / Capability | التفصيل / Detail |
-|---|---|
-| رسائل داخلية / Internal messages | إنشاء/رد/رد للكل/تحويل، مسودات، مرفقات من DMS، بحث، تصنيفات ووسوم، أرشفة، مقروء/غير مقروء، أهمية وسرية |
-| عناوين داخلية / Internal addresses | لكل موظف عنوان داخل الشركة/المجموعة؛ دليل موظفين حسب الشركة/الفرع/القسم؛ قوائم توزيع |
-| ربط بالمستندات / Document links | إرفاق أو ربط قيد/فاتورة/طلب شراء/مستند بصلاحية القارئ نفسها؛ نقرة تفتح المستند بلا تسريب |
-| اعتمادات من الرسالة / Approvals | زر موافقة/رفض لطلب مرتبط ينفذ عبر محرك الاعتمادات وSoD، لا من نص الرسالة |
-| تنبيهات / Notifications | داخل المنصة + بريد خارجي اختياري كتنبيه فقط (رابط، لا محتوى حساس) |
-| احتفاظ وتدقيق / Retention & audit | سياسة احتفاظ لكل شركة، سجل إرسال/قراءة/تحويل، بحث قانوني بصلاحية مقيدة |
-
-### 41.2 التقويم والاجتماعات | Calendar & Meetings
-| الإمكانية / Capability | التفصيل / Detail |
-|---|---|
-| تقويم / Calendar | شخصي/قسم/شركة، يوم/أسبوع/شهر، مناطق زمنية، عطلات دولة الشركة، تذكيرات |
-| دعوات / Invitations | دعوة موظفين داخل المجموعة، قبول/اعتذار/اقتراح وقت، تكرار، غرفة/رابط اجتماع، جدول أعمال ومرفقات |
-| محاضر / Minutes | محضر منظم: قرارات، مسؤول، موعد؛ اعتماد المحضر وتوزيعه للحاضرين |
-| مهام متابعة / Follow-up tasks | كل قرار يتحول مهمة بمالك وموعد وحالة، تظهر في صندوق مهام الموظف وتتابع حتى الإغلاق |
-| ربط تشغيلي / Operational links | اجتماع إقفال شهري مرتبط بفترة وقائمة إقفال؛ اجتماع موازنة مرتبط بمراكز تكلفة؛ قرار مرتبط بقيد/مستند |
-| AI مساعد / AI assist | تلخيص محضر واقتراح مهام (اقتراح فقط، اعتماد بشري، لا إرسال ذاتي) |
-
-### 41.3 الصلاحيات وعزل الشركات | Permissions & Company Isolation
-| القاعدة / Rule | التفصيل / Detail |
-|---|---|
-| عزل شركة / Company isolation | رسائل واجتماعات الشركة لا يراها موظف شركة أخرى إلا بدعوة صريحة عابرة للمجموعة بصلاحية |
-| نطاق / Scope | مستأجر/مجموعة/شركة/فرع/قسم مفروض خادمياً على كل رسالة وحدث ومرفق وبحث |
-| سرية / Confidentiality | مستويات سرية؛ المرفق المرتبط يرث صلاحية مستنده الأصلي دائماً |
-| مغادرة موظف / Leaver | تعطيل العنوان، تحويل صندوقه لمديره بسياسة معتمدة، بقاء سجل التدقيق |
-| قبول / Acceptance | اختبار عزل سلبي بين شركتين + دعوة/محضر/مهمة E2E + اعتماد من رسالة بSoD + دليل حي |
-
-### 41.4 الشاشات | Screens
-| # | الشاشة / Screen | العناصر / Elements |
+| Stage | Release | Scope and exit gate |
 |---|---|---|
-| COM-01 | صندوق بريد/Inbox | قوائم، بحث، تصنيف، معاينة، إنشاء |
-| COM-02 | رسالة/Message | نص، مرفقات مرتبطة، أزرار اعتماد، سجل |
-| COM-03 | تقويم/Calendar | عروض زمنية، أحداث شركة/قسم |
-| COM-04 | اجتماع/Meeting | دعوة، جدول أعمال، حضور، رابط |
-| COM-05 | محضر ومهام/Minutes & Tasks | قرارات، مالك، موعد، حالة |
-| COM-06 | إعدادات تواصل/Comms Settings | قوائم توزيع، احتفاظ، تنبيهات، صلاحيات عابرة |
+| S0 | R0 | Security, tenancy, CI, DB/ACL parity, backup restore; P0 safety verified |
+| S1 | R1 | Registration/trial, setup/provisioning, implementation center, users/masters; fresh tenant ready |
+| S2 | R1 | R2R, five-level COA, posting, opening balances, close, statements; reconcile |
+| S3 | R1 | AR/AP, cash/bank, FX and applicable tax; subledger and GL match |
+| S4 | R2 | P2P/O2C, contracts, prices, source-line and reversals; complete cycles |
+| S5 | R2 | Inventory transfers/count/valuation and COGS; quantities and values reconcile |
+| S6 | R3 | Group finance, ownership/FX/NCI/eliminations, assets, leases, budgets/EPM; advanced finance acceptance |
+| S7 | R4 | SCH/UNI/ACM independent entitlement and academic/finance acceptance |
+| S8 | R5 | HCM, manufacturing, project, enterprise and industry packs; accepted slice per sector |
+| S9 | R6 | Advanced AI/analytics, global integrations and measured scale; secure release evidence |
 
----
-# ملحق أ: جرد الإمكانيات الكامل | Appendix A: Capabilities Inventory
+S0–S9 canonical delivery sequence, not a serial development ban. Establish shared AI/reporting/API/security foundations early. Commercial availability only for accepted scope; R1 pilot is not blanket GA. Reconcile legacy 51-row R1 candidate cohort (includes advanced finance) against approved release mapping; preserve IDs and historical scope, do not silently move acceptance gates. Formal gate requires PKG-001 mapping or explicit owner-approved alternative. No arbitrary delivery date; measure accepted slices and throughput first.
 
-# BMK Nexus — جرد كل الإمكانيات المفترض وجودها في المنتج الكامل
-
-**التاريخ:** 2026-12-17 (Asia/Dubai) | **المصادر:** `PROJECT_VISION.md`، `docs/architecture/APPROVED_ENTERPRISE_JOURNEY.md` (اعتماد 2026-12-13)، `docs/rtm/requirements.json` (106 متطلبات، as_of 2026-12-14، متأخر عن main)، `docs/references/GLOBAL_REFERENCE_REGISTRY.json` (60 مستودعاً مرجعياً مثبتاً) و`ENTERPRISE_BENCHMARK_QUEUE.md`، جرد 21 منطقة وفحص رحلة المستخدم 2026-12-17، تقرير الرؤية الكامل 2026-12-17.
-
-## رؤية Bassem الحاكمة (معيار هذا التقرير)
-
-> **كل إمكانيات البرامج الكبيرة مثل Oracle وSAP، لكن بسعر رخيص، وإمكانيات غير موجودة في Zoho ولا Odoo.**
-
-- **السقف:** SAP S/4HANA وOracle Fusion — العمق المؤسسي الكامل هو الهدف الوظيفي، لا نسخ واجهاتهما.
-- **الأرضية الواجب تجاوزها:** Zoho وOdoo — أي إمكانية عندهما بسهولة ورخص ليست ميزة؛ الميزة ما فوقهما عمقاً أو غير الموجود عندهما أصلاً.
-- **السعر:** رخيص بمعنى شركات المنطقة المتوسطة والمجموعات، لا تسعير SAP/Oracle. **لا أسعار منشورة اليوم أصلاً — فجوة تجارية P0.**
-- **قاعدة صدق:** لا تُسوَّق إمكانية من هذه القائمة قبل قبولها بدليل حي؛ RTM اليوم 0/106 مقبول رسمياً.
-
-## ملخص الأعداد
-
-- إمكانيات RTM المفصلة أدناه: **106** (منها BADP ‏2 منفصلة عن مقام ERP، فيكون مقام ERP ‏104).
-- الحالة الحالية: **موجود ومقبول رسمياً: 0** | **جزئي: 61** | **غائب: 45**.
-- «جزئي» تعني كود/واجهة/اختباراً ما موجوداً لكن القبول الحي E2E غير مثبت؛ «غائب» لا دليل تنفيذ في السجل/الكود.
-- فوق RTM: 30 عائلة وظيفية، 24 محركاً مشتركاً، 15 دورة E2E، 20 مرحلة دورة عميل، 14 حزمة صناعات، و21 منطقة حالية في المنتج — كلها مفصلة بعد الجداول.
-
-| الوحدة | إجمالي | جزئي | غائب | أولويات |
-|---|---:|---:|---:|---|
-| الحوكمة والهندسة | 6 | 5 | 1 | P0 5، P1 1 |
-| المنصة والتهيئة | 19 | 17 | 2 | P0 9، P1 10 |
-| المالية والمحاسبة | 28 | 24 | 4 | P0 10، P1 18 |
-| التجارية وسلسلة الإمداد | 10 | 4 | 6 | P2 10 |
-| التعليم | 13 | 8 | 5 | P3 13 |
-| المؤسسي (HCM/تصنيع/مشاريع/GRC/BI) | 9 | 3 | 6 | P4 9 |
-| الذكاء الاصطناعي | 3 | 0 | 3 | P4 3 |
-| BADP (منفصل عن ERP) | 2 | 0 | 2 | P4 2 |
-| التوسع والمقارنة والامتثال | 3 | 0 | 3 | P4 3 |
-| حزم الصناعات | 13 | 0 | 13 | P4 13 |
-
-## الحوكمة والهندسة (6)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| GOV-001 | حوكمة الترحيلات والملفات | مالك واحد وخريطة بوابات واضحة لكل دفعة تغيير | RTM + رؤية/حوكمة؛ Gate 0; Vision execution policy | جزئي | P0/R1 |
-| GOV-002 | سلامة الترحيلات والنشر | مطابقة بصمات الترحيلات، نسخ احتياطي معتمد، تسجيل SHA النشر | RTM + رؤية/حوكمة؛ Gate 0; release DB gate | جزئي | P0/R1 |
-| GOV-003 | بوابات جودة الإصدار | lint/typecheck/build واختبارات SQL حاجبة، مراجعة مستقلة وفحص أسرار | RTM + رؤية/حوكمة؛ Release code and test gates | جزئي | P0/R1 |
-| GOV-004 | كتالوج PKG-001 الرسمي | استيراد معرفات الحزم الرسمية ومطابقة كل المتطلبات الفرعية دون اختراع | RTM + رؤية/حوكمة؛ Vision education extension; PKG-001 | جزئي | P1/R1 |
-| GOV-005 | نسخ احتياطي واستعادة | استعادة قاعدة ممثلة، RPO/RTO، تراجع وفحص دخان موثق | RTM + رؤية/حوكمة؛ Gate 1; release operations gate | غائب | P0/R1 |
-| GOV-006 | بيئة قبول UAT معزولة | مستأجران اصطناعيان بأدوار وفروع ودورات مالية ومطابقة أستاذ | RTM + رؤية/حوكمة؛ Gate 1 and Gate 2 | جزئي | P0/R1 |
-
-## المنصة والتهيئة (19)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| PLT-001 | تعدد المستأجرين والشركات | مستأجران بشركتين لكل منهما وعزل قراءة/كتابة كامل بين النطاقات | RTM + PROJECT_VISION (SaaS control plane)؛ Vision mandatory architecture; Gate 1 | جزئي | P0/R1 |
-| PLT-002 | هيكل كيانات قانونية ووحدات أعمال | تسلسل قابل للضبط وتقييد الإسناد والتقارير به | RTM + PROJECT_VISION (SaaS control plane)؛ Vision enterprise model | جزئي | P0/R1 |
-| PLT-003 | توفير المستأجرين بأمان | مالك المنصة ينشئ مستأجرين دون كشف بيانات أو تصعيد صلاحية | RTM + PROJECT_VISION (SaaS control plane)؛ Vision SaaS control plane | جزئي | P0/R1 |
-| PLT-004 | إدارة مجموعة/شركة/فرع | مدير المجموعة ينشئ مدراء مسموحين فقط، ومدير الشركة لا يخرج عن نطاقه | RTM + PROJECT_VISION (SaaS control plane)؛ Vision SaaS control plane | جزئي | P0/R1 |
-| PLT-005 | هوية ودخول ودعوات | دخول/استعادة/دعوة، ورفض JWT منتهٍ أو عضوية ملغاة | RTM + PROJECT_VISION (SaaS control plane)؛ Gate 1 JWT/session | جزئي | P0/R1 |
-| PLT-006 | تجربة 90 يوماً واشتراك | تجربة معزولة بحدود وانتهاء وتجديد صحيحين دون فتح صامت | RTM + PROJECT_VISION (SaaS control plane)؛ Vision SaaS 90-day trial | جزئي | P0/R1 |
-| PLT-007 | استحقاقات الوحدات لكل شركة | تفعيل/إيقاف وحدة لشركة دون أخرى وفرض الانتهاء على كل RPC | RTM + PROJECT_VISION (SaaS control plane)؛ Vision SaaS entitlement | جزئي | P0/R1 |
-| PLT-008 | حفظ تفعيلات الوحدات | تحميل التفعيلات وحفظ الاختيارات المعطلة وتعطيل غير المشترك | RTM + PROJECT_VISION (SaaS control plane)؛ Vision SaaS group/company modules | جزئي | P0/R1 |
-| PLT-009 | مصفوفة أمان سلبية | اختبار كل RPC والمنح المباشرة ومعرفات عبر المستأجرين ونطاق الفرع | RTM + PROJECT_VISION (SaaS control plane)؛ Gate 1 security; Vision server+RLS | جزئي | P0/R1 |
-| PLT-010 | عربي RTL/إنجليزي LTR وموبايل | واجهات وتصدير ثنائية اللغة، لوحة مفاتيح وموبايل بنماذج ممتلئة | RTM + PROJECT_VISION (SaaS control plane)؛ Vision localization and mobile | جزئي | P1/R1 |
-| PLT-011 | دول وعملات متعددة في مجموعة | تقويم مالي وقواعد ضريبة وعملة عرض لكل شركة | RTM + PROJECT_VISION (SaaS control plane)؛ Vision country/currency/tax per company | جزئي | P1/R1 |
-| PLT-012 | شريك أعمال موحد | معرف واحد بأدوار عميل/مورد/موظف، منع تكرار ومطابقة ذمم | RTM + PROJECT_VISION (SaaS control plane)؛ Vision unified business partner | جزئي | P1/R1 |
-| PLT-013 | إعدادات كل وحدة | أنواع حركات، تسلسلات ترقيم، وربط حسابات لكل وحدة/شركة | RTM + PROJECT_VISION (SaaS control plane)؛ Vision per-module settings and dual codes | جزئي | P1/R1 |
-| PLT-014 | API بعقود مرقمة الإصدار | مخططات مكتوبة الأنواع، اختبارات صلاحية، توافق رجعي | RTM + PROJECT_VISION (SaaS control plane)؛ Vision API-first modular | جزئي | P1/R1 |
-| PLT-015 | محرك اعتمادات | اعتمادات قابلة للضبط بحدود مالية وتفويض وتصعيد ومعتمد مستقل | RTM + PROJECT_VISION (SaaS control plane)؛ Vision Workflow and approvals | جزئي | P1/R1 |
-| PLT-016 | نماذج مهام مصممة | حقول مكتوبة الأنواع واختيارات مقيدة النطاق وترقيم صفحات، بلا JSON/UUID خام | RTM + PROJECT_VISION (SaaS control plane)؛ Vision modular UI | جزئي | P1/R1 |
-| PLT-017 | مرفقات ومستندات | رفع/تنزيل مقيد النطاق ببيانات وصفية وصلاحيات واحتفاظ وروابط | RTM + PROJECT_VISION (SaaS control plane)؛ Gate 3 documents and attachments | غائب | P1/R1 |
-| PLT-018 | إشعارات ومهام | إشعار من حدث سير عمل مع إعادة محاولة وتدقيق وتفضيلات مستخدم | RTM + PROJECT_VISION (SaaS control plane)؛ Vision notifications/tasks | غائب | P1/R1 |
-| PLT-019 | سجل تدقيق شامل | تسجيل الفاعل/النطاق/الوقت لكل إجراء حساس ومنع تعديله وتصدير منقح | RTM + PROJECT_VISION (SaaS control plane)؛ Vision audit-first | جزئي | P1/R1 |
-
-## المالية والمحاسبة (28)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| FIN-001 | دليل حسابات ≥5 مستويات | منع ترحيل الحساب الأب وقيود حسابات الرقابة داخل الشركة | RTM + رؤية (Accounting backbone)؛ Gate 2; Vision COA | جزئي | P0/R1 |
-| FIN-002 | دورة قيد Maker/Checker | مسودة→إرسال→مراجعة→اعتماد→ترحيل→عكس بفاعلين متميزين وتدقيق | RTM + رؤية (Accounting backbone)؛ Gate 2 journal lifecycle | جزئي | P0/R1 |
-| FIN-003 | محرك ترحيل موحد | كل كاتبي الأستاذ عبر بدائية واحدة: توازن دقيق، ذرية، عدم تكرار، فترات مفتوحة | RTM + رؤية (Accounting backbone)؛ Vision universal accounting engine | جزئي | P0/R1 |
-| FIN-004 | ثبات القيود المرحلة | منع تعديل/حذف المرحل، العكس فقط بسير معتمد، اختبارات تزامن | RTM + رؤية (Accounting backbone)؛ Gate 2 posted immutability | جزئي | P0/R1 |
-| FIN-005 | ضوابط فترات مالية | رفض تواريخ خارج الفترة ودقة زائدة، وسباق ترحيل/إقفال لا يهرب من القفل | RTM + رؤية (Accounting backbone)؛ Gate 2 precision and lock | جزئي | P0/R1 |
-| FIN-006 | أموال عشرية دقيقة | سلاسل عشرية في الإدخال/الإخراج، لا حساب عائم، عملات 0/2/3 خانات | RTM + رؤية (Accounting backbone)؛ Vision numeric decimal | جزئي | P0/R1 |
-| FIN-007 | ميزان مراجعة | مرحل داخل النطاق فقط، أرصدة افتتاحية صحيحة، مدين=دائن ويطابق الأستاذ | RTM + رؤية (Accounting backbone)؛ Gate 2 trial balance | جزئي | P0/R1 |
-| FIN-008 | قوائم مالية كاملة | ربح وخسارة مقارنة وميزانية تراكمية وتدفق نقدي يطابق الحركة | RTM + رؤية (Accounting backbone)؛ Gate 2 financial statements | جزئي | P0/R1 |
-| FIN-009 | إقفال فترة بمراجعة | مهام أدلة ومراجعة مستقلة قبل القفل الفعلي | RTM + رؤية (Accounting backbone)؛ Vision period close | جزئي | P0/R1 |
-| FIN-010 | إقفال سنة وترحيل أرصدة | أرباح محتجزة صحيحة دون مضاعفة ترحيل، وكتاب متزامنون محجوبون | RTM + رؤية (Accounting backbone)؛ Vision prior-year opening balance | جزئي | P0/R1 |
-| FIN-011 | إعادة تقييم عملات (أستاذ) | سعر/تعرض من الأستاذ باعتماد مستقل وربح/خسارة دون تكرار | RTM + رؤية (Accounting backbone)؛ Vision FX and multi-currency | جزئي | P1/R1 |
-| FIN-012 | إعادة تقييم بنود مفتوحة | فروق محققة/غير محققة وعكس وتسوية بدقة العملة | RTM + رؤية (Accounting backbone)؛ Vision FX AR/AP; IAS 21 target | جزئي | P1/R1 |
-| FIN-013 | ذمم مدينة AR | فاتورة/إشعار دائن/تحصيل/تخصيص/عكس وأعمار ومطابقة حساب رقابة | RTM + رؤية (Accounting backbone)؛ Vision AR | جزئي | P1/R1 |
-| FIN-014 | ذمم دائنة AP | فاتورة/إشعار مدين/دفع/تخصيص/عكس ومواعيد ومنع تكرار ومطابقة أستاذ | RTM + رؤية (Accounting backbone)؛ Vision AP | جزئي | P1/R1 |
-| FIN-015 | أعمار ديون وائتمان وتحصيل | شرائح عمر بتاريخ، كشوف عملاء/موردين، حدود ائتمان وسير تحصيل | RTM + رؤية (Accounting backbone)؛ Vision credit; collections | جزئي | P1/R1 |
-| FIN-016 | خزينة ونقدية | حركات بنك/نقد وتحويلات واعتمادات وأدوات دفع ومطابقة دفتر نقدية | RTM + رؤية (Accounting backbone)؛ Vision cash and treasury | جزئي | P1/R1 |
-| FIN-017 | تسوية بنكية | استيراد كشف ومطابقة مجزأة/جزئية/مكررة واعتماد تسويات مقابل الأستاذ | RTM + رؤية (Accounting backbone)؛ Vision bank reconciliation | غائب | P1/R1 |
-| FIN-018 | أصول ثابتة | اقتناء وإهلاك وتحويل واضمحلال واستبعاد ومطابقة سجل بالأستاذ | RTM + رؤية (Accounting backbone)؛ Vision fixed assets | جزئي | P1/R1 |
-| FIN-019 | إيجارات IFRS 16 | قيمة حالية وجدول وترحيل فترة وتعديل وإعادة قياس وإنهاء ومطابقة | RTM + رؤية (Accounting backbone)؛ Vision leases | جزئي | P1/R1 |
-| FIN-020 | ضرائب وVAT | نظام ضريبي لكل شركة ومطابقة فاتورة بإقرار وتسويات وقواعد محلية مراجعة | RTM + رؤية (Accounting backbone)؛ Vision tax/VAT | جزئي | P1/R1 |
-| FIN-021 | موازنات وتوقعات | إصدارات واعتماد وانحراف بالأبعاد والفترة لشركة ومجموعة | RTM + رؤية (Accounting backbone)؛ Vision budgets/planning | جزئي | P1/R1 |
-| FIN-022 | توزيع تكاليف وربحية | توزيع بتقريب وأغراض تكلفة وأسس وتكلفة معيارية/فعلية ومطابقة | RTM + رؤية (Accounting backbone)؛ Vision cost accounting | جزئي | P1/R1 |
-| FIN-023 | قيود متكررة واستحقاقات | توليد مجدول بلا تكرار واعتماد واستحقاق وعكس تلقائي وقطع وتدقيق | RTM + رؤية (Accounting backbone)؛ Vision recurring and accruals | جزئي | P1/R1 |
-| FIN-024 | دفاتر متعددة Multi-GAAP | أرصدة وقواعد وتقارير إطار منفصلة دون عد مزدوج وعكس لكل دفتر | RTM + رؤية (Accounting backbone)؛ Vision parallel ledgers and Multi-GAAP | جزئي | P1/R1 |
-| FIN-025 | تجميع مجموعة Consolidation | ربط حسابات وترجمة عملة عرض وحذف متبادل وملكية/أقلية ومطابقة ميزان مجمع | RTM + رؤية (Accounting backbone)؛ Vision consolidation and Gate 4 | جزئي | P1/R1 |
-| FIN-026 | معاملات بين الشركات Intercompany | معاملات مقترنة معتمدة وذمم متبادلة ومطابقة فروق وحذف عند التجميع | RTM + رؤية (Accounting backbone)؛ Vision intercompany and Gate 4 | غائب | P1/R1 |
-| FIN-027 | اعتراف إيراد | التزامات عقود وإيراد مؤجل وتوقيت ومطابقة أستاذ بمراجعة محاسبية | RTM + رؤية (Accounting backbone)؛ Vision revenue recognition | غائب | P1/Expansion |
-| FIN-028 | تقارير تنظيمية/XBRL | ربط تصنيف مرقم الإصدار ومخرجات إيداع محققة دون ادعاء امتثال بلا متخصص | RTM + رؤية (Accounting backbone)؛ Vision statutory reporting; Codex P1 XBRL | غائب | P1/Expansion |
-
-## التجارية وسلسلة الإمداد (10)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| OPS-001 | مشتريات P2P كاملة | طلب شراء/RFQ/عروض/أمر شراء باعتمادات ومطابقة ثلاثية وفاتورة ودفع | RTM + رؤية (Commercial/Supply Chain)؛ Vision procurement; Gate 3 | جزئي | P2/Expansion |
-| OPS-002 | مبيعات O2C كاملة | عرض/طلب/تسليم/ذمم/تحصيل وتسعير وفحص ائتمان وسلسلة مستندات | RTM + رؤية (Commercial/Supply Chain)؛ Vision sales; Gate 3 | جزئي | P2/Expansion |
-| OPS-003 | مرتجعات وإشعارات | مرتجع شراء/بيع وإشعار دائن/مدين وعكس مخزون وربط بالمستند الأصلي | RTM + رؤية (Commercial/Supply Chain)؛ Vision returns; Codex P2 | غائب | P2/Expansion |
-| OPS-004 | مخزون أساسي | استلام/صرف/تحويل ومتوسط متحرك ومطابقة قيمة ومنع سالب غير مصرح | RTM + رؤية (Commercial/Supply Chain)؛ Vision inventory | جزئي | P2/Expansion |
-| OPS-005 | مخزون متقدم WMS | مواقع/دفعات/سيريال وحجوزات وجرد دوري وطبقات تقييم وتكلفة وصول وإعادة طلب | RTM + رؤية (Commercial/Supply Chain)؛ Vision WMS; Codex P2 | غائب | P2/Expansion |
-| OPS-006 | تخطيط إمداد MRP/S&OP | تنبؤ طلب وقيود إمداد ومقترحات إعادة طلب/MRP واعتماد شراء/إنتاج | RTM + رؤية (Commercial/Supply Chain)؛ Vision SCM/S&OP/MRP | غائب | P2/Expansion |
-| OPS-007 | CRM وموردون | تأهيل/أداء موردين وخط عملاء وأنشطة وفرص واختبارات صلاحية | RTM + رؤية (Commercial/Supply Chain)؛ Vision SRM/CRM/CX | غائب | P2/Expansion |
-| OPS-008 | تسعير وعقود/CPQ | أسعار/خصومات مرقمة واعتمادات وعرض→عقد/طلب بضريبة وعملة متسقة | RTM + رؤية (Commercial/Supply Chain)؛ Vision CPQ/contracts/pricing | غائب | P2/Expansion |
-| OPS-009 | POS وتجارة إلكترونية | بيع/استرداد ومطابقة وسائل دفع وولاء/عروض وطلب أونلاين وتكامل أستاذ/مخزون | RTM + رؤية (Commercial/Supply Chain)؛ Vision POS/commerce | غائب | P2/Expansion |
-| OPS-010 | تتبع مستند حتى القيد | تتبع كل مستند لأستاذه/عكسه وكشف يتيم/مكرر/فرق كمية وقيمة وضريبة | RTM + رؤية (Commercial/Supply Chain)؛ Gate 3 traceability | جزئي | P2/Expansion |
-
-## التعليم (13)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| EDU-001 | حزم تعليم مستقلة الاستحقاق | EDU-SCH/UNI/ACM منفصلة بقواعد تبعية دون تجاوز أو فقد استحقاق | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-SCH/UNI/ACM independent entitlements | جزئي | P3/Expansion |
-| EDU-002 | قبول وتسجيل مدرسي | قبول وتسجيل وسعات وروابط أولياء/حضانة ونقل بخصوصية حسب الدور | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-SCH SIS | جزئي | P3/Expansion |
-| EDU-003 | رسوم تعليم | خطط رسوم وخصومات/منح/استرداد وتحصيل عبر AR المشتركة ومطابقة أستاذ | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-SCH fees | جزئي | P3/Expansion |
-| EDU-004 | مناهج وخطط دراسة | مناهج وخطط وفصول وسياسات ترقية مع حفظ إصدارات تاريخية | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-ACM calendar/curriculum | جزئي | P3/Expansion |
-| EDU-005 | جدول وحضور تعليمي | جدول معلم/غرفة/فصل بلا تعارض وأعباء وبدائل ودروس وحضور | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-ACM teacher/timetable/attendance | جزئي | P3/Expansion |
-| EDU-006 | امتحانات ونتائج | جدول امتحان وبنك أسئلة وتصحيح واعتدال وسلم درجات واعتماد/نشر وإعادة/طعن | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-ACM exams/results | جزئي | P3/Expansion |
-| EDU-007 | ترقية ورسوب ونقل | محاكاة واعتماد ترقية/تكرار/نقل مع حفظ سجلات وفصل حالة الرسوم | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision promotion and rollover | جزئي | P3/Expansion |
-| EDU-008 | بوابة ولي أمر/طالب | قراءة مصرحة فقط لنتائج/حضور/رسوم مع اختبارات سلبية عبر مستأجر وحضانة | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision student/guardian/teacher portals | غائب | P3/Expansion |
-| EDU-009 | خدمات مدرسية | نقل ومكتبة ومقصف وأنشطة وصحة/حماية مقيدة بمخزون وذمم مشتركة | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision school operations | غائب | P3/Expansion |
-| EDU-010 | جامعة EDU-UNI | برامج ودرجات وساعات معتمدة ومتطلبات وتسجيل/حذف/انتظار وإرشاد وGPA وتخرج | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-UNI academic lifecycle | غائب | P3/Expansion |
-| EDU-011 | جامعة متقدمة | منح وأعباء هيئة تدريس وبحث/منح/أخلاقيات/رسائل ومهن وسكن وخريجون واعتماد | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-UNI research and campus | غائب | P3/Expansion |
-| EDU-012 | LMS وتكاملات تعليم | محولات LMS ونتائج تعلم وOneRoster/LTI/QTI/CASE/Edu-API/CLR دون ادعاء شهادة | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision EDU-ACM LMS/learning outcomes | غائب | P3/Expansion |
-| EDU-013 | خصوصية قاصرين | اختبارات وصول واحتفاظ ببيانات قاصرين ومراجعة بشرية لقرارات عالية الأثر | RTM + رؤية EDU-SCH/UNI/ACM؛ Vision education privacy and human oversight | جزئي | P3/Expansion |
-
-## المؤسسي (HCM/تصنيع/مشاريع/GRC/BI) (9)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| ENT-001 | HCM ورواتب | أدوار موظفين وتوظيف وإجازات وحضور ورواتب ونهاية خدمة/WPS ومطابقة أستاذ | RTM + رحلة معتمدة (30 عائلة)؛ Vision HCM/HRMS/WFM/payroll | غائب | P4/Expansion |
-| ENT-002 | تصنيع MRP | BOM ومراكز عمل وأوامر إنتاج وتكلفة مواد/تشغيل وجودة ودورة حياة ومطابقة | RTM + رحلة معتمدة (30 عائلة)؛ Vision manufacturing/MES/PLM/QMS | غائب | P4/Expansion |
-| ENT-003 | صيانة وخدمة ميدانية EAM/FSM | أوامر صيانة وخطط وقائية وقطع غيار وخدمة ميدانية وترحيل تكلفة | RTM + رحلة معتمدة (30 عائلة)؛ Vision EAM/CMMS/FSM | غائب | P4/Expansion |
-| ENT-004 | مشاريع PPM/PSA | WBS وموازنة ووقت/مصروف وفوترة وربحية وجدولة موارد ومطابقة أستاذ | RTM + رحلة معتمدة (30 عائلة)؛ Vision PPM/PSA | غائب | P4/Expansion |
-| ENT-005 | GRC وسير عمل | سجل مخاطر/ضوابط وأدلة وسير عمل قابل للضبط واستثناءات وأتمتة محكومة | RTM + رحلة معتمدة (30 عائلة)؛ Vision GRC/BPM/RPA | جزئي | P4/Expansion |
-| ENT-006 | MDM وBI وتخطيط | سجلات رئيسية محكومة ونسب ونماذج KPI ونطاق وصول وتوقعات ومقاييس مطابقة | RTM + رحلة معتمدة (30 عائلة)؛ Vision MDM/BI/EPM | جزئي | P4/Expansion |
-| ENT-007 | تكاملات خارجية | تكاملات مرقمة الإصدار بإعادة محاولة/عدم تكرار ومراقبة أخطاء واختبارات عقود | RTM + رحلة معتمدة (30 عائلة)؛ Vision integration/API/EDI | غائب | P4/Expansion |
-| ENT-008 | ITSM واستدامة ESG | مكتب خدمة ودورة أصول تقنية ومؤشرات استدامة واعتمادات وأدلة | RTM + رحلة معتمدة (30 عائلة)؛ Vision ITSM/ITAM/ESG | غائب | P4/Expansion |
-| ENT-009 | فوترة اشتراكات SaaS | فوترة تجارية وتغيير خطط وتناسب/تجديد وضريبة ومطابقة إيراد | RTM + رحلة معتمدة (30 عائلة)؛ Vision subscription/billing | جزئي | P4/Expansion |
-
-## الذكاء الاصطناعي (3)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| AI-001 | سجل مزودي AI ومفاتيح | مزودون ومفاتيح متعددة مشفرة واختبار اتصال وتجاوز فشل وتوجيه وموازنات | RTM + رؤية (AI layer)؛ Vision provider-agnostic AI | غائب | P4/Expansion |
-| AI-002 | وكلاء AI مالية | مساعد/محاسب/CFO/مدقق/محلل واستخراج مستندات بأدوات مقيدة واعتماد بشري بلا ترحيل ذاتي | RTM + رؤية (AI layer)؛ Vision Enterprise AI | غائب | P4/Expansion |
-| AI-003 | حوكمة AI وقياسها | دقة وهلوسة/رفض وحدود وصول واستخدام/تكلفة وتنقيح وسجلات اعتماد | RTM + رؤية (AI layer)؛ Vision AI governance | غائب | P4/Expansion |
-
-## BADP (منفصل عن ERP) (2)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| BADP-001 | منصة وكلاء BADP منفصلة | تشغيل متعدد مشاريع وسجل وكلاء وطابور/تبعيات وتأجير/إعادة/إلغاء وصلاحيات | RTM (منفصل)؛ Original Gate 5; independent BADP direction | غائب | P4/Separate |
-| BADP-002 | إثبات BADP ومراقبة | تفرع/تجميع واستعادة فشل ولوحات وتكلفة وبحث/مقارنة ومراقبة تنظيمية | RTM (منفصل)؛ Original Gate 5–6 | غائب | P4/Separate |
-
-## التوسع والمقارنة والامتثال (3)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| SCALE-001 | أداء وتوسع وموثوقية | أداء وتزامن مقاس وتنبيهات ونسخ/استعادة واحتفاظ وتراجع نشر | RTM + سجل مراجع/مقارنات؛ Gate 7; Vision global scale | غائب | P4/Expansion |
-| SCALE-002 | مقارنة مرجعية مستمرة | مقارنة مرقمة بـSAP/Oracle/Dynamics/Odoo/Zoho ومتخصصين: مصدر وفجوة وقرار واختبار | RTM + سجل مراجع/مقارنات؛ Gate 6 global research and innovation | غائب | P4/Expansion |
-| SCALE-003 | سجل دول وامتثال محلي | مراجعة محاسبية/خصوصية/تنظيمية مؤهلة لكل دولة وتقارير وضوابط محققة | RTM + سجل مراجع/مقارنات؛ Vision multi-country compliance | غائب | P4/Expansion |
-
-## حزم الصناعات (13)
-
-| المعرف | الإمكانية | الوصف (معيار القبول) | المصدر | الحالة | أولوية/نطاق |
-|---|---|---|---|---|---|
-| IND-001 | حزمة صحة | بيانات سريرية مقيدة وتكامل نواة سريرية منظمة لا استبدالها، ترخيص وأدوار وسير ومطابقة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-002 | حزمة عقارات | دورة عقار/إيجار/مرافق ومالية على نواة مشتركة بأدوار وسير مختبر | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-003 | حزمة إنشاءات | عقود وBOQ وفوترة تقدم واحتجاز وتكاليف مشاريع على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-004 | حزمة تجزئة/تجارة | POS ومخزون وعروض ومرتجعات وتسوية على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-005 | حزمة تصنيع صناعية | إنتاج وجودة على نواة مخزون/تكلفة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-006 | حزمة توزيع ولوجستيات | إيفاء ونقل ومستودع وتكلفة توصيل على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-007 | حزمة ضيافة | حجوزات وإيراد خدمة وتكامل مخزون على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-008 | حزمة زراعة | دورات محصول/إنتاج ومدخلات وإنتاجية وتكلفة على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-009 | حزمة سيارات/أسطول | مركبات وصيانة وأوامر عمل وتكلفة على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-010 | حزمة خدمات مهنية | وقت ومشاريع وعقود وفوترة وربحية على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-011 | حزمة غير ربحي ومنح | أموال مقيدة ومنح وموازنة وتقارير على نواة مشتركة | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-012 | حزمة قطاع عام | ضوابط التزام موازنة وتقارير عامة وIPSAS عند الانطباق | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-| IND-013 | حزمة طاقة/مرافق | إدارة أصول/عمل ومحولات قياس/فوترة وتقارير تنظيمية | RTM + رؤية (Industry packs)؛ Vision global enterprise scope: industry packs | غائب | P4/Expansion |
-
-## إمكانيات في الرؤية/المنتج خارج صفوف RTM المفردة
-
-| الإمكانية | الوصف | المصدر | الحالة |
-|---|---|---|---|
-| Setup Wizard مجموعة/شركة | أول سؤال مجموعة أم شركة واحدة؛ المجموعة أولاً ثم كل شركة بإعداداتها وحساباتها؛ حفظ تقدم واستكمال وإعادة تشغيل | طلب Bassem 2026-12-17؛ PR #278 | جزئي (منشور؛ backend ذري/فرع إضافي عند Codex #279) |
-| ملفات إعداد Express/Professional/Enterprise | ثلاث درجات تهيئة على نفس النواة | رحلة معتمدة | غائب كملفات متميزة |
-| مركز تنفيذ Implementation Center | أدلة جاهزية حقيقية وبوابة Go-Live وترحيل بيانات وUAT | رحلة معتمدة؛ كود جزئي | جزئي |
-| 24 مظهراً/ثيماً | مظاهر قابلة للتبديل عربي/إنجليزي، Clean Slate افتراضي | PROJECT_VISION | موجود (عدد 21/24 متناقض وثائقياً) |
-| مستندات عربية أصيلة | تفقيط، هجري، PDF عربي، بيانات ثنائية اللغة لا ترجمة واجهة فقط | رؤية/تموضع | غائب مثبتاً |
-| حزم دول: إمارات/سعودية/مصر ثم غيرها | ضريبة وفوترة إلكترونية (ZATCA/ETA/Peppol) ورواتب محلية بتواريخ سريان ومراجعة مؤهلة | رحلة معتمدة + SCALE-003 | غائب |
-| صفحة هبوط وأسعار وقانوني ومدفوعات | Landing صادقة، أسعار، شروط/خصوصية/استرداد، كيان قانوني، دفع اشتراك | بوابة بيع | غائب (404) |
-| MFA/SSO | تحقق متعدد وهوية مؤسسية (مرجع Keycloak/Entra/Okta) | مقارنة مرجعية | غائب |
-| روابط عميقة وبحث شامل وصندوق مهام | مسار لكل شاشة/مستند، بحث، مهام واستثناءات، عروض محفوظة | رحلة معتمدة (4 أسطح) | غائب |
-| بوابات خارجية | عميل/مورد/طالب/ولي أمر/موظف خدمة ذاتية | رحلة معتمدة | غائب |
-| تطبيق جوال | مهام موبايل مختبرة على الأقل، ثم تطبيق | رؤية | جزئي (responsive غير مثبت) |
-| أرصدة افتتاحية بسنة سابقة | سنة قبل الحية تُقفل فترحل الأرصدة وبنود مفتوحة | توجيهات الرؤية | جزئي (ترحيل محظور بلا اعتماد) |
-| UECOA دليل مركزي | قالب دليل حسابات مركزي يثبت ويتبنى | رحلة معتمدة (عائق إنتاج) | جزئي |
-
-## الهيكل الكامل المفترض (من الرحلة المعتمدة)
-
-- **30 عائلة وظيفية:** مالية، Controlling، مالية مجموعة، EPM/FP&A، خزينة، ضريبة وامتثال، مبيعات، CRM/CX، مشتريات/SRM، مخزون/WMS، TMS/لوجستيات، SCM/S&OP، MRP/تصنيع، MES، QMS، PLM، EAM/CMMS، FSM، HCM، رواتب/WFM، مشاريع PPM/PSA، عقود CLM وفوترة، تجارة/POS، مستندات DMS/ECM، GRC، ITSM/ITAM، ESG، BI، BPM/RPA، AI مؤسسي. الحالة: عائلات المالية/التجارية جزئية، والباقي غالباً غائب (انظر الجداول).
-- **24 محركاً مشتركاً:** منظمة، هوية ووصول، استحقاقات، بيانات رئيسية، شريك أعمال، توفير، ترقيم، دورة مستند، سير عمل، قواعد أعمال، اعتمادات، أحداث، ربط حسابات، ترحيل، ضريبة، عملة، تكلفة وتقييم، مطابقة، تجميع، تقارير، تكامل، تدقيق، توطين، تنسيق AI. الحالة: ترحيل/هوية/استحقاقات/ترقيم جزئية قوية نسبياً؛ تجميع/تكامل/AI غائبة.
-- **15 دورة E2E:** Lead-to-Cash، Source-to-Pay، Record-to-Report، Plan-to-Produce، Design-to-Release، Forecast-to-Fulfill، Hire-to-Retire، Acquire-to-Retire، Project-to-Profit، Contract-to-Renewal، Issue-to-Resolution، Budget-to-Control، Close-to-Consolidate، Admit-to-Graduate، Idea-to-Product. الحالة: لا دورة مقبولة رسمياً بعد؛ O2C/P2P/إقفال أقربها.
-- **20 مرحلة عميل:** اكتشاف→تجربة→تسجيل→تقييم منظمة/صناعة→هيكل قانوني→اشتراكات→قوالب→مركز تنفيذ→دعوات/صلاحيات→ترحيل بيانات/أرصدة→تكاملات→تدريب/محاكاة→UAT→Go-Live→تشغيل→مهام/استثناءات→تحليل/تنبؤ→إقفال/تجميع→توسع→دعم/تجديد/تصدير.
-- **14 حزمة صناعات:** تجزئة، تصنيع، إنشاءات، عقارات، تعليم (SCH/UNI/ACM)، صحة إدارية، ضيافة، نقل/توزيع، زراعة، سيارات، خدمات مهنية، غير ربحي، قطاع عام، طاقة/مرافق — نواة واحدة بلا فروع منفصلة لكل صناعة.
-- **21 منطقة حالية في المنتج:** 12 مالية + 5 تجارية + 4 تعليم مدرسي (جرد 2026-12-16) — هي النواة الجزئية، لا المنتج الكامل.
-
-## المراجع والمستودعات التي تُبنى عليها الإمكانيات
-
-- **سجل مثبت:** 60 مستودعاً عاماً بإصدارات مثبتة في `GLOBAL_REFERENCE_REGISTRY.json`: SAP (معمارية، Fiori، شريك أعمال، أحداث، تسعير/ضريبة، إقفال AI)، Oracle (سجل إعداد Fusion، وكلاء محكومون، تحميل بيانات، خدمة ميدانية)، Microsoft Dynamics (كتالوج عمليات)، ومفتوح المصدر: Odoo، ERPNext، iDempiere/ADempiere (محرك محاسبة)، Tryton، OFBiz، Dolibarr، Axelor، metasfresh، Frappe HRMS وEducation، Moodle/Open edX، Superset/Metabase، Keycloak، Flowable، OpenProject، OpenMRS، Snipe-IT، Camel، Prometheus/Grafana/OpenTelemetry.
-- **قائمة مقارنة معتمدة:** SAP S/4HANA/Fiori، Oracle Fusion، NetSuite SuiteSuccess، Dynamics 365، Odoo، Zoho One، ERPNext، IFS، Epicor، Sage Intacct، QuickBooks، Xero، Anaplan/OneStream/BlackLine، Workday/SuccessFactors، Salesforce/HubSpot، Ariba/Coupa، Blue Yonder/Manhattan، Maximo/Procore/Primavera، Yardi/MRI/OPERA، PeopleSoft Campus/Ellucian/PowerSchool، Shopify/Adobe Commerce، SharePoint/Alfresco، ServiceNow/Camunda/n8n/UiPath، Power BI/Tableau، Entra/Okta.
-- **قاعدة الاستخدام:** مرجع سلوك واختبار قبول فقط، بترخيص يراجع لكل شريحة؛ لا نسخ كود تجاري ولا استيراد جماعي. مفاهيم تُقتبس، كود لا يُنسخ (خاصة Akaunting BSL).
-
-## المقارنة الحاكمة: سقف SAP/Oracle وأرضية Zoho/Odoo
-
-| البعد | SAP/Oracle (السقف) | Zoho/Odoo (الأرضية) | Nexus المفترض | الحالة اليوم |
-|---|---|---|---|---|
-| عمق مالية مجموعة | تجميع، Intercompany، Multi-GAAP، EPM كامل | أساسي/إضافات، مجموعات محدودة | عمق السقف بسعر الأرضية | جزئي؛ تجميع/Intercompany غائب |
-| عربي وامتثال محلي | قوي لكن مكلف التهيئة | ترجمة فوق منتج أجنبي، امتثال إضافات | عربي أصيل + حزم مصر/سعودية/إمارات عميقة | جزئي؛ VAT مكسور، حزم دول غائبة |
-| دورات تجارية | كاملة بضوابط مؤسسية | كاملة وسهلة | كاملة بضوابط Maker/Checker/SoD | جزئي O2C/P2P |
-| HCM/رواتب محلية | كامل غالٍ | HRMS/إضافات، رواتب محلية محدودة | رواتب خليج/مصر + WPS/EOS مدمجة بالمالية | غائب |
-| تصنيع/جودة/صيانة | MRP/MES/QMS/EAM عميق | تصنيع جيد في Odoo | عمق مؤسسي على نواة مخزون/تكلفة واحدة | غائب |
-| تعليم متكامل بالمالية | PeopleSoft Campus منفصل غالٍ | لا تعليم أصيل متكامل | SCH/UNI/ACM برسوم على AR/أستاذ واحد | جزئي مدرسي فقط |
-| AI مالي محكوم | Joule/Oracle AI مؤسسي | مساعدات عامة | محاسب/مدقق/CFO AI باعتماد بشري ولا ترحيل ذاتي | غائب |
-| سعر وتهيئة | غالٍ ومعقد وبطيء | رخيص وسريع | رخيص + ويزرد مجموعة أولاً قابل للاستكمال | ويزرد جزئي؛ لا أسعار/دفع |
-
-## الإمكانيات الفارقة غير الموجودة في Zoho ولا Odoo (هدف التميز)
-
-تنبيه صدق: بعضها موجود عندهما جزئياً أو بإضافات/طبقات أعلى؛ الفارق المدعى هو **اجتماعها عميقة في منتج واحد رخيص**، ويجب التحقق من ادعاءات المنافسين رسمياً قبل أي تسويق.
-
-1. **مجموعة واحدة بدفاتر Multi-GAAP وعملات ودول مختلفة لكل شركة** مع تجميع بعملة عرض وحذف Intercompany — عمق SAP/Oracle لا تقدمه الأرضية بهذا الاجتماع.
-2. **عربي أصيل في البيانات والمستندات**: تفقيط، هجري، PDF عربي، RTL كامل — لا ترجمة واجهة.
-3. **حزم امتثال عميقة مصر/سعودية/إمارات** (ETA، ZATCA، VAT، رواتب/WPS/EOS) مدمجة لا إضافات طرف ثالث.
-4. **تعليم SCH/UNI/ACM متكامل مالياً** على نفس الأستاذ والذمم، ببوابات ولي أمر وخصوصية قاصرين.
-5. **ضوابط مؤسسية بسعر صغير**: Maker/Checker/Poster بفصل مهام، قيود ثابتة لا تعدل، عزل مستأجر/شركة/فرع خادمياً.
-6. **AI محاسب ومدقق وCFO محكوم**: يقترح ويفسر ويراجع، لا يرحل ذاتياً، بسجل اعتماد وتكلفة — فوق مساعدات عامة.
-7. **Setup Wizard مجموعة أولاً** قابل للإيقاف والاستكمال وإعادة التشغيل لإضافة شركات بإعدادات وحسابات كل شركة.
-8. **استحقاق وحدات لكل شركة داخل مجموعة واحدة** (وحدة لشركة دون أختها) بفرض خادمي على كل عملية.
-9. **EPM/موازنات وتجميع وإيجارات IFRS 16 واعتراف إيراد** في طبقة رخيصة واحدة بدل منتجات منفصلة.
-10. **مركز تنفيذ بأدلة Go-Live حقيقية** لا نسبة جاهزية وهمية، وترحيل أرصدة افتتاحية بسنة سابقة مقفلة.
-
-## الحكم
-
-القائمة أعلاه هي **المنتج الكامل المفترض** بسقف SAP/Oracle. اليوم Nexus نواة مالية/تجارية/تعليم جزئية (~40% من الرؤية، RTM 0/106 مقبول)؛ تجاوز أرضية Zoho/Odoo لم يتحقق بعد في أي بعد مكتمل، وأقرب طريق إليه: إثبات النواة P0، VAT وامتثال دولة واحدة بعمق، تجميع/Intercompany، ثم HCM محلي وتعليم متخصص — قبل التوسع في بقية القائمة.
-
----
-# ملحق ب: مراجعة المخطط | Appendix B: BLUEPRINT_REVIEW
-
-# BMK Nexus — Blueprint Review (Baz, independent)
-Date: 2026-12-17 · Reviewed revision: main 7af52dc (PR #280 merge) · Blueprint: docs/architecture/NEXUS_MASTER_BLUEPRINT.md v0.1 (2026-12-11, baseline 4c1c5306)
-Status: PROPOSED — consensus NOT claimed. Awaiting explicit ChatGPT and Codex reviews against this same revision.
-
-## Evidence inspected
-PROJECT_VISION.md (incl. 2026-12-17 giant-ERP directive), NEXUS_MASTER_BLUEPRINT.md, APPROVED_ENTERPRISE_JOURNEY.md, NEXUS_CAPABILITY_MAP.json, docs/rtm/requirements.json (106 requirements, 0 accepted), docs/references/GLOBAL_REFERENCE_REGISTRY.json (60 pinned repos) + README, docs/AI_COORDINATION.md, docs/AI_STATE.md, implementation tree (src/, supabase/, workflows).
-
-## Verdict
-Blueprint direction is sound: modular monolith, canonical bmk schema + public.bmk_* RPC boundary, deterministic posting kernel, tenant isolation server/RLS, no premature microservices, reference-only OSS. It is NOT yet an approved single source of truth: it self-labels "Proposed", baseline is 6 days stale, and RTM acceptance is 0/106.
-
-## Gaps / weaknesses / contradictions
-1. Stale baseline: migrations 0060/0061 live, 0062-0065 code-only, bank_statement_lines cross-company ACL still open live, .env publishable-only lesson — none in Blueprint §2. Refresh evidence table to current main before approval.
-2. Vision delta: 2026-12-17 directive (all industries ready out-of-box, SAP/Oracle ceiling, beat Zoho/Odoo, low price) postdates Blueprint; industry-pack activation model (Setup Wizard, ready COA/cost centers per sector) needs explicit architecture section, not just catalog list.
-3. Docs-only PR deadlock: required qa check skipped on docs paths never reports (PR #95 ai-workplace, #280 here) — CI architecture must always report required checks.
-4. Migration governance contradiction (Blueprint §10.1) still unresolved in docs; single approved path = Lovable managed, additive, backup/registry check, owner approval. Codify and delete contradictory instructions.
-5. PKG-001 IDs unrecovered; RTM provisional. No capability may be marketed before live acceptance evidence (owner rule).
-6. AI governance: provider routing/cost/quota and "AI never posts" stated, but no eval/acceptance gate per AI surface; add.
-7. Scale/ops: no RPO/RTO measured, backup/restore untested, load/pen-test absent — targets only.
-8. UX: 21 vs 24 themes inconsistency across docs; unify count/IDs.
-9. Education three-package entitlement vs one live entitlement — migration path unspecified.
-10. Commercial: pricing/legal/payments absent; low-price giant-ERP unit economics (AI quota cost) not modeled in Blueprint.
-
-## Proposed corrections (no duplicate rebuild)
-- Approve Blueprint as single source of truth only after: evidence refresh, §industry-activation, CI always-report fix, migration-governance codification, theme count fix. Existing code/RPC/RTM retained.
-- Delivery order stands: S0 security/CI/DB reconciliation → posting kernel/R2R → AR/AP/cash → P2P/O2C+stock → group/education → industries at depth.
-- Every slice: RTM trace, negative tenant tests, GL reconciliation, browser UAT, live-evidence before acceptance claim.
-
-## Review requests
-ChatGPT (normal chat, Luna Medium if Codex): review this file + Blueprint rev 7af52dc, reply agree/disagree per numbered gap with evidence.
-Codex (when quota returns, GPT-6 Luna Medium verified): same, via PR review/issue comment. Disagreements resolved in AI_DECISION_LOG.md by evidence + owner vision.
-
----
-# ملحق ج: سجل القرارات | Appendix C: AI_DECISION_LOG
-
-# BMK Nexus — AI Decision Log
-Single record of agreed architectural decisions. Consensus requires explicit Baz + ChatGPT + Codex reviews against the same Blueprint revision; absence = not agreed.
-
-| ID | Date | Decision | Status | Evidence |
-|---|---|---|---|---|
-| ADR-001 | 2026-12-17 | Blueprint v0.1 direction (modular monolith, bmk schema, RPC boundary, deterministic posting) is proposed single source of truth pending evidence refresh + reviews | ACCEPTED (Baz+ChatGPT; Codex pending) | BLUEPRINT_REVIEW.md @ main 7af52dc |
-| ADR-002 | 2026-12-17 | No duplicate rebuild; extend existing core, industry packs ready out-of-box per owner directive | ACCEPTED (Baz+ChatGPT; Codex pending) | PROJECT_VISION.md 2026-12-17 |
-| ADR-003 | 2026-12-17 | Required CI checks must always report, incl. docs-only PRs | ACCEPTED (Baz+ChatGPT; Codex pending) | PR #280 deadlock |
-| ADR-004 | 2026-12-17 | Migrations only via Lovable managed path, additive, owner approval; zero Lovable credits for code/docs | ACCEPTED (Baz+ChatGPT; Codex pending) | AI_STATE.md |
-
----
-# ملحق الاتفاق | Agreement Appendix — أقسام 44–59
-> 2026-12-17. هذا الملحق يثبت ما نوقش مع ChatGPT العادي (40 قسماً) ومراجعة Baz المستقلة وتوجيهات Bassem الأخيرة. الحالة: **معتمد ومصدق 2026-12-17** — Baz + ChatGPT العادي اتفقا صراحة داخل المحادثة المباشرة (Final Blueprint Ratification) على أقسام 1–59 مع تصحيحات Baz كمصدر حقيقة وحيد حاكم؛ مراجعة Codex معلقة لنفاد رصيده ولا تُدعى موافقته. الصور: `mockups.html` (8 شاشات) + مخططات Mermaid أدناه. لا قدرة تُسوّق قبل دليل قبول حي.
-> This appendix records the ChatGPT discussion, Baz's independent review, and Bassem's latest directives. Status: **ratified 2026-12-17** by Baz + regular ChatGPT explicitly in direct chat, sections 1-59 with Baz corrections as single governing source of truth; Codex review pending (credit exhausted), its agreement is not claimed. No capability is marketed before live acceptance evidence.
-
-## 44. ERP عملاق لكل الصناعات | Giant ERP for Every Industry
-نواة مؤسسية واحدة + حزم صناعات جاهزة تُفعّل بالويزرد، لا تفصيل مخصوص لكل شركة ولا فروع كود منفصلة. One enterprise core + ready industry packs activated by the wizard; no bespoke build per company, no forked codebases.
-
-```mermaid
-flowchart TD
-  W[Setup Wizard: Group or Single?] --> G[Group setup] --> C[Each company: settings + COA + cost centers]
-  W --> C
-  C --> P[Industry pack activation] --> M[Modules entitlement per company]
-```
-
-| الحزمة / Pack | جاهز من الأصل / Ready out-of-box | الحالة / State |
-|---|---|---|
-| تعليم SCH/UNI/ACM | قبول، رسوم على AR، بوابات، خصوصية | جزئي مدرسي |
-| صحة إدارية، عقارات، مقاولات | دورات القطاع على نفس الأستاذ | غائب |
-| تجزئة/POS، ضيافة، توزيع/لوجستيات | مخزون، إيفاء، تكلفة | غائب/جزئي |
-| تصنيع، زراعة، سيارات/أسطول | MRP، دورات إنتاج، صيانة | غائب |
-| خدمات مهنية، غير ربحي، قطاع عام، طاقة | مشاريع، منح، IPSAS، فوترة قياس | غائب |
-
-## 45. التموضع والسعر | Positioning & Pricing
-| البعد / Dimension | الاتفاق / Agreement |
+| Work package | Existing issue / dependency |
 |---|---|
-| السقف / Ceiling | عمق SAP S/4HANA وOracle Fusion في المالية والمجموعات والضوابط |
-| الأرضية / Floor | تجاوز Zoho وOdoo في اجتماع: Multi-GAAP + تجميع + عربي أصيل + امتثال محلي + تعليم متكامل + AI محكوم |
-| السعر / Price | رخيص اشتراكي؛ التسعير الرقمي قرار مفتوح، وحدة اقتصاد AI تُنمذج قبل الإطلاق |
-| الصدق / Honesty | لا ادعاء تفوق تسويقي قبل تحقق رسمي من المنافسين ودليل قبول حي |
+| Bank ACL P0 | #270; containment, reviewed managed fix, owner authorization, live negative read tests |
+| DB parity / backup | GOV-002, #227 GOV-005; actual hashes/definitions/grants, restore and measured RPO/RTO |
+| COA / accounting | #271, #275; FIN-001/002/004/007/008/009, posting and periods; no duplicate fixes |
+| Onboarding | #274, #279; atomic resumable provisioning and first journal, independent role assignments |
+| Cycles | #273 P2P, #272 O2C; master/stock/posting contracts, reconciliation and lineage |
+| Specialized workspaces | #276 treasury/tax, #277 education; no generic CRUD acceptance |
+| Coordination | #281, #283, PR #284; exact-revision review and decision crosswalk |
 
-## 46. منهج المراجع | Reference Method
-| المصدر / Source | الاستخدام / Use | الحد / Limit |
-|---|---|---|
-| SAP/Oracle/Dynamics كتالوجات | سلوك مؤسسي واختبارات قبول | لا نسخ كود/نص |
-| 60 مستودعاً مفتوحاً مثبتاً | أدلة تنفيذ ومفاهيم | ترخيص يُراجع لكل شريحة |
-| Odoo/ERPNext/Zoho | أرضية مقارنة | لا تقليد واجهة |
+Golden journey: register/verify → server-enforced 90-day trial → group/single assessment → industry/country → org/company/branch → entitlement/module activation → COA/dimensions/fiscal/tax → roles/approval → master import → approved prior-year opening → first independently approved/posted journal → TB/financial statements → AR/AP/bank → implementation sign-off and daily operation. Test resume/restart/add company, failed provisioning rollback, expired trial denial, cross-company isolation and mobile/RTL. Trial expiry stops business use server-side; renewal restores authorized scope; export/offboarding under approved policy. Group annual rental, group admin activates subset per company, one tenant may support multiple groups in future; current unmanaged legacy subscriptions require controlled transition.
 
-## 47. الورك فلو وترابط الأنظمة | Workflow & System Integration
-```mermaid
-flowchart LR
-  L2C[Lead-to-Cash] --> GL[(Ledger)]
-  S2P[Source-to-Pay] --> GL
-  H2R[Hire-to-Retire] --> GL
-  P2P2[Plan-to-Produce] --> GL
-  GL --> R2R[Record-to-Report] --> CON[Consolidation]
-  WF[Workflow/Approvals] -.-> L2C & S2P & R2R
-  AI[Governed AI] -.proposes.-> WF
-```
-| الدورة / Cycle | الترابط / Integration | الضابط / Control |
-|---|---|---|
-| O2C/P2P | CRM→طلب→مخزون→فاتورة→AR/AP→خزينة→أستاذ | Maker/Checker، مطابقة ثلاثية |
-| R2R/إقفال | قيود→ميزان→قوائم→تجميع Intercompany | قفل فترة، عكس لا حذف |
-| HCM/تصنيع/مشاريع | رواتب/تكلفة/فوترة على نفس الأستاذ | مراكز تكلفة وربح إلزامية |
+**Parallel execution:** security/platform, accounting, onboarding/UX, business cycles, QA/evidence; architecture/review across streams. Existing five hourly slots Asia/Dubai :07 RTM, :19 accounting, :31 onboarding, :43 cycles, :55 P0 security. Medium effort desired; actual run model not verified. A schedule is not proof of work. Claims/locks on file area, 24h stale claims per coordination protocol, avoid concurrent edits to ManagedWorkspace, migrations, workflows, auth/session and AI_STATE (Baz owns). Inspect latest main/AI_STATE/AI_LESSONS → claim → reconcile existing → implement coherent vertical slice → test → independent review → merge green exact head → authorized managed publish → live verify/reconcile → RTM → next unblocked work. Never bypass required checks, direct main push or provider-managed blocks; Lovable sync exception governed by current rules. Baz lead/reviewer/merger, Codex engineering/tests, ChatGPT architecture/review/implementation within delegation, owner controls DDL, auth/secrets, payments/legal, scope and paid actions. Merge/publish only explicit task-scoped delegation and all gates; do not assume blanket approval. No Lovable AI credits for code/docs; free publish only when authorized, verify availability.
 
-## 48. الشاشات والتقارير المتفق عليها | Agreed Screens & Reports
-الكتالوج الكامل في جدولي الشاشات (28) والتقارير (17) أعلى الملف وموك أب `mockups.html`. كل شاشة: عربي/إنجليزي، RTL/LTR، صلاحية وعزل شركة خادمياً، رابط عميق، تدقيق. Every screen: bilingual, server-enforced scope, deep link, audit trail.
+**Acceptance gates:** specification → implementation → unit/component/contract/DB/integration/E2E/security/accounting/UX/performance tests → independent review → exact-head merge/release build → authorized migration/publish → live UAT/reconciliation → RTM acceptance. `Merged != Applied != Deployed != Live Verified != Accepted`. For each requirement record full SHA, actual test artifact, independent review, deployment or justified N/A, UAT/date and evidence. Never accept compound requirement from one subfeature. Test two tenants with multiple companies/branches, denied access, immutable journals, imbalance, leaf accounts, closed period, distinct actors, idempotency, rollback, precision, AR/AP/stock/bank/GL, FX/year close/consolidation; performance and restoration tests; AUC evaluation; accessibility, translations and visual regression. Tests in CI do not prove live behavior. Required checks must report even docs-only (do not weaken gates). Preserve current RTM IDs; candidate SCR/RPT/API/AUC/entity IDs separate namespaces. No accepted status without evidence.
 
-## 49. مصمم التقارير | Report Designer
-| العنصر / Element | التصميم / Design |
+**Commercial gate:** legal entity/country, terms/privacy/DPA, subscription/billing/payment provider approval, cost model (DB/hosting/AI/support/integration/security/backup/payment/maintenance), sustainable affordable pricing, accepted feature claims, support/SLAs measured, data export/offboarding. No numeric pricing or unsupported certification/comparison. Risk register: tenant exposure, posting bypass, migration drift, duplicate work, scope creep, provider and budget limits, missing PKG-001, stale docs and false acceptance; owner decisions on controlled DDL, live publish/auth/secrets, legal/payments/pricing, paid services and unresolved scope.
+
+## K. تسوية PR #284 | Consolidation and exact-revision review
+
+### K1. File-by-file review
+| File (review head fb2fbbc) | Verdict / action |
 |---|---|
-| بناء / Build | سحب وإفلات: مصدر بيانات، حقول، تجميع، مجاميع، رسوم، قوالب |
-| منطق / Logic | صيغ وفلاتر وبارامترات بصلاحيات؛ لا SQL حر للمستخدم |
-| نشر / Publish | إصدارات، مشاركة، تصدير PDF/XLSX/CSV، جدولة |
-| الحالة / State | مقترح/مخطط — غائب اليوم |
+| docs/blueprint/FINAL_BLUEPRINT_AR_EN.md | Amend: preserve useful 59-section scope and inventory, replace conflicting ratification claims, generic screen/report catalogue and S0–S5 with A–J canonical design. Historical appendices may remain labeled historical. |
+| docs/blueprint/mockups.html | Amend: eight concepts only, not product. Correct approval/posting controls, calibrated AI claims, scope, country applicability and responsive/accessibility limitations. |
+| docs/BLUEPRINT_REVIEW.md | Amend: refresh baseline and dispositions of all 10 gaps; preserve historical evidence. |
+| docs/AI_DECISION_LOG.md | Request changes: preserve ADR001–007 provenance and map to DEC-V2-001–190; no blanket ratification. |
+| docs/EXECUTION_AGREEMENT.md | Amend: S0–S9, task-scoped delegation, review/gates, five slots without asserting current execution/model settings. |
+| scripts/ci/check_blueprint.py | Request changes: heading/marker check cannot validate completeness or consensus. Validate stable IDs, uniqueness, crosswalk, evidence and state; always report checks, no automatic acceptance. |
 
-## 50. مصمم الشاشات | Screen Designer
-| العنصر / Element | التصميم / Design |
-|---|---|
-| بناء / Build | مكونات سحب وإفلات مربوطة بكيانات وقواعد تحقق |
-| منطق / Logic | حقول مشروطة، ورك فلو، صلاحيات، عربي/إنجليزي |
-| نشر / Publish | إصدارات وتراجع، لا كسر للنواة، اختبار قبول قبل النشر |
-| الحالة / State | مقترح — غير معتمد تنفيذياً بعد |
-
-## 51. الذكاء الاصطناعي المدمج | Embedded AI Architecture
-```mermaid
-flowchart LR
-  U[User] --> AI[AI proposes/drafts] --> INBOX[Proposals Inbox] --> H[Human approves] --> ENG[Governed engines post]
-  AI -.never posts.-> ENG
-```
-| القاعدة / Rule | التفصيل / Detail |
-|---|---|
-| لا ترحيل ذاتي | AI يقترح ويفسر، الإنسان يعتمد، المحركات المحكومة ترحل |
-| حوكمة | سجل وكيل، تكلفة/حصة لكل اشتراك، تقييم قبول لكل سطح AI |
-| مزودون | توجيه متعدد مجاني أولاً، تبديل عند نفاد الحصة |
-
-## 52. المحاسب الذكي | Smart Accountant
-اقتراح قيد متوازن من مستند/نص، تصنيف حسابات ومراكز تكلفة، تفسير عربي/إنجليزي، تنبيه ضريبة وفترة مقفلة، اعتماد بشري قبل الترحيل. Drafts balanced journals, classifies accounts/cost centers, explains bilingually; human approval before posting. الحالة: غائب مثبتاً.
-
-## 53. المدقق الذكي | Smart Auditor
-فحص شذوذ وازدواج وفصل مهام وتجاوز حدود، مطابقة أستاذ فرعي، عينات تدقيق وسجل أدلة، لا تعديل بيانات. Anomaly/duplicate/SoD checks, subledger reconciliation, audit sampling with evidence; read-only. الحالة: غائب.
-
-## 54. التوصيات الذكية وCFO الذكي | Smart Recommendations & Smart CFO
-| التوصية / Recommendation | المصدر / Source | الضابط / Control |
+### K2. Ten original gaps / dispositions
+| Gap | Independent vote | Resolution and evidence boundary |
 |---|---|---|
-| سيولة وتحصيل | AR/AP وخزينة | تفسير + اعتماد |
-| موازنة وتكلفة | فعلي مقابل موازنة | لا تغيير تلقائي |
-| إقفال وامتثال | تقويم فترات وضرائب | تنبيه لا تنفيذ ذاتي |
+| 1 stale baseline | Approve | main 1e6763e, repo registry 66 vs reported live 62; bank ACL still open per AI_STATE, .env publishable-only lesson; live recheck needed |
+| 2 vision delta | Approve | A: one core, industry activation, ready COA/dimensions, separate country packs |
+| 3 docs-only checks | Amend | Required check names verify/static-and-migrations/db-reproducibility; always report; specific historical `qa` cause not independently proved |
+| 4 migration conflict | Approve | E/J: managed additive approved path; preserve provider blocks; no live DDL or unauthorized migration edits |
+| 5 PKG-001 | Approve | J: 0 mapped, 106 provisional rows, no marketing without accepted evidence |
+| 6 AI eval | Amend | D: AUC-specific eval, provider eligibility, budget, tools, human review and risk gates |
+| 7 scale/ops | Amend | Disposable restore evidence exists in project history; production restore/RPO/RTO/load/pen test not verified |
+| 8 themes | Approve | H: 24 IDs confirmed in code, Clean Slate default; visual acceptance pending |
+| 9 education | Approve | A/E: three entitlements and safe migration, preserve data/rights, separate academic/finance |
+| 10 commercial | Amend | J: unit economics and legal/payment gates, no invented price/readiness percentage |
 
-## 55. البريد الداخلي | Internal Mail
-تفصيله في قسم 41 (COM-01..06): رسائل بين موظفي الشركة/المجموعة، مرفقات مستندات، ربط بقيود واعتمادات، عزل شركات خادمياً، بحث وتدقيق. Internal mail linked to documents/journals/approvals with server-enforced company isolation. الحالة: غائب.
+### K3. Additional findings and open decisions
+- PR #284 opening disclaimer and appendix 44–59/ADR001/EXECUTION_AGREEMENT contradict each other about ratification. Correct to owner-approved design, ChatGPT review, Baz/Codex exact-revision reviews pending. No consensus claim until recorded. Historical direct-chat claim not independently verified.
+- RTM unknown != absent; remove 40%, 35/100, 45–50/100 estimates as release metrics. `0/106` total, `0/104` ERP, `0/51` provisional R1; no labor estimate. All current evidence rebase before acceptance.
+- Mockup s1 net profit 7.9m vs s7 4.863m if same scope/period: label distinct periods/fixtures or reconcile. s7 consolidated revenue 48.6m, COGS 33.06m and profit 4.863m arithmetic are consistent; no confirmed summation defect in those amounts. s3 replace combined approve/post with distinct actions; s4 label flags as unverified anomalies, replace "reconciliation completed" when unmatched items remain, remove invented calibrated confidence/health score; s5 safe semantic formulas; s6 publishing a form never grants posting; s8 distinguish 8 examples from 14 families, no unapproved activation or data loss on disable. Tax rates and dates in examples are assumptions, not current statutory advice. No clinical core claims. Verify contrast, responsive fixed panels, labels and keyboard paths before implementation.
+- Internal mail, meetings/calendar (PR #284 §41/55/56) explicitly owner-approved on 2026-12-17 under DEC-V2-186/187; not accepted in production. Reuse DMS, task/workflow and ACL; inbox/messages, reply/forward, attachment access, distribution groups, calendar/recurrence/timezone, invitations, agenda/minutes, tasks and follow-up. Cross-company invitation requires explicit authorized access; original document ACL always enforced. Leaver mailbox access only approved legal/retention policy, not automatic transfer. AI meeting summaries only authorized inputs and human review, no auto-send by default. Acceptance: negative company isolation, invite→meeting→minutes→task UAT, approval action via SoD. Scope now approved; plan detailed permission/retention policy and dependencies under S8, with reusable task/inbox foundations earlier. This placement is a proposed sequencing detail for independent review. Do not market before applicable acceptance. No external email/meeting platform replacement implied.
+- Resolve original PKG-001 source, legal entity/country, managed migration governance conflict, live schema parity and bank ACL, measured RPO/RTO, pricing/payment approvals, R1 cohort. Extra subpack hospitality/restaurant is a specialization, not an extra industry family. Actual endpoint/field-level dictionaries and per-screen/per-report contracts must be elaborated through crosswalks, not invented as live definitions.
 
-## 56. الاجتماعات والتقويم | Meetings & Calendar
-دعوات وتقويم ومحاضر ومهام متابعة بمسؤولين ومواعيد، ربط بمشاريع واعتمادات، تذكير وتصعيد تأخير. Invitations, minutes, follow-up tasks with owners/dates, linked to projects/approvals. الحالة: غائب.
+### K4. Registration structure / التسجيل
+PR #284 merged before the amendments at 675bb97. Use a corrective PR from latest main linked to #283/#284; update the existing canonical path, not a competing final document. Proposed canonical `docs/blueprint/FINAL_BLUEPRINT_AR_EN.md` with this master content; stable decision register in same doc or generated registry, historical ADRs crosswalk. Expand governed detail under `docs/architecture/blueprint-v2/` only as needed: screen registry and specification; reporting/semantic/KPI/report registry; enterprise AI provider/model/agent/tool/AUC/evaluation; database As-Is/target dictionary/crosswalk/RLS/posting/migrations; API registry/OpenAPI/RPC crosswalk/events/connectors; security roles/SoD/threat/privacy; UX tokens/themes/i18n/accessibility; media registry/licenses; delivery roadmap/tests/RTM. Existing canonical RTM, vision, coordination and state remain single sources for their own purpose; avoid duplicates. Preserve old v0.1 as historical reference and document supersession only when ratified.
 
-## 57. الأمن والحوكمة والقبول | Security, Governance & Acceptance
-| البند / Item | الاتفاق / Agreement |
-|---|---|
-| عزل | مستأجر/مجموعة/شركة/فرع خادمياً + اختبارات سلبية |
-| ترحيلات | Lovable مدار فقط، إضافية، نسخ احتياطي وسجل، موافقة مالك؛ صفر رصيد للكود |
-| CI | الفحوص الإلزامية تُبلّغ دائماً حتى PRs المستندات |
-| قبول | RTM بدليل حي؛ لا تسويق قبل قبول؛ RPO/RTO مقاس |
+### K5. Review protocol
+Baz and Codex: independently review exact revised SHA, vote Approve/Amend/Object with source and line for each disputed decision, confirm all DEC-V2 IDs and source crosswalk, verify no unauthorized change, mark scope/unknowns and review findings. ChatGPT: submit corrective PR; owner explicitly approved DEC-V2-181–190, including collaboration scope. Baz/Codex: independent reviews remain pending. Record dates/reviewer identities/revision and decisions in GitHub #283/#284. A new SHA requires renewed relevant review. No merge on unreviewed amendments or red/pending required checks; no DDL/publish authorization implied by document approval.
 
-## 58. اتفاق التنفيذ | Implementation Agreement
-| الموجة / Wave | المحتوى / Content | بوابة الخروج / Exit gate |
+**EN summary:** The owner approved 190 design decisions through K. This consolidation is a review candidate, not a declaration that Baz or Codex approved it or that Nexus is implemented. Preserve existing code and safely continue development; block commercial release until applicable live evidence and all gates are met.
+
+## Appendix 1 — Decision register | سجل القرارات الـ190
+
+
+2026-12-17 · 190 owner-approved design decisions from the A–K discussion. ChatGPT approves their design direction. Baz/Codex exact consolidated revision review pending for every row; no production acceptance inferred. Early A/B labels are concise reconstructed titles of the approved subjects, not verbatim quotations. Part C uses the owner's explicit final numbering, superseding the earlier C numbering; all previously discussed reporting requirements retained. K adds ten explicit owner-approved decisions (181–190); technical review and implementation acceptance remain separate.
+
+حالة جميع الصفوف: اعتماد تصميم المالك وChatGPT في المحادثة؛ مراجعة Baz وCodex معلقة على النسخة الموحدة، والتنفيذ غير مستنتج. لا يغير هذا السجل RTM acceptance.
+
+| Decision ID | Part | Decision / القرار | Owner | ChatGPT | Baz | Codex |
+|---|---|---|---|---|---|---|
+| DEC-V2-001 | 00/A | One shared enterprise core & progressive complexity | Approved | Approved | Pending | Pending |
+| DEC-V2-002 | 00/A | Governing vision & non-negotiables | Approved | Approved | Pending | Pending |
+| DEC-V2-003 | 00/A | Source hierarchy & benchmark governance | Approved | Approved | Pending | Pending |
+| DEC-V2-004 | 00/A | GitHub governance & scoped delegation | Approved | Approved | Pending | Pending |
+| DEC-V2-005 | 00/A | Module & capability catalogue | Approved | Approved | Pending | Pending |
+| DEC-V2-006 | 00/A | 24 shared engines & universal posting | Approved | Approved | Pending | Pending |
+| DEC-V2-007 | 00/A | 14 industry packs & 3 education packages | Approved | Approved | Pending | Pending |
+| DEC-V2-008 | 00/A | Independent country packs | Approved | Approved | Pending | Pending |
+| DEC-V2-009 | 00/A | Three enterprise setup profiles | Approved | Approved | Pending | Pending |
+| DEC-V2-010 | 00/A | S0–S9 delivery sequence | Approved | Approved | Pending | Pending |
+| DEC-V2-011 | B | Five user experiences | Approved | Approved | Pending | Pending |
+| DEC-V2-012 | B | Screen Specification Standard | Approved | Approved | Pending | Pending |
+| DEC-V2-013 | B | Customer journey & registration | Approved | Approved | Pending | Pending |
+| DEC-V2-014 | B | Enterprise Setup Assistant | Approved | Approved | Pending | Pending |
+| DEC-V2-015 | B | Implementation Center | Approved | Approved | Pending | Pending |
+| DEC-V2-016 | B | Role-based Launchpad | Approved | Approved | Pending | Pending |
+| DEC-V2-017 | B | Central & module settings | Approved | Approved | Pending | Pending |
+| DEC-V2-018 | B | Initial screen catalogue | Approved | Approved | Pending | Pending |
+| DEC-V2-019 | B | Financial screen controls | Approved | Approved | Pending | Pending |
+| DEC-V2-020 | B | Industry screens & portals | Approved | Approved | Pending | Pending |
+| DEC-V2-021 | B | Governed Screen Designer | Approved | Approved | Pending | Pending |
+| DEC-V2-022 | B | Screen Definition of Done | Approved | Approved | Pending | Pending |
+| DEC-V2-023 | B | GitHub specification structure | Approved | Approved | Pending | Pending |
+| DEC-V2-024 | C | Universal Reporting & Analytics Engine | Approved | Approved | Pending | Pending |
+| DEC-V2-025 | C | Governed Semantic Layer | Approved | Approved | Pending | Pending |
+| DEC-V2-026 | C | Report Specification Standard | Approved | Approved | Pending | Pending |
+| DEC-V2-027 | C | Financial, operational & industry reporting catalogue | Approved | Approved | Pending | Pending |
+| DEC-V2-028 | C | Financial Statement Designer | Approved | Approved | Pending | Pending |
+| DEC-V2-029 | C | Group Reporting & Consolidation | Approved | Approved | Pending | Pending |
+| DEC-V2-030 | C | Central KPI Registry | Approved | Approved | Pending | Pending |
+| DEC-V2-031 | C | Role-Based Dashboards | Approved | Approved | Pending | Pending |
+| DEC-V2-032 | C | Universal Filters & Dimensions | Approved | Approved | Pending | Pending |
+| DEC-V2-033 | C | Report Lineage | Approved | Approved | Pending | Pending |
+| DEC-V2-034 | C | Report & Dashboard Designer | Approved | Approved | Pending | Pending |
+| DEC-V2-035 | C | Export & Scheduled Reporting | Approved | Approved | Pending | Pending |
+| DEC-V2-036 | C | External Audit & Exception Monitoring | Approved | Approved | Pending | Pending |
+| DEC-V2-037 | C | Progressive BI Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-038 | C | AI-Powered Analytics | Approved | Approved | Pending | Pending |
+| DEC-V2-039 | C | Report Security & Acceptance Gates | Approved | Approved | Pending | Pending |
+| DEC-V2-040 | C | Reporting Blueprint file structure | Approved | Approved | Pending | Pending |
+| DEC-V2-041 | D | AI-Native Enterprise ERP | Approved | Approved | Pending | Pending |
+| DEC-V2-042 | D | Enterprise AI Gateway & Orchestration | Approved | Approved | Pending | Pending |
+| DEC-V2-043 | D | Multi-provider Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-044 | D | Multiple API Keys & Credential Vault | Approved | Approved | Pending | Pending |
+| DEC-V2-045 | D | Model Registry & Open-weight Models | Approved | Approved | Pending | Pending |
+| DEC-V2-046 | D | Intelligent Routing & Automatic Failover | Approved | Approved | Pending | Pending |
+| DEC-V2-047 | D | AI Cost Control & Tenant Budgets | Approved | Approved | Pending | Pending |
+| DEC-V2-048 | D | Specialized Enterprise AI Agents | Approved | Approved | Pending | Pending |
+| DEC-V2-049 | D | Controlled Autonomy Levels | Approved | Approved | Pending | Pending |
+| DEC-V2-050 | D | AI Use Case Specification Standard | Approved | Approved | Pending | Pending |
+| DEC-V2-051 | D | Financial AI & Deterministic Accounting | Approved | Approved | Pending | Pending |
+| DEC-V2-052 | D | Operational & Industry AI | Approved | Approved | Pending | Pending |
+| DEC-V2-053 | D | Enterprise Knowledge & Governed RAG | Approved | Approved | Pending | Pending |
+| DEC-V2-054 | D | AI-Powered Analytics via Semantic Layer | Approved | Approved | Pending | Pending |
+| DEC-V2-055 | D | Multi-Agent Orchestration | Approved | Approved | Pending | Pending |
+| DEC-V2-056 | D | Governed Tool Registry & API Access | Approved | Approved | Pending | Pending |
+| DEC-V2-057 | D | AI Security, Privacy & Human Approval | Approved | Approved | Pending | Pending |
+| DEC-V2-058 | D | AI Audit, Evaluation & Acceptance Gates | Approved | Approved | Pending | Pending |
+| DEC-V2-059 | D | AI Administration Screens & Progressive Delivery | Approved | Approved | Pending | Pending |
+| DEC-V2-060 | D | AI Blueprint Documentation & Registries | Approved | Approved | Pending | Pending |
+| DEC-V2-061 | E | Canonical Lovable PostgreSQL & bmk Schema | Approved | Approved | Pending | Pending |
+| DEC-V2-062 | E | As-Is Schema Inventory & Live Reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-063 | E | No Duplicate Tables or Database Rebuild | Approved | Approved | Pending | Pending |
+| DEC-V2-064 | E | Enterprise Organization & Ownership Model | Approved | Approved | Pending | Pending |
+| DEC-V2-065 | E | Target Entity Catalogue & Data Dictionary | Approved | Approved | Pending | Pending |
+| DEC-V2-066 | E | Unified Business Partner Model | Approved | Approved | Pending | Pending |
+| DEC-V2-067 | E | Scoped Primary & Foreign Keys | Approved | Approved | Pending | Pending |
+| DEC-V2-068 | E | Multi-tenancy, RLS & Data Isolation | Approved | Approved | Pending | Pending |
+| DEC-V2-069 | E | Universal Posting Engine & GL | Approved | Approved | Pending | Pending |
+| DEC-V2-070 | E | Hierarchical UECOA & Posting Accounts | Approved | Approved | Pending | Pending |
+| DEC-V2-071 | E | Decimal Precision, Currency & Multi-ledger | Approved | Approved | Pending | Pending |
+| DEC-V2-072 | E | Document Lineage & Accounting Events | Approved | Approved | Pending | Pending |
+| DEC-V2-073 | E | Audit Trail & Historical Versioning | Approved | Approved | Pending | Pending |
+| DEC-V2-074 | E | Data Retention & Controlled Deletion | Approved | Approved | Pending | Pending |
+| DEC-V2-075 | E | Lovable-managed Migration Governance | Approved | Approved | Pending | Pending |
+| DEC-V2-076 | E | Backward Compatibility & Controlled Migration | Approved | Approved | Pending | Pending |
+| DEC-V2-077 | E | Indexing, Performance & Concurrency | Approved | Approved | Pending | Pending |
+| DEC-V2-078 | E | Backup, Recovery & Disaster Readiness | Approved | Approved | Pending | Pending |
+| DEC-V2-079 | E | Database Acceptance Gates & RTM | Approved | Approved | Pending | Pending |
+| DEC-V2-080 | E | Database Blueprint Files & Entity Crosswalk | Approved | Approved | Pending | Pending |
+| DEC-V2-081 | F | API-First Enterprise Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-082 | F | Canonical RPC Path & Legacy Path Reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-083 | F | Versioned External REST API Gateway | Approved | Approved | Pending | Pending |
+| DEC-V2-084 | F | API Contract Specification Standard | Approved | Approved | Pending | Pending |
+| DEC-V2-085 | F | Enterprise API Catalogue & RPC Crosswalk | Approved | Approved | Pending | Pending |
+| DEC-V2-086 | F | Shared Business Services & Module Integration | Approved | Approved | Pending | Pending |
+| DEC-V2-087 | F | Business Events & Transactional Outbox | Approved | Approved | Pending | Pending |
+| DEC-V2-088 | F | Secure Webhooks & Event Subscriptions | Approved | Approved | Pending | Pending |
+| DEC-V2-089 | F | Central Integration Hub | Approved | Approved | Pending | Pending |
+| DEC-V2-090 | F | Banking & Payment Integrations | Approved | Approved | Pending | Pending |
+| DEC-V2-091 | F | Country-specific Tax & Regulatory Integrations | Approved | Approved | Pending | Pending |
+| DEC-V2-092 | F | Commercial, Education & Enterprise Connectors | Approved | Approved | Pending | Pending |
+| DEC-V2-093 | F | Interoperability Standards | Approved | Approved | Pending | Pending |
+| DEC-V2-094 | F | Governed Data Import & Export | Approved | Approved | Pending | Pending |
+| DEC-V2-095 | F | Integration Credentials & Service Accounts | Approved | Approved | Pending | Pending |
+| DEC-V2-096 | F | API Security & Scoped Authorization | Approved | Approved | Pending | Pending |
+| DEC-V2-097 | F | Idempotency, Concurrency & Failure Recovery | Approved | Approved | Pending | Pending |
+| DEC-V2-098 | F | API Versioning, Compatibility & Developer Portal | Approved | Approved | Pending | Pending |
+| DEC-V2-099 | F | Integration Monitoring, Performance & Acceptance | Approved | Approved | Pending | Pending |
+| DEC-V2-100 | F | API Blueprint Documentation & RTM | Approved | Approved | Pending | Pending |
+| DEC-V2-101 | G | Security by Design & Defense in Depth | Approved | Approved | Pending | Pending |
+| DEC-V2-102 | G | Security Inventory & Production Reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-103 | G | Enterprise IAM & User Lifecycle | Approved | Approved | Pending | Pending |
+| DEC-V2-104 | G | MFA, Sessions & Privileged Access | Approved | Approved | Pending | Pending |
+| DEC-V2-105 | G | Multi-tenancy & Enterprise Data Isolation | Approved | Approved | Pending | Pending |
+| DEC-V2-106 | G | Hybrid RBAC & ABAC | Approved | Approved | Pending | Pending |
+| DEC-V2-107 | G | Granular Permission & Data Scope Matrix | Approved | Approved | Pending | Pending |
+| DEC-V2-108 | G | Central Segregation of Duties Engine | Approved | Approved | Pending | Pending |
+| DEC-V2-109 | G | Workflow & Approval Governance | Approved | Approved | Pending | Pending |
+| DEC-V2-110 | G | Financial Security & Accounting Integrity | Approved | Approved | Pending | Pending |
+| DEC-V2-111 | G | Database, RPC & API Security | Approved | Approved | Pending | Pending |
+| DEC-V2-112 | G | Encryption, Secrets & Key Management | Approved | Approved | Pending | Pending |
+| DEC-V2-113 | G | Application Security & OWASP Verification | Approved | Approved | Pending | Pending |
+| DEC-V2-114 | G | Privacy, Data Classification & Retention | Approved | Approved | Pending | Pending |
+| DEC-V2-115 | G | Enterprise AI Security | Approved | Approved | Pending | Pending |
+| DEC-V2-116 | G | Enterprise GRC & Three Lines Model | Approved | Approved | Pending | Pending |
+| DEC-V2-117 | G | Audit Trail & Continuous Control Monitoring | Approved | Approved | Pending | Pending |
+| DEC-V2-118 | G | Incident Response & Infrastructure Security | Approved | Approved | Pending | Pending |
+| DEC-V2-119 | G | Secure SDLC & Security Release Gates | Approved | Approved | Pending | Pending |
+| DEC-V2-120 | G | Security Acceptance, RTM & Documentation | Approved | Approved | Pending | Pending |
+| DEC-V2-121 | H | Enterprise UX & Progressive Complexity | Approved | Approved | Pending | Pending |
+| DEC-V2-122 | H | As-Is UI Inventory & No Unnecessary Rebuild | Approved | Approved | Pending | Pending |
+| DEC-V2-123 | H | Unified BMK Nexus Visual Identity | Approved | Approved | Pending | Pending |
+| DEC-V2-124 | H | Central Design System & Semantic Tokens | Approved | Approved | Pending | Pending |
+| DEC-V2-125 | H | Shared Enterprise Component Library | Approved | Approved | Pending | Pending |
+| DEC-V2-126 | H | Preserve All 24 Themes & Clean Slate Default | Approved | Approved | Pending | Pending |
+| DEC-V2-127 | H | Persistent User Appearance Preferences | Approved | Approved | Pending | Pending |
+| DEC-V2-128 | H | Enterprise Workspace & Unified Navigation | Approved | Approved | Pending | Pending |
+| DEC-V2-129 | H | Role-Based User Experience | Approved | Approved | Pending | Pending |
+| DEC-V2-130 | H | Responsive Desktop, Tablet & Mobile UX | Approved | Approved | Pending | Pending |
+| DEC-V2-131 | H | Central Translation Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-132 | H | Governed Bilingual Terminology Dictionary | Approved | Approved | Pending | Pending |
+| DEC-V2-133 | H | Native Arabic RTL & English LTR | Approved | Approved | Pending | Pending |
+| DEC-V2-134 | H | Independent Locale, Currency, Date & Number Formatting | Approved | Approved | Pending | Pending |
+| DEC-V2-135 | H | WCAG 2.2 AA Accessibility Target | Approved | Approved | Pending | Pending |
+| DEC-V2-136 | H | Unified Screen States & Error Handling | Approved | Approved | Pending | Pending |
+| DEC-V2-137 | H | Secure Global Search & Command Palette | Approved | Approved | Pending | Pending |
+| DEC-V2-138 | H | Enterprise Data Grid, Forms & Personalization | Approved | Approved | Pending | Pending |
+| DEC-V2-139 | H | UX Performance & Usability Acceptance | Approved | Approved | Pending | Pending |
+| DEC-V2-140 | H | UX Documentation, Testing & RTM | Approved | Approved | Pending | Pending |
+| DEC-V2-141 | I | Central Visual Asset Strategy | Approved | Approved | Pending | Pending |
+| DEC-V2-142 | I | As-Is Asset Inventory & Reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-143 | I | Preserve BMK Nexus Brand Identity | Approved | Approved | Pending | Pending |
+| DEC-V2-144 | I | Governed Brand Logo & Asset Variants | Approved | Approved | Pending | Pending |
+| DEC-V2-145 | I | Shared Media Storage Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-146 | I | Public & Private Asset Classification | Approved | Approved | Pending | Pending |
+| DEC-V2-147 | I | Marketing & Application Media Plan | Approved | Approved | Pending | Pending |
+| DEC-V2-148 | I | Central Module Icon Registry | Approved | Approved | Pending | Pending |
+| DEC-V2-149 | I | Industry Visual Library | Approved | Approved | Pending | Pending |
+| DEC-V2-150 | I | Image Dimensions, Formats & Compression | Approved | Approved | Pending | Pending |
+| DEC-V2-151 | I | Business Documents & Operational Media | Approved | Approved | Pending | Pending |
+| DEC-V2-152 | I | Central Media Asset Registry | Approved | Approved | Pending | Pending |
+| DEC-V2-153 | I | Intellectual Property & License Governance | Approved | Approved | Pending | Pending |
+| DEC-V2-154 | I | Governed AI-generated Visual Assets | Approved | Approved | Pending | Pending |
+| DEC-V2-155 | I | Bilingual Media Accessibility | Approved | Approved | Pending | Pending |
+| DEC-V2-156 | I | Media Security, Privacy & Tenant Isolation | Approved | Approved | Pending | Pending |
+| DEC-V2-157 | I | Media Performance & Responsive Delivery | Approved | Approved | Pending | Pending |
+| DEC-V2-158 | I | Authentic Product Screenshots & Marketing Claims | Approved | Approved | Pending | Pending |
+| DEC-V2-159 | I | Training Media & Asset Lifecycle Governance | Approved | Approved | Pending | Pending |
+| DEC-V2-160 | I | Media Acceptance, Documentation & RTM | Approved | Approved | Pending | Pending |
+| DEC-V2-161 | J | Evidence-based Project Baseline | Approved | Approved | Pending | Pending |
+| DEC-V2-162 | J | Reconcile Existing Blueprint PR #284 | Approved | Approved | Pending | Pending |
+| DEC-V2-163 | J | Complete Functional Vertical Slices | Approved | Approved | Pending | Pending |
+| DEC-V2-164 | J | Implementation Roadmap S0–S9 | Approved | Approved | Pending | Pending |
+| DEC-V2-165 | J | Progressive Release Plan R0–R6 | Approved | Approved | Pending | Pending |
+| DEC-V2-166 | J | P0 Security & Financial Priority | Approved | Approved | Pending | Pending |
+| DEC-V2-167 | J | Dependency-driven Execution | Approved | Approved | Pending | Pending |
+| DEC-V2-168 | J | Parallel Workstreams & File Ownership | Approved | Approved | Pending | Pending |
+| DEC-V2-169 | J | Baz, Codex & ChatGPT Coordination | Approved | Approved | Pending | Pending |
+| DEC-V2-170 | J | Governed Hourly Execution Tasks | Approved | Approved | Pending | Pending |
+| DEC-V2-171 | J | Continuous Delivery Lifecycle | Approved | Approved | Pending | Pending |
+| DEC-V2-172 | J | Golden User Journey Acceptance | Approved | Approved | Pending | Pending |
+| DEC-V2-173 | J | Comprehensive Testing Architecture | Approved | Approved | Pending | Pending |
+| DEC-V2-174 | J | Accounting UAT & Reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-175 | J | Mandatory Acceptance Gates | Approved | Approved | Pending | Pending |
+| DEC-V2-176 | J | RTM v2.0 & Evidence Traceability | Approved | Approved | Pending | Pending |
+| DEC-V2-177 | J | Objective Progress Measurement | Approved | Approved | Pending | Pending |
+| DEC-V2-178 | J | Benchmark & Open-source Adoption Governance | Approved | Approved | Pending | Pending |
+| DEC-V2-179 | J | Commercial Readiness & Risk Management | Approved | Approved | Pending | Pending |
+| DEC-V2-180 | J | Milestone-driven Roadmap & Documentation | Approved | Approved | Pending | Pending |
+| DEC-V2-181 | K | Master Blueprint v2.0 consolidated review candidate | Approved | Approved | Pending | Pending |
+| DEC-V2-182 | K | Decision register and numbering reconciliation | Approved | Approved | Pending | Pending |
+| DEC-V2-183 | K | Reconcile existing PR #284 without competing blueprint | Approved | Approved | Pending | Pending |
+| DEC-V2-184 | K | Archive v0.1 only after final supersession | Approved | Approved | Pending | Pending |
+| DEC-V2-185 | K | Ten Baz review gap corrections | Approved | Approved | Pending | Pending |
+| DEC-V2-186 | K | Internal Mail & Enterprise Calendar | Approved | Approved | Pending | Pending |
+| DEC-V2-187 | K | Meetings, Minutes & Follow-up Tasks | Approved | Approved | Pending | Pending |
+| DEC-V2-188 | K | Independent exact-commit reviews | Approved | Approved | Pending | Pending |
+| DEC-V2-189 | K | No unsupported consensus or acceptance | Approved | Approved | Pending | Pending |
+| DEC-V2-190 | K | Continue safe development under governance | Approved | Approved | Pending | Pending |
+
+## Appendix 2 — Legacy ADR crosswalk (proposed)
+
+| ADR in PR #284 | DEC-V2 mapping | Disposition |
 |---|---|---|
-| S0 | أمان/CI/مصالحة DB، إغلاق تعرض بنكي | فحوص خضراء + تحقق حي |
-| S1 | نواة ترحيل وR2R وVAT دولة واحدة | إقرار غير صفري مثبت |
-| S2 | O2C/P2P/مخزون/خزينة حقيقية | دورات E2E مقبولة |
-| S3 | تجميع/Intercompany/تعليم | قوائم مجمعة مثبتة |
-| S4 | HCM محلي وحزم صناعات بعمق | حزمة واحدة مقبولة كل مرة |
-| S5 | AI ومصممان وبريد/اجتماعات | بوابة تقييم AI وقبول بشري |
+| ADR-001 governing source | 001–004, 162, 176 | Preserve direction; ratification pending, not a blanket override |
+| ADR-002 giant ERP/no rebuild | 001–010, 063, 122 | Retain approved scope; no marketing claim |
+| ADR-003 CI always report | 004, 119, 175 | Preserve required check names and validate docs-only reporting |
+| ADR-004 managed migrations | 061–063, 075–076, 166 | Owner-approved live DDL only; no unauthorized costs |
+| ADR-005 evidence and pricing | 038–040, 050–058, 161, 175–179 | No implied implementation, open pricing, no fabricated metrics |
+| ADR-006 scheduled tasks | 168–170 | Five slots; actual prompt/model/runs not independently reverified |
+| ADR-007 delivery and posting | 006, 051, 069, 108–110, 171–176 | Governed execution and independent review |
 
-## 59. المهام المجدولة المحدثة والإجماع | Updated Scheduled Tasks & Consensus
-تبقى مهام Codex الخمس ساعية بفارق 12 دقيقة وبكامل صلاحيات الدمج والنشر كما صممها Bassem، وتُحدّث برومبتاتها لتشير إلى هذا الملحق (44–59) كمصدر عمل: كل تشغيل يصنع شيئاً جديداً من موجة S0–S5 الحالية، يقرأ AI_COORDINATION/AI_STATE/AI_LESSONS وهذا Blueprint، يدمج فقط بفحوص خضراء على exact head، ينشر مجانياً ويتحقق حياً، صفر رصيد Lovable للكود.
-The five hourly Codex tasks keep Bassem's cadence/permissions; prompts are updated to cite sections 44–59, build one tangible S0–S5 slice per run, merge only on green exact-head checks, publish free and verify live.
+**Part C numbering reconciliation:** 024 engine; 025 semantic layer; 026 specification; 027 catalogue; 028 statement designer; 029 group/consolidation; 030 KPIs; 031 role dashboards; 032 filters/dimensions; 033 lineage; 034 designer; 035 export/schedule; 036 audit/exceptions; 037 progressive BI; 038 AI analytics; 039 security/acceptance; 040 documentation. Earlier C labels retained as historical aliases, not separate decisions.
 
-| المهمة / Task | الموعد / Slot | تركيز محدث / Updated focus |
-|---|---|---|
-| Onboarding | :31 | ويزرد مجموعة/شركة وحزم صناعات |
-| Cycles | :43 | O2C/P2P/R2R وورك فلو |
-| P0 Security | :55 | عزل، ACL بنكي، CI دائم الإبلاغ |
-| RTM | :07 | أدلة قبول 106 وBlueprint 44–59 |
-| Accounting | :19 | نواة ترحيل، VAT، تجميع |
-
-**حالة الاعتماد:** مصدق صراحة 2026-12-17 بين Baz وChatGPT العادي داخل المحادثة المباشرة، والمهام المجدولة الخمس حُدثت 5/5 (RTM :07، Accounting :19، Onboarding :31، Cycles :43، P0 Security :55 Asia/Dubai، موديل متوسط، صلاحيات دمج/نشر محكومة بفحوص خضراء). تصحيحات Baz ملزمة: RTM 0/106 بلا قبول رسمي، AI والمصممان A/P فقط بلا تنفيذ مثبت، التسعير مفتوح بلا أرقام مخترعة، ولا ادعاء إجماع على تفاصيل غير معتمدة صراحة. Codex رصيده منتهٍ ومراجعته معلقة.
-**Ratification:** explicit Baz + regular ChatGPT agreement 2026-12-17; five scheduled tasks updated 5/5; Codex review pending.
+**Validation rule:** all 190 unique sequential IDs, references to sections, review state and exact reviewed revision; structural validation is necessary, not sufficient. Test acceptance evidence separately against the actual release.
