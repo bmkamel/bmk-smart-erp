@@ -146,7 +146,9 @@ describe("read-only Implementation Center", () => {
         name: "Currency and tax settings · Prerequisite verified",
       }),
     ).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
+    ).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
