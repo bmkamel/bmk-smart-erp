@@ -198,3 +198,46 @@ asked explicitly before the managed read, not after.
 - Disposable-PostgreSQL proof: no re-run on a live-shaped registry, fresh
   replay parity for the row's objects.
 - State docs updated; no live DDL, no re-run, no renumbering occurred.
+
+## 5. Live read-only evidence — 2026-12-17 night / أدلة حية للقراءة فقط
+
+Read-only `query_database` against the Lovable Cloud database (SELECT only;
+no DDL, no re-run, no `send_message`, no credits) plus GitHub reads at
+`main` `6be1af5ed4d2980f0bff98550b77f92621ff3cbd`:
+
+- Registry `drizzle.__drizzle_migrations`: **69 rows**. Rows 65–69:
+  id 65 `3cdba312…` created_at 1797424879000 (= journal 0064),
+  id 66 `41c840c1…` 1797430000000 (= 0065),
+  **id 67 `21b2d4b56a3e4b0f2c3c9842d7e169fae3d61a6454503853b2204eba3dd2c176`
+  created_at 1797500891717 (2026-12-17 09:48:11.717 UTC) — no repo file**,
+  id 68 `0b3c5dba…` 1797532195872 (= 0066),
+  id 69 `37e97fca…` 1797534141819 (= 0067).
+  Registry hash = SHA-256 of the migration file bytes (verified exactly for
+  0064–0067); 0068 (`394d5f8a…`) is **not** in the live registry yet.
+- The only live function whose body contains a `require_module(…,'tax')`
+  gate is `public.bmk_vat_return(uuid,uuid,date,date)`:
+  `PERFORM bmk.require_module(t,c,'tax');` immediately after the
+  `ledger.read` access check. Its live body is otherwise the 0033 body.
+  No repository migration (0033, 0040/0041, 0057–0060 checked; exact-string
+  code search over the repo) contains `require_module(t,c,'tax')`.
+  Therefore row 67's proven live effect includes adding the tax-module
+  entitlement gate to `bmk_vat_return`; whether it changed anything else is
+  still unproven (simple reconstructions of that single change do not
+  reproduce the row-67 SHA-256, so the applied file had other content —
+  header and/or further statements).
+- Candidate exclusions from the live catalog: `legacy_account_table_acl`
+  is **not** applied (`anon`/`authenticated` still hold full privileges on
+  `public.accounts`); `legacy_audit_trigger_search_path` is **not** applied
+  (`public.write_audit` still has `search_path=public`).
+- **0068 regression risk:** `0068_bmk_vat_tagging_and_return.sql` redefines
+  `bmk_vat_return` **without** the `require_module(t,c,'tax')` gate.
+  Applying 0068 as-is would silently drop row 67's proven gate. 0068 must
+  be amended (it is not applied live yet) to retain the gate before any
+  managed application.
+- Live-only `bmk.uecoa_*` functions/tables exist with no drizzle migration
+  in the repo (candidates only). Their origin/timing versus row 67 is
+  unproven and remains part of the open reconciliation.
+
+Status remains **OPEN**: exact applied SQL of row 67 is not recovered;
+replay parity is still not provable. Do not re-run row 67; do not apply
+0068 until the tax gate is retained in it.
