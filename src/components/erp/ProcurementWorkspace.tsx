@@ -91,6 +91,8 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
     notes: "",
   });
   const [draftLines, setDraftLines] = useState<DraftLine[]>([emptyLine()]);
+  const activeScopeKey = useRef(scopeKey);
+  activeScopeKey.current = scopeKey;
   const plan = genericActionPlan(
     ["bmk_approve_po", "bmk_receive_po", "bmk_invoice_po"],
     "procurement",
@@ -140,11 +142,13 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
   );
   const run = async (name: RpcName, args: Record<string, unknown>) => {
     if (requestLock.current) return;
+    const operationScopeKey = scopeKey;
     requestLock.current = true;
     setBusy(true);
     setNotice(null);
     try {
       const result = await callRpc<unknown>(name, scopedArgs(name, scope, args), token);
+      if (activeScopeKey.current !== operationScopeKey) return;
       if (name === "bmk_save_po" && typeof result === "string") setSelectedId(result);
       setNotice({
         ok: true,
@@ -155,6 +159,7 @@ export function ProcurementWorkspace({ scope, token, arabic }: Props) {
       });
       setRevision((value) => value + 1);
     } catch (error) {
+      if (activeScopeKey.current !== operationScopeKey) return;
       setNotice({
         ok: false,
         text:
