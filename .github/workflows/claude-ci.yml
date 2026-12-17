@@ -26,6 +26,9 @@ jobs:
       - name: Migration integrity guard
         run: python3 -I scripts/ci/check_migrations.py
 
+      - name: RTM acceptance evidence regression tests
+        run: python3 -I scripts/ci/test_check_rtm.py
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.5'
