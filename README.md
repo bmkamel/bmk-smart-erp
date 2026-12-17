@@ -1,3 +1,8 @@
+> **© 2026 Bassem (BMK — Business and Management Knowledge). All rights reserved.**
+> Proprietary software and content. Public visibility grants **no license** to copy, modify, distribute, host, sell, or create derivative works. Unauthorized use is prohibited — see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+>
+> **جميع الحقوق محفوظة.** برمجيات ومحتوى مملوكان ملكية خاصة؛ إتاحة المستودع علناً لا تمنح أي ترخيص بالنسخ أو التعديل أو التوزيع أو الاستضافة أو البيع أو إنشاء أعمال مشتقة. الاستخدام غير المصرح به محظور.
+
 # BMK Nexus
 
 BMK Nexus is a bilingual, multi-tenant ERP project in active development. Its canonical database is the Lovable Cloud-managed, Supabase-backed PostgreSQL `bmk` schema; application business operations use scoped `public.bmk_*` RPCs.
