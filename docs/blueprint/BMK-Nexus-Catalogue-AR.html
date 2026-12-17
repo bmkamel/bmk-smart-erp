@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتالوج تصوّر BMK Nexus — البرنامج هيكون عامل إزاي؟</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f7;color:#16233a;line-height:1.9;font-size:17px}
+bdi,.en{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1080px;margin:0 auto;padding:18px}
+.cover{background:linear-gradient(135deg,#0b2a5b,#0e6b7a);color:#fff;border-radius:22px;padding:42px 30px;text-align:center}
+.cover h1{font-size:40px;margin:6px 0}.cover p{font-size:20px;opacity:.95}
+.badge{display:inline-block;background:#f5b301;color:#231a00;font-weight:700;border-radius:999px;padding:4px 16px}
+.card{background:#fff;border-radius:18px;padding:24px 26px;margin:18px 0;box-shadow:0 3px 14px rgba(10,30,60,.08)}
+h2{color:#0b2a5b;font-size:28px;margin:4px 0 10px;border-bottom:3px solid #f5b301;padding-bottom:6px}
+h3{color:#0e6b7a;font-size:21px;margin:18px 0 6px}
+.note{background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:12px 16px}
+.good{background:#e9f7ee;border:1px solid #a9dcbc;border-radius:12px;padding:12px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.mod{border:1px solid #dbe4f0;border-radius:14px;padding:14px;background:#fbfcfe}
+.mod b{color:#0b2a5b;font-size:18px}.mod .ex{color:#5a6b84;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15.5px}
+th{background:#0b2a5b;color:#fff;padding:8px;text-align:right}
+td{border-bottom:1px solid #e3eaf3;padding:7px 8px}
+tr.tot td{font-weight:800;background:#eef4fb}
+.num{direction:ltr;unicode-bidi:isolate;text-align:left;font-variant-numeric:tabular-nums}
+/* mock screen */
+.screen{border:2px solid #c9d6e8;border-radius:16px;overflow:hidden;margin:14px 0;background:#fff}
+.sbar{background:#0b2a5b;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;font-size:14px}
+.sbody{display:flex;min-height:210px}
+.side{width:170px;background:#f2f6fb;border-inline-end:1px solid #dbe4f0;padding:12px;font-size:14.5px}
+.side div{padding:5px 8px;border-radius:8px}.side .on{background:#0e6b7a;color:#fff;font-weight:700}
+.main{flex:1;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:#f2f6fb;border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:21px;color:#0b2a5b}
+.bar{height:14px;background:#e3eaf3;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:#0e6b7a}
+.btn{display:inline-block;background:#0e6b7a;color:#fff;border-radius:9px;padding:4px 14px;font-size:14px;margin:2px}
+.btn2{background:#eef2f7;color:#0b2a5b;border:1px solid #c9d6e8}
+.field{border:1px solid #c9d6e8;border-radius:9px;padding:6px 10px;margin:5px 0;background:#fbfcfe;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0}
+.step{background:#0b2a5b;color:#fff;border-radius:12px;padding:10px 14px;text-align:center;min-width:118px}
+.step small{display:block;opacity:.85}
+.arrow{font-size:22px;color:#0e6b7a;font-weight:800}
+.cap{text-align:center;color:#5a6b84;font-size:14.5px;margin-top:-6px}
+ul{margin:6px 0;padding-inline-start:22px}
+.check li{list-style:none}.check{padding-inline-start:4px}
+.foot{text-align:center;color:#5a6b84;padding:20px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;vertical-align:middle}
+.tag.ok{background:#dff3e6;color:#17663a}.tag.part{background:#fff0c2;color:#7a5800}.tag.plan{background:#e6ecf7;color:#33507e}
+.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{background:#eef4fb;color:#0b2a5b;text-decoration:none;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px}
+.phone{max-width:340px;margin:12px auto;border:3px solid #0b2a5b;border-radius:28px;padding:16px;background:#fbfcfe}
+@media(max-width:640px){.side{display:none}.cover h1{font-size:30px}table{display:block;overflow-x:auto;white-space:nowrap}.card{padding:18px 14px}}
+@media print{body{background:#fff}.card{box-shadow:none;border:1px solid #dbe4f0;break-inside:avoid}.toc{display:none}}
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="cover">
+<span class="badge">تصوّر للاعتماد قبل التنفيذ — ليس وصفاً لشيء جاهز اليوم</span>
+<h1>برنامج <bdi>BMK Nexus</bdi></h1>
+<p>البرنامج هيكون عامل إزاي؟ كتالوج مصوّر بلغة بسيطة:<br>الشاشات، ورحلة المستخدم، والوحدات، والتقارير المتوقعة</p>
+<p><bdi>BMK = Business and Management Knowledge</bdi></p>
+</div>
+
+<div class="card"><h2>محتويات الكتالوج</h2><div class="toc">
+<a href="#onepage">البرنامج في صفحة</a><a href="#journey">رحلة المستخدم</a><a href="#dashboard">لوحة القيادة</a><a href="#modules">الوحدات وحالتها</a><a href="#screens">الشاشات اليومية</a><a href="#reports">التقارير</a><a href="#industries">الصناعات</a><a href="#security">الأمان والسعر</a><a href="#waves">خطة البناء</a><a href="#decision">صفحة القرار</a></div>
+<p>حالة كل جزء مكتوبة بعلامة واضحة: <span class="tag ok">موجود اليوم</span> يعني يعمل فعلاً، و<span class="tag part">موجود جزئياً</span> يعني أساسه موجود ويحتاج إكمالاً واختباراً، و<span class="tag plan">مخطط</span> يعني تصميم للاعتماد ولم يُبنَ بعد.</p></div>
+
+<div class="card">
+<h2>إزاي تقرأ الكتالوج ده؟</h2>
+<ul>
+<li><b>كل صورة شاشة هنا تقريبية:</b> شكلها وألوانها ممكن تتغير، لكن الفكرة والحقول والأزرار هي المقصودة.</li>
+<li><b>الأرقام في التقارير أمثلة للتوضيح فقط</b>، عشان تشوف التقرير هيطلع شكله إيه.</li>
+<li>الكتالوج ده <b>تصوّر مفصّل غير ملزم نهائياً</b>: لو وافقت عليه، يبقى ده الاتجاه اللي هنبني عليه، وأي تعديل بعد كده يكون بقرار واضح، بدل ما نبني وبعدين نرجع نعدّل.</li>
+<li>في آخر الكتالوج صفحة قرارات: توافق على إيه، وتعدّل إيه.</li>
+</ul>
+<div class="note"><b>بصراحة:</b> أجزاء من البرنامج موجودة فعلاً اليوم (تسجيل الدخول، إنشاء مجموعة وشركات، قيود محاسبية باعتماد، معالج إعداد). وأجزاء تانية لسه تصميم على الورق (الذكاء الاصطناعي، مصمم الشاشات، البريد الداخلي). الكتالوج بيفرّق بين «موجود» و«مخطط» في كل قسم.</div>
+</div>
+
+<div class="card">
+<h2 id="onepage">البرنامج في صفحة واحدة</h2>
+<p>تخيّل شركة أو مجموعة شركات، كل شغلها في مكان واحد على الإنترنت، بالعربي والإنجليزي:</p>
+<div class="flow">
+<div class="step">البيع والشراء<small>فواتير ومخزون</small></div><span class="arrow">←</span>
+<div class="step">المحاسبة<small>قيود تلقائية متوازنة</small></div><span class="arrow">←</span>
+<div class="step">الخزينة والبنوك<small>تحصيل ودفع وتسوية</small></div><span class="arrow">←</span>
+<div class="step">التقارير<small>أرباح وميزانية وضرائب</small></div><span class="arrow">←</span>
+<div class="step">قرار صاحب الشغل<small>أرقام حقيقية في وقتها</small></div>
+</div>
+<ul>
+<li><b>الفكرة الكبيرة:</b> إمكانيات البرامج العالمية الضخمة زي <bdi>SAP</bdi> و<bdi>Oracle</bdi>، بسعر رخيص يناسب الشركات الصغيرة والمتوسطة، وبإمكانيات عربية أصيلة مش موجودة بنفس العمق عند <bdi>Zoho</bdi> أو <bdi>Odoo</bdi>: مستندات عربية بمبلغ مكتوب بالحروف وتاريخ هجري، وحزم امتثال عميقة لمصر والسعودية والإمارات، ومجموعة شركات بعدة عملات ومعايير محاسبية في مكان واحد.</li>
+<li><b>جاهز لكل صناعة:</b> صاحب الشركة يختار مجاله (تجارة، تصنيع، تعليم، مقاولات، صحة…) فيلاقي الوحدات والحسابات والتقارير الخاصة بمجاله جاهزة، مش متفصلة مخصوص بعدين.</li>
+<li><b>مساعد ذكي محكوم:</b> يقترح ويراجع وينبّه، لكنه لا يرحّل قيداً بنفسه أبداً؛ الإنسان يعتمد.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2 id="journey">رحلة المستخدم من أول يوم</h2>
+<div class="flow">
+<div class="step">١. يسجّل حسابه<small>بريد وكلمة سر</small></div><span class="arrow">←</span>
+<div class="step">٢. معالج الإعداد يسأله<small>مجموعة ولا شركة واحدة؟</small></div><span class="arrow">←</span>
+<div class="step">٣. يضبط شركاته<small>بلد وعملة وضرائب وحسابات</small></div><span class="arrow">←</span>
+<div class="step">٤. يدعو فريقه<small>كل واحد بصلاحيته</small></div><span class="arrow">←</span>
+<div class="step">٥. يشتغل يومياً<small>بيع وشراء ومصروفات</small></div><span class="arrow">←</span>
+<div class="step">٦. يقفل الشهر<small>تقارير وضرائب</small></div>
+</div>
+<p><b>مثال عملي:</b> صاحب مجموعة عنده شركتين، واحدة في مصر وواحدة في السعودية. يفتح البرنامج، المعالج يسأله أول سؤال: «البرنامج هيُستخدم لمجموعة شركات ولا شركة واحدة؟» يختار مجموعة، فيضبط المجموعة الأول، وبعدين يمشي معاه شركة شركة: الاسم، البلد، العملة، الفروع، الضريبة، السنة المالية، ودليل الحسابات الجاهز لبلدها. لو تعب في النص، يقفل ويرجع يكمل من نفس المكان. ولو فتح شركة جديدة بعد سنة، يعيد تشغيل المعالج ويضيفها من غير ما يبوّظ اللي فات.</p>
+<div class="good"><b>موجود اليوم فعلاً:</b> معالج الإعداد بهذا التسلسل (مجموعة الأول ثم كل شركة، حفظ التقدم، إعادة التشغيل) منشور ويعمل. الباقي في الرحلة بيتبني ويتثبت خطوة خطوة.</div>
+</div>
+
+<div class="card">
+<h2 id="dashboard">الشاشة الأولى: لوحة قيادة المجموعة <span class="tag part">موجود جزئياً</span></h2>
+<div class="screen">
+<div class="sbar"><span><bdi>BMK Nexus</bdi> — مجموعة النور القابضة</span><span>العربية ▾ &nbsp;|&nbsp; أستاذ أحمد ▾</span></div>
+<div class="sbody">
+<div class="side"><div class="on">لوحة القيادة</div><div>المبيعات</div><div>المشتريات</div><div>المخزون</div><div>المحاسبة</div><div>الخزينة والبنوك</div><div>الموارد البشرية</div><div>التقارير</div><div>المساعد الذكي</div><div>الإعدادات</div></div>
+<div class="main">
+<div class="kpis">
+<div class="kpi">مبيعات الشهر<b class="num">1,240,000</b></div>
+<div class="kpi">المحصّل فعلياً<b class="num">860,000</b></div>
+<div class="kpi">من مبيعات الشهر لسه ما اتحصّلش<b class="num">380,000</b></div>
+<div class="kpi">مصروفات الشهر<b class="num">720,000</b></div>
+</div>
+<h3>مبيعات كل شركة</h3>
+القاهرة <div class="bar"><i style="width:78%"></i></div>
+الرياض <div class="bar"><i style="width:55%"></i></div>
+دبي <div class="bar"><i style="width:34%"></i></div>
+<div class="note">⚠ تنبيه من المساعد الذكي: ٣ فواتير عميل «شركة الأفق» متأخرة أكثر من ٦٠ يوماً. <span class="btn">اعرضها</span></div>
+</div></div></div>
+<p class="cap">صورة تقريبية: صاحب الشغل يفتح فيشوف الصورة كلها في ثواني، وينزل لأي رقم بتفاصيله.</p>
+</div>
+
+<div class="card">
+<h2 id="modules">وحدات البرنامج — كل وحدة بتعمل إيه؟ وحالتها اليوم</h2>
+<div class="grid">
+<div class="mod"><b>المحاسبة العامة</b> <span class="tag part">موجود جزئياً</span><br>دليل حسابات، قيود يومية، إقفال شهري وسنوي.<div class="ex">مثال: قيد مصروف إيجار يعتمده شخص غير اللي كتبه.</div></div>
+<div class="mod"><b>المبيعات والعملاء</b> <span class="tag part">موجود جزئياً</span><br>عروض أسعار، أوامر بيع، فواتير، تحصيل، حدود ائتمان.<div class="ex">مثال: عميل تجاوز حده، البرنامج يوقف الفاتورة وينبّه.</div></div>
+<div class="mod"><b>المشتريات والموردون</b> <span class="tag part">موجود جزئياً</span><br>طلب شراء، اعتماد، استلام، فاتورة مورد، دفع.<div class="ex">مثال: لا دفع إلا بعد مطابقة الطلب والاستلام والفاتورة.</div></div>
+<div class="mod"><b>المخزون والمستودعات</b> <span class="tag part">موجود جزئياً</span><br>أصناف، مخازن، تحويلات، جرد، تقييم مخزون.<div class="ex">مثال: تنبيه قبل ما الصنف يخلص.</div></div>
+<div class="mod"><b>الخزينة والبنوك</b> <span class="tag part">موجود جزئياً</span><br>حسابات بنكية، شيكات، تسوية بنكية، تدفق نقدي.<div class="ex">مثال: كشف البنك يطابق الدفاتر سطر سطر.</div></div>
+<div class="mod"><b>الضرائب والفوترة الإلكترونية</b> <span class="tag part">موجود جزئياً</span><br>ضريبة قيمة مضافة، فاتورة إلكترونية حسب بلد الشركة.<div class="ex">مثال: إقرار ضريبي جاهز من الفواتير نفسها، مش أصفار.</div></div>
+<div class="mod"><b>الأصول والإيجارات</b> <span class="tag part">موجود جزئياً</span><br>أصول ثابتة وإهلاكها، عقود إيجار وأقساطها.<div class="ex">مثال: إهلاك شهري تلقائي باعتماد.</div></div>
+<div class="mod"><b>الموازنات ومراكز التكلفة</b> <span class="tag part">موجود جزئياً</span><br>موازنة لكل إدارة أو فرع أو مشروع، ومقارنتها بالفعلي.<div class="ex">مثال: فرع بيخسر يبان قبل نهاية السنة.</div></div>
+<div class="mod"><b>الموارد البشرية والرواتب</b> <span class="tag plan">مخطط</span><br>موظفون، حضور، إجازات، رواتب وتأمينات حسب البلد.<div class="ex">مثال: مسير رواتب يرحّل قيده تلقائياً بعد الاعتماد.</div></div>
+<div class="mod"><b>التصنيع</b> <span class="tag plan">مخطط</span><br>قوائم مكونات، أوامر إنتاج، تكلفة منتج.<div class="ex">مثال: تكلفة الوحدة الحقيقية قبل التسعير.</div></div>
+<div class="mod"><b>المشاريع والمقاولات</b> <span class="tag plan">مخطط</span><br>مشاريع، مراحل، مستخلصات، تكلفة مقابل موازنة.<div class="ex">مثال: مشروع تجاوز موازنته يبان بدري.</div></div>
+<div class="mod"><b>التعليم</b> <span class="tag part">موجود جزئياً</span><br>طلاب، رسوم، أقساط، تحصيل، تقارير إدارة مدرسة أو جامعة.<div class="ex">مثال: رسوم متأخرة لكل ولي أمر.</div></div>
+<div class="mod"><b>علاقات العملاء</b> <span class="tag plan">مخطط</span><br>عملاء محتملون، متابعة مبيعات، خدمة ما بعد البيع.</div>
+<div class="mod"><b>نقاط البيع والتجارة</b> <span class="tag plan">مخطط</span><br>كاشير، متجر إلكتروني، ربط بالمخزون والمحاسبة.</div>
+<div class="mod"><b>المستندات وسير العمل</b> <span class="tag part">موجود جزئياً</span><br>كل مستند له دورة اعتماد واضحة: مين كتب، مين راجع، مين اعتمد.</div>
+<div class="mod"><b>البريد الداخلي والاجتماعات</b> <span class="tag plan">مخطط</span><br>رسائل واجتماعات ومحاضر ومهام متابعة جوه البرنامج، مربوطة بالمستندات.</div>
+<div class="mod"><b>المساعد الذكي</b> <span class="tag plan">مخطط</span><br>محاسب ذكي يقترح القيود، ومدقق ذكي ينبّه للأخطاء والمخاطر. يقترح ولا يرحّل.</div>
+<div class="mod"><b>مصمّم التقارير والشاشات</b> <span class="tag plan">مخطط</span><br>صاحب الشغل يصمم تقريره أو يعدّل شاشته بالسحب والإفلات، من غير مبرمج.</div>
+</div>
+<p class="note">مش كل الوحدات هتتولد في يوم واحد. الترتيب: النواة المحاسبية والدورات الأساسية الأول بجودة كاملة، وبعدين التوسع وحدة وحدة. وحدة نصف جاهزة لا تُباع ولا تُسوَّق.</p>
+</div>
+
+<div class="card">
+<h2 id="screens">شاشات تقريبية من الشغل اليومي</h2>
+
+<h3>١) فاتورة بيع — والمحاسبة بتتولد لوحدها</h3>
+<div class="screen">
+<div class="sbar"><span>فاتورة بيع رقم <bdi>INV-2026-0142</bdi></span><span>شركة القاهرة</span></div>
+<div class="sbody"><div class="main">
+<div class="field">العميل: شركة الأفق للتجارة &nbsp;|&nbsp; التاريخ: <bdi>17/12/2026</bdi> &nbsp;|&nbsp; العملة: جنيه</div>
+<table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
+<tr><td>لابتوب أعمال ١٤ بوصة</td><td class="num">10</td><td class="num">35,000</td><td class="num">350,000</td></tr>
+<tr><td>ضريبة قيمة مضافة ١٤٪</td><td></td><td></td><td class="num">49,000</td></tr>
+<tr class="tot"><td>الإجمالي المستحق</td><td></td><td></td><td class="num">399,000</td></tr></table>
+<p>المبلغ بالحروف: ثلاثمائة وتسعة وتسعون ألف جنيه مصري فقط لا غير.</p>
+<span class="btn">حفظ واعتماد</span><span class="btn btn2">طباعة عربي</span><span class="btn btn2">إرسال للعميل</span>
+<div class="good">عند الاعتماد يتولد القيد تلقائياً: مدين العميل <bdi>399,000</bdi> — دائن المبيعات <bdi>350,000</bdi> — دائن ضريبة مستحقة <bdi>49,000</bdi>، وينقص المخزون. المحاسب لا يكتب القيد بيده.</div>
+</div></div></div>
+
+<h3>٢) قيد يومية مع المحاسب الذكي</h3>
+<div class="screen">
+<div class="sbar"><span>قيد يومية — مصروف إيجار</span><span>حالة: بانتظار الاعتماد</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>الحساب</th><th>مدين</th><th>دائن</th><th>مركز التكلفة</th></tr>
+<tr><td>مصروف إيجار المقر</td><td class="num">50,000</td><td></td><td>الإدارة</td></tr>
+<tr><td>ضريبة مدخلات قابلة للخصم</td><td class="num">7,000</td><td></td><td>—</td></tr>
+<tr><td>البنك — الحساب الجاري</td><td></td><td class="num">57,000</td><td>—</td></tr>
+<tr class="tot"><td>الإجمالي (متوازن ✓)</td><td class="num">57,000</td><td class="num">57,000</td><td></td></tr></table>
+<div class="note">🤖 المحاسب الذكي: «الإيجار زاد ١٢٪ عن الشهر اللي فات، وفيه عقد جديد مرفق. الحساب والضريبة صح. أوافق على الترحيل بعد اعتمادك.»</div>
+<span class="btn">اعتماد وترحيل</span><span class="btn btn2">رفض مع سبب</span>
+<p>قاعدة ثابتة: اللي كتب القيد لا يعتمده بنفسه. شخص يكتب، وشخص تاني يراجع ويعتمد.</p>
+</div></div></div>
+
+<h3>٣) المدقق الذكي — ينبّه قبل ما الغلطة تكبر</h3>
+<div class="screen">
+<div class="sbar"><span>المدقق الذكي</span><span>اليوم</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>التنبيه</th><th>الخطورة</th><th>الدليل</th></tr>
+<tr><td>فاتورة مورد مكررة بنفس الرقم والمبلغ</td><td>عالية</td><td><bdi>SUP-881</bdi> مرتين</td></tr>
+<tr><td>مصروف بلا مستند مرفق</td><td>متوسطة</td><td>قيد <bdi>JV-441</bdi></td></tr>
+<tr><td>عميل تجاوز حد الائتمان</td><td>عالية</td><td>شركة الأفق</td></tr>
+<tr><td>صنف مخزونه صفر ولسه بيتباع</td><td>متوسطة</td><td>صنف <bdi>A-102</bdi></td></tr></table>
+<p>كل تنبيه مربوط بالمستند نفسه، والمسؤول يقرر: يصحح، أو يبرر ويوثق. الذكاء الاصطناعي لا يعدّل ولا يحذف بنفسه.</p>
+</div></div></div>
+
+<h3>٤) الخزينة والتسوية البنكية</h3>
+<div class="screen">
+<div class="sbar"><span>تسوية بنكية — بنك مصر، حساب جارٍ</span><span>ديسمبر ٢٠٢٦</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr>
+<tr><td>رصيد كشف البنك</td><td class="num">2,150,000</td><td>—</td></tr>
+<tr><td>شيكات صادرة لم تُصرف بعد</td><td class="num">-120,000</td><td>٣ شيكات</td></tr>
+<tr><td>تحويل وارد لم يُسجل</td><td class="num">+45,000</td><td>يحتاج تسجيل</td></tr>
+<tr class="tot"><td>الرصيد المعدّل = رصيد الدفاتر ✓</td><td class="num">2,075,000</td><td>متطابق</td></tr></table>
+<span class="btn">تسجيل التحويل</span><span class="btn btn2">اعتماد التسوية</span>
+</div></div></div>
+
+<h3>٥) مصمّم التقارير — تقريرك بنفسك</h3>
+<div class="screen">
+<div class="sbar"><span>مصمّم التقارير</span><span>اسحب وأفلت</span></div>
+<div class="sbody">
+<div class="side"><div><b>الأعمدة المتاحة</b></div><div>الشركة</div><div>الفرع</div><div>الشهر</div><div>المبيعات</div><div>التكلفة</div><div>الربح</div></div>
+<div class="main">
+<div class="field">التقرير: ربحية الفروع — الأعمدة: الفرع | المبيعات | التكلفة | الربح | نسبة الربح</div>
+<table><tr><th>الفرع</th><th>المبيعات</th><th>الربح</th><th>النسبة</th></tr>
+<tr><td>القاهرة</td><td class="num">1,240,000</td><td class="num">310,000</td><td class="num">25%</td></tr>
+<tr><td>الرياض</td><td class="num">860,000</td><td class="num">172,000</td><td class="num">20%</td></tr></table>
+<span class="btn">حفظ التقرير</span><span class="btn btn2">تصدير <bdi>Excel</bdi></span><span class="btn btn2">جدولة إرسال شهري</span>
+</div></div></div>
+
+<h3>٦) البريد الداخلي والاجتماعات</h3>
+<div class="screen">
+<div class="sbar"><span>اجتماع إقفال الشهر</span><span>الخميس ١٠ صباحاً</span></div>
+<div class="sbody"><div class="main">
+<p><b>جدول الأعمال:</b> مراجعة المبيعات، المتأخرات، إقرار الضريبة.</p>
+<p><b>قرارات الاجتماع:</b> تحصيل متأخرات شركة الأفق قبل نهاية الشهر — المسؤول: مدير المبيعات — الموعد: <bdi>28/12/2026</bdi>.</p>
+<div class="note">المساعد الذكي يلخص الاجتماع ويحوّل القرارات لمهام متابعة بتذكير تلقائي، وكل ده مربوط بمستندات البرنامج نفسها.</div>
+</div></div></div>
+</div>
+</atem:invoke>
+</atem:function_calls>
+
+<div class="card">
+<h2>ثلاث شاشات مفتاحية قبل الشغل اليومي</h2>
+<h3>١) معالج الإعداد — أول سؤال <span class="tag ok">موجود اليوم</span></h3>
+<div class="screen"><div class="sbar"><span>معالج الإعداد</span><span>الخطوة ١ من ٦</span></div>
+<div class="sbody"><div class="main">
+<p><b>البرنامج هيُستخدم لمجموعة شركات ولا شركة واحدة؟</b></p>
+<div class="grid"><div class="mod"><b>مجموعة شركات</b><br>نضبط المجموعة الأول، وبعدين كل شركة لوحدها: بلدها وعملتها وضرائبها وحساباتها.</div>
+<div class="mod"><b>شركة واحدة</b><br>نضبط الشركة مباشرة ونبدأ الشغل أسرع.</div></div>
+<div class="bar"><i style="width:18%"></i></div>
+<span class="btn">التالي</span><span class="btn btn2">حفظ والاستكمال لاحقاً</span>
+<p>التقدم بيتحفظ تلقائياً، والمعالج يتعاد تشغيله في أي وقت لإضافة شركة جديدة.</p>
+</div></div></div>
+
+<h3>٢) اختيار الصناعة — البرنامج يتجهز لمجالك <span class="tag plan">مخطط</span></h3>
+<div class="screen"><div class="sbar"><span>مجال عمل الشركة</span><span>شركة جديدة</span></div>
+<div class="sbody"><div class="main"><div class="grid">
+<div class="mod"><b>تجارة وتوزيع</b><br>مخزون وفروع ومندوبون</div><div class="mod"><b>تصنيع</b><br>مكونات وأوامر إنتاج</div>
+<div class="mod"><b>تعليم</b><br>رسوم وأقساط وتحصيل</div><div class="mod"><b>مقاولات</b><br>مشاريع ومستخلصات</div>
+<div class="mod"><b>صحة</b><br>مرضى وتأمين وصيدلية</div><div class="mod"><b>مطاعم وضيافة</b><br>وصفات ونقاط بيع</div></div>
+<p>اختيار واحد يجهّز الوحدات والحسابات والشاشات والتقارير والصلاحيات المناسبة، على نفس المحاسبة الواحدة.</p>
+</div></div></div>
+
+<h3>٣) صندوق الموافقات على الجوال <span class="tag plan">مخطط</span></h3>
+<div class="phone"><b>بانتظار موافقتك (٣)</b>
+<div class="field">طلب شراء بمبلغ <bdi>85,000</bdi> — إدارة المشتريات<br><span class="btn">اعتماد</span><span class="btn btn2">رفض بسبب</span></div>
+<div class="field">قيد إيجار بمبلغ <bdi>57,000</bdi> — المحاسبة<br><span class="btn">اعتماد</span><span class="btn btn2">عرض المستند</span></div>
+<div class="field">إجازة موظف — الموارد البشرية<br><span class="btn">اعتماد</span><span class="btn btn2">تأجيل</span></div>
+<p>المدير يعتمد من جواله، وكل قرار متسجل باسمه ووقته وسببه.</p></div>
+<p class="cap">البرنامج عربي من اليمين لليسار، ويتحول للإنجليزية بضغطة واحدة من غير ما تتغير الأرقام أو المستندات.</p>
+</div>
+
+<div class="card">
+<h2 id="reports">التقارير المتوقعة — بنماذج أرقام</h2>
+<p>كل تقرير يطلع بالعربي أو الإنجليزي، ويتصدر <bdi>Excel</bdi> أو <bdi>PDF</bdi>، وكل رقم فيه قابل للنقر عشان تشوف المستندات اللي وراه.</p>
+
+<h3>قائمة الدخل — هل بنكسب ولا بنخسر؟</h3>
+<table><tr><th>البند</th><th>الشهر الحالي</th><th>الشهر اللي فات</th></tr>
+<tr><td>المبيعات</td><td class="num">1,240,000</td><td class="num">1,100,000</td></tr>
+<tr><td>تكلفة البضاعة المباعة</td><td class="num">-780,000</td><td class="num">-710,000</td></tr>
+<tr><td>مجمل الربح</td><td class="num">460,000</td><td class="num">390,000</td></tr>
+<tr><td>مصروفات تشغيل (رواتب، إيجار، تسويق)</td><td class="num">-300,000</td><td class="num">-285,000</td></tr>
+<tr class="tot"><td>صافي ربح الشهر</td><td class="num">160,000</td><td class="num">105,000</td></tr></table>
+
+<h3>الميزانية — الشركة تملك إيه وعليها إيه؟</h3>
+<table><tr><th>الأصول (ما تملكه الشركة)</th><th>المبلغ</th><th>الالتزامات وحقوق الملكية</th><th>المبلغ</th></tr>
+<tr><td>نقدية وبنوك</td><td class="num">2,075,000</td><td>موردون</td><td class="num">640,000</td></tr>
+<tr><td>عملاء (لسه ما دفعوش)</td><td class="num">980,000</td><td>قروض</td><td class="num">1,200,000</td></tr>
+<tr><td>مخزون</td><td class="num">1,450,000</td><td>رأس المال والأرباح المتراكمة</td><td class="num">4,165,000</td></tr>
+<tr><td>أصول ثابتة (معدات وسيارات)</td><td class="num">1,500,000</td><td></td><td></td></tr>
+<tr class="tot"><td>الإجمالي</td><td class="num">6,005,000</td><td>الإجمالي</td><td class="num">6,005,000</td></tr></table>
+<p>الطرفان لازم يتساووا دايماً؛ لو ما اتساووش، البرنامج يمنع الإقفال وينبّه.</p>
+
+<h3>إقرار ضريبة القيمة المضافة — جاهز من الفواتير</h3>
+<table><tr><th>البند</th><th>القيمة</th><th>الضريبة</th></tr>
+<tr><td>مبيعات خاضعة للضريبة</td><td class="num">1,240,000</td><td class="num">173,600</td></tr>
+<tr><td>مشتريات ومصروفات خاضعة</td><td class="num">820,000</td><td class="num">114,800</td></tr>
+<tr class="tot"><td>الضريبة المستحقة للدفع</td><td></td><td class="num">58,800</td></tr></table>
+
+<h3>أعمار ديون العملاء — مين متأخر؟</h3>
+<table><tr><th>العميل</th><th>إجمالي المستحق</th><th>متأخر ٣١–٦٠ يوماً</th><th>متأخر أكثر من ٦٠ يوماً</th></tr>
+<tr><td>شركة الأفق</td><td class="num">380,000</td><td class="num">120,000</td><td class="num">90,000</td></tr>
+<tr><td>مؤسسة النور</td><td class="num">210,000</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>شركة الساحل</td><td class="num">390,000</td><td class="num">60,000</td><td class="num">0</td></tr></table>
+
+<h3>الموازنة مقابل الفعلي، والتقرير المجمع للمجموعة</h3>
+<table><tr><th>البند</th><th>الموازنة</th><th>الفعلي</th><th>الفرق</th></tr>
+<tr><td>مبيعات القاهرة</td><td class="num">1,200,000</td><td class="num">1,240,000</td><td class="num">+40,000 ✓</td></tr>
+<tr><td>مصروفات التسويق</td><td class="num">80,000</td><td class="num">102,000</td><td class="num">-22,000 ⚠</td></tr></table>
+<p>وللمجموعة: تقرير واحد يجمع كل الشركات بعملة عرض واحدة، مع حذف التعاملات بين شركات المجموعة نفسها عشان الصورة ما تتضخمش.</p>
+<h3>فهرس التقارير السبعة عشر المتوقعة</h3><table><tr><th>رقم</th><th>التقرير</th><th>بيجاوب على سؤال إيه؟</th></tr><tr><td class="num">1</td><td>ميزان المراجعة</td><td>كل حساب ومدينه ودائنه؛ لازم يتوازن قبل أي تقرير</td></tr><tr><td class="num">2</td><td>قائمة الدخل</td><td>بنربح ولا بنخسر في الفترة</td></tr><tr><td class="num">3</td><td>الميزانية العمومية</td><td>الشركة تملك إيه وعليها إيه</td></tr><tr><td class="num">4</td><td>التدفق النقدي</td><td>الفلوس دخلت وخرجت منين فعلاً</td></tr><tr><td class="num">5</td><td>التقرير المجمع</td><td>كل شركات المجموعة في صورة واحدة</td></tr><tr><td class="num">6</td><td>أعمار الديون</td><td>مين متأخر علينا ومين إحنا متأخرين عليه</td></tr><tr><td class="num">7</td><td>إقرار ضريبة القيمة المضافة</td><td>المستحق للدفع أو الاسترداد من الفواتير</td></tr><tr><td class="num">8</td><td>ربحية مراكز التكلفة</td><td>كل فرع أو إدارة بيكسب ولا بيخسر</td></tr><tr><td class="num">9</td><td>الموازنة مقابل الفعلي</td><td>خططنا لإيه وحصل إيه والفرق ليه</td></tr><tr><td class="num">10</td><td>تقييم المخزون</td><td>قيمة البضاعة في المخازن بأصنافها</td></tr><tr><td class="num">11</td><td>الرواتب</td><td>تكلفة كل موظف وإدارة وقيدها المحاسبي</td></tr><tr><td class="num">12</td><td>المشاريع</td><td>تكلفة وربح كل مشروع مقابل موازنته</td></tr><tr><td class="num">13</td><td>رسوم التعليم</td><td>المستحق والمحصّل والمتأخر لكل طالب</td></tr><tr><td class="num">14</td><td>التدقيق والضوابط</td><td>مين عمل إيه وإمتى والاستثناءات</td></tr><tr><td class="num">15</td><td>مؤشرات الأداء</td><td>أرقام القيادة اليومية في صفحة واحدة</td></tr><tr><td class="num">16</td><td>نشاط البريد والاجتماعات</td><td>القرارات والمهام الناتجة عنها</td></tr><tr><td class="num">17</td><td>المهام المتأخرة</td><td>مين عنده مهمة فات موعدها</td></tr></table><p>كل تقرير: فلاتر بالشركة والفرع والفترة، مقارنة بفترة سابقة أو موازنة، تصدير <bdi>Excel</bdi> و<bdi>PDF</bdi>، ونقر على أي رقم يوصل لمستنداته.</p>
+</div>
+
+<div class="card">
+<h2 id="industries">جاهز لكل صناعة — تختار مجالك فيتجهز لك <span class="tag plan">مخطط</span></h2>
+<div class="grid">
+<div class="mod"><b>تجارة وتوزيع</b><br>مخزون، فروع، مندوبون، أسعار خاصة لكل عميل.</div>
+<div class="mod"><b>تصنيع</b><br>مكونات منتج، أوامر إنتاج، تكلفة وحدة.</div>
+<div class="mod"><b>تعليم</b><br>مدارس وجامعات وأكاديميات: رسوم وأقساط وتحصيل.</div>
+<div class="mod"><b>مقاولات وعقارات</b><br>مشاريع ومستخلصات، وحدات وأقساط بيع وإيجار.</div>
+<div class="mod"><b>صحة</b><br>عيادات ومستشفيات: مرضى، تأمين، صيدلية ومخزون طبي.</div>
+<div class="mod"><b>مطاعم وضيافة</b><br>وصفات وتكلفة طبق، حجوزات، نقاط بيع.</div>
+<div class="mod"><b>خدمات واستشارات</b><br>عقود، ساعات عمل، فوترة دورية.</div>
+<div class="mod"><b>جهات حكومية وغير ربحية</b><br>موازنات واعتمادات وتقارير امتثال خاصة.</div>
+</div>
+<p>كل صناعة لها: وحداتها، ودليل حساباتها، وشاشاتها، وتقاريرها، وصلاحيات جاهزة — على نفس النواة المحاسبية الواحدة.</p>
+</div>
+
+<div class="card">
+<h2 id="security">الأمان والرقابة — عشان الأرقام تتصدق</h2>
+<ul>
+<li><b>فصل مهام:</b> اللي يكتب لا يعتمد، واللي يعتمد لا يدفع. كل خطوة باسم صاحبها ووقتها.</li>
+<li><b>عزل كامل:</b> كل شركة بياناتها منفصلة عن غيرها، وكل مستخدم يشوف بس اللي صلاحيته تسمح بيه.</li>
+<li><b>لا حذف ولا تعديل صامت:</b> القيد المرحّل لا يتعدل؛ التصحيح بقيد عكسي موثق بسبب.</li>
+<li><b>نسخ احتياطي واستعادة مجربة</b>، وسجل تدقيق لكل حركة مهمة.</li>
+<li><b>الذكاء الاصطناعي محكوم:</b> يقترح وينبّه ويلخص، والاعتماد والترحيل للإنسان دايماً.</li>
+</ul>
+<h3>السعر — الفكرة</h3>
+<p>اشتراك رخيص مقارنة بالبرامج العالمية، بباقات حسب عدد الشركات والمستخدمين والوحدات، وحصة ذكاء اصطناعي داخل الاشتراك. الأرقام النهائية قرار لاحق بعد اكتمال المنتج وإثبات قيمته — لا أسعار مخترعة هنا.</p>
+</div>
+
+<div class="card">
+<h2 id="waves">هنبني إزاي؟ على موجات، كل موجة كاملة قبل اللي بعدها</h2>
+<div class="flow">
+<div class="step">الموجة ١<small>نواة محاسبية وضرائب صح</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٢<small>بيع وشراء ومخزون وخزينة</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٣<small>تجميع وتقارير ومصممات</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٤<small>ذكاء اصطناعي وبريد واجتماعات</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٥<small>صناعات وتوسع وبيع</small></div>
+</div>
+<p>كل موجة تخلص باختبار حقيقي: مستخدم جديد يدخل، يضبط شركته، يبيع، يحصّل، يقفل الشهر، ويطلع تقاريره — من غير مساعدة المبرمج. ده معيار «خلصت»، مش عدد الشاشات.</p>
+</div>
+
+<div class="card">
+<h2 id="decision">صفحة القرار — اعتمادك على التصوّر</h2>
+<p>الكتالوج ده تصوّر مفصّل غير ملزم نهائياً؛ اعتمادك عليه يعني: «ده الاتجاه والشكل اللي عايزه، ابدأ التنفيذ عليه». وأي بند مش عاجبك يتعدل قبل ما نبنيه.</p>
+<ul class="check">
+<li>☐ أوافق على الفكرة العامة: إمكانيات البرامج الكبيرة بسعر رخيص، عربي أصيل، جاهز لكل صناعة.</li>
+<li>☐ أوافق على رحلة المستخدم ومعالج الإعداد (مجموعة الأول ثم كل شركة).</li>
+<li>☐ أوافق على الوحدات وترتيب الموجات.</li>
+<li>☐ أوافق على شكل الشاشات التقريبي والتقارير المتوقعة.</li>
+<li>☐ أوافق على قواعد الرقابة: فصل مهام، لا تعديل صامت، ذكاء اصطناعي يقترح ولا يرحّل.</li>
+<li>☐ تعديلاتي: ………………………………………………………………</li>
+</ul>
+<div class="note">بعد اعتمادك: تُثبّت النسخة المعتمدة في مستودع المشروع، ويراجعها الفريق على نفس النسخة، وتبدأ الموجة الأولى. المهام المجدولة تفضل موقوفة حتى قرار منفصل منك بإعادة تشغيلها.</div>
+</div>
+
+<div class="foot"><bdi>BMK Nexus</bdi> — كتالوج تصوّر للاعتماد قبل التنفيذ • الصور والأرقام تقريبية للتوضيح • ديسمبر ٢٠٢٦</div>
+</div></body></html>
