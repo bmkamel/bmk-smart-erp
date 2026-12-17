@@ -52,7 +52,7 @@ export function scopedArgs(name: RpcName, scope: Scope, extra: RpcArgs = {}): Rp
 }
 
 export async function callRpc<T = unknown>(
-  name: RpcName | "bmk_uecoa_manage",
+  name: RpcName,
   args: RpcArgs,
   token: string,
   signal?: AbortSignal,
