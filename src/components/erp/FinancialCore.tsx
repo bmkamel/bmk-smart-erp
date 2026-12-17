@@ -37,7 +37,8 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
   const [memo, setMemo] = useState("");
   const [lines, setLines] = useState<Line[]>([blank(), blank()]);
   const [error, setError] = useState<string | null>(null);
-  const name = (code: string) => accounts.find((account) => account.code === code)?.name[lang] ?? code;
+  const name = (code: string) =>
+    accounts.find((account) => account.code === code)?.name[lang] ?? code;
   const tb = trialBalance(entries, accounts);
   const fs = statements(entries, accounts);
   const totD = sumMoney(lines.map((line) => line.debit));
