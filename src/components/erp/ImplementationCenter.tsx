@@ -205,9 +205,9 @@ function ScopedImplementationCenter({
       if (settings.state !== "read") return "unknown";
       const companySettingsComplete = Boolean(
         settings.value.country_code?.trim() &&
-          settings.value.base_currency.trim() &&
-          settings.value.tax_regime?.trim() &&
-          settings.value.fiscal_calendar?.trim(),
+        settings.value.base_currency.trim() &&
+        settings.value.tax_regime?.trim() &&
+        settings.value.fiscal_calendar?.trim(),
       );
       return companySettingsComplete ? "evidenceVerified" : "unknown";
     }
