@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMK Nexus — موك أب تصوري للشاشات المستهدفة | Target Screens Mockup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0f2a4a;--navy2:#163a63;--teal:#0e9f8a;--teal2:#e6f6f3;--gold:#c9a227;--bg:#eef2f7;--card:#fff;--line:#dbe4ef;--mut:#64748b;--red:#dc2626;--amber:#d97706;--green:#15803d;--radius:14px}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#17233b;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.en{direction:ltr;unicode-bidi:embed;font-family:Arial,sans-serif}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0b6e5f);color:#fff;padding:34px 5vw 28px}
+.top h1{font-size:32px}.top h1 b{color:#5eead4}.top p{opacity:.88;max-width:900px;margin-top:6px}
+.badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:2px 12px;border-radius:99px;font-size:12px;margin-bottom:10px}
+nav.toc{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line);padding:10px 5vw;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(15,42,74,.07)}
+nav.toc a{font-size:13px;padding:6px 13px;border:1px solid var(--line);border-radius:99px;background:#f8fafc}
+nav.toc a:hover{background:var(--teal2);border-color:var(--teal);color:#076857}
+main{padding:28px 5vw 60px;max-width:1400px;margin:auto}
+.screen{margin-bottom:44px}
+.screen>h2{font-size:22px;color:var(--navy);display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.num{background:var(--teal);color:#fff;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.screen>.desc{color:var(--mut);margin:0 46px 14px;font-size:14px}
+.frame{background:var(--card);border:1px solid #c6d3e4;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px rgba(15,42,74,.13)}
+.bar{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:14px;font-size:13px;flex-wrap:wrap}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.logo{font-weight:800;font-size:16px}.logo b{color:#5eead4}
+.bar .sp{flex:1}.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:99px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.body{display:flex;min-height:340px}
+.side{width:190px;flex:none;background:#f6f9fc;border-inline-end:1px solid var(--line);padding:14px 10px;font-size:13px}
+.side div{padding:8px 12px;border-radius:9px;color:#40536e;margin-bottom:2px}
+.side div.on{background:var(--teal2);color:#076857;font-weight:700}
+.side h4{font-size:11px;color:var(--mut);padding:10px 12px 4px;letter-spacing:.4px}
+.content{flex:1;padding:20px;min-width:0}
+.content h3{color:var(--navy);font-size:19px;margin-bottom:2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.side{display:none}.g2{grid-template-columns:1fr}}
+.kpi{border:1px solid var(--line);border-radius:var(--radius);padding:15px;background:#fff}
+.kpi small{color:var(--mut);display:block;font-size:12px}.kpi strong{font-size:23px;color:var(--navy)}
+.up{color:var(--green);font-size:12px;font-weight:700}.down{color:var(--red);font-size:12px;font-weight:700}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:#fff}
+.card h4{color:var(--navy);margin-bottom:10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f1f5f9;color:#40536e;text-align:start;padding:9px 10px;border-bottom:2px solid var(--line);font-weight:700}
+td{padding:9px 10px;border-bottom:1px solid #edf1f7}
+tr.total td{font-weight:800;background:var(--teal2);border-top:2px solid var(--teal)}
+.numcell{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.t-green{background:#dcfce7;color:var(--green)}.t-amber{background:#fef3c7;color:var(--amber)}.t-red{background:#fee2e2;color:var(--red)}.t-blue{background:#dbeafe;color:#1d4ed8}.t-gray{background:#e2e8f0;color:#475569}
+.btn{display:inline-block;background:var(--teal);color:#fff;padding:8px 20px;border-radius:10px;font-size:13px;font-weight:700;border:none}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.navy{background:var(--navy)}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:13px;background:#fbfdff}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;font-weight:700}
+.field{margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px;direction:ltr}
+.bars i{flex:1;background:linear-gradient(180deg,#14b8a6,#0f766e);border-radius:7px 7px 0 0;position:relative}
+.bars i.alt{background:linear-gradient(180deg,#3b82f6,#1e40af)}
+.bars i::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);font-style:normal;white-space:nowrap}
+.months{display:flex;gap:10px;direction:ltr}.months span{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.prog{height:9px;background:#e8eef6;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.steps{display:flex;gap:0;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;min-width:110px;text-align:center;font-size:12px;color:var(--mut);padding-top:26px;position:relative}
+.step::before{content:attr(data-n);position:absolute;top:0;inset-inline-start:50%;transform:translateX(50%);width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.step.done{color:#076857;font-weight:700}.step.done::before{background:var(--teal);color:#fff;content:"✓"}
+.step.now{color:var(--navy);font-weight:800}.step.now::before{background:var(--navy);color:#fff}
+.choice{border:2px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer}
+.choice.sel{border-color:var(--teal);background:var(--teal2)}
+.choice .ic{font-size:34px}.choice b{display:block;color:var(--navy);margin:6px 0 2px}.choice small{color:var(--mut)}
+.ai{background:linear-gradient(135deg,#f0fdf9,#eef6ff);border:1px solid #a7e8da;border-radius:var(--radius);padding:16px}
+.ai h4{color:#076857}.ai p{font-size:13px}
+.chip{display:inline-block;background:#fff;border:1px dashed var(--teal);color:#076857;border-radius:99px;padding:4px 13px;font-size:12px;margin:3px;cursor:grab;font-weight:700}
+.chip.used{background:var(--teal);color:#fff;border-style:solid}
+.alert{display:flex;gap:12px;border:1px solid var(--line);border-inline-start:5px solid var(--amber);border-radius:12px;padding:13px 15px;margin-bottom:11px;background:#fff}
+.alert.crit{border-inline-start-color:var(--red)}.alert.info{border-inline-start-color:#3b82f6}
+.alert b{color:var(--navy)}.alert p{font-size:13px;color:#40536e}
+.score{width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--teal) 0 87%,#e2e8f0 87% 100%);display:flex;align-items:center;justify-content:center;margin:auto}
+.score i{width:70px;height:70px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
+.score b{font-size:22px;color:var(--navy);line-height:1}.score small{font-size:10px;color:var(--mut)}
+.canvas{border:2px dashed #b9cadd;border-radius:var(--radius);background:repeating-linear-gradient(0deg,#fbfdff 0 24px,#f3f7fc 24px 25px),repeating-linear-gradient(90deg,#fbfdff 0 24px,#f3f7fc 24px 25px);padding:16px;min-height:300px}
+.comp{border:1.5px solid var(--teal);border-radius:10px;background:#fff;padding:10px 13px;margin-bottom:10px;font-size:13px;position:relative}
+.comp.sel{box-shadow:0 0 0 3px #99e5d6}
+.comp .handle{position:absolute;top:-9px;inset-inline-start:12px;background:var(--teal);color:#fff;font-size:10px;padding:0 9px;border-radius:99px}
+.palette div{border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin-bottom:8px;font-size:13px;background:#fbfdff;cursor:grab}
+.pack{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:#fff}
+.pack .ic{font-size:32px}.pack b{color:var(--navy);display:block;margin:6px 0 3px}.pack p{font-size:12.5px;color:var(--mut);margin-bottom:9px}
+.pack ul{list-style:none;font-size:12.5px;margin-bottom:12px}.pack li::before{content:"✓ ";color:var(--teal);font-weight:800}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:26px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:26px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge">موك أب تصوري — بيانات تجريبية للتوضيح فقط · <span class="en">Concept Mockup · Sample Data</span></span>
+  <h1>BMK <b>Nexus</b> — الشاشات المستهدفة</h1>
+  <p>تصوّر بصري لثماني شاشات رئيسية في الرؤية المستهدفة: قدرات الأنظمة الكبرى بسعر في متناول الشركات الصغيرة والمتوسطة، بمحاسب ومدقق ذكيين محكومين، وتقارير وشاشات قابلة للتصميم دون برمجة، وحزم صناعات جاهزة. كل الأرقام والأسماء تجريبية ولا تمثل بيانات حقيقية.</p>
+</header>
+
+<nav class="toc">
+  <a href="#s1">١ لوحة قيادة المجموعة</a><a href="#s2">٢ معالج الإعداد</a><a href="#s3">٣ القيد والمحاسب الذكي</a>
+  <a href="#s4">٤ المدقق الذكي</a><a href="#s5">٥ مصمم التقارير</a><a href="#s6">٦ مصمم الشاشات</a>
+  <a href="#s7">٧ التقرير المجمع</a><a href="#s8">٨ حزم الصناعات</a>
+</nav>
+
+<main>
+<div class="note">⚠ <b>تنبيه:</b> هذا الملف تصوّر تصميمي (Mockup) لعرض الاتجاه المستهدف، وليس وصفاً لقدرات متاحة حالياً في المنتج. لا تُسوَّق أي قدرة قبل وجود دليل قبول حيّ عليها.</div>
+
+<!-- ============ 1 لوحة قيادة المجموعة ============ -->
+<section class="screen" id="s1">
+  <h2><span class="num">١</span> لوحة قيادة المجموعة <span class="en" style="font-size:14px;color:#64748b">Group Command Dashboard</span></h2>
+  <p class="desc">نظرة واحدة على كل شركات المجموعة عبر الدول والعملات، مع التجميع والاستبعادات والمؤشرات الحية.</p>
+  <div class="frame">
+    <div class="bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>
+      <span class="logo">BMK <b>Nexus</b></span><span class="pill">مجموعة BMK القابضة ▾</span><span class="pill">السنة المالية ٢٠٢٦ ▾</span>
+      <span class="sp"></span><span>🔍 بحث شامل…</span><span>🔔 ٧</span><span class="avatar">ب</span></div>
+    <div class="body">
+      <aside class="side"><h4>المجموعة</h4><div class="on">🏠 لوحة القيادة</div><div>🏢 الشركات (٦)</div><div>🧮 التجميع والاستبعادات</div><div>💱 أسعار الصرف</div>
+        <h4>المالية</h4><div>📒 دفتر الأستاذ</div><div>🧾 المبيعات والمشتريات</div><div>🏦 الخزينة والبنوك</div><div>📊 التقارير</div>
+        <h4>الذكاء المحكوم</h4><div>🤖 المحاسب الذكي</div><div>🛡 المدقق الذكي</div></aside>
+      <div class="content">
+        <h3>لوحة قيادة المجموعة</h3><p class="sub">آخر تحديث: اليوم ٠٩:٤٢ · العملة الموحدة: جنيه مصري · ٦ شركات في ٣ دول</p>
+        <div class="grid g4" style="margin-bottom:14px">
+          <div class="kpi"><small>إيرادات مجمعة (منذ بداية العام)</small><strong>٤٨٫٦ م ج.م</strong><br><span class="up">▲ ١٨٪ عن العام الماضي</span></div>
+          <div class="kpi"><small>صافي الربح المجمع</small><strong>٧٫٩ م ج.م</strong><br><span class="up">▲ هامش ١٦٫٣٪</span></div>
+          <div class="kpi"><small>النقدية بالبنوك</small><strong>١٢٫٤ م ج.م</strong><br><span class="up">▲ ١٫٢ م هذا الشهر</span></div>
+          <div class="kpi"><small>ذمم مدينة متأخرة &gt; ٩٠ يوماً</small><strong style="color:#dc2626">٢٫١ م ج.م</strong><br><span class="down">▼ تحتاج متابعة تحصيل</span></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h4>الإيرادات الشهرية المجمعة (مليون ج.م)</h4>
+            <div class="bars"><i style="height:45%" data-v="3.1"></i><i style="height:55%" data-v="3.8"></i><i style="height:50%" data-v="3.5"></i><i class="alt" style="height:68%" data-v="4.7"></i><i style="height:74%" data-v="5.1"></i><i style="height:88%" data-v="6.0"></i><i style="height:100%" data-v="6.8"></i></div>
+            <div class="months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span></div></div>
+          <div class="card"><h4>أداء الشركات — يوليو ٢٠٢٦</h4>
+            <table><tr><th>الشركة</th><th>الدولة</th><th>الإيراد</th><th>الربح</th><th>الحالة</th></tr>
+            <tr><td>BMK مصر للتجارة</td><td>🇪🇬 مصر</td><td class="numcell">3,420,000</td><td class="numcell">612,000</td><td><span class="tag t-green">مقفل ✓</span></td></tr>
+            <tr><td>BMK السعودية للخدمات</td><td>🇸🇦 السعودية</td><td class="numcell">1,180,000 ر.س</td><td class="numcell">204,000 ر.س</td><td><span class="tag t-green">مقفل ✓</span></td></tr>
+            <tr><td>BMK الإمارات للتقنية</td><td>🇦🇪 الإمارات</td><td class="numcell">965,000 د.إ</td><td class="numcell">188,000 د.إ</td><td><span class="tag t-amber">إقفال جارٍ</span></td></tr>
+            <tr><td>BMK مصر للتعليم</td><td>🇪🇬 مصر</td><td class="numcell">740,000</td><td class="numcell">96,000</td><td><span class="tag t-blue">مراجعة</span></td></tr></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 Setup Wizard ============ -->
+<section class="screen" id="s2">
+  <h2><span class="num">٢</span> معالج الإعداد <span class="en" style="font-size:14px;color:#64748b">Setup Wizard — Group / Company</span></h2>
+  <p class="desc">أول سؤال: مجموعة أم شركة واحدة؟ ثم إعداد المجموعة أولاً، وبعدها كل شركة بإعداداتها ودليل حساباتها — مع حفظ التقدم واستئنافه وإعادة تشغيله في أي وقت.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">معالج الإعداد</span><span class="sp"></span><span class="pill">💾 حُفظ تلقائياً ١٠:١٥</span><span>إنهاء لاحقاً ✕</span></div>
+    <div class="content">
+      <div class="steps">
+        <div class="step done" data-n="1">نوع الكيان</div><div class="step done" data-n="2">بيانات المجموعة</div>
+        <div class="step now" data-n="3">الشركة الأولى</div><div class="step" data-n="4">دليل الحسابات</div>
+        <div class="step" data-n="5">الضرائب والامتثال</div><div class="step" data-n="6">المستخدمون والصلاحيات</div><div class="step" data-n="7">المراجعة والانطلاق</div>
+      </div>
+      <div class="prog" style="margin-bottom:20px"><i style="width:43%"></i></div>
+      <h3>كيف ستدير أعمالك؟</h3><p class="sub">يمكنك تغيير هذا لاحقاً وإضافة شركات جديدة في أي وقت.</p>
+      <div class="grid g2" style="margin-bottom:20px">
+        <div class="choice sel"><div class="ic">🏢🏢</div><b>مجموعة شركات</b><small>عدة شركات أو فروع بدفاتر منفصلة وتقارير مجمعة واستبعادات بينية</small><br><span class="tag t-green">مختار ✓</span></div>
+        <div class="choice"><div class="ic">🏢</div><b>شركة واحدة</b><small>كيان واحد بدفتر واحد — أسرع بداية، وقابل للترقية لمجموعة لاحقاً</small></div>
+      </div>
+      <div class="grid g3">
+        <div class="field"><label>اسم الشركة *</label><input value="BMK مصر للتجارة والتوزيع"></div>
+        <div class="field"><label>الدولة / حزمة الامتثال</label><select><option>🇪🇬 مصر — فاتورة إلكترونية + ضرائب</option><option>🇸🇦 السعودية — زاتكا المرحلة الثانية</option><option>🇦🇪 الإمارات — ضريبة شركات ٩٪</option></select></div>
+        <div class="field"><label>العملة الأساسية</label><select><option>جنيه مصري (EGP)</option><option>ريال سعودي (SAR)</option><option>درهم إماراتي (AED)</option></select></div>
+        <div class="field"><label>السنة المالية تبدأ في</label><select><option>يناير</option><option>أبريل</option><option>يوليو</option></select></div>
+        <div class="field"><label>قالب دليل الحسابات</label><select><option>تجاري مصري — ١٤٢ حساباً</option><option>خدمي — ٩٨ حساباً</option><option>صناعي — ١٨٦ حساباً</option><option>استيراد من Excel</option></select></div>
+        <div class="field"><label>الرقم الضريبي</label><input value="205-xxx-xxx" dir="ltr"></div>
+      </div>
+      <div class="ai" style="margin-bottom:18px"><h4>🤖 مساعد الإعداد الذكي</h4><p>بناءً على اختيارك «تجارة وتوزيع في مصر» جهّزتُ: دليل حسابات تجارياً، إعدادات الفاتورة الإلكترونية، ضريبة قيمة مضافة ١٤٪، وضريبة خصم وإضافة ١٪. راجِع واعتمِد أو عدِّل أي بند.</p></div>
+      <div style="display:flex;gap:10px"><span class="btn ghost">→ السابق</span><span class="btn">حفظ والمتابعة ←</span><span class="btn ghost">حفظ كمسودة والاستئناف لاحقاً</span><span style="flex:1"></span><span class="sub">الخطوة ٣ من ٧</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 قيد يومية + المحاسب الذكي ============ -->
+<section class="screen" id="s3">
+  <h2><span class="num">٣</span> قيد اليومية مع المحاسب الذكي <span class="en" style="font-size:14px;color:#64748b">Journal Entry + Smart Accountant</span></h2>
+  <p class="desc">المحاسب الذكي يقترح التوجيه المحاسبي من وصف العملية أو المستند، مع شرح السبب والمرجع — والاعتماد دائماً بيد المحاسب البشري.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">BMK مصر للتجارة ▾</span><span class="pill">قيود اليومية</span><span class="sp"></span><span class="pill">مسودة JV-2026-1847</span><span class="avatar">س</span></div>
+    <div class="body">
+      <div class="content" style="flex:1.6">
+        <h3>قيد يومية جديد</h3><p class="sub">التاريخ: ١٧ ديسمبر ٢٠٢٦ · الفترة: ديسمبر ٢٠٢٦ (مفتوحة) · العملة: ج.م</p>
+        <div class="field"><label>وصف العملية (اكتب بلغة طبيعية وسيقترح المحاسب الذكي التوجيه)</label>
+        <input value="شراء بضاعة بالأجل من شركة النيل للتوريدات بمبلغ ١١٤٬٠٠٠ شامل ضريبة قيمة مضافة ١٤٪"></div>
+        <table><tr><th>الحساب</th><th>مركز التكلفة</th><th>مدين</th><th>دائن</th><th></th></tr>
+          <tr><td><b>١١٣٠</b> — مخزون بضاعة تامة</td><td>المخزن الرئيسي</td><td class="numcell">100,000.00</td><td class="numcell">—</td><td>⋮</td></tr>
+          <tr><td><b>١١٥٤</b> — ضريبة قيمة مضافة مدخلات</td><td>—</td><td class="numcell">14,000.00</td><td class="numcell">—</td><td>⋮</td></tr>
+          <tr><td><b>٢١١٠</b> — موردون تجاريون / النيل للتوريدات</td><td>—</td><td class="numcell">—</td><td class="numcell">114,000.00</td><td>⋮</td></tr>
+          <tr class="total"><td colspan="2">الإجمالي — القيد متوازن ✓</td><td class="numcell">114,000.00</td><td class="numcell">114,000.00</td><td></td></tr></table>
+        <p class="sub" style="margin-top:12px">المبلغ بالحروف (تفيقط): <b>مائة وأربعة عشر ألف جنيه مصري لا غير</b> · التاريخ الهجري: ٢٨ جمادى الآخرة ١٤٤٨هـ</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><span class="btn">اعتماد وترحيل</span><span class="btn ghost">حفظ كمسودة</span><span class="btn ghost">📎 إرفاق فاتورة المورد</span><span class="btn ghost">🖨 طباعة سند القيد</span></div>
+      </div>
+      <div style="width:320px;flex:none;border-inline-start:1px solid var(--line);padding:18px;background:#fbfffe">
+        <div class="ai"><h4>🤖 المحاسب الذكي</h4>
+          <p style="margin:8px 0">اقترحتُ هذا التوجيه لأن العملية شراء مخزون بالأجل: فصلتُ الضريبة القابلة للخصم (١٤٪) عن تكلفة البضاعة وفق <b>IAS 2</b>، وأضفتُ المورد كطرف مساعد في حساب الموردين.</p>
+          <p><span class="tag t-green">ثقة الاقتراح ٩٦٪</span> <span class="tag t-blue">مرجع: IAS 2 ¶11</span></p>
+          <hr style="border:none;border-top:1px solid #c9eadf;margin:12px 0">
+          <p><b>تنبيهات قبل الترحيل:</b></p>
+          <p>• فاتورة المورد غير مرفقة — مطلوبة لخصم الضريبة.<br>• رصيد النيل للتوريدات بعد القيد: ٣٢٦٬٥٠٠ ج.م (ضمن حد الائتمان).<br>• لا توجد قيود مكررة مشابهة اليوم ✓</p>
+          <hr style="border:none;border-top:1px solid #c9eadf;margin:12px 0">
+          <p style="color:#64748b;font-size:12px">الذكاء يقترح ويشرح فقط — لا يُرحَّل أي قيد دون اعتمادك. كل اقتراح موثّق في سجل التدقيق.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 المدقق الذكي ============ -->
+<section class="screen" id="s4">
+  <h2><span class="num">٤</span> المدقق الذكي وتنبيهاته <span class="en" style="font-size:14px;color:#64748b">Smart Auditor &amp; Alerts</span></h2>
+  <p class="desc">رقابة مستمرة على القيود والصلاحيات والامتثال: تنبيهات مصنّفة بالأهمية مع الدليل والإجراء المقترح، دون تعديل أي بيانات من تلقاء نفسه.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">🛡 المدقق الذكي</span><span class="sp"></span><span class="pill">آخر فحص: قبل ١٢ دقيقة</span><span class="avatar">م</span></div>
+    <div class="body">
+      <div class="content" style="flex:1.7">
+        <h3>تنبيهات الرقابة المستمرة</h3><p class="sub">٧ تنبيهات مفتوحة · ٢ حرجة · ٣ متوسطة · ٢ معلوماتية</p>
+        <div class="alert crit"><span style="font-size:22px">🔴</span><div><b>قيد عكسي غير معتاد بعد الإقفال</b> <span class="tag t-red">حرج</span>
+          <p>القيد JV-2026-1790 عكس إيراداً بقيمة ٤٨٠٬٠٠٠ ج.م في فترة مقفلة بتاريخ رجعي، بواسطة مستخدم له صلاحية إنشاء واعتماد معاً (تعارض فصل مهام).</p>
+          <p style="margin-top:6px"><span class="btn" style="padding:4px 14px">عرض الدليل</span> <span class="btn ghost" style="padding:4px 14px">تصعيد للمراجع</span> <span class="btn ghost" style="padding:4px 14px">تجاهل بسبب موثق</span></p></div></div>
+        <div class="alert crit"><span style="font-size:22px">🔴</span><div><b>فاتورة مورد مكررة محتملة</b> <span class="tag t-red">حرج</span>
+          <p>فاتورتان من «النيل للتوريدات» بنفس الرقم والمبلغ ١١٤٬٠٠٠ ج.م خلال ٣ أيام (PINV-881 وPINV-894). احتمال دفع مزدوج: ٩٢٪.</p></div></div>
+        <div class="alert"><span style="font-size:22px">🟠</span><div><b>إقرار ضريبة القيمة المضافة يقترب</b> <span class="tag t-amber">متوسط</span>
+          <p>إقرار نوفمبر ٢٠٢٦ يستحق خلال ٥ أيام. صافي الضريبة المستحقة تقديرياً ٢١٣٬٤٠٠ ج.م، و٣ فواتير بيع لم تُرسل بعد للفاتورة الإلكترونية.</p></div></div>
+        <div class="alert"><span style="font-size:22px">🟠</span><div><b>مخزون سالب في صنفين</b> <span class="tag t-amber">متوسط</span>
+          <p>صنف «شاشة ٢٤ بوصة» برصيد ‎-١٤ وحدة بالمخزن الرئيسي — يوحي بصرف قبل إثبات الاستلام.</p></div></div>
+        <div class="alert info"><span style="font-size:22px">🔵</span><div><b>تسوية بنكية مكتملة تلقائياً</b> <span class="tag t-blue">معلومة</span>
+          <p>طابق المدقق ١٤٢ حركة بنكية من كشف حساب البنك الأهلي بنسبة تطابق ٩٨٪؛ تبقّت ٣ حركات للمراجعة اليدوية.</p></div></div>
+      </div>
+      <div style="width:270px;flex:none;border-inline-start:1px solid var(--line);padding:18px">
+        <div class="score"><i><b>٨٧</b><small>مؤشر صحة الرقابة</small></i></div>
+        <p class="sub" style="text-align:center;margin-top:10px">تحسّن +٤ هذا الشهر</p>
+        <div class="card" style="margin-top:8px"><h4>فحوصات هذا الأسبوع</h4>
+          <table><tr><td>قيود رُوجعت</td><td class="numcell"><b>1,284</b></td></tr>
+          <tr><td>مستندات مطابقة</td><td class="numcell"><b>96.4%</b></td></tr>
+          <tr><td>تعارض فصل مهام</td><td class="numcell"><b style="color:#dc2626">3</b></td></tr>
+          <tr><td>تنبيهات أُغلقت</td><td class="numcell"><b>41</b></td></tr></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 مصمم التقارير ============ -->
+<section class="screen" id="s5">
+  <h2><span class="num">٥</span> مصمم التقارير <span class="en" style="font-size:14px;color:#64748b">Report Designer — Drag Fields &amp; Preview</span></h2>
+  <p class="desc">اسحب الحقول وأفلتها في الأعمدة والمجموعات والفلاتر، وشاهد المعاينة الحية قبل الحفظ والمشاركة والجدولة.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">📊 مصمم التقارير</span><span class="pill">تقرير: ربحية الفروع ▾</span><span class="sp"></span><span class="btn ghost" style="padding:5px 16px">حفظ</span><span class="btn" style="padding:5px 16px">نشر وجدولة</span></div>
+    <div class="body">
+      <div style="width:230px;flex:none;border-inline-end:1px solid var(--line);padding:16px;background:#f6f9fc">
+        <h4 style="color:var(--navy);margin-bottom:8px">الحقول المتاحة — اسحبها</h4>
+        <span class="chip used">الفرع ✓</span><span class="chip used">الإيراد ✓</span><span class="chip used">تكلفة المبيعات ✓</span>
+        <span class="chip used">مجمل الربح ✓</span><span class="chip">المصروفات التشغيلية</span><span class="chip">عدد الفواتير</span>
+        <span class="chip">متوسط قيمة الفاتورة</span><span class="chip">العميل</span><span class="chip">مندوب المبيعات</span>
+        <span class="chip">الشهر</span><span class="chip">مركز التكلفة</span><span class="chip">+ حقل محسوب (معادلة)</span>
+        <h4 style="color:var(--navy);margin:16px 0 8px">مناطق الإفلات</h4>
+        <div class="card" style="padding:11px;margin-bottom:9px"><small style="color:#64748b">التجميع حسب</small><br><span class="chip used">الفرع</span></div>
+        <div class="card" style="padding:11px;margin-bottom:9px"><small style="color:#64748b">الأعمدة</small><br><span class="chip used">الإيراد</span><span class="chip used">مجمل الربح</span></div>
+        <div class="card" style="padding:11px"><small style="color:#64748b">الفلاتر</small><br><span class="chip used">الفترة: الربع الرابع ٢٠٢٦</span></div>
+      </div>
+      <div class="content">
+        <h3>معاينة حية — ربحية الفروع (الربع الرابع ٢٠٢٦)</h3><p class="sub">تتحدث فوراً مع كل سحب أو تعديل · ج.م</p>
+        <table><tr><th>الفرع</th><th>الإيراد</th><th>تكلفة المبيعات</th><th>مجمل الربح</th><th>الهامش</th></tr>
+          <tr><td>فرع القاهرة — مدينة نصر</td><td class="numcell">4,820,000</td><td class="numcell">3,374,000</td><td class="numcell">1,446,000</td><td><span class="tag t-green">٣٠٪</span></td></tr>
+          <tr><td>فرع الجيزة — المهندسين</td><td class="numcell">3,150,000</td><td class="numcell">2,268,000</td><td class="numcell">882,000</td><td><span class="tag t-green">٢٨٪</span></td></tr>
+          <tr><td>فرع الإسكندرية — سموحة</td><td class="numcell">1,940,000</td><td class="numcell">1,455,000</td><td class="numcell">485,000</td><td><span class="tag t-amber">٢٥٪</span></td></tr>
+          <tr><td>المتجر الإلكتروني</td><td class="numcell">2,610,000</td><td class="numcell">1,696,500</td><td class="numcell">913,500</td><td><span class="tag t-green">٣٥٪</span></td></tr>
+          <tr class="total"><td>الإجمالي</td><td class="numcell">12,520,000</td><td class="numcell">8,793,500</td><td class="numcell">3,726,500</td><td>٢٩٫٨٪</td></tr></table>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><span class="btn ghost">📈 إضافة رسم بياني</span><span class="btn ghost">📄 تصدير PDF</span><span class="btn ghost">📗 تصدير Excel</span><span class="btn ghost">✉ جدولة إرسال أسبوعي</span><span class="btn ghost">🔗 مشاركة برابط آمن</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 مصمم الشاشات ============ -->
+<section class="screen" id="s6">
+  <h2><span class="num">٦</span> مصمم الشاشات <span class="en" style="font-size:14px;color:#64748b">Screen Designer — Components &amp; Properties</span></h2>
+  <p class="desc">ابنِ شاشات إدخال مخصصة بسحب المكونات وضبط خصائصها وقواعد التحقق — دون كتابة سطر برمجي واحد.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">🎨 مصمم الشاشات</span><span class="pill">شاشة: طلب صرف عهدة ▾</span><span class="sp"></span><span class="pill">مسودة — غير منشورة</span><span class="btn" style="padding:5px 16px">معاينة ونشر</span></div>
+    <div class="body">
+      <div style="width:200px;flex:none;border-inline-end:1px solid var(--line);padding:16px;background:#f6f9fc" class="palette">
+        <h4 style="color:var(--navy);margin-bottom:10px">المكونات</h4>
+        <div>🔤 حقل نصي</div><div>🔢 حقل رقمي / مبلغ</div><div>📅 منتقي تاريخ</div><div>▾ قائمة منسدلة</div>
+        <div>👤 اختيار موظف</div><div>🏢 اختيار حساب</div><div>📎 مرفق ملف</div><div>✍ توقيع إلكتروني</div>
+        <div>☑ مربع اختيار</div><div>📋 جدول بنود</div><div>— فاصل / عنوان قسم</div>
+      </div>
+      <div class="content">
+        <div class="canvas">
+          <div class="comp"><span class="handle">عنوان الشاشة</span><b style="color:var(--navy);font-size:17px">طلب صرف عهدة مؤقتة</b></div>
+          <div class="grid g2">
+            <div class="comp"><span class="handle">اختيار موظف</span><label>الموظف المستلم *</label><input value="أحمد الشاذلي — إدارة المشتريات"></div>
+            <div class="comp sel"><span class="handle">حقل مبلغ — محدد</span><label>مبلغ العهدة (ج.م) *</label><input value="25,000"></div>
+            <div class="comp"><span class="handle">منتقي تاريخ</span><label>تاريخ التسوية المستهدف</label><input value="٣١ ديسمبر ٢٠٢٦"></div>
+            <div class="comp"><span class="handle">قائمة منسدلة</span><label>الغرض</label><input value="مشتريات عاجلة ▾"></div>
+          </div>
+          <div class="comp"><span class="handle">حقل نصي طويل</span><label>بيان الغرض بالتفصيل</label><input value="شراء قطع غيار عاجلة لخط الإنتاج رقم ٢…"></div>
+          <div class="comp" style="border-style:dashed;text-align:center;color:#64748b">＋ أفلت مكوناً هنا لإضافته</div>
+        </div>
+      </div>
+      <div style="width:250px;flex:none;border-inline-start:1px solid var(--line);padding:16px;background:#fbfdff">
+        <h4 style="color:var(--navy);margin-bottom:12px">خصائص: حقل مبلغ العهدة</h4>
+        <div class="field"><label>التسمية بالعربية</label><input value="مبلغ العهدة (ج.م)"></div>
+        <div class="field"><label>Label (English)</label><input value="Custody Amount (EGP)" dir="ltr"></div>
+        <div class="field"><label>الحد الأقصى المسموح</label><input value="50,000"></div>
+        <div class="field"><label>قاعدة التحقق</label><select><option>إلزامي + أكبر من صفر</option><option>اختياري</option></select></div>
+        <div class="field"><label>يظهر لـ (الصلاحيات)</label><select><option>المحاسبون والمديرون</option><option>جميع المستخدمين</option></select></div>
+        <div class="ai" style="padding:12px"><p>💡 عند النشر تُنشأ الشاشة مع سير اعتماد: مدير الإدارة ← المدير المالي، ويُولَّد قيد العهدة تلقائياً عند الاعتماد.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 تقرير مالي مجمع ============ -->
+<section class="screen" id="s7">
+  <h2><span class="num">٧</span> التقرير المالي المجمع <span class="en" style="font-size:14px;color:#64748b">Consolidated Financial Report</span></h2>
+  <p class="desc">قائمة دخل مجمعة متعددة العملات مع عمود الاستبعادات البينية وترجمة العملات، جاهزة للطباعة والتوقيع.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">📑 التقارير المالية</span><span class="sp"></span><span class="btn ghost" style="padding:5px 16px">🖨 طباعة</span><span class="btn" style="padding:5px 16px">تصدير PDF موقّع</span></div>
+    <div class="content" style="max-width:980px;margin:auto">
+      <div style="text-align:center;border-bottom:3px double var(--navy);padding-bottom:14px;margin-bottom:16px">
+        <h3 style="font-size:21px">مجموعة BMK القابضة</h3>
+        <p><b>قائمة الدخل المجمعة</b> عن الفترة من ١ يناير إلى ٣٠ نوفمبر ٢٠٢٦</p>
+        <p class="sub" style="margin:0">بالجنيه المصري · وفق المعايير الدولية IFRS · أرقام تجريبية</p>
+      </div>
+      <table>
+        <tr><th>البند</th><th>مصر</th><th>السعودية<br><small>(مترجمة)</small></th><th>الإمارات<br><small>(مترجمة)</small></th><th>استبعادات<br>بينية</th><th>المجمع</th></tr>
+        <tr><td>الإيرادات</td><td class="numcell">31,400,000</td><td class="numcell">11,850,000</td><td class="numcell">7,920,000</td><td class="numcell">(2,570,000)</td><td class="numcell"><b>48,600,000</b></td></tr>
+        <tr><td>تكلفة المبيعات</td><td class="numcell">(22,180,000)</td><td class="numcell">(8,140,000)</td><td class="numcell">(5,310,000)</td><td class="numcell">2,570,000</td><td class="numcell"><b>(33,060,000)</b></td></tr>
+        <tr><td><b>مجمل الربح</b></td><td class="numcell"><b>9,220,000</b></td><td class="numcell"><b>3,710,000</b></td><td class="numcell"><b>2,610,000</b></td><td class="numcell">—</td><td class="numcell"><b>15,540,000</b></td></tr>
+        <tr><td>مصروفات بيعية وإدارية</td><td class="numcell">(4,860,000)</td><td class="numcell">(1,920,000)</td><td class="numcell">(1,180,000)</td><td class="numcell">—</td><td class="numcell">(7,960,000)</td></tr>
+        <tr><td>إهلاك واستهلاك</td><td class="numcell">(640,000)</td><td class="numcell">(210,000)</td><td class="numcell">(150,000)</td><td class="numcell">—</td><td class="numcell">(1,000,000)</td></tr>
+        <tr><td>تكاليف تمويل</td><td class="numcell">(410,000)</td><td class="numcell">(95,000)</td><td class="numcell">(60,000)</td><td class="numcell">—</td><td class="numcell">(565,000)</td></tr>
+        <tr><td><b>الربح قبل الضريبة</b></td><td class="numcell"><b>3,310,000</b></td><td class="numcell"><b>1,485,000</b></td><td class="numcell"><b>1,220,000</b></td><td class="numcell">—</td><td class="numcell"><b>6,015,000</b></td></tr>
+        <tr><td>ضريبة الدخل</td><td class="numcell">(745,000)</td><td class="numcell">(297,000)</td><td class="numcell">(110,000)</td><td class="numcell">—</td><td class="numcell">(1,152,000)</td></tr>
+        <tr class="total"><td>صافي ربح الفترة</td><td class="numcell">2,565,000</td><td class="numcell">1,188,000</td><td class="numcell">1,110,000</td><td class="numcell">—</td><td class="numcell">4,863,000</td></tr>
+      </table>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="kpi"><small>هامش مجمل الربح</small><strong>٣٢٫٠٪</strong></div>
+        <div class="kpi"><small>هامش صافي الربح</small><strong>١٠٫٠٪</strong></div>
+        <div class="kpi"><small>فروق ترجمة عملات (OCI)</small><strong>٣٨٤٬٠٠٠ ج.م</strong></div>
+      </div>
+      <p class="sub" style="margin-top:14px">ملحوظة: استُبعدت مبيعات بينية بقيمة ٢٬٥٧٠٬٠٠٠ ج.م بين شركتي مصر والسعودية. أسعار الترجمة: ر.س = ١٢٫٩٠ ج.م · د.إ = ١٣٫٢٠ ج.م (متوسط الفترة).</p>
+      <div class="grid g3" style="margin-top:20px;text-align:center">
+        <div>أعدّه<br><br>___________<br><small style="color:#64748b">المدير المالي للمجموعة</small></div>
+        <div>راجعه<br><br>___________<br><small style="color:#64748b">المراجع الداخلي</small></div>
+        <div>اعتمده<br><br>___________<br><small style="color:#64748b">رئيس مجلس الإدارة</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 حزم الصناعات ============ -->
+<section class="screen" id="s8">
+  <h2><span class="num">٨</span> حزم الصناعات <span class="en" style="font-size:14px;color:#64748b">Industry Packs</span></h2>
+  <p class="desc">تفعيل بنقرة واحدة: دليل حسابات وشاشات وتقارير وسير عمل مهيأة لنشاطك، فوق نواة مالية واحدة.</p>
+  <div class="frame">
+    <div class="bar"><span class="logo">BMK <b>Nexus</b></span><span class="pill">🧩 حزم الصناعات</span><span class="sp"></span><span class="pill">المفعّلة: ٢ من ٨</span><span class="avatar">ب</span></div>
+    <div class="content">
+      <h3>اختر حزمة نشاطك</h3><p class="sub">كل حزمة تضيف شاشاتها وتقاريرها دون التأثير على دفاترك الحالية، ويمكن إلغاء تفعيلها لاحقاً.</p>
+      <div class="grid g4">
+        <div class="pack"><div class="ic">🎓</div><b>التعليم والمدارس</b><p>رسوم وأقساط وحافلات وكتب، مرتبطة بالمحاسبة مباشرة.</p>
+          <ul><li>فواتير رسوم بالأقساط</li><li>خصومات الأشقاء والمنح</li><li>تقارير تحصيل لكل فصل</li></ul>
+          <span class="tag t-green">مفعّلة ✓</span></div>
+        <div class="pack"><div class="ic">🛒</div><b>التجارة والتوزيع</b><p>مخزون متعدد المخازن ومندوبون وسيارات توزيع.</p>
+          <ul><li>جرد دوري وباركود</li><li>عمولات مندوبي المبيعات</li><li>حدود ائتمان العملاء</li></ul>
+          <span class="tag t-green">مفعّلة ✓</span></div>
+        <div class="pack"><div class="ic">🏭</div><b>التصنيع</b><p>قوائم مواد وأوامر إنتاج وتكلفة معيارية وانحرافات.</p>
+          <ul><li>قائمة مواد BOM متعددة المستويات</li><li>أوامر تشغيل ومراحل</li><li>انحرافات تكلفة</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+        <div class="pack"><div class="ic">🏥</div><b>العيادات والمستشفيات</b><p>حجوزات وفوترة تأمين ومطالبات شركات التأمين.</p>
+          <ul><li>ملف مريض وفوترة زيارة</li><li>مطالبات تأمين ونسب تحمّل</li><li>أتعاب أطباء</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+        <div class="pack"><div class="ic">🏗</div><b>المقاولات والمشاريع</b><p>مستخلصات ونسب إنجاز وتكاليف مواقع وعقود باطن.</p>
+          <ul><li>مستخلصات جارية وختامية</li><li>تكلفة مشروع لحظية</li><li>محتجزات ضمان</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+        <div class="pack"><div class="ic">🍽</div><b>المطاعم والكافيهات</b><p>نقطة بيع ووصفات وتكلفة طبق وهالك يومي.</p>
+          <ul><li>نقطة بيع POS وطاولات</li><li>وصفات وتكلفة صنف</li><li>إغلاق وردية وخزينة</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+        <div class="pack"><div class="ic">🏠</div><b>العقارات والتأجير</b><p>وحدات وعقود إيجار وأقساط وصيانة وملّاك.</p>
+          <ul><li>عقود وأقساط تلقائية</li><li>كشوف ملّاك ومستأجرين</li><li>طلبات صيانة</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+        <div class="pack"><div class="ic">⚖</div><b>الخدمات المهنية</b><p>قضايا ومشاريع استشارية وساعات عمل وفوترة دورية.</p>
+          <ul><li>تتبع وقت قابل للفوترة</li><li>أتعاب واشتراكات دورية</li><li>ربحية كل عميل/قضية</li></ul>
+          <span class="btn" style="padding:5px 16px">تفعيل الحزمة</span></div>
+      </div>
+      <div class="ai" style="margin-top:18px"><h4>🤖 توصية ذكية</h4><p>لديك شركة تعليم وأخرى تجارية مفعّلتين. عند إضافة شركة تصنيع مستقبلاً، ستقترح المنصة حزمة التصنيع تلقائياً أثناء معالج الإعداد مع دليل حسابات صناعي جاهز.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>BMK Nexus — موك أب تصوري للشاشات المستهدفة · ملف واحد مكتمل ذاتياً دون أي موارد خارجية · جميع البيانات تجريبية<br><span class="en">BMK Nexus · Target Screens Concept Mockup · Self-contained single file · All data is illustrative</span></footer>
+</body>
+</html>
