@@ -484,6 +484,27 @@
       "when": 1797534809998,
       "tag": "0068_bmk_vat_tagging_and_return",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797537070368,
+      "tag": "0069_apply_pending_bmk_vat_tagging_and_return",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797537071368,
+      "tag": "0070_legacy_accounts_acl",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797537072368,
+      "tag": "0071_governed_posting_requests",
+      "breakpoints": true
     }
   ]
 }
