@@ -1179,18 +1179,51 @@ export const RPC_SIGNATURES = {
     ["c", "uuid"],
     ["p_instance_id", "uuid"],
   ],
-  bmk_action_governed_posting: [["t","uuid"],["c","uuid"],["p_request","uuid"],["p_action","text"],["p_reason","text"]],
-  bmk_import_bank_statement_lines: [["p_company","uuid"],["p_cash_account","uuid"],["p_lines","jsonb"]],
-  bmk_match_bank_statement_line: [["p_company","uuid"],["p_line","uuid"],["p_journal_line","uuid"]],
-  bmk_request_governed_posting: [["t","uuid"],["c","uuid"],["p_kind","text"],["p_period_id","uuid"],["p_date","date"],["p_description","text"],["p_lines","jsonb"]],
+  bmk_action_governed_posting: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_request", "uuid"],
+    ["p_action", "text"],
+    ["p_reason", "text"],
+  ],
+  bmk_import_bank_statement_lines: [
+    ["p_company", "uuid"],
+    ["p_cash_account", "uuid"],
+    ["p_lines", "jsonb"],
+  ],
+  bmk_match_bank_statement_line: [
+    ["p_company", "uuid"],
+    ["p_line", "uuid"],
+    ["p_journal_line", "uuid"],
+  ],
+  bmk_request_governed_posting: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_kind", "text"],
+    ["p_period_id", "uuid"],
+    ["p_date", "date"],
+    ["p_description", "text"],
+    ["p_lines", "jsonb"],
+  ],
   bmk_session: [],
-  bmk_uecoa_manage: [["t","uuid"],["c","uuid"],["operation","text"],["payload","jsonb"]],
+  bmk_uecoa_manage: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["operation", "text"],
+    ["payload", "jsonb"],
+  ],
 } as const satisfies Record<string, readonly (readonly [string, string])[]>;
 export type RpcName = keyof typeof RPC_SIGNATURES;
 
 // Typed contracts derived from generated Database function types (#299).
 import type { Database } from "@/integrations/supabase/types";
 export type RpcFunctions = Database["public"]["Functions"];
-export type RpcRequest<Name extends RpcName> = Name extends keyof RpcFunctions ? RpcFunctions[Name]["Args"] : Record<string, unknown>;
-export type RpcResponse<Name extends RpcName> = Name extends keyof RpcFunctions ? RpcFunctions[Name]["Returns"] : unknown;
-export type RpcContract = { [Name in RpcName]: { request: RpcRequest<Name>; response: RpcResponse<Name> } };
+export type RpcRequest<Name extends RpcName> =
+  Name extends keyof RpcFunctions
+    ? RpcFunctions[Name]["Args"]
+    : Record<string, unknown>;
+export type RpcResponse<Name extends RpcName> =
+  Name extends keyof RpcFunctions ? RpcFunctions[Name]["Returns"] : unknown;
+export type RpcContract = {
+  [Name in RpcName]: { request: RpcRequest<Name>; response: RpcResponse<Name> };
+};

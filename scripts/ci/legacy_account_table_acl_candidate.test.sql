@@ -2,17 +2,7 @@
 \set ON_ERROR_STOP on
 BEGIN;
 
-DO $baseline$
-BEGIN
-  IF NOT has_table_privilege('authenticated', 'public.accounts', 'INSERT')
-     OR NOT has_table_privilege('authenticated', 'public.accounts', 'UPDATE')
-     OR NOT has_table_privilege('authenticated', 'public.accounts', 'DELETE') THEN
-    RAISE EXCEPTION 'Expected replay baseline to expose legacy authenticated account-table writes';
-  END IF;
-END
-$baseline$;
-
-\ir candidates/legacy_account_table_acl.sql
+-- 0070 applied in chain: direct writes must already be closed.
 
 DO $acl$
 DECLARE role_name text; privilege_name text;
