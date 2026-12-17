@@ -169,9 +169,11 @@ describe("read-only Implementation Center", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
+    const emptyChartEvidence = screen.getAllByRole("link", { name: "Chart of accounts" });
+    expect(emptyChartEvidence.length).toBeGreaterThan(0);
     expect(
-      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
-    ).toBeGreaterThan(0);
+      emptyChartEvidence.every((link) => link.parentElement?.textContent?.includes("Not verified")),
+    ).toBe(true);
   });
 
   it("shows proposed task dependencies and roles without inventing readiness or assignments", async () => {
