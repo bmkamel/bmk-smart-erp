@@ -153,8 +153,26 @@ Only after Wave 0–2 land, and Baz + Codex record exact‑head votes, should `F
 
 | Reviewer | Exact head | Verdict per section (Approve/Amend/Object) | Evidence/line |
 |---|---|---|---|
-| Claude (independent) | `df76f5f` | Authored this review; sections 2–8 are proposals | this file |
-| Baz | | pending | |
+| Claude (independent, author) | `df76f5f` | Authored §2–8; accepts the amendments in §10 below | this file |
+| Baz | `df76f5f` (artifact `fef9977`) | Approve §2,5,6,8 · Amend §3,4,7 | #287 comment 2026‑12‑17 14:36Z |
+| ChatGPT | `df76f5f` (artifact `fef9977`) | Amend §2–8 (direction agreed, precision fixes) | #287 comment 2026‑12‑17 14:39Z |
 | Codex (GPT‑6, quota → 2026‑12‑19) | | pending | |
 
 No consensus, completion percentage, or implementation acceptance is claimed. Disagreements resolve in `AI_DECISION_LOG.md` by evidence + owner vision, per `AI_COORDINATION.md`.
+
+---
+
+## 10. Reconciliation addendum (2026‑12‑17) — corrections accepted after Baz + ChatGPT review
+
+Baz and ChatGPT independently reviewed this opinion at head `df76f5f` and converged: **direction and the real missing pieces stand, but four claims in §3–§6 were over‑stated.** The author (Claude) re‑verified each against source and **accepts** the following amendments. They correct this document; §2–§9 are read subject to them.
+
+- **§3 Contracts — a typed RPC registry already exists; the task is EXTEND, not create.** `src/lib/bmk/contract.ts` (1183 lines, ~159 `bmk_*` entries incl. `bmk_create_journal` L119, `bmk_my_entitlements` L390, `bmk_seed_accounts` L977) + `src/lib/bmk/rpc.ts` scope helper, and `FINAL_BLUEPRINT` L199/L206–220/L228–240 already carry target entities, invariants and API groups. **Corrected requirement:** extend the existing registry with full per‑RPC schemas/returns, auth, state/SoD preconditions, idempotency keys, error codes, tests and deployment flags, and reconcile repo ↔ live ↔ replay. The "**144 overloads**" figure is a historical master‑doc number (not a live count); recount read‑only before any contract freeze. The field‑level data dictionary and versioned seed overlays remain genuinely missing (inventory existing seed/numbering/workflow before adding).
+- **§4 Accounting — the ledger dimension is NOT absent.** `FINAL` L14 (multi‑ledger), L129 (journal header includes `ledger`), L206 (`ledgers` table + `fx_revaluation_runs` already modelled), L218 ("journals and lines scoped by tenant/company/ledger"), DEC‑V2‑071. **Corrected requirement:** what is missing is **parallel‑ledger semantics** (ledger‑specific GAAP/currency/calendar/valuation, event→ledger postings, no double‑count, reversals) and **public‑sector budgetary/fund accounting** (appropriation → commitment/encumbrance → obligation → expenditure, fund restrictions, budget availability). Budgetary basis ≠ IPSAS cash/accrual reporting and is not a global toggle. ADR gate applies **before the journal/ledger (and amount) migration specifically**, not before all S2 work; an **additive** migration may be feasible — a destructive retrofit is not inevitable.
+- **§5 SaaS/Commercial — Express/Professional/Enterprise are SETUP PROFILES, not pricing tiers** (`FINAL` L92). Pricing tiers are separate and remain open. The `MODULE_CATALOG`/stable module‑code + PKG‑001 crosswalk blocker for the entitlements engine stands.
+- **§6 Engineering/Gov — RTM already has acceptance fields.** Keys include `acceptance`/`accepted`/`acceptance_evidence`; **106/106 acceptance non‑empty**, **0 accepted, 0 PKG‑mapped**, tests ≈ 29 verified / 5 reported / 72 unknown. **Corrected requirement:** refine the existing criteria into executable tests + traceability (req→SCR→RPC→test) and populate `pkg001_id`, rather than "create criteria." `bank_statement_lines` live‑divergence stands (candidate `scripts/ci/candidates/legacy_bank_statement_lines_acl.sql`, not live‑applied).
+- **§2 Consistency — two cautions accepted:** adding a 31st family or changing the 24 engines for Collaboration (DEC‑V2‑186/187) is an **owner decision** (fold‑in vs new family); and the CI fix must make required checks **report** on docs paths **without bypassing any substantive gate** (no blind no‑op green). Theme count = **24** confirmed.
+
+**Net:** three of the "missing" items in §3/§4/§6 are *extend/refine*, not *create*; the ledger dimension exists. The critical‑path conclusion is unchanged: field‑level data dictionary + full contract schemas + seed content + parallel‑ledger/IPSAS semantics + module catalog, with A1/A2/A7 ADRs before the affected schema migration.
+
+### Converged ratification conditions (review_candidate → ratified)
+1. Wave 0 consistency fixes merged green. 2. A1/A2 (and A7) ADRs recorded in `AI_DECISION_LOG.md`. 3. **Codex exact‑head review recorded** (quota → 2026‑12‑19). 4. `check_blueprint.py` updated to assert `ratified` **only** in a separate authorized ratification PR, never weakening it. 5. Owner explicit ratification. Until all hold: status stays `review_candidate`.
