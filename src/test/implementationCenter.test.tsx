@@ -165,9 +165,7 @@ describe("read-only Implementation Center", () => {
         link.parentElement?.textContent?.includes("Prerequisite verified"),
       ),
     ).toBe(true);
-    expect(
-      screen.getAllByRole("link", { name: "Chart of accounts" }).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Chart of accounts" }).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
