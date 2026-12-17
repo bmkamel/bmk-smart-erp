@@ -126,6 +126,33 @@ describe("read-only Implementation Center", () => {
     expect(props.onConfiguration).toHaveBeenCalled();
   });
 
+  it("keeps an empty chart unverified and verifies complete company settings", async () => {
+    calls.mockImplementation((name) => {
+      if (name === "bmk_company_settings_get")
+        return Promise.resolve({
+          ...settings("company-a", "AED"),
+          tax_regime: "VAT",
+          fiscal_calendar: "JAN-DEC",
+        });
+      if (name === "bmk_my_entitlements") return Promise.resolve(activeEntitlements);
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      if (name === "bmk_chart_workspace") return Promise.resolve({ accounts: [] });
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
+    });
+
+    render(<ImplementationCenter {...props} />);
+    expect(
+      await screen.findByRole("link", {
+        name: "Currency and tax settings · Prerequisite verified",
+      }),
+    ).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
+    expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length).toBeGreaterThan(0);
+  });
+
   it("shows proposed task dependencies and roles without inventing readiness or assignments", async () => {
     calls.mockImplementation((name) => {
       if (name === "bmk_company_settings_get") return Promise.resolve(settings("company-a", "AED"));
