@@ -3,6 +3,9 @@
 -- The candidate DDL and seeded records are rolled back at the end.
 \set ON_ERROR_STOP on
 BEGIN;
+-- 0070 closed direct account writes; grant UPDATE inside this rollback-only
+-- transaction solely to exercise the audit trigger path.
+GRANT UPDATE ON public.accounts TO authenticated;
 
 DO $fixture$
 BEGIN
@@ -11,9 +14,6 @@ BEGIN
   END IF;
   IF NOT has_database_privilege('authenticated', current_database(), 'TEMP') THEN
     RAISE EXCEPTION 'Fixture role must model the authenticated TEMP privilege';
-  END IF;
-  IF NOT has_table_privilege('authenticated', 'public.accounts', 'UPDATE') THEN
-    RAISE EXCEPTION 'Current replay must preserve the legacy account update path for this test';
   END IF;
 END $fixture$;
 
