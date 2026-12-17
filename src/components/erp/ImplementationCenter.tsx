@@ -212,8 +212,8 @@ function ScopedImplementationCenter({
       return companySettingsComplete ? "evidenceVerified" : "unknown";
     }
     if (dependency === "chart") {
-      if (!ledgerEnabled || !preview || chart.state === "unknown") return "unknown";
-      if (chart.state === "checking") return "checking";
+      if (!ledgerEnabled || !preview) return "unknown";
+      if (chart.state !== "read") return chart.state === "checking" ? "checking" : "unknown";
       return chart.value.length > 0 ? "evidenceVerified" : "unknown";
     }
     // The remaining dependencies are implementation tasks with no server status API.
