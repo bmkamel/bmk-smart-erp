@@ -1218,10 +1218,9 @@ export type RpcName = keyof typeof RPC_SIGNATURES;
 // Typed contracts derived from generated Database function types (#299).
 import type { Database } from "@/integrations/supabase/types";
 export type RpcFunctions = Database["public"]["Functions"];
-export type RpcRequest<Name extends RpcName> =
-  Name extends keyof RpcFunctions
-    ? RpcFunctions[Name]["Args"]
-    : Record<string, unknown>;
+export type RpcRequest<Name extends RpcName> = Name extends keyof RpcFunctions
+  ? RpcFunctions[Name]["Args"]
+  : Record<string, unknown>;
 export type RpcResponse<Name extends RpcName> = Name extends keyof RpcFunctions
   ? RpcFunctions[Name]["Returns"]
   : unknown;
