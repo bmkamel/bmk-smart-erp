@@ -1,0 +1,1909 @@
+{
+  "date": "2026-12-17",
+  "status": "review_candidate",
+  "integration_base": "675bb97e253474f08b54637d04ec074cb5650aa2",
+  "main_sha": "1e6763e4ab20b70f0c56e69804ddea40decc06ad",
+  "reviewed_pr_sha": "fb2fbbc14913ad05b79ed695f07bfe8ad9cfeb13",
+  "decisions": [
+    {
+      "id": "DEC-V2-001",
+      "section": "00/A",
+      "decision": "One shared enterprise core & progressive complexity",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-002",
+      "section": "00/A",
+      "decision": "Governing vision & non-negotiables",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-003",
+      "section": "00/A",
+      "decision": "Source hierarchy & benchmark governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-004",
+      "section": "00/A",
+      "decision": "GitHub governance & scoped delegation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-005",
+      "section": "00/A",
+      "decision": "Module & capability catalogue",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-006",
+      "section": "00/A",
+      "decision": "24 shared engines & universal posting",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-007",
+      "section": "00/A",
+      "decision": "14 industry packs & 3 education packages",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-008",
+      "section": "00/A",
+      "decision": "Independent country packs",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-009",
+      "section": "00/A",
+      "decision": "Three enterprise setup profiles",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-010",
+      "section": "00/A",
+      "decision": "S0–S9 delivery sequence",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-011",
+      "section": "B",
+      "decision": "Five user experiences",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-012",
+      "section": "B",
+      "decision": "Screen Specification Standard",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-013",
+      "section": "B",
+      "decision": "Customer journey & registration",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-014",
+      "section": "B",
+      "decision": "Enterprise Setup Assistant",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-015",
+      "section": "B",
+      "decision": "Implementation Center",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-016",
+      "section": "B",
+      "decision": "Role-based Launchpad",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-017",
+      "section": "B",
+      "decision": "Central & module settings",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-018",
+      "section": "B",
+      "decision": "Initial screen catalogue",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-019",
+      "section": "B",
+      "decision": "Financial screen controls",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-020",
+      "section": "B",
+      "decision": "Industry screens & portals",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-021",
+      "section": "B",
+      "decision": "Governed Screen Designer",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-022",
+      "section": "B",
+      "decision": "Screen Definition of Done",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-023",
+      "section": "B",
+      "decision": "GitHub specification structure",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-024",
+      "section": "C",
+      "decision": "Universal Reporting & Analytics Engine",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-025",
+      "section": "C",
+      "decision": "Governed Semantic Layer",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-026",
+      "section": "C",
+      "decision": "Report Specification Standard",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-027",
+      "section": "C",
+      "decision": "Financial, operational & industry reporting catalogue",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-028",
+      "section": "C",
+      "decision": "Financial Statement Designer",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-029",
+      "section": "C",
+      "decision": "Group Reporting & Consolidation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-030",
+      "section": "C",
+      "decision": "Central KPI Registry",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-031",
+      "section": "C",
+      "decision": "Role-Based Dashboards",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-032",
+      "section": "C",
+      "decision": "Universal Filters & Dimensions",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-033",
+      "section": "C",
+      "decision": "Report Lineage",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-034",
+      "section": "C",
+      "decision": "Report & Dashboard Designer",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-035",
+      "section": "C",
+      "decision": "Export & Scheduled Reporting",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-036",
+      "section": "C",
+      "decision": "External Audit & Exception Monitoring",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-037",
+      "section": "C",
+      "decision": "Progressive BI Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-038",
+      "section": "C",
+      "decision": "AI-Powered Analytics",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-039",
+      "section": "C",
+      "decision": "Report Security & Acceptance Gates",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-040",
+      "section": "C",
+      "decision": "Reporting Blueprint file structure",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-041",
+      "section": "D",
+      "decision": "AI-Native Enterprise ERP",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-042",
+      "section": "D",
+      "decision": "Enterprise AI Gateway & Orchestration",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-043",
+      "section": "D",
+      "decision": "Multi-provider Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-044",
+      "section": "D",
+      "decision": "Multiple API Keys & Credential Vault",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-045",
+      "section": "D",
+      "decision": "Model Registry & Open-weight Models",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-046",
+      "section": "D",
+      "decision": "Intelligent Routing & Automatic Failover",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-047",
+      "section": "D",
+      "decision": "AI Cost Control & Tenant Budgets",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-048",
+      "section": "D",
+      "decision": "Specialized Enterprise AI Agents",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-049",
+      "section": "D",
+      "decision": "Controlled Autonomy Levels",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-050",
+      "section": "D",
+      "decision": "AI Use Case Specification Standard",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-051",
+      "section": "D",
+      "decision": "Financial AI & Deterministic Accounting",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-052",
+      "section": "D",
+      "decision": "Operational & Industry AI",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-053",
+      "section": "D",
+      "decision": "Enterprise Knowledge & Governed RAG",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-054",
+      "section": "D",
+      "decision": "AI-Powered Analytics via Semantic Layer",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-055",
+      "section": "D",
+      "decision": "Multi-Agent Orchestration",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-056",
+      "section": "D",
+      "decision": "Governed Tool Registry & API Access",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-057",
+      "section": "D",
+      "decision": "AI Security, Privacy & Human Approval",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-058",
+      "section": "D",
+      "decision": "AI Audit, Evaluation & Acceptance Gates",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-059",
+      "section": "D",
+      "decision": "AI Administration Screens & Progressive Delivery",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-060",
+      "section": "D",
+      "decision": "AI Blueprint Documentation & Registries",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-061",
+      "section": "E",
+      "decision": "Canonical Lovable PostgreSQL & bmk Schema",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-062",
+      "section": "E",
+      "decision": "As-Is Schema Inventory & Live Reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-063",
+      "section": "E",
+      "decision": "No Duplicate Tables or Database Rebuild",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-064",
+      "section": "E",
+      "decision": "Enterprise Organization & Ownership Model",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-065",
+      "section": "E",
+      "decision": "Target Entity Catalogue & Data Dictionary",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-066",
+      "section": "E",
+      "decision": "Unified Business Partner Model",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-067",
+      "section": "E",
+      "decision": "Scoped Primary & Foreign Keys",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-068",
+      "section": "E",
+      "decision": "Multi-tenancy, RLS & Data Isolation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-069",
+      "section": "E",
+      "decision": "Universal Posting Engine & GL",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-070",
+      "section": "E",
+      "decision": "Hierarchical UECOA & Posting Accounts",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-071",
+      "section": "E",
+      "decision": "Decimal Precision, Currency & Multi-ledger",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-072",
+      "section": "E",
+      "decision": "Document Lineage & Accounting Events",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-073",
+      "section": "E",
+      "decision": "Audit Trail & Historical Versioning",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-074",
+      "section": "E",
+      "decision": "Data Retention & Controlled Deletion",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-075",
+      "section": "E",
+      "decision": "Lovable-managed Migration Governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-076",
+      "section": "E",
+      "decision": "Backward Compatibility & Controlled Migration",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-077",
+      "section": "E",
+      "decision": "Indexing, Performance & Concurrency",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-078",
+      "section": "E",
+      "decision": "Backup, Recovery & Disaster Readiness",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-079",
+      "section": "E",
+      "decision": "Database Acceptance Gates & RTM",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-080",
+      "section": "E",
+      "decision": "Database Blueprint Files & Entity Crosswalk",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-081",
+      "section": "F",
+      "decision": "API-First Enterprise Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-082",
+      "section": "F",
+      "decision": "Canonical RPC Path & Legacy Path Reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-083",
+      "section": "F",
+      "decision": "Versioned External REST API Gateway",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-084",
+      "section": "F",
+      "decision": "API Contract Specification Standard",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-085",
+      "section": "F",
+      "decision": "Enterprise API Catalogue & RPC Crosswalk",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-086",
+      "section": "F",
+      "decision": "Shared Business Services & Module Integration",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-087",
+      "section": "F",
+      "decision": "Business Events & Transactional Outbox",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-088",
+      "section": "F",
+      "decision": "Secure Webhooks & Event Subscriptions",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-089",
+      "section": "F",
+      "decision": "Central Integration Hub",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-090",
+      "section": "F",
+      "decision": "Banking & Payment Integrations",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-091",
+      "section": "F",
+      "decision": "Country-specific Tax & Regulatory Integrations",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-092",
+      "section": "F",
+      "decision": "Commercial, Education & Enterprise Connectors",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-093",
+      "section": "F",
+      "decision": "Interoperability Standards",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-094",
+      "section": "F",
+      "decision": "Governed Data Import & Export",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-095",
+      "section": "F",
+      "decision": "Integration Credentials & Service Accounts",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-096",
+      "section": "F",
+      "decision": "API Security & Scoped Authorization",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-097",
+      "section": "F",
+      "decision": "Idempotency, Concurrency & Failure Recovery",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-098",
+      "section": "F",
+      "decision": "API Versioning, Compatibility & Developer Portal",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-099",
+      "section": "F",
+      "decision": "Integration Monitoring, Performance & Acceptance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-100",
+      "section": "F",
+      "decision": "API Blueprint Documentation & RTM",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-101",
+      "section": "G",
+      "decision": "Security by Design & Defense in Depth",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-102",
+      "section": "G",
+      "decision": "Security Inventory & Production Reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-103",
+      "section": "G",
+      "decision": "Enterprise IAM & User Lifecycle",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-104",
+      "section": "G",
+      "decision": "MFA, Sessions & Privileged Access",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-105",
+      "section": "G",
+      "decision": "Multi-tenancy & Enterprise Data Isolation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-106",
+      "section": "G",
+      "decision": "Hybrid RBAC & ABAC",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-107",
+      "section": "G",
+      "decision": "Granular Permission & Data Scope Matrix",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-108",
+      "section": "G",
+      "decision": "Central Segregation of Duties Engine",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-109",
+      "section": "G",
+      "decision": "Workflow & Approval Governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-110",
+      "section": "G",
+      "decision": "Financial Security & Accounting Integrity",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-111",
+      "section": "G",
+      "decision": "Database, RPC & API Security",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-112",
+      "section": "G",
+      "decision": "Encryption, Secrets & Key Management",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-113",
+      "section": "G",
+      "decision": "Application Security & OWASP Verification",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-114",
+      "section": "G",
+      "decision": "Privacy, Data Classification & Retention",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-115",
+      "section": "G",
+      "decision": "Enterprise AI Security",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-116",
+      "section": "G",
+      "decision": "Enterprise GRC & Three Lines Model",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-117",
+      "section": "G",
+      "decision": "Audit Trail & Continuous Control Monitoring",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-118",
+      "section": "G",
+      "decision": "Incident Response & Infrastructure Security",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-119",
+      "section": "G",
+      "decision": "Secure SDLC & Security Release Gates",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-120",
+      "section": "G",
+      "decision": "Security Acceptance, RTM & Documentation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-121",
+      "section": "H",
+      "decision": "Enterprise UX & Progressive Complexity",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-122",
+      "section": "H",
+      "decision": "As-Is UI Inventory & No Unnecessary Rebuild",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-123",
+      "section": "H",
+      "decision": "Unified BMK Nexus Visual Identity",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-124",
+      "section": "H",
+      "decision": "Central Design System & Semantic Tokens",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-125",
+      "section": "H",
+      "decision": "Shared Enterprise Component Library",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-126",
+      "section": "H",
+      "decision": "Preserve All 24 Themes & Clean Slate Default",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-127",
+      "section": "H",
+      "decision": "Persistent User Appearance Preferences",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-128",
+      "section": "H",
+      "decision": "Enterprise Workspace & Unified Navigation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-129",
+      "section": "H",
+      "decision": "Role-Based User Experience",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-130",
+      "section": "H",
+      "decision": "Responsive Desktop, Tablet & Mobile UX",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-131",
+      "section": "H",
+      "decision": "Central Translation Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-132",
+      "section": "H",
+      "decision": "Governed Bilingual Terminology Dictionary",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-133",
+      "section": "H",
+      "decision": "Native Arabic RTL & English LTR",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-134",
+      "section": "H",
+      "decision": "Independent Locale, Currency, Date & Number Formatting",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-135",
+      "section": "H",
+      "decision": "WCAG 2.2 AA Accessibility Target",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-136",
+      "section": "H",
+      "decision": "Unified Screen States & Error Handling",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-137",
+      "section": "H",
+      "decision": "Secure Global Search & Command Palette",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-138",
+      "section": "H",
+      "decision": "Enterprise Data Grid, Forms & Personalization",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-139",
+      "section": "H",
+      "decision": "UX Performance & Usability Acceptance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-140",
+      "section": "H",
+      "decision": "UX Documentation, Testing & RTM",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-141",
+      "section": "I",
+      "decision": "Central Visual Asset Strategy",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-142",
+      "section": "I",
+      "decision": "As-Is Asset Inventory & Reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-143",
+      "section": "I",
+      "decision": "Preserve BMK Nexus Brand Identity",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-144",
+      "section": "I",
+      "decision": "Governed Brand Logo & Asset Variants",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-145",
+      "section": "I",
+      "decision": "Shared Media Storage Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-146",
+      "section": "I",
+      "decision": "Public & Private Asset Classification",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-147",
+      "section": "I",
+      "decision": "Marketing & Application Media Plan",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-148",
+      "section": "I",
+      "decision": "Central Module Icon Registry",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-149",
+      "section": "I",
+      "decision": "Industry Visual Library",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-150",
+      "section": "I",
+      "decision": "Image Dimensions, Formats & Compression",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-151",
+      "section": "I",
+      "decision": "Business Documents & Operational Media",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-152",
+      "section": "I",
+      "decision": "Central Media Asset Registry",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-153",
+      "section": "I",
+      "decision": "Intellectual Property & License Governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-154",
+      "section": "I",
+      "decision": "Governed AI-generated Visual Assets",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-155",
+      "section": "I",
+      "decision": "Bilingual Media Accessibility",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-156",
+      "section": "I",
+      "decision": "Media Security, Privacy & Tenant Isolation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-157",
+      "section": "I",
+      "decision": "Media Performance & Responsive Delivery",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-158",
+      "section": "I",
+      "decision": "Authentic Product Screenshots & Marketing Claims",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-159",
+      "section": "I",
+      "decision": "Training Media & Asset Lifecycle Governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-160",
+      "section": "I",
+      "decision": "Media Acceptance, Documentation & RTM",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-161",
+      "section": "J",
+      "decision": "Evidence-based Project Baseline",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-162",
+      "section": "J",
+      "decision": "Reconcile Existing Blueprint PR #284",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-163",
+      "section": "J",
+      "decision": "Complete Functional Vertical Slices",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-164",
+      "section": "J",
+      "decision": "Implementation Roadmap S0–S9",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-165",
+      "section": "J",
+      "decision": "Progressive Release Plan R0–R6",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-166",
+      "section": "J",
+      "decision": "P0 Security & Financial Priority",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-167",
+      "section": "J",
+      "decision": "Dependency-driven Execution",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-168",
+      "section": "J",
+      "decision": "Parallel Workstreams & File Ownership",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-169",
+      "section": "J",
+      "decision": "Baz, Codex & ChatGPT Coordination",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-170",
+      "section": "J",
+      "decision": "Governed Hourly Execution Tasks",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-171",
+      "section": "J",
+      "decision": "Continuous Delivery Lifecycle",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-172",
+      "section": "J",
+      "decision": "Golden User Journey Acceptance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-173",
+      "section": "J",
+      "decision": "Comprehensive Testing Architecture",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-174",
+      "section": "J",
+      "decision": "Accounting UAT & Reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-175",
+      "section": "J",
+      "decision": "Mandatory Acceptance Gates",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-176",
+      "section": "J",
+      "decision": "RTM v2.0 & Evidence Traceability",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-177",
+      "section": "J",
+      "decision": "Objective Progress Measurement",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-178",
+      "section": "J",
+      "decision": "Benchmark & Open-source Adoption Governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-179",
+      "section": "J",
+      "decision": "Commercial Readiness & Risk Management",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-180",
+      "section": "J",
+      "decision": "Milestone-driven Roadmap & Documentation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-181",
+      "section": "K",
+      "decision": "Master Blueprint v2.0 consolidated review candidate",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-182",
+      "section": "K",
+      "decision": "Decision register and numbering reconciliation",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-183",
+      "section": "K",
+      "decision": "Reconcile existing PR #284 without competing blueprint",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-184",
+      "section": "K",
+      "decision": "Archive v0.1 only after final supersession",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-185",
+      "section": "K",
+      "decision": "Ten Baz review gap corrections",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-186",
+      "section": "K",
+      "decision": "Internal Mail & Enterprise Calendar",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-187",
+      "section": "K",
+      "decision": "Meetings, Minutes & Follow-up Tasks",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-188",
+      "section": "K",
+      "decision": "Independent exact-commit reviews",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-189",
+      "section": "K",
+      "decision": "No unsupported consensus or acceptance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    },
+    {
+      "id": "DEC-V2-190",
+      "section": "K",
+      "decision": "Continue safe development under governance",
+      "owner_design": "approved_in_conversation",
+      "chatgpt_design": "approved_in_conversation",
+      "baz_exact_revision": "pending",
+      "codex_exact_revision": "pending",
+      "implementation_acceptance": "not_inferred"
+    }
+  ]
+}
