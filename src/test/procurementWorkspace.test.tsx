@@ -246,6 +246,7 @@ describe("typed procurement workspace", () => {
       await nextResponse;
     });
   });
+
   it("ignores a late save result after the user changes branch scope", async () => {
     let resolveSave!: (value: string) => void;
     const saveResponse = new Promise<string>((resolve) => {
