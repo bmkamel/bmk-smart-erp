@@ -14,3 +14,8 @@ Canonical document: [FINAL_BLUEPRINT_AR_EN.md](blueprint/FINAL_BLUEPRINT_AR_EN.m
 | ADR-006 | 168–170 | Five documented slots; actual model/run state not inferred |
 | ADR-007 | 006,051,069,108–110,171–176,190 | Governed delivery and posting |
 Legacy assertions of ratification are preserved in Git history at 675bb97e253474f08b54637d04ec074cb5650aa2; they are not evidence of exact-revision votes.
+
+## Baz approval to start final Blueprint creation — 2026-12-17
+Baz approved starting creation of the final complete BMK Nexus Blueprint and reviewing it independently with evidence before presenting it to Bassem. Recorded on issue #283 (comment 7810708599).
+
+This is approval to **start creation and review only** — not final ratification and not a consensus claim. Explicit approval by ChatGPT, Claude and Codex on the same GitHub-pinned revision, then Bassem's explicit approval, remain required before any move from review_candidate to ratified. RTM remains 0/106 formally accepted.
