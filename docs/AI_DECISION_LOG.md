@@ -19,3 +19,7 @@ Legacy assertions of ratification are preserved in Git history at 675bb97e253474
 Baz approved starting creation of the final complete BMK Nexus Blueprint and reviewing it independently with evidence before presenting it to Bassem. Recorded on issue #283 (comment 7810708599).
 
 This is approval to **start creation and review only** — not final ratification and not a consensus claim. Explicit approval by ChatGPT, Claude and Codex on the same GitHub-pinned revision, then Bassem's explicit approval, remain required before any move from review_candidate to ratified. RTM remains 0/106 formally accepted.
+
+## Owner approval of five decisions — 2026-12-17
+Bassem explicitly approved («موافق اعتمد»): (1) direction and overall concept as build basis; (2) Family 31 Enterprise Collaboration & Communications (DEC-V2-186/187); (3) managed-path fix of `bank_statement_lines` isolation (#270) with backup and negative two-company test, no P0 waiver; (4) full parallel ledgers for statutory/tax/external, difference-representation only for labelled internal management views; (5) leading accounting principle configurable per entity/jurisdiction, not globally imposed IFRS.
+Detail: [OWNER_APPROVAL_2026-12-17_AR_EN.md](blueprint/final/OWNER_APPROVAL_2026-12-17_AR_EN.md). This is direction approval, not final ratification; status remains `review_candidate`, RTM 0/106, no consensus claimed.
