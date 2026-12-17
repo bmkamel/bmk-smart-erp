@@ -611,6 +611,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bank_statement_company_accessible: {
+        Args: { _company_id: string }
+        Returns: boolean
+      }
       bmk_action_lease_posting_request: {
         Args: {
           c: string

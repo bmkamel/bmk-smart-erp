@@ -470,6 +470,13 @@
       "when": 1797532195872,
       "tag": "0066_bank_statement_lines_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797534141819,
+      "tag": "0067_apply_pending_bank_statement_lines_isolation",
+      "breakpoints": true
     }
   ]
 }
