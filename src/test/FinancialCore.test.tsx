@@ -22,9 +22,7 @@ describe("FinancialCore exact decimal input", () => {
     expect(screen.getAllByText("90,071,992,547,409.91")).toHaveLength(2);
     expect(debit.value).toBe("");
     expect(
-      screen
-        .getAllByText("90,071,992,547,409.91")
-        .every((value) => value.tagName === "BDI"),
+      screen.getAllByText("90,071,992,547,409.91").every((value) => value.tagName === "BDI"),
     ).toBe(true);
   });
 
