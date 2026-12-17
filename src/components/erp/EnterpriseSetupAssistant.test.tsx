@@ -358,7 +358,9 @@ test("profile structure conflicts block review with English and Arabic guidance"
 test.each([
   ["tenant", "tenant-b", "token-a"],
   ["auth token", "tenant-a", "token-b"],
-])("clears resumed setup data on %s scope change and starts a new save", async (_scope, nextTenant, nextToken) => {
+](
+  "clears resumed setup data on %s scope change and starts a new save",
+  async (_scope, nextTenant, nextToken) => {
   const nextDraft = {
     ...savedDraft,
     id: "2a4a086d-3b1b-4a8f-89bb-000000000002",
@@ -429,4 +431,5 @@ test.each([
     expect.any(String),
     undefined,
   );
-});
+  },
+);
