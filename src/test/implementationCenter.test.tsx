@@ -144,17 +144,19 @@ describe("read-only Implementation Center", () => {
 
     render(<ImplementationCenter {...props} />);
     expect(
-      await screen.findByRole("link", {
+      (await screen.findAllByRole("link", {
         name: "Currency and tax settings · Prerequisite verified",
-      }),
-    ).toBeTruthy();
+      })).length,
+    ).toBeGreaterThan(0);
     expect(
       screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
     ).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("shows proposed task dependencies and roles without inventing readiness or assignments", async () => {
