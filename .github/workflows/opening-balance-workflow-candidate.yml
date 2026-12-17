@@ -11,6 +11,10 @@ on:
       - 'scripts/ci/opening_balance_workflow_candidate.test.sql'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
