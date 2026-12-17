@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-17",
+  "source_main": "6be1af5ed4d2980f0bff98550b77f92621ff3cbd",
+  "note": "Core S2/S3 traceability links only. A link is not acceptance; RTM accepted remains 0/106. Checker: scripts/ci/check_rtm_traceability.py",
+  "links": [
+    {
+      "req": "FIN-001",
+      "scr": "chart",
+      "rpc": [
+        "bmk_chart_workspace",
+        "bmk_save_account",
+        "bmk_seed_accounts"
+      ],
+      "tests": [
+        "docs/contracts/accounting-seeds/COA_SEEDS_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-002",
+      "scr": "chart",
+      "rpc": [
+        "bmk_create_journal",
+        "bmk_create_reversal"
+      ],
+      "tests": [
+        "scripts/ci/bmk_journal_lifecycle.test.sql",
+        "scripts/ci/posted_journal_guards.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-007",
+      "scr": "reports",
+      "rpc": [
+        "bmk_financial_statements",
+        "bmk_general_ledger"
+      ],
+      "tests": [
+        "scripts/ci/trial_balance_report.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-009",
+      "scr": "period-close",
+      "rpc": [
+        "bmk_period_close_workspace"
+      ],
+      "tests": [
+        "docs/contracts/data-dictionary/CORE_DICTIONARY_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-001",
+      "scr": null,
+      "rpc": [
+        "bmk_signup_group",
+        "bmk_group_create_company"
+      ],
+      "tests": [
+        "scripts/ci/two_tenant_uat.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-006",
+      "scr": null,
+      "rpc": [
+        "bmk_signup_group",
+        "bmk_signup_status"
+      ],
+      "tests": [
+        "scripts/ci/trial_signup_policy_candidate.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-007",
+      "scr": null,
+      "rpc": [
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "scripts/ci/entitlement_scope_candidate.test.sql",
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-008",
+      "scr": null,
+      "rpc": [
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-001",
+      "scr": "procurement",
+      "rpc": [
+        "bmk_save_po",
+        "bmk_approve_po",
+        "bmk_receive_po",
+        "bmk_invoice_po"
+      ],
+      "tests": [
+        "scripts/ci/procurement_approval_authorization.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-002",
+      "scr": "sales",
+      "rpc": [
+        "bmk_save_so",
+        "bmk_confirm_so",
+        "bmk_deliver_so",
+        "bmk_invoice_so"
+      ],
+      "tests": [
+        "scripts/ci/lead_to_cash_cycle.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    }
+  ]
+}
