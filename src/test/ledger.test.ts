@@ -55,7 +55,9 @@ describe("ledger rules", () => {
       expect(
         trialBalance([entry], accounts, decimals).find((row) => row.code === "1100")?.debit,
       ).toBe(amount);
-      expect(validateEntry([lines[0]!, { ...lines[1]!, credit: invalid }], accounts, decimals)).toBe("badAmount");
+      expect(
+        validateEntry([lines[0]!, { ...lines[1]!, credit: invalid }], accounts, decimals),
+      ).toBe("badAmount");
     },
   );
 
