@@ -70,6 +70,20 @@ describe("read-only Implementation Center", () => {
     expect(
       await screen.findByText("The server confirms an active subscription for this company."),
     ).toBeTruthy();
+    const subscriptionEvidence = await screen.findAllByRole("link", {
+      name: "Organization and subscription · Prerequisite verified",
+    });
+    expect(subscriptionEvidence[0]?.getAttribute("href")).toBe(
+      "#implementation-evidence-subscription",
+    );
+    expect(
+      await screen.findByRole("link", {
+        name: "Currency and tax settings · Not verified",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Chart of accounts · Not verified" }).getAttribute("href"),
+    ).toBe("#implementation-evidence-chart");
     expect(await screen.findByText("General ledger")).toBeTruthy();
     expect(await screen.findByText("Receivables")).toBeTruthy();
     expect(screen.queryByText("Payables")).toBeNull();
@@ -94,6 +108,11 @@ describe("read-only Implementation Center", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
+    expect(
+      await screen.findByRole("link", {
+        name: "Chart of accounts · Prerequisite verified",
+      }),
+    ).toBeTruthy();
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
@@ -214,6 +233,13 @@ describe("read-only Implementation Center", () => {
     ).toBe("rtl");
     expect(screen.getByText(/ترتيب مقترح وأدوار مسؤولة مقترحة فقط/)).toBeTruthy();
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
+    expect(
+      screen.getAllByRole("link").some(
+        (link) =>
+          link.getAttribute("href") === "#implementation-evidence-subscription" &&
+          link.textContent?.includes("الشركة والاشتراك"),
+      ),
+    ).toBe(true);
     expect(screen.queryByRole("button", { name: "معاينة دليل الشركة" })).toBeNull();
     expect(calls.mock.calls.map(([name]) => name).sort()).toEqual([
       "bmk_company_settings_get",
