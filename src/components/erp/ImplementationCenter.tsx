@@ -255,10 +255,12 @@ function ScopedImplementationCenter({
             ? "افتح مساعد إعداد المؤسسة"
             : "Open Enterprise Setup Assistant"}
       </Button>
-      {assistantOpen && (<>
-        <SetupWizard token={token} arabic={arabic} tenantId={tenant_id} />
-        <EnterpriseSetupAssistant token={token} arabic={arabic} tenantId={tenant_id} />
-      </>)}
+      {assistantOpen && (
+        <>
+          <SetupWizard token={token} arabic={arabic} tenantId={tenant_id} />
+          <EnterpriseSetupAssistant token={token} arabic={arabic} tenantId={tenant_id} />
+        </>
+      )}
       <div id="implementation-evidence" className="grid scroll-mt-4 gap-3 sm:grid-cols-2">
         <section id="implementation-evidence-subscription" className={box}>
           <h3 className="font-semibold">{l("subscriptionTitle")}</h3>

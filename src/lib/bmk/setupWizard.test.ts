@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { addCompany, applyPlan, blankCompany, initialWizard, nextStep, parseWizard, serializeWizard, setMode, wizardSteps } from "./setupWizard";
+import {
+  addCompany,
+  applyPlan,
+  blankCompany,
+  initialWizard,
+  nextStep,
+  parseWizard,
+  serializeWizard,
+  setMode,
+  wizardSteps,
+} from "./setupWizard";
 
-const filled = () => ({ ...blankCompany(2026), companyCode: "EG1", companyName: "Egypt Co", baseCurrency: "EGP", countryCode: "EG" });
+const filled = () => ({
+  ...blankCompany(2026),
+  companyCode: "EG1",
+  companyName: "Egypt Co",
+  baseCurrency: "EGP",
+  countryCode: "EG",
+});
 
 describe("setup wizard", () => {
   it("asks group vs single first, group adds group step and repeatable companies", () => {
@@ -15,13 +31,22 @@ describe("setup wizard", () => {
     expect(setMode(s, "single").companies).toHaveLength(1);
   });
   it("validates each company and duplicate codes", () => {
-    let s = { ...setMode(initialWizard(), "group"), groupName: "BMK", companies: [filled(), filled()], step: 2 };
+    let s = {
+      ...setMode(initialWizard(), "group"),
+      groupName: "BMK",
+      companies: [filled(), filled()],
+      step: 2,
+    };
     expect(nextStep(s).step).toBe(2);
     s = { ...s, companies: [filled(), { ...filled(), companyCode: "SA1" }] };
     expect(nextStep(s).step).toBe(3);
   });
   it("persists and resumes progress", () => {
-    const s = { ...setMode(initialWizard(), "single"), companies: [{ ...filled(), progress: "chart" as const, companyId: "x" }], step: 2 };
+    const s = {
+      ...setMode(initialWizard(), "single"),
+      companies: [{ ...filled(), progress: "chart" as const, companyId: "x" }],
+      step: 2,
+    };
     const back = parseWizard(serializeWizard(s));
     expect(back?.step).toBe(2);
     expect(back?.companies[0]?.progress).toBe("chart");
