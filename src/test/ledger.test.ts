@@ -70,7 +70,7 @@ describe("ledger rules", () => {
     },
   );
 
-  it.each(["1,000.00", "1e3", "--1.00", "NaN", "0.0001", "1.00\\n"])(
+  it.each(["1,000.00", "1e3", "--1.00", "NaN", "0.0001", "1.00\n"])(
     "rejects malformed or unsupported money text (%s)",
     (amount) =>
       expect(
