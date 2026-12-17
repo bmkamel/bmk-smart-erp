@@ -48,3 +48,4 @@ starting work, together with `docs/AI_COORDINATION.md` and `docs/AI_STATE.md`.
 - Prevention: never untrack `.env` on a Lovable project without first
   proving the publish build still receives `VITE_` values; always verify
   the live site after publish, not only the editor preview.
+- Docs-only required-check deadlock (2026-12-17): a required check whose workflow trigger uses `paths-ignore: docs/**, **/*.md` never reports on docs-only PRs, so branch protection blocks merge forever (ai-workplace #95, bmk-smart-erp #280). Never path-filter a required workflow at the trigger. Always trigger, detect docs-only inside the job, skip heavy steps, and report success. Do not bypass rules to merge around it.
