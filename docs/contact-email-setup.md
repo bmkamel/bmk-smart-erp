@@ -5,6 +5,7 @@ Code sends directly via `https://api.resend.com/emails` with server-only
 from `BMK Nexus <info@bmknexus.com>` unless `RESEND_FROM_EMAIL` overrides.
 
 ## Required live steps (owner/browser)
+
 1. Resend: add domain `bmknexus.com`, receiving disabled. Copy its DKIM TXT
    (`resend._domainkey`), SPF TXT and MX on the `send` subdomain exactly as
    Resend shows. In Cloudflare add only those records; never touch root Zoho

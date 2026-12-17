@@ -6,10 +6,13 @@ describe("contact email", () => {
     expect(contactEmailConfig({})).toMatchObject({ enabled: false, to: "info@bmknexus.com" });
   });
   it("sends directly via Resend with only RESEND_API_KEY", async () => {
-    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ id: "re_1" }), { status: 200 }));
+    const fetchFn = vi.fn(
+      async () => new Response(JSON.stringify({ id: "re_1" }), { status: 200 }),
+    );
     const res = await sendContactEmail(
       { name: "Test", email: "a@example.com", message: "Hello", locale: "en" },
-      { RESEND_API_KEY: "re_test" }, fetchFn as unknown as typeof fetch,
+      { RESEND_API_KEY: "re_test" },
+      fetchFn as unknown as typeof fetch,
     );
     expect(res).toEqual({ ok: true, id: "re_1" });
     expect(fetchFn.mock.calls[0][0]).toBe("https://api.resend.com/emails");
