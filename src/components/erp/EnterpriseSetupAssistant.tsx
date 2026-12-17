@@ -76,15 +76,26 @@ const initial: SetupDraft = {
   modules: [],
 };
 
-export function EnterpriseSetupAssistant({
-  token,
-  arabic,
-  tenantId,
-}: {
+type EnterpriseSetupAssistantProps = {
   token: string;
   arabic: boolean;
   tenantId: string;
-}) {
+};
+
+export function EnterpriseSetupAssistant(props: EnterpriseSetupAssistantProps) {
+  return (
+    <ScopedEnterpriseSetupAssistant
+      key={JSON.stringify([props.tenantId, props.token])}
+      {...props}
+    />
+  );
+}
+
+function ScopedEnterpriseSetupAssistant({
+  token,
+  arabic,
+  tenantId,
+}: EnterpriseSetupAssistantProps) {
   const [catalog, setCatalog] = useState<TrialSignupReferenceLists | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
