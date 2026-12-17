@@ -759,15 +759,15 @@ Single record of agreed architectural decisions. Consensus requires explicit Baz
 
 | ID | Date | Decision | Status | Evidence |
 |---|---|---|---|---|
-| ADR-001 | 2026-12-17 | Blueprint v0.1 direction (modular monolith, bmk schema, RPC boundary, deterministic posting) is proposed single source of truth pending evidence refresh + reviews | PROPOSED | BLUEPRINT_REVIEW.md @ main 7af52dc |
-| ADR-002 | 2026-12-17 | No duplicate rebuild; extend existing core, industry packs ready out-of-box per owner directive | PROPOSED | PROJECT_VISION.md 2026-12-17 |
-| ADR-003 | 2026-12-17 | Required CI checks must always report, incl. docs-only PRs | PROPOSED | PR #280 deadlock |
-| ADR-004 | 2026-12-17 | Migrations only via Lovable managed path, additive, owner approval; zero Lovable credits for code/docs | PROPOSED | AI_STATE.md |
+| ADR-001 | 2026-12-17 | Blueprint v0.1 direction (modular monolith, bmk schema, RPC boundary, deterministic posting) is proposed single source of truth pending evidence refresh + reviews | ACCEPTED (Baz+ChatGPT; Codex pending) | BLUEPRINT_REVIEW.md @ main 7af52dc |
+| ADR-002 | 2026-12-17 | No duplicate rebuild; extend existing core, industry packs ready out-of-box per owner directive | ACCEPTED (Baz+ChatGPT; Codex pending) | PROJECT_VISION.md 2026-12-17 |
+| ADR-003 | 2026-12-17 | Required CI checks must always report, incl. docs-only PRs | ACCEPTED (Baz+ChatGPT; Codex pending) | PR #280 deadlock |
+| ADR-004 | 2026-12-17 | Migrations only via Lovable managed path, additive, owner approval; zero Lovable credits for code/docs | ACCEPTED (Baz+ChatGPT; Codex pending) | AI_STATE.md |
 
 ---
 # ملحق الاتفاق | Agreement Appendix — أقسام 44–59
-> 2026-12-17. هذا الملحق يثبت ما نوقش مع ChatGPT العادي (40 قسماً) ومراجعة Baz المستقلة وتوجيهات Bassem الأخيرة. الحالة: **مقترح للاعتماد — لا إجماع مُدعى** حتى يراجع ChatGPT وCodex صراحة نفس النسخة بنداً بنداً في GitHub (issue #283). الصور: `mockups.html` (8 شاشات) + مخططات Mermaid أدناه. لا قدرة تُسوّق قبل دليل قبول حي.
-> This appendix records the ChatGPT discussion, Baz's independent review, and Bassem's latest directives. Status: **proposed — consensus not claimed** until explicit same-revision reviews. No capability is marketed before live acceptance evidence.
+> 2026-12-17. هذا الملحق يثبت ما نوقش مع ChatGPT العادي (40 قسماً) ومراجعة Baz المستقلة وتوجيهات Bassem الأخيرة. الحالة: **معتمد ومصدق 2026-12-17** — Baz + ChatGPT العادي اتفقا صراحة داخل المحادثة المباشرة (Final Blueprint Ratification) على أقسام 1–59 مع تصحيحات Baz كمصدر حقيقة وحيد حاكم؛ مراجعة Codex معلقة لنفاد رصيده ولا تُدعى موافقته. الصور: `mockups.html` (8 شاشات) + مخططات Mermaid أدناه. لا قدرة تُسوّق قبل دليل قبول حي.
+> This appendix records the ChatGPT discussion, Baz's independent review, and Bassem's latest directives. Status: **ratified 2026-12-17** by Baz + regular ChatGPT explicitly in direct chat, sections 1-59 with Baz corrections as single governing source of truth; Codex review pending (credit exhausted), its agreement is not claimed. No capability is marketed before live acceptance evidence.
 
 ## 44. ERP عملاق لكل الصناعات | Giant ERP for Every Industry
 نواة مؤسسية واحدة + حزم صناعات جاهزة تُفعّل بالويزرد، لا تفصيل مخصوص لكل شركة ولا فروع كود منفصلة. One enterprise core + ready industry packs activated by the wizard; no bespoke build per company, no forked codebases.
@@ -899,5 +899,5 @@ The five hourly Codex tasks keep Bassem's cadence/permissions; prompts are updat
 | RTM | :07 | أدلة قبول 106 وBlueprint 44–59 |
 | Accounting | :19 | نواة ترحيل، VAT، تجميع |
 
-**حالة الإجماع:** مقترح. ChatGPT العادي ناقش وقدم 40 قسماً؛ Baz راجع وسجل؛ Codex رصيده منتهٍ ومراجعته معلقة. لا إجماع حتى مراجعات صريحة على نفس النسخة في GitHub.
-**Consensus status:** proposed; explicit same-revision reviews still required.
+**حالة الاعتماد:** مصدق صراحة 2026-12-17 بين Baz وChatGPT العادي داخل المحادثة المباشرة، والمهام المجدولة الخمس حُدثت 5/5 (RTM :07، Accounting :19، Onboarding :31، Cycles :43، P0 Security :55 Asia/Dubai، موديل متوسط، صلاحيات دمج/نشر محكومة بفحوص خضراء). تصحيحات Baz ملزمة: RTM 0/106 بلا قبول رسمي، AI والمصممان A/P فقط بلا تنفيذ مثبت، التسعير مفتوح بلا أرقام مخترعة، ولا ادعاء إجماع على تفاصيل غير معتمدة صراحة. Codex رصيده منتهٍ ومراجعته معلقة.
+**Ratification:** explicit Baz + regular ChatGPT agreement 2026-12-17; five scheduled tasks updated 5/5; Codex review pending.
