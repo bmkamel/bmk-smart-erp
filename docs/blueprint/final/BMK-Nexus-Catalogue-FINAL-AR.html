@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتالوج تصور BMK Nexus — كيف سيكون البرنامج؟</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;background:#eef2f7;color:#16233a;line-height:1.9;font-size:17px}
+bdi,.en{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1080px;margin:0 auto;padding:18px}
+.cover{background:linear-gradient(135deg,#0b2a5b,#0e6b7a);color:#fff;border-radius:22px;padding:42px 30px;text-align:center}
+.cover h1{font-size:40px;margin:6px 0}.cover p{font-size:20px;opacity:.95}
+.badge{display:inline-block;background:#f5b301;color:#231a00;font-weight:700;border-radius:999px;padding:4px 16px}
+.card{background:#fff;border-radius:18px;padding:24px 26px;margin:18px 0;box-shadow:0 3px 14px rgba(10,30,60,.08)}
+h2{color:#0b2a5b;font-size:28px;margin:4px 0 10px;border-bottom:3px solid #f5b301;padding-bottom:6px}
+h3{color:#0e6b7a;font-size:21px;margin:18px 0 6px}
+.note{background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:12px 16px}
+.good{background:#e9f7ee;border:1px solid #a9dcbc;border-radius:12px;padding:12px 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mod{border:1px solid #dbe4f0;border-radius:14px;padding:14px;background:#fbfcfe}
+.mod b{color:#0b2a5b;font-size:18px}.mod .ex{color:#5a6b84;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15.5px}
+th{background:#0b2a5b;color:#fff;padding:8px;text-align:right}
+td{border-bottom:1px solid #e3eaf3;padding:7px 8px}
+tr.tot td{font-weight:800;background:#eef4fb}
+.num{direction:ltr;unicode-bidi:isolate;text-align:left;font-variant-numeric:tabular-nums}
+/* mock screen */
+.screen{border:2px solid #c9d6e8;border-radius:16px;overflow:hidden;margin:14px 0;background:#fff}
+.sbar{background:#0b2a5b;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;font-size:14px}
+.sbody{display:flex;min-height:210px}
+.side{width:170px;background:#f2f6fb;border-inline-end:1px solid #dbe4f0;padding:12px;font-size:14.5px}
+.side div{padding:5px 8px;border-radius:8px}.side .on{background:#0e6b7a;color:#fff;font-weight:700}
+.main{flex:1;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#f2f6fb;border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:21px;color:#0b2a5b}
+.bar{height:14px;background:#e3eaf3;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:#0e6b7a}
+.btn{display:inline-block;background:#0e6b7a;color:#fff;border-radius:9px;padding:4px 14px;font-size:14px;margin:2px}
+.btn2{background:#eef2f7;color:#0b2a5b;border:1px solid #c9d6e8}
+.field{border:1px solid #c9d6e8;border-radius:9px;padding:6px 10px;margin:5px 0;background:#fbfcfe;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0}
+.step{background:#0b2a5b;color:#fff;border-radius:12px;padding:10px 14px;text-align:center;min-width:118px}
+.step small{display:block;opacity:.85}
+.arrow{font-size:22px;color:#0e6b7a;font-weight:800}
+.cap{text-align:center;color:#5a6b84;font-size:14.5px;margin-top:-6px}
+ul{margin:6px 0;padding-inline-start:22px}
+.check li{list-style:none}.check{padding-inline-start:4px}
+.foot{text-align:center;color:#5a6b84;padding:20px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;vertical-align:middle}
+.tag.ok{background:#dff3e6;color:#17663a}.tag.part{background:#fff0c2;color:#7a5800}.tag.plan{background:#e6ecf7;color:#33507e}
+.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{background:#eef4fb;color:#0b2a5b;text-decoration:none;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px}
+.phone{max-width:340px;margin:12px auto;border:3px solid #0b2a5b;border-radius:28px;padding:16px;background:#fbfcfe}
+@media(max-width:640px){.side{display:none}.cover h1{font-size:30px}table{display:block;overflow-x:auto;white-space:nowrap}.card{padding:18px 14px}}
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{body{background:#fff;font-size:14.5px}.wrap{max-width:none;padding:0}.cover{border-radius:0;padding:220px 30px;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{box-shadow:none;border:1px solid #dbe4f0;break-inside:avoid-page;margin:0 0 14px}.toc a{border:1px solid #dbe4f0}h2{break-after:avoid}h3{break-after:avoid}.screen,.mod,.phone{break-inside:avoid}table{break-inside:avoid}*{ -webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="cover">
+<span class="badge">تصور للاعتماد قبل التنفيذ، وليس وصفاً لمنتج جاهز اليوم</span>
+<h1>برنامج <bdi>BMK Nexus</bdi></h1>
+<p>كيف سيكون البرنامج؟ كتالوج مصوّر بلغة بسيطة:<br>الشاشات، ورحلة المستخدم، والوحدات، والتقارير المتوقعة</p>
+<p><bdi>BMK = Business and Management Knowledge</bdi></p>
+</div>
+<div class="card"><h2>صورة حقيقية من المنصة الحالية</h2>
+<p>الصورة الآتية مأخوذة من أصول صفحة تسجيل الدخول الحالية على <bdi>bmknexus.com</bdi>، وهي الجزء المبني فعلاً والمتاح للعامة اليوم. أما الشاشات الداخلية التالية فهي <b>تصورات موسومة بوضوح</b> ما لم تحمل علامة «موجود اليوم»، ولا تقدم على أنها لقطات حقيقية.</p>
+<div style="text-align:center"><img src="https://bmknexus.com/__l5e/assets-v1/7dad1561-eb63-4e7c-9150-ff695da6cd9f/nexus-earth-clean.png" alt="صورة حقيقية من صفحة تسجيل دخول BMK Nexus" style="max-width:100%;border-radius:16px;border:1px solid #dbe4f0"></div>
+<p class="cap">صورة حقيقية من المنصة الحالية — صفحة تسجيل الدخول على <bdi>bmknexus.com</bdi>. النص الظاهر فيها اليوم بالإنجليزية، وبيانات التواصل: <bdi>info@bmknexus.com</bdi> و<bdi>+971 55 927 6944</bdi>.</p>
+<div class="note"><b>التمييز الملزم في هذا الكتالوج:</b> «موجود اليوم» يعني مبنياً فعلاً، و«موجود جزئياً» يعني أساساً قائماً يحتاج إلى إكمال واختبار، و«مخطط» يعني تصوراً للاعتماد لم يبن بعد. الصور التصورية ليست لقطات من المنصة.</div></div>
+
+
+<div class="card"><h2>محتويات الكتالوج</h2><div class="toc">
+<a href="#onepage">البرنامج في صفحة</a><a href="#journey">رحلة المستخدم</a><a href="#dashboard">لوحة القيادة</a><a href="#modules">الوحدات وحالتها</a><a href="#screens">الشاشات اليومية</a><a href="#reports">التقارير</a><a href="#industries">الصناعات</a><a href="#security">الأمان والسعر</a><a href="#waves">خطة البناء</a><a href="#decision">صفحة القرار</a></div>
+<p>حالة كل جزء مكتوبة بعلامة واضحة: <span class="tag ok">موجود اليوم</span> يعني يعمل فعلاً، و<span class="tag part">موجود جزئياً</span> يعني أساسه موجود ويحتاج إكمالاً واختباراً، و<span class="tag plan">مخطط</span> يعني تصميم للاعتماد ولم يُبنَ بعد.</p></div>
+
+<div class="card">
+<h2>كيف تقرأ هذا الكتالوج؟</h2>
+<ul>
+<li><b>كل صورة شاشة تصورية هنا تقريبية:</b> قد يتغير شكلها وألوانها، لكن الفكرة والحقول والأزرار هي المقصودة.</li>
+<li><b>الأرقام في التقارير أمثلة للتوضيح فقط</b>، لكي ترى الشكل المتوقع للتقرير.</li>
+<li>هذا الكتالوج <b>تصور مفصل غير ملزم نهائياً</b>: فإذا وافقت عليه أصبح هو الاتجاه الذي سنبني عليه، وأي تعديل لاحق يكون بقرار واضح، بدلاً من البناء ثم العودة إلى التعديل.</li>
+<li>وفي نهاية الكتالوج صفحة قرارات: ما توافق عليه، وما تطلب تعديله.</li><li>تعريف العلامات: «موجود اليوم» بدليل حي، و«موجود جزئياً» أساسه موجود في الكود ولم يقبل أو يختبر رسمياً بعد (المقبول رسمياً في <bdi>RTM</bdi> يساوي <bdi>0/106</bdi>)، و«مخطط» لم يبن بعد.</li><li>هذا الكتالوج مجموعة فرعية تمثيلية مصورة؛ المرجع الملزم للبناء هو البلوبرينت الرئيسي <bdi>MASTER_BLUEPRINT_AR_EN.md</bdi> على النسخة المثبتة، وملاحقه وسجل إغلاق ملاحظات المراجعين.</li>
+</ul>
+<div class="note"><b>بوضوح:</b> أجزاء من البرنامج موجودة فعلاً اليوم (تسجيل الدخول، وإنشاء مجموعة وشركات، وقيود محاسبية باعتماد، ومعالج إعداد). وأجزاء أخرى ما تزال تصميماً على الورق (الذكاء الاصطناعي، ومصمم الشاشات، والبريد الداخلي). ويميز الكتالوج بين «الموجود» و«المخطط» في كل قسم.</div>
+</div>
+
+<div class="card">
+<h2 id="onepage">البرنامج في صفحة واحدة</h2>
+<p>تصور شركة أو مجموعة شركات تدير أعمالها كلها في مكان واحد على الإنترنت، بالعربية والإنجليزية:</p>
+<div class="flow">
+<div class="step">البيع والشراء<small>فواتير ومخزون</small></div><span class="arrow">←</span>
+<div class="step">المحاسبة<small>قيود تلقائية متوازنة</small></div><span class="arrow">←</span>
+<div class="step">الخزينة والبنوك<small>تحصيل ودفع وتسوية</small></div><span class="arrow">←</span>
+<div class="step">التقارير<small>أرباح وميزانية وضرائب</small></div><span class="arrow">←</span>
+<div class="step">قرار صاحب العمل<small>أرقام حقيقية في وقتها</small></div>
+</div>
+<ul>
+<li><b>الفكرة الكبيرة:</b> إمكانات البرامج العالمية الضخمة مثل <bdi>SAP</bdi> و<bdi>Oracle</bdi>، بسعر منخفض يناسب الشركات الصغيرة والمتوسطة، وبإمكانات عربية أصيلة لا توجد بالعمق نفسه لدى <bdi>Zoho</bdi> أو <bdi>Odoo</bdi>: مستندات عربية بمبلغ مكتوب بالحروف وتاريخ هجري، وحزم امتثال عميقة لمصر والسعودية والإمارات، ومجموعة شركات بعدة عملات ومعايير محاسبية في مكان واحد.</li>
+<li><b>جاهز لكل صناعة:</b> يختار صاحب الشركة مجاله (تجارة، أو تصنيع، أو تعليم، أو مقاولات، أو صحة…) فيجد الوحدات والحسابات والتقارير الخاصة بمجاله جاهزة، لا مصممة خصيصاً بعد ذلك.</li>
+<li><b>مساعد ذكي محكوم:</b> يقترح ويراجع وينبّه، لكنه لا يرحّل قيداً بنفسه أبداً؛ الإنسان يعتمد.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2 id="journey">رحلة المستخدم من أول يوم</h2>
+<div class="flow">
+<div class="step">١. يسجل حسابه<small>بريد وكلمة سر</small></div><span class="arrow">←</span>
+<div class="step">٢. معالج الإعداد يسأله<small>مجموعة أم شركة واحدة؟</small></div><span class="arrow">←</span>
+<div class="step">٣. يضبط شركاته<small>بلد وعملة وضرائب وحسابات</small></div><span class="arrow">←</span>
+<div class="step">٤. يدعو فريقه<small>كل واحد بصلاحيته</small></div><span class="arrow">←</span>
+<div class="step">٥. يعمل يومياً<small>بيع وشراء ومصروفات</small></div><span class="arrow">←</span>
+<div class="step">٦. يغلق الشهر<small>تقارير وضرائب</small></div>
+</div>
+<p><b>مثال عملي:</b> صاحب مجموعة لديه شركتان، واحدة في مصر وواحدة في السعودية. يفتح البرنامج، فيسأله المعالج أول سؤال: «هل سيستخدم البرنامج لمجموعة شركات أم لشركة واحدة؟» فيختار مجموعة، فيضبط المجموعة أولاً، ثم ينتقل معه شركة بعد شركة: الاسم، والبلد، والعملة، والفروع، والضريبة، والسنة المالية، ودليل الحسابات الجاهز لبلدها. وإذا توقف في المنتصف أغلق البرنامج ثم عاد ليكمل من الموضع نفسه. وإذا أنشأ شركة جديدة بعد سنة أعاد تشغيل المعالج وأضافها دون إفساد ما سبق.</p>
+<div class="good"><b>موجود اليوم فعلاً:</b> معالج الإعداد بهذا التسلسل (المجموعة أولاً ثم كل شركة، وحفظ التقدم، وإعادة التشغيل) منشور ويعمل. وما تبقى من الرحلة يبنى ويثبت خطوة بعد خطوة.</div>
+</div>
+
+<div class="card">
+<h2 id="dashboard">الشاشة الأولى: لوحة قيادة المجموعة <span class="tag part">موجود جزئياً</span></h2>
+<div class="screen">
+<div class="sbar"><span><bdi>BMK Nexus</bdi> — مجموعة النور القابضة</span><span>العربية ▾ &nbsp;|&nbsp; أستاذ أحمد ▾</span></div>
+<div class="sbody">
+<div class="side"><div class="on">لوحة القيادة</div><div>المبيعات</div><div>المشتريات</div><div>المخزون</div><div>المحاسبة</div><div>الخزينة والبنوك</div><div>الموارد البشرية</div><div>التقارير</div><div>المساعد الذكي</div><div>الإعدادات</div></div>
+<div class="main">
+<div class="kpis">
+<div class="kpi">مبيعات الشهر<b class="num">1,240,000</b></div>
+<div class="kpi">المحصّل فعلياً<b class="num">860,000</b></div>
+<div class="kpi">من مبيعات الشهر لم يحصل بعد<b class="num">380,000</b></div>
+<div class="kpi">مصروفات الشهر<b class="num">720,000</b></div>
+</div>
+<h3>مبيعات كل شركة</h3>
+القاهرة <div class="bar"><i style="width:78%"></i></div>
+الرياض <div class="bar"><i style="width:55%"></i></div>
+دبي <div class="bar"><i style="width:34%"></i></div>
+<div class="note">⚠ تنبيه من المساعد الذكي: ٣ فواتير عميل «شركة الأفق» متأخرة أكثر من ٦٠ يوماً. <span class="btn">اعرضها</span></div>
+</div></div></div>
+<p class="cap">صورة تقريبية: يفتح صاحب العمل البرنامج فيرى الصورة كاملة في ثوانٍ، وينتقل إلى تفاصيل أي رقم.</p>
+</div>
+
+<div class="card">
+<h2 id="modules">وحدات البرنامج: وظيفة كل وحدة وحالتها اليوم</h2>
+<div class="grid">
+<div class="mod"><b>المحاسبة العامة</b> <span class="tag part">موجود جزئياً</span><br>دليل حسابات، قيود يومية، إقفال شهري وسنوي.<div class="ex">مثال: قيد مصروف إيجار يعتمهذا شخص غير الذي كتبه.</div></div>
+<div class="mod"><b>المبيعات والعملاء</b> <span class="tag part">موجود جزئياً</span><br>عروض أسعار، أوامر بيع، فواتير، تحصيل، حدود ائتمان.<div class="ex">مثال: عميل تجاوز حده، يوقف البرنامج الفاتورة وينبه.</div></div>
+<div class="mod"><b>المشتريات والموردون</b> <span class="tag part">موجود جزئياً</span><br>طلب شراء، اعتماد، استلام، فاتورة مورد، دفع.<div class="ex">مثال: لا دفع إلا بعد مطابقة الطلب والاستلام والفاتورة.</div></div>
+<div class="mod"><b>المخزون والمستودعات</b> <span class="tag part">موجود جزئياً</span><br>أصناف، مخازن، تحويلات، جرد، تقييم مخزون.<div class="ex">مثال: تنبيه قبل نفاد الصنف.</div></div>
+<div class="mod"><b>الخزينة والبنوك</b> <span class="tag part">موجود جزئياً</span><br>حسابات بنكية، شيكات، تسوية بنكية، تدفق نقدي.<div class="ex">مثال: يطابق كشف البنك الدفاتر سطراً بسطر.</div></div>
+<div class="mod"><b>الضرائب والفوترة الإلكترونية</b> <span class="tag part">موجود جزئياً</span><br>ضريبة قيمة مضافة، فاتورة إلكترونية حسب بلد الشركة.<div class="ex">مثال: إقرار ضريبي جاهز من الفواتير نفسها، لا أصفار.</div></div>
+<div class="mod"><b>الأصول والإيجارات</b> <span class="tag part">موجود جزئياً</span><br>أصول ثابتة وإهلاكها، عقود إيجار وأقساطها.<div class="ex">مثال: إهلاك شهري تلقائي باعتماد.</div></div>
+<div class="mod"><b>الموازنات ومراكز التكلفة</b> <span class="tag part">موجود جزئياً</span><br>موازنة لكل إدارة أو فرع أو مشروع، ومقارنتها بالفعلي.<div class="ex">مثال: يظهر الفرع الخاسر قبل نهاية السنة.</div></div>
+<div class="mod"><b>الموارد البشرية والرواتب</b> <span class="tag plan">مخطط</span><br>موظفون، حضور، إجازات، رواتب وتأمينات حسب البلد.<div class="ex">مثال: مسير رواتب يرحّل قيهذا تلقائياً بعد الاعتماد.</div></div>
+<div class="mod"><b>التصنيع</b> <span class="tag plan">مخطط</span><br>قوائم مكونات، أوامر إنتاج، تكلفة منتج.<div class="ex">مثال: تكلفة الوحدة الحقيقية قبل التسعير.</div></div>
+<div class="mod"><b>المشاريع والمقاولات</b> <span class="tag plan">مخطط</span><br>مشاريع، مراحل، مستخلصات، تكلفة مقابل موازنة.<div class="ex">مثال: يظهر المشروع المتجاوز لموازنته مبكراً.</div></div>
+<div class="mod"><b>التعليم</b> <span class="tag part">موجود جزئياً</span><br>طلاب، رسوم، أقساط، تحصيل، تقارير إدارة مدرسة أو جامعة.<div class="ex">مثال: رسوم متأخرة لكل ولي أمر.</div></div>
+<div class="mod"><b>علاقات العملاء</b> <span class="tag plan">مخطط</span><br>عملاء محتملون، متابعة مبيعات، خدمة ما بعد البيع.</div>
+<div class="mod"><b>نقاط البيع والتجارة</b> <span class="tag plan">مخطط</span><br>نظام نقطة بيع، متجر إلكتروني، ربط بالمخزون والمحاسبة.</div>
+<div class="mod"><b>المستندات وسير العمل</b> <span class="tag part">موجود جزئياً</span><br>كل مستند له دورة اعتماد واضحة: من كتب، ومن راجع، ومن اعتمد.</div>
+<div class="mod"><b>البريد الداخلي والاجتماعات</b> <span class="tag plan">مخطط</span><br>رسائل واجتماعات ومحاضر ومهام متابعة داخل البرنامج، مربوطة بالمستندات.</div>
+<div class="mod"><b>المساعد الذكي</b> <span class="tag plan">مخطط</span><br>محاسب ذكي يقترح القيود، ومدقق ذكي ينبّه للأخطاء والمخاطر. يقترح ولا يرحّل.</div>
+<div class="mod"><b>مصمّم التقارير والشاشات</b> <span class="tag plan">مخطط</span><br>يصمم صاحب العمل تقريره أو يعدل شاشته بالسحب والإفلات، دون مبرمج.</div>
+</div>
+<p class="note">لن تنشأ الوحدات كلها في يوم واحد. والترتيب هو: النواة المحاسبية والدورات الأساسية أولاً بجودة كاملة، ثم التوسع وحدة بعد وحدة. وحدة نصف جاهزة لا تباع ولا تسوق.</p>
+</div>
+
+<div class="card">
+<h2 id="screens">شاشات تقريبية من العمل اليومي</h2>
+
+<h3>١) فاتورة بيع — والمحاسبة تتولد تلقائياً</h3>
+<div class="screen">
+<div class="sbar"><span>فاتورة بيع رقم <bdi>INV-2026-0142</bdi></span><span>شركة القاهرة</span></div>
+<div class="sbody"><div class="main">
+<div class="field">العميل: شركة الأفق للتجارة &nbsp;|&nbsp; التاريخ: <bdi>17/12/2026</bdi> &nbsp;|&nbsp; العملة: جنيه</div>
+<table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
+<tr><td>لابتوب أعمال ١٤ بوصة</td><td class="num">10</td><td class="num">35,000</td><td class="num">350,000</td></tr>
+<tr><td>ضريبة قيمة مضافة ١٤٪</td><td></td><td></td><td class="num">49,000</td></tr>
+<tr class="tot"><td>الإجمالي المستحق</td><td></td><td></td><td class="num">399,000</td></tr></table>
+<p>المبلغ بالحروف: ثلاثمائة وتسعة وتسعون ألف جنيه مصري فقط لا غير.</p>
+<span class="btn">حفظ واعتماد</span><span class="btn btn2">طباعة عربي</span><span class="btn btn2">إرسال للعميل</span>
+<div class="good">عند الاعتماد يتولد القيد تلقائياً: مدين العميل <bdi>399,000</bdi> — دائن المبيعات <bdi>350,000</bdi> — دائن ضريبة مستحقة <bdi>49,000</bdi>، وينقص المخزون. لا يكتب المحاسب القيد بيده.</div>
+</div></div></div>
+
+<h3>٢) قيد يومية مع المحاسب الذكي</h3>
+<div class="screen">
+<div class="sbar"><span>قيد يومية — مصروف إيجار</span><span>حالة: بانتظار الاعتماد</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>الحساب</th><th>مدين</th><th>دائن</th><th>مركز التكلفة</th></tr>
+<tr><td>مصروف إيجار المقر</td><td class="num">50,000</td><td></td><td>الإدارة</td></tr>
+<tr><td>ضريبة مدخلات قابلة للخصم</td><td class="num">7,000</td><td></td><td>—</td></tr>
+<tr><td>البنك — الحساب الجاري</td><td></td><td class="num">57,000</td><td>—</td></tr>
+<tr class="tot"><td>الإجمالي (متوازن ✓)</td><td class="num">57,000</td><td class="num">57,000</td><td></td></tr></table>
+<div class="note">🤖 المحاسب الذكي: «زاد الإيجار بنسبة ١٢٪ عن الشهر الماضي، ويوجد عقد جديد مرفق. والحساب والضريبة صحيحان. أوافق على الترحيل بعد اعتمادك.»</div>
+<span class="btn">اعتماد وترحيل</span><span class="btn btn2">رفض مع سبب</span>
+<p>قاعدة ثابتة: من كتب القيد لا يعتمهذا بنفسه؛ فشخص يكتب، وشخص آخر يراجع ويعتمد.</p>
+</div></div></div>
+
+<h3>٣) المدقق الذكي: ينبه قبل أن يكبر الخطأ</h3>
+<div class="screen">
+<div class="sbar"><span>المدقق الذكي</span><span>اليوم</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>التنبيه</th><th>الخطورة</th><th>الدليل</th></tr>
+<tr><td>فاتورة مورد مكررة بنفس الرقم والمبلغ</td><td>عالية</td><td><bdi>SUP-881</bdi> مرتين</td></tr>
+<tr><td>مصروف بلا مستند مرفق</td><td>متوسطة</td><td>قيد <bdi>JV-441</bdi></td></tr>
+<tr><td>عميل تجاوز حد الائتمان</td><td>عالية</td><td>شركة الأفق</td></tr>
+<tr><td>صنف مخزونه صفر وما يزال يباع</td><td>متوسطة</td><td>صنف <bdi>A-102</bdi></td></tr></table>
+<p>كل تنبيه مربوط بالمستند نفسه، والمسؤول يقرر: يصحح، أو يبرر ويوثق. الذكاء الاصطناعي لا يعدل ولا يحذف بنفسه.</p>
+</div></div></div>
+
+<h3>٤) الخزينة والتسوية البنكية</h3>
+<div class="screen">
+<div class="sbar"><span>تسوية بنكية — بنك مصر، حساب جارٍ</span><span>ديسمبر ٢٠٢٦</span></div>
+<div class="sbody"><div class="main">
+<table><tr><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr>
+<tr><td>رصيد كشف البنك</td><td class="num">2,150,000</td><td>—</td></tr>
+<tr><td>شيكات صادرة لم تُصرف بعد</td><td class="num">-120,000</td><td>٣ شيكات</td></tr>
+<tr><td>تحويل وارد لم يُسجل</td><td class="num">+45,000</td><td>يحتاج تسجيل</td></tr>
+<tr class="tot"><td>الرصيد المعدّل = رصيد الدفاتر ✓</td><td class="num">2,075,000</td><td>متطابق</td></tr></table>
+<span class="btn">تسجيل التحويل</span><span class="btn btn2">اعتماد التسوية</span>
+</div></div></div>
+
+<h3>٥) مصمّم التقارير — تقريرك بنفسك</h3>
+<div class="screen">
+<div class="sbar"><span>مصمّم التقارير</span><span>اسحب وأفلت</span></div>
+<div class="sbody">
+<div class="side"><div><b>الأعمدة المتاحة</b></div><div>الشركة</div><div>الفرع</div><div>الشهر</div><div>المبيعات</div><div>التكلفة</div><div>الربح</div></div>
+<div class="main">
+<div class="field">التقرير: ربحية الفروع — الأعمدة: الفرع | المبيعات | التكلفة | الربح | نسبة الربح</div>
+<table><tr><th>الفرع</th><th>المبيعات</th><th>الربح</th><th>النسبة</th></tr>
+<tr><td>القاهرة</td><td class="num">1,240,000</td><td class="num">310,000</td><td class="num">25%</td></tr>
+<tr><td>الرياض</td><td class="num">860,000</td><td class="num">172,000</td><td class="num">20%</td></tr></table>
+<span class="btn">حفظ التقرير</span><span class="btn btn2">تصدير <bdi>Excel</bdi></span><span class="btn btn2">جدولة إرسال شهري</span>
+</div></div></div>
+
+<h3>٦) البريد الداخلي والاجتماعات</h3>
+<div class="screen">
+<div class="sbar"><span>اجتماع إقفال الشهر</span><span>الخميس ١٠ صباحاً</span></div>
+<div class="sbody"><div class="main">
+<p><b>جدول الأعمال:</b> مراجعة المبيعات، المتأخرات، إقرار الضريبة.</p>
+<p><b>قرارات الاجتماع:</b> تحصيل متأخرات شركة الأفق قبل نهاية الشهر — المسؤول: مدير المبيعات — الموعد: <bdi>28/12/2026</bdi>.</p>
+<div class="note">يلخص المساعد الذكي الاجتماع ويحول القرارات إلى مهام متابعة بتذكير تلقائي، وكل ذلك مرتبط بمستندات البرنامج نفسها.</div>
+</div></div></div>
+</div>
+
+<div class="card">
+<h2>ثلاث شاشات مفتاحية قبل العمل اليومي</h2>
+<h3>١) معالج الإعداد — أول سؤال <span class="tag ok">موجود اليوم</span></h3>
+<div class="screen"><div class="sbar"><span>معالج الإعداد</span><span>الخطوة ١ من ٦</span></div>
+<div class="sbody"><div class="main">
+<p><b>هل سيستخدم البرنامج لمجموعة شركات أم لشركة واحدة؟</b></p>
+<div class="grid"><div class="mod"><b>مجموعة شركات</b><br>نضبط المجموعة أولاً، ثم كل شركة على حدة: بلدها وعملتها وضرائبها وحساباتها.</div>
+<div class="mod"><b>شركة واحدة</b><br>نضبط الشركة مباشرة ونبدأ العمل أسرع.</div></div>
+<div class="bar"><i style="width:18%"></i></div>
+<span class="btn">التالي</span><span class="btn btn2">حفظ والاستكمال لاحقاً</span>
+<p>يحفظ التقدم تلقائياً، ويمكن إعادة تشغيل المعالج في أي وقت لإضافة شركة جديدة.</p>
+</div></div></div>
+
+<h3>٢) اختيار الصناعة — يتجهز البرنامج لمجالك <span class="tag plan">مخطط</span></h3>
+<div class="screen"><div class="sbar"><span>مجال عمل الشركة</span><span>شركة جديدة</span></div>
+<div class="sbody"><div class="main"><div class="grid">
+<div class="mod"><b>تجارة وتوزيع</b><br>مخزون وفروع ومندوبون</div><div class="mod"><b>تصنيع</b><br>مكونات وأوامر إنتاج</div>
+<div class="mod"><b>تعليم</b><br>رسوم وأقساط وتحصيل</div><div class="mod"><b>مقاولات</b><br>مشاريع ومستخلصات</div>
+<div class="mod"><b>صحة</b><br>مرضى وتأمين وصيدلية</div><div class="mod"><b>مطاعم وضيافة</b><br>وصفات ونقاط بيع</div></div>
+<p>اختيار واحد يجهز الوحدات والحسابات والشاشات والتقارير والصلاحيات المناسبة، على نفس المحاسبة الواحدة.</p>
+</div></div></div>
+
+<h3>٣) صندوق الموافقات على الجوال <span class="tag plan">مخطط</span></h3>
+<div class="phone"><b>بانتظار موافقتك (٣)</b>
+<div class="field">طلب شراء بمبلغ <bdi>85,000</bdi> — إدارة المشتريات<br><span class="btn">اعتماد</span><span class="btn btn2">رفض بسبب</span></div>
+<div class="field">قيد إيجار بمبلغ <bdi>57,000</bdi> — المحاسبة<br><span class="btn">اعتماد</span><span class="btn btn2">عرض المستند</span></div>
+<div class="field">إجازة موظف — الموارد البشرية<br><span class="btn">اعتماد</span><span class="btn btn2">تأجيل</span></div>
+<p>يعتمد المدير من هاتفه، ويسجل كل قرار باسمه ووقته وسببه.</p></div>
+<p class="cap">البرنامج بالعربية من اليمين إلى اليسار، ويتحول إلى الإنجليزية بضغطة واحدة دون أن تتغير الأرقام أو المستندات.</p>
+</div>
+
+<div class="card">
+<h2 id="reports">التقارير المتوقعة — بنماذج أرقام</h2>
+<p>يصدر كل تقرير بالعربية أو الإنجليزية، ويصدر إلى <bdi>Excel</bdi> أو <bdi>PDF</bdi>، وكل رقم فيه قابل للنقر لعرض المستندات التي يقوم عليها.</p>
+
+<h3>قائمة الدخل: هل نربح أم نخسر؟</h3>
+<table><tr><th>البند</th><th>الشهر الحالي</th><th>الشهر الماضي</th></tr>
+<tr><td>المبيعات</td><td class="num">1,240,000</td><td class="num">1,100,000</td></tr>
+<tr><td>تكلفة البضاعة المباعة</td><td class="num">-780,000</td><td class="num">-710,000</td></tr>
+<tr><td>مجمل الربح</td><td class="num">460,000</td><td class="num">390,000</td></tr>
+<tr><td>مصروفات تشغيل (رواتب، إيجار، تسويق)</td><td class="num">-300,000</td><td class="num">-285,000</td></tr>
+<tr class="tot"><td>صافي ربح الشهر</td><td class="num">160,000</td><td class="num">105,000</td></tr></table>
+
+<h3>الميزانية: ما الذي تملكه الشركة وما الذي عليها؟</h3>
+<table><tr><th>الأصول (ما تملكه الشركة)</th><th>المبلغ</th><th>الالتزامات وحقوق الملكية</th><th>المبلغ</th></tr>
+<tr><td>نقدية وبنوك</td><td class="num">2,075,000</td><td>موردون</td><td class="num">640,000</td></tr>
+<tr><td>عملاء (لم يدفعوا بعد)</td><td class="num">980,000</td><td>قروض</td><td class="num">1,200,000</td></tr>
+<tr><td>مخزون</td><td class="num">1,450,000</td><td>رأس المال والأرباح المتراكمة</td><td class="num">4,165,000</td></tr>
+<tr><td>أصول ثابتة (معدات وسيارات)</td><td class="num">1,500,000</td><td></td><td></td></tr>
+<tr class="tot"><td>الإجمالي</td><td class="num">6,005,000</td><td>الإجمالي</td><td class="num">6,005,000</td></tr></table>
+<p>يجب أن يتساوى الطرفان دائماً؛ فإذا لم يتساويا منع البرنامج الإقفال ونبه.</p>
+
+<h3>إقرار ضريبة القيمة المضافة — جاهز من الفواتير</h3>
+<table><tr><th>البند</th><th>القيمة</th><th>الضريبة</th></tr>
+<tr><td>مبيعات خاضعة للضريبة</td><td class="num">1,240,000</td><td class="num">173,600</td></tr>
+<tr><td>مشتريات ومصروفات خاضعة</td><td class="num">820,000</td><td class="num">114,800</td></tr>
+<tr class="tot"><td>الضريبة المستحقة للدفع</td><td></td><td class="num">58,800</td></tr></table>
+
+<h3>أعمار ديون العملاء: من المتأخر؟</h3>
+<table><tr><th>العميل</th><th>إجمالي المستحق</th><th>متأخر ٣١–٦٠ يوماً</th><th>متأخر أكثر من ٦٠ يوماً</th></tr>
+<tr><td>شركة الأفق</td><td class="num">380,000</td><td class="num">120,000</td><td class="num">90,000</td></tr>
+<tr><td>مؤسسة النور</td><td class="num">210,000</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>شركة الساحل</td><td class="num">390,000</td><td class="num">60,000</td><td class="num">0</td></tr></table>
+
+<h3>الموازنة مقابل الفعلي، والتقرير المجمع للمجموعة</h3>
+<table><tr><th>البند</th><th>الموازنة</th><th>الفعلي</th><th>الفرق</th></tr>
+<tr><td>مبيعات القاهرة</td><td class="num">1,200,000</td><td class="num">1,240,000</td><td class="num">+40,000 ✓</td></tr>
+<tr><td>مصروفات التسويق</td><td class="num">80,000</td><td class="num">102,000</td><td class="num">-22,000 ⚠</td></tr></table>
+<p>وللمجموعة تقرير واحد يجمع الشركات كلها بعملة عرض واحدة، مع استبعاد التعاملات بين شركات المجموعة نفسها حتى لا تتضخم الصورة.</p>
+<h3>فهرس التقارير السبعة عشر المتوقعة</h3><table><tr><th>رقم</th><th>التقرير</th><th>ما السؤال الذي يجيب عنه؟</th></tr><tr><td class="num">1</td><td>ميزان المراجعة</td><td>كل حساب ومدينه ودائنه؛ لازم يتوازن قبل أي تقرير</td></tr><tr><td class="num">2</td><td>قائمة الدخل</td><td>هل نربح أم نخسر في الفترة؟</td></tr><tr><td class="num">3</td><td>الميزانية العمومية</td><td>ما الذي تملكه الشركة وما الذي عليها؟</td></tr><tr><td class="num">4</td><td>التدفق النقدي</td><td>من أين دخلت الأموال وإلى أين خرجت فعلاً؟</td></tr><tr><td class="num">5</td><td>التقرير المجمع</td><td>كل شركات المجموعة في صورة واحدة</td></tr><tr><td class="num">6</td><td>أعمار الديون</td><td>من المتأخر لنا، ولمن تأخرنا؟</td></tr><tr><td class="num">7</td><td>إقرار ضريبة القيمة المضافة</td><td>المستحق للدفع أو الاسترداد من الفواتير</td></tr><tr><td class="num">8</td><td>ربحية مراكز التكلفة</td><td>هل يربح كل فرع أو إدارة أم يخسر؟</td></tr><tr><td class="num">9</td><td>الموازنة مقابل الفعلي</td><td>ما الذي خططنا له، وما الذي حدث، ولماذا الفرق؟</td></tr><tr><td class="num">10</td><td>تقييم المخزون</td><td>قيمة البضاعة في المخازن بأصنافها</td></tr><tr><td class="num">11</td><td>الرواتب</td><td>تكلفة كل موظف وإدارة وقيدها المحاسبي</td></tr><tr><td class="num">12</td><td>المشاريع</td><td>تكلفة وربح كل مشروع مقابل موازنته</td></tr><tr><td class="num">13</td><td>رسوم التعليم</td><td>المستحق والمحصّل والمتأخر لكل طالب</td></tr><tr><td class="num">14</td><td>التدقيق والضوابط</td><td>من فعل ماذا ومتى، وما الاستثناءات؟</td></tr><tr><td class="num">15</td><td>مؤشرات الأداء</td><td>أرقام القيادة اليومية في صفحة واحدة</td></tr><tr><td class="num">16</td><td>نشاط البريد والاجتماعات</td><td>القرارات والمهام الناتجة عنها</td></tr><tr><td class="num">17</td><td>المهام المتأخرة</td><td>لدى من مهمة فات موعدها؟</td></tr></table><p>كل تقرير: فلاتر بالشركة والفرع والفترة، مقارنة بفترة سابقة أو موازنة، تصدير <bdi>Excel</bdi> و<bdi>PDF</bdi>، والنقر على أي رقم يوصل إلى مستنداته.</p>
+</div>
+
+<div class="card">
+<h2 id="industries">جاهز لكل صناعة: تختار مجالك فيتجهز لك <span class="tag plan">مخطط</span></h2>
+<div class="grid">
+<div class="mod"><b>تجارة وتوزيع</b><br>مخزون، فروع، مندوبون، أسعار خاصة لكل عميل.</div>
+<div class="mod"><b>تصنيع</b><br>مكونات منتج، أوامر إنتاج، تكلفة وحدة.</div>
+<div class="mod"><b>تعليم</b><br>مدارس وجامعات وأكاديميات: رسوم وأقساط وتحصيل.</div>
+<div class="mod"><b>مقاولات وعقارات</b><br>مشاريع ومستخلصات، وحدات وأقساط بيع وإيجار.</div>
+<div class="mod"><b>صحة</b><br>عيادات ومستشفيات: مرضى، تأمين، صيدلية ومخزون طبي.</div>
+<div class="mod"><b>مطاعم وضيافة</b><br>وصفات وتكلفة طبق، حجوزات، نقاط بيع.</div>
+<div class="mod"><b>خدمات واستشارات</b><br>عقود، ساعات عمل، فوترة دورية.</div>
+<div class="mod"><b>جهات حكومية وغير ربحية</b><br>موازنات واعتمادات وتقارير امتثال خاصة.</div>
+</div>
+<p>كل صناعة لها: وحداتها، ودليل حساباتها، وشاشاتها، وتقاريرها، وصلاحيات جاهزة — على نفس النواة المحاسبية الواحدة.</p>
+</div>
+
+<div class="card">
+<h2 id="security">الأمان والرقابة: لكي تكون الأرقام موثوقة</h2>
+<ul>
+<li><b>فصل مهام:</b> من يكتب لا يعتمد، ومن يعتمد لا يدفع. كل خطوة باسم صاحبها ووقتها.</li>
+<li><b>عزل الشركات مبدأ ملزم قيد الإنفاذ:</b> بيانات كل شركة منفصلة عن غيرها خادمياً، وكل مستخدم يرى فقط ما تسمح به صلاحيته؛ ويوجد إصلاح عزل حي مفتوح في <bdi>bank_statement_lines</bdi> (قضية <bdi>#270</bdi>) لم يغلق بعد.</li>
+<li><b>لا حذف ولا تعديل صامت:</b> القيد المرحّل لا يتعدل؛ التصحيح بقيد عكسي موثق بسبب.</li>
+<li><b>خطة نسخ احتياطي واستعادة</b> <span class="tag plan">مخطط</span> لم تثبت بعد بدليل قبول (قضية <bdi>#227</bdi>)، وسجل تدقيق لكل حركة مهمة.</li>
+<li><b>الذكاء الاصطناعي محكوم:</b> يقترح وينبه ويلخص، والاعتماد والترحيل للإنسان دائماً.</li>
+</ul>
+<h3>السعر — الفكرة</h3>
+<p>اشتراك منخفض مقارنة بالبرامج العالمية، بباقات حسب عدد الشركات والمستخدمين والوحدات، وحصة ذكاء اصطناعي داخل الاشتراك. الأرقام النهائية قرار لاحق بعد اكتمال المنتج وإثبات قيمته — لا أسعار مخترعة هنا.</p>
+</div>
+
+<div class="card">
+<h2 id="waves">كيف سنبني؟ على موجات، كل موجة كاملة قبل التي بعدها</h2>
+<div class="flow">
+<div class="step">الموجة ١<small>نواة محاسبية وضرائب صحيحة</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٢<small>بيع وشراء ومخزون وخزينة</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٣<small>تجميع وتقارير ومصممات</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٤<small>ذكاء اصطناعي وبريد واجتماعات</small></div><span class="arrow">←</span>
+<div class="step">الموجة ٥<small>صناعات وتوسع وبيع</small></div>
+</div>
+<p>تنتهي كل موجة باختبار حقيقي: يدخل مستخدم جديد، ويضبط شركته، ويبيع، ويحصل، ويغلق الشهر، ويصدر تقاريره، دون مساعدة المبرمج. وهذا هو معيار الاكتمال، لا عدد الشاشات.</p>
+</div>
+
+<div class="card">
+<!-- BMK Nexus: توسعة الكتالوج. جزء HTML جاهز للإدراج داخل صفحة الكتالوج العربية. لا يحتاج إلى ملفات خارجية. -->
+<section dir="rtl" lang="ar" class="bmkx" id="bmkx-expansion" aria-label="توسعة كتالوج BMK Nexus">
+<style>
+.bmkx{--navy:#0b2a5b;--teal:#0e6b7a;--gold:#f5b301;--ink:#16233a;--mut:#5a6b84;--line:#dbe4f0;--bg:#fbfcfe;color:var(--ink);font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.85}
+.bmkx *{box-sizing:border-box}.bmkx h2{color:var(--navy);border-bottom:3px solid var(--gold);padding-bottom:6px;margin:34px 0 12px}.bmkx h3{color:var(--teal);margin:24px 0 8px}.bmkx h4{color:var(--navy);margin:0 0 6px}
+.bmkx .bmkx-lead{font-size:1.08em}.bmkx-note{background:#fff7e0;border:1px solid #f0d48a;border-radius:12px;padding:12px 16px;margin:14px 0}.bmkx-danger{background:#fff1f1;border:1px solid #efb3b3;border-radius:12px;padding:12px 16px;margin:14px 0}.bmkx-good{background:#e9f7ee;border:1px solid #a9dcbc;border-radius:12px;padding:12px 16px;margin:14px 0}
+.bmkx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.bmkx-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}.bmkx-card p{margin:4px 0}.bmkx-meta{color:var(--mut);font-size:.92em}
+.bmkx-st{display:inline-block;border-radius:999px;padding:0 10px;font-size:.82em;font-weight:700;white-space:nowrap}.bmkx-ok{background:#dff3e4;color:#14532d}.bmkx-part{background:#fff0c2;color:#6b4e00}.bmkx-plan{background:#e5eaf2;color:#334155}
+.bmkx-scroll{overflow-x:auto;margin:10px 0 20px}.bmkx-table{width:100%;border-collapse:collapse;font-size:.95em;min-width:760px}.bmkx-table th{background:var(--navy);color:#fff;text-align:right;padding:8px}.bmkx-table td{border-bottom:1px solid #e3eaf3;padding:7px 8px;vertical-align:top}.bmkx-table tr:nth-child(even) td{background:#f7fafc}
+.bmkx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}.bmkx-kpi{background:#eef4fb;border-radius:14px;padding:14px;text-align:center}.bmkx-kpi b{display:block;font-size:1.7em;color:var(--navy)}
+.bmkx-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}.bmkx-step{flex:1 1 150px;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:10px;background:#fff}.bmkx-step b{color:var(--navy)}
+.bmkx-swatch{height:34px;border-radius:9px;margin-bottom:8px;border:1px solid var(--line)}
+.bmkx pre{direction:ltr;text-align:left;background:#0f2233;color:#e6f2ff;border-radius:12px;padding:14px;overflow-x:auto;line-height:1.55;font-size:.88em}
+.bmkx svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.bmkx .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+@media print{.bmkx-scroll{overflow:visible}.bmkx-table{min-width:0;font-size:.82em}.bmkx-card,.bmkx-step{break-inside:avoid}}
+</style>
+
+<h2>توسعة الكتالوج: الصورة الكاملة بلا مبالغة</h2>
+<p class="bmkx-lead">يعرض هذا القسم التصور الكامل لبرنامج <bdi>BMK Nexus</bdi>: العائلات الوظيفية، والمحركات المشتركة، وحزم الصناعات والدول والتعليم، والمظاهر، ورحلة العميل، ودورات الأعمال، والمستخدمين والصلاحيات، والاشتراكات، وكتالوج الشاشات والتقارير الكامل، والمخططات. وهو تصور للاعتماد والبناء على موجات، وليس ادعاء بأن كل ما فيه يعمل اليوم.</p>
+<div class="bmkx-note"><strong>قاعدة قراءة الحالة:</strong> <span class="bmkx-st bmkx-ok">موجود</span> يعني مبنيا ومنشورا فعلا في حدود ما يذكر. <span class="bmkx-st bmkx-part">جزئي</span> يعني أساسا أو كودا أو واجهة قائمة تحتاج إلى إكمال واختبار قبول حي. <span class="bmkx-st bmkx-plan">مخطط</span> يعني تصميما للاعتماد لم يثبت تنفيذه. لا تسوق أي قدرة قبل دليل قبول حي من البداية إلى النهاية، واختبار عزل مستأجر وشركة، ومطابقة أستاذ عند انطباقها.</div>
+<div class="bmkx-kpis">
+<div class="bmkx-kpi"><b class="num">0/106</b>متطلبات مقبولة رسميا في مصفوفة التتبع</div>
+<div class="bmkx-kpi"><b class="num">61</b>متطلبا جزئيا</div>
+<div class="bmkx-kpi"><b class="num">45</b>متطلبا مخططا أو غائبا</div>
+<div class="bmkx-kpi"><b class="num">30 + 1</b>عائلة وظيفية وعائلة تعاون</div>
+<div class="bmkx-kpi"><b class="num">24</b>محركا مشتركا</div>
+<div class="bmkx-kpi"><b class="num">14</b>حزمة صناعة</div>
+</div>
+<div class="bmkx-danger"><strong>عيوب وحدود معروفة يجب ألا تخفى:</strong>
+<ul>
+<li>إقرار ضريبة القيمة المضافة الحي يرجع أصفارا دائما؛ لأن مسارات الترحيل لا تكتب بعد قاعدة الضريبة وكودها في سطور القيد كما يلزم. أرقام الإقرار في هذا الكتالوج توضيحية للتصميم فقط.</li>
+<li>سطور كشوف البنوك <bdi class="num">bank_statement_lines</bdi> ما تزال ذات خلل وصول عبر الشركات في البيئة الحية؛ لذلك لا تدعى تسوية بنكية آمنة أو مقبولة اليوم.</li>
+<li>ترحيلات قاعدة البيانات <bdi class="num">0062–0065</bdi> موجودة في الكود فقط ولم تطبق حيا؛ السجل الحي يقف عند <bdi class="num">0061</bdi>. تطبيقها يحتاج إلى المسار المدارة المعتمد ونسخة احتياطية وفحص سجل وقرار صريح.</li>
+<li>لا أسعار منشورة ولا بوابة دفع مقبولة ولا صفحات قانونية مكتملة للبيع اليوم؛ قسم الاشتراكات يصف النموذج والحدود دون اختراع أسعار.</li>
+<li>عدد المظاهر متناقض وثائقيا بين 21 و24؛ يعرض هذا القسم 24 مظهرا مستهدفا للتوحيد، ولا يعد العدد محسوما حتى يثبت بمعرفات واحدة.</li>
+</ul></div>
+<div class="bmkx-good"><strong>بيانات توضيحية واحدة في الكتالوج كله:</strong> مجموعة النور القابضة، وشركات القاهرة والرياض ودبي، وعميل شركة الأفق للتجارة. مبيعات شهر القاهرة <span class="num">1,240,000</span> جنيه، والمحصل <span class="num">860,000</span>، وغير المحصل <span class="num">380,000</span>، ومصروفات الشهر <span class="num">720,000</span>، وصافي ربح الشهر <span class="num">160,000</span>. فاتورة الأفق <bdi class="num">INV-2026-0142</bdi> بمبلغ <span class="num">399,000</span> شاملا ضريبة <span class="num">49,000</span>. رصيد دفاتر بنك مصر المعدل <span class="num">2,075,000</span>. هذه أرقام شرح متسقة، وليست بيانات عميل حقيقي.</div>
+
+<h2>أولا: العائلات الوظيفية الثلاثون وعائلة التعاون</h2><p>كل عائلة تعمل على نواة واحدة: منظمة وهوية وشريك أعمال ودليل حسابات ومحرك ترحيل وسير عمل وتدقيق. لا تبنى نسخة منفصلة لكل صناعة أو دولة.</p>
+<div class="bmkx-grid"><article class="bmkx-card"><h4>المالية والمحاسبة العامة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>دليل حسابات وقيود وأستاذ عام وقوائم مالية على محرك ترحيل واحد.</p><p class="bmkx-meta">مثال النور: قيد إيجار 57,000 باعتماد مستقل.</p></article><article class="bmkx-card"><h4>المحاسبة الإدارية والتكاليف <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مراكز تكلفة وتوزيع وتكلفة معيارية وفعلية وربحية أبعاد.</p><p class="bmkx-meta">ربحية القاهرة 310,000 من مبيعات 1,240,000.</p></article><article class="bmkx-card"><h4>مالية المجموعة والتجميع <span class="bmkx-st bmkx-part">جزئي</span></h4><p>شركات متعددة وعملات ومعايير واستبعادات بينية وحقوق أقلية.</p><p class="bmkx-meta">القاهرة والرياض ودبي في صورة مجمعة واحدة.</p></article><article class="bmkx-card"><h4>التخطيط والأداء المؤسسي <span class="bmkx-st bmkx-part">جزئي</span></h4><p>موازنات وتوقعات وسيناريوهات ومؤشرات أداء مرتبطة بالفعلي.</p><p class="bmkx-meta">موازنة مبيعات القاهرة 1,200,000 مقابل فعلي 1,240,000.</p></article><article class="bmkx-card"><h4>الخزينة والبنوك <span class="bmkx-st bmkx-part">جزئي</span></h4><p>نقد وبنوك وتحويلات وأدوات دفع وسيولة وتسوية بنكية.</p><p class="bmkx-meta">رصيد دفاتر بنك مصر المعدل 2,075,000.</p></article><article class="bmkx-card"><h4>الضرائب والامتثال <span class="bmkx-st bmkx-part">جزئي</span></h4><p>ضريبة قيمة مضافة وفوترة إلكترونية وإقرارات بحزم دول.</p><p class="bmkx-meta">صافي مستحق توضيحي 58,800؛ الإقرار الحي معيب اليوم.</p></article><article class="bmkx-card"><h4>المبيعات والطلب حتى التحصيل <span class="bmkx-st bmkx-part">جزئي</span></h4><p>عروض وطلبات وتسليم وفواتير وتحصيل وائتمان ومرتجعات.</p><p class="bmkx-meta">فاتورة INV-2026-0142 بمبلغ 399,000 لشركة الأفق.</p></article><article class="bmkx-card"><h4>علاقات العملاء وتجربة العميل <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>فرص وأنشطة وخدمة وشكاوى ورضا عميل مرتبطة بشريك أعمال موحد.</p><p class="bmkx-meta">متابعة متأخرات شركة الأفق البالغة 380,000.</p></article><article class="bmkx-card"><h4>المشتريات وعلاقات الموردين <span class="bmkx-st bmkx-part">جزئي</span></h4><p>طلبات وعروض وأوامر شراء واستلام ومطابقة ثلاثية ودفع.</p><p class="bmkx-meta">لا دفع قبل مطابقة الطلب والاستلام والفاتورة.</p></article><article class="bmkx-card"><h4>المخزون وإدارة المستودعات <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مواقع ودفعات وأرقام تسلسلية وحجوزات وجرد وتقييم وإعادة طلب.</p><p class="bmkx-meta">مخزون توضيحي 1,450,000 في الميزانية.</p></article><article class="bmkx-card"><h4>النقل والخدمات اللوجستية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>شحن ومسارات وأسطول وتكلفة توصيل وإثبات تسليم.</p><p class="bmkx-meta">تكلفة توصيل طلب الأفق تدخل ربحية الطلب.</p></article><article class="bmkx-card"><h4>تخطيط سلسلة الإمداد <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>تنبؤ طلب وتخطيط إمداد وموازنة مبيعات وتشغيل ومقترحات شراء وإنتاج.</p><p class="bmkx-meta">تنبؤ صنف لابتوب الأعمال قبل نفاد المخزون.</p></article><article class="bmkx-card"><h4>تخطيط الإنتاج والمواد <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>قوائم مكونات ومتطلبات مواد وطاقة وأوامر إنتاج.</p><p class="bmkx-meta">أمر إنتاج يستهلك مواد ويرحل تكلفة تحت التشغيل.</p></article><article class="bmkx-card"><h4>تنفيذ التصنيع <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مراكز عمل وتشغيل فعلي وهالك وزمن وتتبع دفعات.</p><p class="bmkx-meta">انحراف مواد وعمالة لكل أمر إنتاج.</p></article><article class="bmkx-card"><h4>إدارة الجودة <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>فحص وارد وإنتاج ونهائي وعدم مطابقة وإجراءات تصحيحية.</p><p class="bmkx-meta">حجز دفعة غير مطابقة ومنع بيعها.</p></article><article class="bmkx-card"><h4>دورة حياة المنتج <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>تعريف منتج وإصدارات هندسية وتغييرات واعتماد تصميم.</p><p class="bmkx-meta">إصدار قائمة مكونات معتمد قبل الإنتاج.</p></article><article class="bmkx-card"><h4>إدارة الأصول والصيانة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>سجل أصول وصيانة وقائية وتصحيحية وقطع غيار وإهلاك.</p><p class="bmkx-meta">أصول ثابتة توضيحية 1,500,000.</p></article><article class="bmkx-card"><h4>الخدمة الميدانية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>بلاغات وجدولة فنيين وقطع غيار وإثبات خدمة وفوترة.</p><p class="bmkx-meta">زيارة صيانة تتحول إلى فاتورة خدمة.</p></article><article class="bmkx-card"><h4>رأس المال البشري <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>هيكل ووظائف وتعيين وعقود وحضور وإجازات وتقييم وتدريب.</p><p class="bmkx-meta">ملف موظف واحد مرتبط بشريك الأعمال.</p></article><article class="bmkx-card"><h4>الرواتب وإدارة القوى العاملة <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مسيرات وبدلات وخصومات وتأمينات ونهاية خدمة ودفع بنكي.</p><p class="bmkx-meta">قيد رواتب شهري بعد اعتماد مستقل.</p></article><article class="bmkx-card"><h4>المشاريع والخدمات المهنية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>هيكل أعمال وموازنة ووقت ومصروف وفوترة وربحية وموارد.</p><p class="bmkx-meta">مشروع يتجاوز موازنته فيظهر الانحراف مبكرا.</p></article><article class="bmkx-card"><h4>العقود والفوترة <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>عقود والتزامات أداء وإيراد مؤجل وفوترة دورية وتجديد.</p><p class="bmkx-meta">عقد إيجار المقر 50,000 قبل الضريبة.</p></article><article class="bmkx-card"><h4>التجارة ونقاط البيع <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>نقطة بيع ومتجر إلكتروني وعروض وولاء وتسوية وسائل دفع.</p><p class="bmkx-meta">بيع نقطة بيع ينقص المخزون ويرحل الإيراد.</p></article><article class="bmkx-card"><h4>المستندات والمحتوى <span class="bmkx-st bmkx-part">جزئي</span></h4><p>حفظ وإصدارات وبحث وروابط مستندات واحتفاظ وتوقيع.</p><p class="bmkx-meta">عقد الإيجار مرفق بقيد الإيجار.</p></article><article class="bmkx-card"><h4>الحوكمة والمخاطر والامتثال <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مخاطر وضوابط وأدلة واستثناءات وتدقيق ومتابعة إجراءات.</p><p class="bmkx-meta">تنبيه فاتورة مورد مكررة SUP-881.</p></article><article class="bmkx-card"><h4>خدمات تقنية المعلومات والأصول الرقمية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مكتب خدمة وأصول تقنية وتراخيص وحوادث وتغييرات.</p><p class="bmkx-meta">طلب دعم مرتبط بجهاز ومستخدم واتفاقية خدمة.</p></article><article class="bmkx-card"><h4>الاستدامة والبيئة والمجتمع والحوكمة <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مؤشرات طاقة وانبعاثات ومياه ونفايات وأدلة واعتماد تقارير.</p><p class="bmkx-meta">استهلاك كهرباء فرع القاهرة لكل شهر.</p></article><article class="bmkx-card"><h4>ذكاء الأعمال والتحليلات <span class="bmkx-st bmkx-part">جزئي</span></h4><p>لوحات مؤشرات ونماذج دلالية وتنقيب تفصيلي وتقارير مجدولة.</p><p class="bmkx-meta">لوحة مبيعات الشهر 1,240,000 ومحصل 860,000.</p></article><article class="bmkx-card"><h4>إدارة العمليات والأتمتة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>سير عمل وقواعد ومهام وتصعيد وأتمتة محكومة قابلة للتدقيق.</p><p class="bmkx-meta">صندوق موافقات موحد لكل الطلبات.</p></article><article class="bmkx-card"><h4>الذكاء الاصطناعي المؤسسي <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>محاسب ومدقق ومدير مالي ذكي ومحلل واستخراج مستندات باعتماد بشري.</p><p class="bmkx-meta">يقترح ويفسر وينبه، ولا يرحل ذاتيا أبدا.</p></article><article class="bmkx-card"><h4>التعاون والتواصل الداخلي <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>بريد داخلي وتقويم واجتماعات ومحاضر وقرارات ومهام متابعة مرتبطة بالمستندات والاعتمادات.</p><p class="bmkx-meta">اجتماع إقفال الشهر وقرار تحصيل الأفق قبل 28/12/2026.</p></article></div>
+<h2>ثانيا: المحركات المشتركة الأربعة والعشرون</h2><p>المحرك المشترك يعني قاعدة واحدة تخدم كل الوحدات، فلا تعيد كل وحدة اختراع الاعتماد أو الترقيم أو الترحيل أو التدقيق.</p>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>المحرك</th><th>وظيفته</th><th>الحالة</th></tr></thead><tbody><tr><td>محرك المنظمة</td><td>مستأجر ومجموعة وشركة وفرع وقسم ونطاق عزل.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الهوية والوصول</td><td>دخول ودعوات وأدوار وصلاحيات وفصل مهام.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الاستحقاقات</td><td>وحدات وحزم وحدود لكل شركة وفحص خادمي.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك البيانات الرئيسية</td><td>بيانات مرجعية محكومة وإصدارات واعتماد تغيير.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك شريك الأعمال</td><td>هوية واحدة بأدوار عميل ومورد وموظف وطالب وولي أمر.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك التوفير والإعداد</td><td>إنشاء مستأجر ومجموعة وشركات وقوالب قابلة للاستكمال.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الترقيم</td><td>تسلسلات مستندات لكل شركة وسنة ونوع بلا تكرار.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك دورة المستند</td><td>مسودة واعتماد وترحيل وعكس وإلغاء محكوم.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك سير العمل</td><td>خطوات ومهام ومهل وتصعيد وتفويض.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك قواعد الأعمال</td><td>تحقق وحدود وشروط ظاهرة قابلة للاختبار.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محرك الاعتمادات</td><td>سلاسل اعتماد بحدود مالية وفصل مهام.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الأحداث</td><td>أحداث موثقة تطلق إشعارات وتكاملات دون تكرار.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محرك ربط الحسابات</td><td>ربط كل حركة تشغيلية بحساباتها وأبعادها.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الترحيل</td><td>قيد متوازن دقيق وذري وثابت بعد الترحيل.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك الضريبة</td><td>أكواد ونسب سارية وقاعدة ضريبية وإقرار قابل للتتبع.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك العملة</td><td>أسعار صرف وتحويل وإعادة تقييم وفروق محققة وغير محققة.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك التكلفة والتقييم</td><td>متوسط متحرك وطبقات وتوزيع وتكلفة وصول وانحراف.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك المطابقة</td><td>مطابقة بنك وذمم ومستندات ثلاثية واقتراحات محكومة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محرك التجميع</td><td>ترجمة واستبعادات بينية وأقلية وقوائم مجمعة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محرك التقارير</td><td>تعريفات مرقمة الإصدار وتنقيب وتصدير وجدولة.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك التكامل</td><td>واجهات برمجية وربط خارجي وإعادة محاولة وعدم تكرار.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محرك التدقيق</td><td>سجل فاعل ونطاق ووقت وقيمة قبل وبعد.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك التوطين</td><td>عربي وإنجليزي وتفقيط وهجري وعملات وتقويمات.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>محرك تنسيق الذكاء الاصطناعي</td><td>مزودون وحصص وتكلفة وأدوات مقيدة وسجل اعتماد.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h2>ثالثا: حزم الصناعات الأربع عشرة</h2><p>تفعيل الحزمة يجهز دليل حسابات ومراكز تكلفة وشاشات وتقارير وسير عمل وصلاحيات مناسبة للنشاط، فوق المحاسبة نفسها. التفعيل لا يعني قبولا حيا؛ كل حزمة تحتاج إلى اختبار دورة كاملة بمستنداتها وقيودها.</p>
+<div class="bmkx-grid"><article class="bmkx-card"><h4>التجزئة والتجارة <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>نقاط بيع وفروع وعروض ومخزون وولاء.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>التصنيع <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مكونات وإنتاج وجودة وتكلفة منتج.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الإنشاءات والمقاولات <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>عقود وكميات ومستخلصات واحتجاز وتكلفة مشروع.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>العقارات والإيجارات <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>وحدات وعقود وأقساط ومرافق وصيانة.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>التعليم <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مدارس وجامعات وأكاديميات ورسوم على ذمم واحدة.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الصحة الإدارية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مواعيد وفوترة وتأمين ومخزون، مع تكامل سريري منظم لا استبداله.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الضيافة والمطاعم <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>حجوزات ووصفات ونقاط بيع وتكلفة أغذية.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>النقل والتوزيع <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>أسطول وشحن ومسارات وإثبات تسليم.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الزراعة والأغذية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>دورات محصول ومدخلات وإنتاجية وتتبع دفعات.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>السيارات والأسطول <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>مركبات ومبيعات وصيانة وقطع غيار وضمان.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الخدمات المهنية <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>وقت ومشاريع وعقود وفوترة وربحية.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>المنظمات غير الربحية والمنح <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>أموال مقيدة ومنح وموازنات وتقارير مانحين.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>القطاع العام <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>التزام موازنة ومشتريات عامة وتقارير ومعايير قطاع عام عند الانطباق.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article><article class="bmkx-card"><h4>الطاقة والمرافق <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>أصول شبكات وعدادات وفوترة وتقارير تنظيمية.</p><p class="bmkx-meta">تفعيل لكل شركة داخل المجموعة بحسب الاستحقاق.</p></article></div>
+<h2>رابعا: حزم الدول</h2><p>حزمة الدولة إصدار مستقل بتواريخ سريان ومصدر رسمي ومراجعة محاسبية مؤهلة. تشمل العملة وخاناتها العشرية، والضرائب، والفوترة الإلكترونية، والرواتب والتأمينات ونهاية الخدمة عند انطباقها، والتقويم والعطلات، وصيغ المستندات. ترتيب الإطلاق النهائي قرار مالك لم يحسم بعد.</p>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الدولة أو النطاق</th><th>محتوى الحزمة المستهدف</th><th>الحالة</th><th>ملاحظة صدق</th></tr></thead><tbody><tr><td>مصر</td><td>جنيه مصري، ضريبة قيمة مضافة، فوترة إلكترونية ETA، رواتب وتأمينات محلية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>أولوية مرشحة؛ ترتيب الإطلاق قرار مالك غير محسوم.</td></tr>
+<tr><td>السعودية</td><td>ريال سعودي، ضريبة قيمة مضافة، فوترة إلكترونية ZATCA، رواتب وحماية أجور ونهاية خدمة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>أولوية مرشحة؛ لا ادعاء امتثال قبل قبول رسمي.</td></tr>
+<tr><td>الإمارات العربية المتحدة</td><td>درهم إماراتي، ضريبة قيمة مضافة، فوترة إلكترونية بحسب النظام الساري وقت البناء، حماية أجور.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>أولوية مرشحة؛ مراجعة مؤهلة قبل الإطلاق.</td></tr>
+<tr><td>الكويت</td><td>دينار كويتي بثلاث خانات عشرية، ضرائب ورواتب ونهاية خدمة محلية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>قطر</td><td>ريال قطري، ضرائب ورواتب وامتثال محلي.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>البحرين</td><td>دينار بحريني بثلاث خانات، ضريبة قيمة مضافة ورواتب محلية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>سلطنة عمان</td><td>ريال عماني بثلاث خانات، ضريبة قيمة مضافة ورواتب محلية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>الأردن</td><td>دينار أردني بثلاث خانات، ضريبة مبيعات وفوترة ورواتب محلية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>المغرب</td><td>درهم مغربي، ضريبة قيمة مضافة ورواتب وامتثال محلي.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>مرحلة لاحقة.</td></tr>
+<tr><td>دول أوروبية مختارة</td><td>فوترة إلكترونية Peppol وضريبة قيمة مضافة وخصوصية بيانات بحسب الدولة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td><td>لا حزمة عامة واحدة؛ كل دولة بإصدار مستقل.</td></tr>
+</tbody></table></div>
+<h2>خامسا: حزم التعليم الثلاث</h2><p>التعليم ليس وحدة رسوم فقط؛ بل دورة أكاديمية ومالية واحدة: القبول والرسوم على ذمم مدينة وأستاذ عام واحد، مع خصوصية صارمة لبيانات القاصرين.</p>
+<div class="bmkx-grid"><article class="bmkx-card"><h4>حزمة المدارس EDU-SCH <span class="bmkx-st bmkx-part">جزئي</span></h4><p>قبول وتسجيل وفصول وجدول وحضور وامتحانات ونتائج وترقية ونقل ورسوم وبوابة ولي أمر وخصوصية قاصرين.</p><p class="bmkx-meta">الجزء المدرسي هو الأقرب اليوم؛ البوابة مخططة.</p></article><article class="bmkx-card"><h4>حزمة الجامعات EDU-UNI <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>برامج ودرجات وساعات معتمدة ومتطلبات وتسجيل مواد وإرشاد ومعدل تراكمي وتخرج ومنح وبحث وسكن وخريجون.</p><p class="bmkx-meta">استحقاق مستقل عن حزمة المدارس.</p></article><article class="bmkx-card"><h4>حزمة الأكاديميات والتدريب EDU-ACM <span class="bmkx-st bmkx-plan">مخطط</span></h4><p>دورات ومسارات ومدربون وجدولة وحضور وتقييم وشهادات ورسوم وتكامل أنظمة تعلم.</p><p class="bmkx-meta">استحقاق مستقل، ولا ادعاء شهادة تكامل قبل اختبارها.</p></article></div>
+<h2>سادسا: المظاهر الأربعة والعشرون</h2><p>المظهر يغير الألوان والكثافة وحجم الخط والتباين، ولا يغير الأرقام أو الصلاحيات أو منطق العمل. الاتجاه من اليمين إلى اليسار في العربية، ومن اليسار إلى اليمين في الإنجليزية.</p><div class="bmkx-grid">
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#eef2f7"></div><h4>Clean Slate الافتراضي <span class="bmkx-st bmkx-ok">موجود</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#0b2a5b"></div><h4>كحلي المؤسسة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#0e6b7a"></div><h4>فيروزي النمو <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#c9a227"></div><h4>ذهبي الرصانة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#15803d"></div><h4>أخضر التوازن <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#d97706"></div><h4>عنبري الدفء <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#6d28d9"></div><h4>بنفسجي الابتكار <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#64748b"></div><h4>رمادي التركيز <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#38bdf8"></div><h4>أزرق السماء <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#f9a8d4"></div><h4>وردي هادئ <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#f97316"></div><h4>برتقالي الطاقة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#dc2626"></div><h4>أحمر التنبيه المتزن <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#111827"></div><h4>ليلي عميق <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#134e4a"></div><h4>ليلي فيروزي <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#713f12"></div><h4>ليلي ذهبي <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#ffffff"></div><h4>فاتح عالي التباين <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#000000"></div><h4>داكن عالي التباين <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#f8fafc"></div><h4>طباعة نظيفة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#e2e8f0"></div><h4>كثافة مدمجة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#fef3c7"></div><h4>كثافة مريحة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#dbeafe"></div><h4>خط عربي كبير <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#e0e7ff"></div><h4>أرقام جدولية واضحة <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#0f2a4a"></div><h4>لوحة قيادة تنفيذية <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+<article class="bmkx-card"><div class="bmkx-swatch" style="background:#ccfbf1"></div><h4>وضع جوال مبسط <span class="bmkx-st bmkx-part">جزئي</span></h4><p>مظهر قابل للتبديل بالعربية والإنجليزية مع اتجاه واجهة صحيح وتباين مقروء.</p><p class="bmkx-meta">العدد موثق متناقضا بين 21 و24؛ الأسماء بعد الأول مقترحة للتوحيد والاعتماد، لا ادعاء أسماء حية.</p></article>
+</div>
+<h2>سابعا: مراحل رحلة العميل العشرون</h2><div class="bmkx-flow">
+<div class="bmkx-step"><b>1. الاكتشاف وفهم القيمة</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>2. بدء التجربة</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>3. إنشاء الحساب</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>4. تقييم المنظمة والصناعة</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>5. بناء الهيكل القانوني والمجموعة</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>6. اختيار الاشتراك والاستحقاقات</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>7. تطبيق قوالب الدولة والصناعة</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>8. مركز التنفيذ وخطة الإطلاق</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>9. دعوة المستخدمين وضبط الصلاحيات</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>10. ترحيل البيانات والأرصدة الافتتاحية</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>11. ربط التكاملات والبنوك</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>12. التدريب والمحاكاة</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>13. اختبار قبول المستخدم</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>14. الإطلاق الفعلي</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>15. التشغيل اليومي</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>16. المهام والاستثناءات والاعتمادات</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>17. التحليل والتنبؤ</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>18. الإقفال والتجميع والتقارير</b><br><span class="bmkx-st bmkx-part">جزئي</span></div>
+<div class="bmkx-step"><b>19. التوسع بشركات ووحدات وحزم</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+<div class="bmkx-step"><b>20. الدعم والتجديد والتصدير عند الحاجة</b><br><span class="bmkx-st bmkx-plan">مخطط</span></div>
+</div><p>معالج الإعداد الحالي يغطي جوهر المرحلتين الخامسة والسابعة جزئيا: يسأل أولا عن مجموعة أم شركة واحدة، ثم يضبط المجموعة وكل شركة، ويحفظ التقدم، ويقبل إعادة التشغيل. بقية الرحلة تبنى وتثبت مرحلة بعد مرحلة.</p>
+<h2>ثامنا: دورات الأعمال الخمس عشرة من البداية إلى النهاية</h2>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الدورة</th><th>مسارها المختصر</th><th>الحالة</th></tr></thead><tbody><tr><td>من العميل المحتمل إلى النقد</td><td>فرصة وعرض وطلب وتسليم وفاتورة وتحصيل وتسوية.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من المصدر إلى الدفع</td><td>طلب شراء وعروض وأمر واستلام ومطابقة وفاتورة ودفع.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من التسجيل إلى التقرير</td><td>قيود وتسويات وميزان وقوائم وإقفال وتقارير.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من التخطيط إلى الإنتاج</td><td>تنبؤ ومواد وطاقة وأمر إنتاج وجودة وتكلفة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من التصميم إلى الإطلاق</td><td>منتج وإصدار هندسي واعتماد تغيير وإطلاق إنتاج.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من التنبؤ إلى الإيفاء</td><td>طلب ومخزون وشراء وإنتاج وتسليم وخدمة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من التعيين إلى التقاعد</td><td>توظيف وعقد وحضور ورواتب وتقييم ونهاية خدمة.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من الاقتناء إلى الاستبعاد</td><td>شراء أصل وتشغيل وإهلاك وصيانة واضمحلال واستبعاد.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من المشروع إلى الربح</td><td>فرصة وموازنة وتنفيذ ووقت ومصروف وفوترة وربحية.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من العقد إلى التجديد</td><td>عقد والتزام أداء وفوترة واعتراف إيراد وتجديد.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من البلاغ إلى الحل</td><td>بلاغ وتصنيف وجدولة وتنفيذ وقطع غيار وإغلاق ورضا.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>من الموازنة إلى الرقابة</td><td>موازنة واعتماد والتزام وفعلي وانحراف وإجراء.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من الإقفال إلى التجميع</td><td>إقفال شركات وترجمة واستبعادات وقوائم مجمعة.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من القبول إلى التخرج</td><td>قبول وتسجيل ورسوم وتعلم وتقييم وترقية وتخرج.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>من الفكرة إلى المنتج</td><td>فكرة ودراسة ونموذج واختبار وإطلاق وقياس أثر.</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h2>تاسعا: مستويات المستخدمين والصلاحيات</h2>
+<p>الصلاحية تفرض خادميا بحسب المستأجر والمجموعة والشركة والفرع والدور والحد المالي، لا بإخفاء زر في الواجهة فقط. القاعدة الحاكمة: من أنشأ المستند لا يعتمده، ومن اعتمده لا يرحله إذا اشترطت السياسة فصلا ثلاثيا.</p>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>المستوى أو الدور</th><th>ما يستطيع فعله</th><th>النطاق</th><th>الحالة</th></tr></thead><tbody><tr><td>مالك المنصة</td><td>إدارة خطط ونشر إصدارات ومراقبة تشغيل دون الاطلاع على بيانات عميل إلا بإجراء دعم مصرح ومسجل</td><td>المنصة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مالك المجموعة</td><td>اشتراك ومجموعة وشركات ومديرو مجموعة وتقارير مجمعة</td><td>المجموعة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مدير المجموعة</td><td>هيكل وشركات ومستخدمون واستحقاقات ضمن مجموعته</td><td>المجموعة وشركاتها المصرحة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مدير الشركة</td><td>إعدادات شركته ومستخدموها ووحداتها دون الخروج إلى شركة أخرى</td><td>شركة واحدة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المدير المالي أو المراقب</td><td>سياسات مالية وحدود اعتماد وإقفال وتقارير وقوائم</td><td>مجموعة أو شركة بحسب التفويض</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المحاسب المنشئ</td><td>إنشاء قيود ومستندات مسودة وإرفاق أدلة</td><td>شركة أو فرع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المراجع أو المعتمد</td><td>مراجعة واعتماد أو إرجاع بسبب، مستقلا عن المنشئ</td><td>شركة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المرحل</td><td>ترحيل المعتمد فقط بلا تعديل مضمونه</td><td>شركة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المدقق</td><td>قراءة وأدلة وتنبيهات ومتابعة إغلاق بلا تعديل تشغيلي</td><td>نطاق مكلف</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مسؤول تشغيل متخصص</td><td>مبيعات أو مشتريات أو مخزون أو موارد بشرية أو مشاريع أو تعليم في وحدته</td><td>وحدة وفرع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الموظف</td><td>بياناته ومهامه وطلباته وكشف راتبه عند تفعيل الرواتب</td><td>ذاته</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المستخدم الخارجي</td><td>عميل أو مورد أو ولي أمر أو طالب يرى بياناته فقط</td><td>ذاته</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<div class="bmkx-note"><strong>اختبارات صلاحية إلزامية قبل القبول:</strong> قراءة وكتابة وتصدير وبحث عبر مستأجر آخر، وشركة أخرى، وفرع غير مصرح، ومحاولة اعتماد المنشئ لمستنده، ومحاولة تعديل قيد مرحل، ومحاولة وصول ولي أمر إلى طالب غير مرتبط به. نجاح الواجهة وحده لا يكفي.</div>
+<h2>عاشرا: التجربة والاشتراكات والاستحقاقات</h2>
+<p>التجربة المستهدفة تسعون يوما في نطاق معزول بحدود معلنة وتحويل واضح إلى اشتراك، دون فتح صامت أو حذف بيانات. إنشاء تجربة حالي جزئي، لكن النموذج التجاري الكامل لم يقبل بعد. لا أسعار في هذا القسم؛ لأن السعر والعملة ودورة الفوترة وسياسة الاسترداد قرارات مالك بدليل تكلفة وسوق.</p>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>العنصر</th><th>المضمون</th><th>قاعدة التشغيل</th><th>الحالة</th></tr></thead><tbody><tr><td>تجربة تسعين يوما</td><td>مجموعة وشركة أو شركات محدودة ووحدات أساسية وبيانات تجريبية أو حقيقية باختيار واضح</td><td>بداية ونهاية وتنبيهات وتحويل باعتماد مالك المجموعة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>ملف إعداد سريع</td><td>شركة واحدة وقوالب دولة وصناعة وإعداد مختصر</td><td>تهيئة سريعة دون إخفاء ضوابط أساسية</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>ملف إعداد احترافي</td><td>مجموعة وشركات وفروع وصلاحيات وتكاملات مختارة</td><td>مركز تنفيذ واختبار قبول قبل الإطلاق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>ملف إعداد مؤسسي</td><td>مجموعة متعددة الدول ومعايير وحزم وتكاملات وحوكمة موسعة</td><td>خطة تنفيذ ومراجعة أمن وقبول مرحلي</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>استحقاق لكل شركة</td><td>تفعيل وحدة أو حزمة لشركة دون أختها داخل المجموعة</td><td>فحص خادمي عند كل عملية محكومة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>حدود استخدام</td><td>مستخدمون وشركات وتخزين وتكاملات وحصة ذكاء اصطناعي</td><td>تنبيه قرب الحد وسلوك معلن عند بلوغه بلا حذف بيانات</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>فوترة اشتراك</td><td>فاتورة وضريبة دولة مقدم الخدمة ودفع وتجديد وتغيير خطة بتناسب</td><td>لا تخزين بطاقة؛ الدفع لدى مزود دفع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تعثر وإلغاء وتصدير</td><td>مهلة وتقييد تدريجي معلن وحفظ قراءة وتصدير بيانات العميل</td><td>تصدير كامل بصيغ مفتوحة واحتفاظ باتفاق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h2>حادي عشر: المخططات</h2>
+<h3>مخطط الترابط العام</h3>
+<svg viewBox="0 0 980 430" role="img" aria-label="مخطط ترابط أنظمة BMK Nexus">
+<defs><marker id="bmkx-ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0e6b7a"/></marker></defs>
+<g font-family="Tahoma,Arial" font-size="17" text-anchor="middle">
+<rect x="360" y="18" width="260" height="58" rx="14" fill="#0b2a5b"/><text x="490" y="44" fill="#fff" font-weight="bold">النواة المشتركة</text><text x="490" y="66" fill="#fff" font-size="14">منظمة · هوية · شريك أعمال · تدقيق</text>
+<rect x="30" y="130" width="200" height="72" rx="14" fill="#eef4fb" stroke="#0b2a5b"/><text x="130" y="160" font-weight="bold">التشغيل</text><text x="130" y="186" font-size="14">بيع · شراء · مخزون · تعليم</text>
+<rect x="270" y="130" width="200" height="72" rx="14" fill="#e9f7ee" stroke="#0e6b7a"/><text x="370" y="160" font-weight="bold">سير العمل</text><text x="370" y="186" font-size="14">اعتماد · فصل مهام · مستندات</text>
+<rect x="510" y="130" width="200" height="72" rx="14" fill="#fff7e0" stroke="#c9a227"/><text x="610" y="160" font-weight="bold">محرك الترحيل</text><text x="610" y="186" font-size="14">قيد متوازن · أستاذ ثابت</text>
+<rect x="750" y="130" width="200" height="72" rx="14" fill="#eef4fb" stroke="#0b2a5b"/><text x="850" y="160" font-weight="bold">القرار</text><text x="850" y="186" font-size="14">تقارير · مؤشرات · تجميع</text>
+<rect x="150" y="285" width="220" height="72" rx="14" fill="#f3e8ff" stroke="#6d28d9"/><text x="260" y="315" font-weight="bold">ذكاء اصطناعي محكوم</text><text x="260" y="341" font-size="14">يقترح وينبه ولا يرحل</text>
+<rect x="410" y="285" width="220" height="72" rx="14" fill="#e6f6f3" stroke="#0e6b7a"/><text x="520" y="315" font-weight="bold">التعاون</text><text x="520" y="341" font-size="14">بريد · اجتماع · محضر · مهمة</text>
+<rect x="670" y="285" width="220" height="72" rx="14" fill="#fff1f1" stroke="#dc2626"/><text x="780" y="315" font-weight="bold">حزم دولة وصناعة</text><text x="780" y="341" font-size="14">قوالب وامتثال بإصدارات</text>
+<path d="M230 166 H262" stroke="#0e6b7a" stroke-width="3" marker-end="url(#bmkx-ar)"/><path d="M470 166 H502" stroke="#0e6b7a" stroke-width="3" marker-end="url(#bmkx-ar)"/><path d="M710 166 H742" stroke="#0e6b7a" stroke-width="3" marker-end="url(#bmkx-ar)"/>
+<path d="M490 76 V122" stroke="#0b2a5b" stroke-width="2"/><path d="M260 285 C300 240 430 230 540 205" fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#bmkx-ar)"/>
+<path d="M520 285 V210" stroke="#0e6b7a" stroke-width="2" marker-end="url(#bmkx-ar)"/><path d="M780 285 C760 245 700 225 640 205" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#bmkx-ar)"/>
+</g></svg>
+<p class="bmkx-meta">المسار الحاكم: مستند تشغيل معتمد، ثم ترحيل حتمي متوازن، ثم تقارير تطابق الأستاذ. الذكاء الاصطناعي خارج مسار الترحيل الذاتي.</p>
+<h3>مخطط دورة البيع والتحصيل ببيانات النور</h3>
+<svg viewBox="0 0 980 190" role="img" aria-label="دورة البيع والتحصيل">
+<defs><marker id="bmkx-ar2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0b2a5b"/></marker></defs>
+<g font-family="Tahoma,Arial" font-size="16" text-anchor="middle">
+<rect x="790" y="45" width="160" height="90" rx="14" fill="#eef4fb" stroke="#0b2a5b"/><text x="870" y="80" font-weight="bold">عرض وطلب</text><text x="870" y="108" font-size="14">شركة الأفق</text>
+<rect x="600" y="45" width="160" height="90" rx="14" fill="#e9f7ee" stroke="#0e6b7a"/><text x="680" y="80" font-weight="bold">تسليم</text><text x="680" y="108" font-size="14">10 أجهزة</text>
+<rect x="410" y="45" width="160" height="90" rx="14" fill="#fff7e0" stroke="#c9a227"/><text x="490" y="80" font-weight="bold">فاتورة</text><text x="490" y="108" font-size="14">399,000 شامل الضريبة</text>
+<rect x="220" y="45" width="160" height="90" rx="14" fill="#eef4fb" stroke="#0b2a5b"/><text x="300" y="80" font-weight="bold">قيد تلقائي</text><text x="300" y="108" font-size="14">ذمم وإيراد وضريبة</text>
+<rect x="30" y="45" width="160" height="90" rx="14" fill="#e9f7ee" stroke="#0e6b7a"/><text x="110" y="80" font-weight="bold">تحصيل وتسوية</text><text x="110" y="108" font-size="14">بنك وأعمار ذمم</text>
+<path d="M790 90 H758" stroke="#0b2a5b" stroke-width="3" marker-end="url(#bmkx-ar2)"/><path d="M600 90 H568" stroke="#0b2a5b" stroke-width="3" marker-end="url(#bmkx-ar2)"/><path d="M410 90 H378" stroke="#0b2a5b" stroke-width="3" marker-end="url(#bmkx-ar2)"/><path d="M220 90 H188" stroke="#0b2a5b" stroke-width="3" marker-end="url(#bmkx-ar2)"/>
+</g></svg>
+<h3>نصوص مخططات قابلة للتحويل إلى رسوم</h3>
+<pre><code>flowchart LR
+  A["مستند تشغيل"] --&gt; B{"اعتماد مستقل وفصل مهام"}
+  B --&gt;|"معتمد"| C["محرك ترحيل حتمي متوازن"]
+  B --&gt;|"مرفوض أو مرجع"| A
+  C --&gt; D["أستاذ عام ثابت"]
+  D --&gt; E["ميزان مراجعة وقوائم مالية"]
+  D --&gt; F["تجميع مجموعة واستبعادات"]
+  G["ذكاء اصطناعي"] -.-&gt;|"اقتراح وتنبيه فقط"| B
+  H["بريد واجتماع ومحضر"] --&gt;|"قرار ومهمة واعتماد"| B
+
+flowchart LR
+  P1["طلب شراء"] --&gt; P2{"اعتماد موازنة"}
+  P2 --&gt; P3["عروض موردين وأمر شراء"]
+  P3 --&gt; P4["استلام كمية وجودة"]
+  P4 --&gt; P5{"مطابقة ثلاثية"}
+  P5 --&gt;|"فرق"| P6["حجز ومراجعة مستقلة"]
+  P5 --&gt;|"مطابق"| P7["استحقاق مورد وضريبة مدخلات"]
+  P7 --&gt; P8{"اعتماد دفع"}
+  P8 --&gt; P9["دفع وتسوية بنكية وأعمار ذمم"]
+
+flowchart LR
+  R1["مستندات دورات"] --&gt; R2["قيود مسودة واقتراح ذكي"]
+  R2 --&gt; R3{"مراجعة واعتماد"}
+  R3 --&gt; R4["ترحيل متوازن"]
+  R4 --&gt; R5["تسويات واستحقاقات وإهلاك وإعادة تقييم"]
+  R5 --&gt; R6{"ميزان متوازن وبلا تنبيه حرج"}
+  R6 --&gt;|"لا"| R2
+  R6 --&gt;|"نعم"| R7["إقفال فترة"]
+  R7 --&gt; R8["قوائم وضريبة وموازنة وتجميع"]</code></pre>
+
+<h2>ثاني عشر: كتالوج الشاشات الكامل (94 شاشة)</h2><p>النماذج الثمانية والعشرون السابقة عينات مفتاحية، لا حد المنتج. الجدول الآتي يوسع الكتالوج إلى شاشات العمل الفعلية مجمعة بحسب المجال، مع الغرض والحقول الرئيسة والإجراءات والحالة. كل شاشة مستهدفة تحتاج أيضا إلى حالات فارغ وتحميل وخطأ وصلاحية، وبحث، ورابط عميق، وعمل على الجوال، وسجل تدقيق.</p>
+<h3>المنصة والإعداد والهوية (10)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>تسجيل الدخول واستعادة الحساب</td><td>دخول آمن واستعادة محكومة</td><td>بريد، كلمة سر، تحقق متعدد، شركة أخيرة</td><td>دخول، استعادة، تبديل لغة</td><td><span class="bmkx-st bmkx-ok">موجود</span></td></tr>
+<tr><td>معالج الإعداد</td><td>مجموعة أولا ثم كل شركة، مع حفظ واستكمال وإعادة تشغيل</td><td>نوع كيان، دولة، عملة، سنة مالية، دليل حسابات، ضريبة</td><td>حفظ، متابعة، استكمال لاحقا، مراجعة وانطلاق</td><td><span class="bmkx-st bmkx-ok">موجود</span></td></tr>
+<tr><td>هيكل المجموعة والشركات والفروع</td><td>إدارة النطاق القانوني والتشغيلي</td><td>مجموعة، شركة، فرع، قسم، عملة، تقويم</td><td>إضافة، تعديل باعتماد، إيقاف</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المستخدمون والدعوات</td><td>دعوة أعضاء وضبط عضوية ونطاق</td><td>اسم، بريد، دور، شركة، فرع، حالة</td><td>دعوة، تعليق، إعادة إرسال</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الأدوار والصلاحيات وفصل المهام</td><td>منح دقيق ومنع تعارض منشئ ومعتمد ومرحل</td><td>دور، إجراء، نطاق، حد مالي، تعارض</td><td>نسخ دور، معاينة أثر، اعتماد</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الاستحقاقات والوحدات</td><td>تفعيل وحدة أو حزمة لشركة دون أخرى</td><td>شركة، وحدة، حزمة، بداية، نهاية، حد</td><td>تفعيل، إيقاف، طلب ترقية</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>البيانات الرئيسية وشريك الأعمال</td><td>هوية واحدة بأدوار متعددة ومنع تكرار</td><td>اسم عربي وإنجليزي، رقم ضريبي، أدوار، عناوين، بنك</td><td>دمج مكرر باعتماد، إيقاف</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الترقيم وربط الحسابات</td><td>تسلسلات وربط حركات تشغيلية بحسابات</td><td>نوع مستند، تسلسل، حساب مدين ودائن، أبعاد</td><td>معاينة قيد، اعتماد ربط</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المستندات والمرفقات</td><td>حفظ وبحث وإصدارات وروابط مستندات</td><td>مستند، نوع، مالك، سرية، إصدار، احتفاظ</td><td>رفع، تنزيل مصرح، مشاركة آمنة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>البحث الشامل وصندوق المهام</td><td>وصول سريع لمستند ومهمة واستثناء ضمن الصلاحية</td><td>بحث، نوع، شركة، حالة، موعد</td><td>فتح، تعيين، تصعيد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>المحاسبة والتقارير المالية (14)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>لوحة قيادة المجموعة</td><td>صورة موحدة للمبيعات والنقد والذمم والإقفال</td><td>مجموعة، فترة، عملة عرض، مؤشرات، شركات</td><td>تنقيب تفصيلي، تبديل فترة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>دليل الحسابات</td><td>شجرة حسابات وترحيل للأوراق فقط</td><td>كود، اسم، أب، طبيعة، رقابة، أبعاد مطلوبة</td><td>إضافة، إيقاف، استيراد قالب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>قيد اليومية</td><td>إنشاء ومراجعة واعتماد وترحيل وعكس</td><td>تاريخ، فترة، عملة، سطور، مركز تكلفة، مرفق، تفقيط</td><td>حفظ مسودة، إرسال، اعتماد، عكس</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المحاسب الذكي</td><td>اقتراح توجيه وشرح بمرجع وثقة دون ترحيل ذاتي</td><td>وصف، مستند، حساب مقترح، مرجع، ثقة</td><td>قبول اقتراح، تعديل، رفض بسبب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المدقق الذكي</td><td>تنبيهات رقابة بدليل وإجراء مقترح</td><td>خطورة، مستند، مبلغ، مستخدم، دليل، حالة</td><td>عرض دليل، تصعيد، إغلاق بمتابعة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>ميزان المراجعة</td><td>إثبات توازن الأستاذ والتنقيب إلى القيود</td><td>فترة، شركة، مستوى، افتتاحي، مدين، دائن، ختامي</td><td>تشغيل، مقارنة، تصدير</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>القوائم المالية</td><td>دخل وميزانية وتدفق نقدي وتغيرات حقوق ملكية</td><td>إطار، فترة، مقارنة، عملة عرض، إفصاح</td><td>توليد، قفل نسخة، طباعة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إقفال الفترة والسنة</td><td>مهام إقفال بأدلة ومراجعة مستقلة وقفل</td><td>فترة، مهمة، مالك، دليل، استثناء</td><td>بدء، اعتماد مهمة، قفل، إعادة فتح محكومة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>القيود المتكررة والاستحقاقات</td><td>توليد مجدول واستحقاق وعكس دون تكرار</td><td>قالب، دورة، بداية، نهاية، حسابات</td><td>معاينة، توليد، إيقاف</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>العملات وإعادة التقييم</td><td>أسعار صرف وفروق بنود مفتوحة وأستاذ</td><td>عملة، سعر، تاريخ سريان، تعرض، فرق</td><td>اعتماد سعر، ترحيل إعادة تقييم</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تعدد المعايير والدفاتر</td><td>أرصدة وقواعد منفصلة لكل إطار دون عد مزدوج</td><td>إطار، دفتر، قاعدة فرق، حساب</td><td>مقارنة دفاتر، عكس دفتر</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>التجميع والمعاملات البينية</td><td>ترجمة واستبعاد وأقلية وقوائم مجمعة</td><td>مجموعة، شركات، عملة عرض، استبعادات</td><td>مطابقة بينية، توليد مجمع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الموازنات والتوقعات</td><td>إصدارات موازنة وانحراف وتوقع نهاية سنة</td><td>سنة، مركز، بند، إصدار، سيناريو</td><td>اعتماد إصدار، قفل، مقارنة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مراكز التكلفة والربحية</td><td>ربحية فرع وإدارة ومشروع وتوزيع غير مباشر</td><td>مركز، إيراد، تكلفة، أساس توزيع، هامش</td><td>توزيع باعتماد، تنقيب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h3>المبيعات والمشتريات والمخزون (14)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>علاقات العملاء والفرص</td><td>خط مبيعات وأنشطة وتحويل إلى عرض</td><td>عميل محتمل، مرحلة، قيمة، نشاط، مالك</td><td>إنشاء فرصة، تحويل لعرض</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>عروض الأسعار والتسعير</td><td>تسعير وخصومات واعتماد وشروط</td><td>عميل، صنف، سعر، خصم، ضريبة، صلاحية</td><td>اعتماد خصم، إرسال، تحويل لطلب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>طلبات البيع والائتمان</td><td>طلب وحجز وفحص حد ائتمان</td><td>عميل، بنود، مخزن، حد ائتمان، موعد</td><td>اعتماد، حجز، إلغاء محكوم</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>التسليم والمرتجعات</td><td>صرف مخزون ومرتجع وإشعار دائن مرتبط</td><td>طلب، كمية مسلمة، دفعة، سبب مرتجع</td><td>تسليم، استلام مرتجع، إشعار</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>فواتير البيع والذمم المدينة</td><td>فاتورة وتحصيل وتخصيص وأعمار ومطابقة رقابة</td><td>عميل، بنود، ضريبة، استحقاق، مخصص</td><td>اعتماد، إرسال، تحصيل، كشف حساب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>طلبات الشراء الداخلية</td><td>طلب باعتماد موازنة وفصل مهام</td><td>طالب، صنف، كمية، مركز تكلفة، موعد</td><td>إرسال، اعتماد، رفض بسبب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>طلبات العروض وتقييم الموردين</td><td>عروض ومقارنة وتأهيل وأداء مورد</td><td>مورد، سعر، مدة، جودة، شروط</td><td>مقارنة، ترسية باعتماد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>أوامر الشراء والاستلام</td><td>أمر واستلام كمية وجودة وحجز فرق</td><td>مورد، بنود، موعد، مستلم، مرفوض</td><td>اعتماد أمر، استلام، إرجاع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>فواتير الموردين والذمم الدائنة</td><td>مطابقة ثلاثية واستحقاق ودفع ومنع تكرار</td><td>فاتورة، أمر، استلام، ضريبة، استحقاق</td><td>مطابقة، اعتماد دفع، دفع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الأصناف والخدمات</td><td>تعريف صنف ووحدات وباركود وضرائب وحسابات</td><td>كود، اسم، فئة، وحدة، تكلفة، حسابات</td><td>إضافة، إيقاف، استيراد</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المخزون والحركات</td><td>استلام وصرف وتحويل وحجز ومنع سالب غير مصرح</td><td>صنف، مخزن، موقع، دفعة، كمية، تكلفة</td><td>حركة باعتماد، تحويل، حجز</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الجرد وإعادة الطلب</td><td>جرد دوري وفروق وحدود إعادة طلب</td><td>مخزن، صنف، كمية دفترية وفعلية، فرق</td><td>بدء جرد، اعتماد فرق، طلب شراء</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>نقطة البيع</td><td>بيع واسترداد ووردية وتسوية وسائل دفع</td><td>فرع، كاشير، بنود، دفع، وردية</td><td>بيع، استرداد باعتماد، إقفال وردية</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المتجر الإلكتروني والطلبات</td><td>طلبات إلكترونية ودفع وشحن ومرتجع</td><td>طلب، عميل، دفع، شحن، حالة</td><td>قبول، تجهيز، شحن، استرداد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>الخزينة والضرائب والأصول (10)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>الخزينة والنقدية</td><td>أرصدة وحركات وتحويلات وسيولة متوقعة</td><td>حساب، عملة، رصيد، حركة، تاريخ قيمة</td><td>تحويل باعتماد، إقفال يومي</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الحسابات البنكية وأدوات الدفع</td><td>بنوك وشيكات وتحويلات وحدود توقيع</td><td>بنك، حساب، عملة، موقعون، أداة</td><td>إضافة حساب، إصدار أداة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>التسوية البنكية</td><td>استيراد كشف ومطابقة واعتماد تسويات مقابل الأستاذ</td><td>كشف، سطر، مبلغ، مطابقة، فرق</td><td>استيراد، مطابقة، اعتماد تسوية</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>التدفق النقدي والسيولة</td><td>توقع مقبوضات ومدفوعات وفجوات تمويل</td><td>فترة، حساب، متوقع، فعلي، سيناريو</td><td>تحديث توقع، تنقيب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الضرائب وأكوادها</td><td>نسب سارية وقواعد خصم وعكس احتساب</td><td>دولة، كود، نسبة، سريان، حسابات</td><td>اعتماد نسبة، إيقاف كود</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إقرار ضريبة القيمة المضافة</td><td>مخرجات ومدخلات وتسويات وصافي مستحق قابل للتتبع</td><td>دولة، فترة، مبيعات خاضعة، مشتريات، صافي</td><td>معاينة، اعتماد، إيداع عند القبول</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الفوترة الإلكترونية</td><td>إرسال ورفض وتصحيح بحزمة دولة</td><td>فاتورة، نظام دولة، حالة إرسال، مرجع</td><td>إرسال، إعادة محاولة، تصحيح</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الأصول الثابتة</td><td>اقتناء وإهلاك وتحويل واضمحلال واستبعاد</td><td>أصل، تكلفة، عمر، طريقة، موقع، قيمة دفترية</td><td>تشغيل إهلاك باعتماد، استبعاد</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>عقود الإيجار</td><td>التزام وحق استخدام وجدول وإعادة قياس</td><td>عقد، دفعات، معدل خصم، مدة، أصل</td><td>اعتماد جدول، ترحيل فترة، إنهاء</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>القروض والتمويل</td><td>تسهيلات وسحب وفوائد وأقساط وضمانات</td><td>جهة، حد، رصيد، فائدة، استحقاق</td><td>سحب باعتماد، سداد، إعادة جدولة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>الموارد البشرية والتشغيل المتخصص (12)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>الهيكل والوظائف والموظفون</td><td>وظائف وعقود وملفات ومديرون</td><td>موظف، قسم، وظيفة، عقد، راتب</td><td>تعيين باعتماد، نقل، إنهاء</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الحضور والإجازات والورديات</td><td>حضور وإجازة وبدائل واعتماد مدير</td><td>موظف، وردية، حضور، رصيد إجازة</td><td>طلب، اعتماد، تصحيح محكوم</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تشغيل الرواتب</td><td>مسير وبدلات وخصومات وتأمينات وصافي وقيد</td><td>فترة، موظف، أساسي، بدلات، خصومات، صافي</td><td>حساب، مراجعة، اعتماد، دفع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>نهاية الخدمة والتسويات</td><td>استحقاق وتسوية ودفع وإغلاق ملف</td><td>خدمة، راتب، استحقاق، خصومات</td><td>اعتماد تسوية، دفع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>التصنيع وقوائم المكونات</td><td>منتج ومكونات وإصدارات ومراكز عمل</td><td>منتج، مكون، كمية، إصدار، مركز</td><td>اعتماد إصدار، نسخ</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>أوامر الإنتاج والجودة</td><td>صرف مواد وإنتاج وهالك وفحص وانحراف</td><td>أمر، مواد، عمالة، منتج، هالك، جودة</td><td>إطلاق، صرف، إثبات إنتاج</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المشاريع والوقت والمصروفات</td><td>هيكل أعمال وموازنة ووقت وفوترة وربحية</td><td>مشروع، مهمة، ساعات، مصروف، نسبة إنجاز</td><td>اعتماد وقت، فوترة مرحلة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الصيانة والخدمة الميدانية</td><td>أصول وخطط وبلاغات وقطع غيار وفنيون</td><td>أصل، بلاغ، أولوية، فني، قطعة</td><td>جدولة، تنفيذ، إغلاق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>العقود والإيراد المؤجل</td><td>التزامات أداء وفوترة واعتراف إيراد</td><td>عقد، التزام، قيمة، مدة، معترف به</td><td>اعتماد عقد، ترحيل إيراد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الحوكمة والمخاطر والضوابط</td><td>سجل مخاطر وضوابط وأدلة وإجراءات</td><td>خطر، ضابط، مالك، دليل، استثناء</td><td>تقييم، اختبار ضابط، تصعيد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مكتب الخدمة والأصول الرقمية</td><td>طلبات وحوادث وتراخيص وأجهزة</td><td>طلب، أولوية، جهاز، ترخيص، اتفاقية</td><td>تعيين، حل، إغلاق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الاستدامة</td><td>مؤشرات بيئية واجتماعية وأدلة واعتماد</td><td>مؤشر، وحدة، فترة، قيمة، دليل</td><td>إدخال، مراجعة، نشر</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>التعليم (12)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>القبول والتسجيل المدرسي</td><td>طلبات وسعات وروابط أولياء ونقل</td><td>طالب، ولي أمر، مرحلة، فصل، سعة</td><td>قبول، تسجيل، نقل</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الطلاب وأولياء الأمور</td><td>ملفات وروابط حضانة وخصوصية حسب الدور</td><td>طالب، ولي، علاقة، تواصل، موافقات</td><td>تعديل مصرح، إيقاف وصول</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>خطط الرسوم والأقساط</td><td>رسوم وخصومات ومنح واسترداد عبر الذمم</td><td>طالب، خطة، قسط، خصم، منحة</td><td>إصدار رسوم، تحصيل، استرداد باعتماد</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>المناهج وخطط الدراسة</td><td>مناهج وفصول وسياسات ترقية بإصدارات</td><td>منهج، مادة، فصل، إصدار</td><td>اعتماد خطة، نسخ سنة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الجدول الدراسي والحضور</td><td>معلم وغرفة وفصل بلا تعارض وحضور</td><td>معلم، غرفة، حصة، طالب، حضور</td><td>نشر جدول، تسجيل حضور</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الامتحانات والنتائج</td><td>جدول وبنك أسئلة وتصحيح واعتدال ونشر</td><td>امتحان، مادة، درجة، سلم، حالة نشر</td><td>اعتماد نتيجة، نشر، طعن</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الترقية والرسوب والنقل</td><td>محاكاة واعتماد مع حفظ السجل والرسوم</td><td>طالب، نتيجة، قرار، فصل جديد</td><td>محاكاة، اعتماد، ترحيل سنة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>خدمات مدرسية</td><td>نقل ومكتبة ومقصف وأنشطة وصحة مقيدة</td><td>خدمة، طالب، رسم، مخزون، موافقة</td><td>اشتراك، تحصيل، إلغاء</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>البرامج الجامعية والساعات المعتمدة</td><td>برامج ودرجات ومتطلبات ومعدل وتخرج</td><td>برنامج، مقرر، ساعات، متطلب، معدل</td><td>تسجيل مقرر، حذف، اعتماد تخرج</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الإرشاد الأكاديمي والمنح</td><td>خطط طالب وتنبيه تعثر ومنح</td><td>طالب، مرشد، خطة، منحة، تنبيه</td><td>اعتماد خطة، منح باعتماد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الأكاديميات والدورات</td><td>دورات ومدربون وجدولة وشهادات ورسوم</td><td>دورة، مدرب، موعد، متدرب، شهادة</td><td>تسجيل، حضور، إصدار شهادة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>بوابات التعليم</td><td>ولي أمر وطالب ومعلم ببيانات مصرحة فقط</td><td>هوية، طالب، رسوم، حضور، نتائج</td><td>دفع، تنزيل، طلب متابعة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>التعاون والبوابات (10)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>البريد الداخلي</td><td>رسائل ومرفقات وروابط مستندات بصلاحية أصلها</td><td>مرسل، مستلمون، موضوع، سرية، مرفق</td><td>إرسال، رد، تحويل، أرشفة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>التقويم والاجتماعات</td><td>دعوات وتكرار وجدول أعمال وعطلات دولة</td><td>عنوان، وقت، منطقة زمنية، مدعوون، مكان</td><td>دعوة، قبول، اعتذار، وقت بديل</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>محاضر الاجتماعات</td><td>قرارات منظمة واعتماد محضر وربط مستند</td><td>اجتماع، حضور، قرار، مالك، موعد</td><td>اعتماد محضر، تحويل لقرار مهمة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مهام المتابعة</td><td>مهام بمالك وموعد وحالة وتصعيد حتى الإغلاق</td><td>مهمة، مالك، استحقاق، أولوية، مستند</td><td>تعيين، تحديث، إغلاق بدليل</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>صندوق الموافقات</td><td>اعتمادات موحدة بحدود وتفويض وفصل مهام</td><td>نوع طلب، طالب، مبلغ، مستند، مهلة</td><td>موافقة، رفض بسبب، إرجاع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الإشعارات والتذكيرات</td><td>تنبيهات أحداث وتفضيلات وإعادة محاولة</td><td>حدث، قناة، مستلم، حالة</td><td>قراءة، تأجيل، ضبط تفضيل</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>بوابة العميل</td><td>فواتير ومدفوعات وطلبات ومستندات العميل فقط</td><td>عميل، فاتورة، رصيد، طلب</td><td>دفع، تنزيل، فتح طلب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>بوابة المورد</td><td>أوامر ومواعيد وفواتير ودفعات المورد فقط</td><td>مورد، أمر، تسليم، فاتورة، دفعة</td><td>تأكيد، رفع فاتورة، متابعة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>بوابة الموظف</td><td>بياناته وإجازاته ورواتبه ومهامه</td><td>موظف، إجازة، كشف راتب، مهمة</td><td>طلب إجازة، تنزيل كشف</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>بوابة الشريك والوكيل</td><td>طلبات وعمولات ومستندات مصرحة</td><td>شريك، طلب، عمولة، منطقة</td><td>إنشاء طلب، متابعة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>الذكاء والتقارير والإدارة التجارية (12)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>الشاشة</th><th>الغرض</th><th>الحقول الرئيسة</th><th>الإجراءات</th><th>الحالة</th></tr></thead><tbody><tr><td>ذكاء الأعمال ولوحات المؤشرات</td><td>مؤشرات معرفة بمصدر وتنقيب للمستند</td><td>مؤشر، هدف، قيمة، فترة، مصدر</td><td>تنقيب، حفظ عرض، جدولة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مصمم التقارير</td><td>سحب حقول وتجميع وفلاتر وحقول محسوبة ومعاينة</td><td>مصدر، أعمدة، تجميع، فلتر، معادلة</td><td>حفظ، نشر، جدولة، تصدير</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مصمم الشاشات</td><td>مكونات وخصائص وتحقق وتسميات عربية وإنجليزية</td><td>مكون، تسمية، تحقق، ظهور حسب دور</td><td>معاينة، نشر إصدار، تراجع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المدير المالي الذكي</td><td>تحليل سيولة وربحية ومخاطر وتوصيات موثقة</td><td>سؤال، مؤشر، مصدر، توصية، ثقة</td><td>طلب تحليل، اعتماد إجراء بشري</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>حوكمة الذكاء الاصطناعي</td><td>مزودون وحصص وتكلفة ودقة وسجل قرارات</td><td>مزود، نموذج، حصة، تكلفة، تقييم</td><td>ضبط حد، إيقاف سطح، مراجعة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>التكاملات وواجهات البرمجة</td><td>مفاتيح وعقود وربط وإعادة محاولة وأخطاء</td><td>تكامل، مفتاح مقنع، حدث، حالة</td><td>اختبار اتصال، إعادة محاولة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>سجل التدقيق والضوابط</td><td>من فعل ماذا ومتى وبأي نطاق وقيمة</td><td>فاعل، إجراء، مستند، وقت، قبل وبعد</td><td>بحث، تصدير منقح</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الأمن والنسخ والاستعادة</td><td>سياسات ونسخ واختبار استعادة واحتفاظ</td><td>سياسة، نسخة، استعادة، احتفاظ</td><td>اختبار استعادة، اعتماد سياسة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>الخطط والاستحقاقات التجارية</td><td>خطط ووحدات وحدود وإصدارات شروط</td><td>خطة، وحدات، حدود، دورة فوترة</td><td>نشر باعتماد مالك</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>اشتراك المجموعة والفوترة</td><td>تجربة ونشط ومتعثر وملغي وفواتير اشتراك</td><td>مجموعة، خطة، تجديد، حالة، فاتورة</td><td>ترقية بمعاينة، دفع، إلغاء</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الاستخدام والقياس</td><td>مستخدمون وشركات وذكاء اصطناعي وتخزين مقابل حدود</td><td>بعد استخدام، فترة، فعلي، حد</td><td>تنبيه قرب حد، تصدير</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مركز التنفيذ والإطلاق</td><td>جاهزية وترحيل بيانات واختبار قبول وبوابة إطلاق</td><td>مرحلة، دليل، مالك، عائق، قبول</td><td>اعتماد بوابة، إطلاق</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h2>ثالث عشر: كتالوج التقارير الكامل (64 تقريرا)</h2><p>التقارير السبعة عشر السابقة نواة مالية وإدارية، لا نهاية الكتالوج. كل تقرير يصدر بالعربية أو الإنجليزية إلى ملف محمول أو جدول بيانات، وكل رقم قابل للتنقيب إلى مستنداته ضمن صلاحية الطالب، وكل تصدير يسجل في التدقيق. الأرقام المالية من قيود مرحلة داخل النطاق فقط.</p>
+<h3>المحاسبة والقوائم (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>ميزان المراجعة</td><td>هل الأستاذ متوازن ومطابق؟</td><td>شركة، فرع، فترة، مستوى، إطار، عملة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>قائمة الدخل</td><td>هل نربح أم نخسر؟</td><td>شركة أو مجموعة، فترة ومقارنة، مركز، مشروع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الميزانية العمومية</td><td>ما الذي نملكه وما الذي علينا؟</td><td>تاريخ، شركة أو مجموعة، إطار، عملة عرض</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>التدفق النقدي</td><td>من أين جاء النقد وإلى أين ذهب؟</td><td>فترة، شركة، حساب بنكي، نشاط</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تغيرات حقوق الملكية</td><td>كيف تحرك رأس المال والأرباح؟</td><td>فترة، شركة، مكون حقوق ملكية</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>دفتر الأستاذ وكشف حساب</td><td>ما حركات حساب واحد ومستنداتها؟</td><td>حساب، فترة، طرف، مركز، عملة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>القيود اليومية والمرحلة</td><td>ما القيود ومن اعتمدها ورحلها؟</td><td>فترة، حالة، منشئ، معتمد، مصدر</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إقفال الفترة</td><td>ما المهام والاستثناءات قبل القفل؟</td><td>فترة، شركة، مالك، حالة مهمة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h3>المجموعة والتخطيط (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>القوائم المجمعة</td><td>ما صورة المجموعة بعد الاستبعادات؟</td><td>مجموعة، فترة، عملة عرض، شركات</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>المعاملات البينية والمطابقة</td><td>أين فروق شركات المجموعة؟</td><td>شركتان، فترة، نوع معاملة، فرق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>ربحية مراكز التكلفة</td><td>هل يربح كل فرع وإدارة؟</td><td>فترة، مركز، فرع، مقارنة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>الموازنة مقابل الفعلي</td><td>ما المخطط وما الذي حدث ولماذا؟</td><td>سنة، إصدار موازنة، مركز، مشروع</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>توقع نهاية السنة والسيناريوهات</td><td>أين سننتهي عند تغير الافتراضات؟</td><td>سيناريو، فترة، شركة، افتراض</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مؤشرات الأداء ولوحات الأعمال</td><td>ما المؤشرات الحرجة ومصدر كل رقم؟</td><td>مجموعة، شركة، فترة، دور</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تحليل انحراف التكلفة</td><td>أين انحرفت التكلفة عن المعيار؟</td><td>منتج، مركز، فترة، عنصر تكلفة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>ربحية عميل ومنتج وقناة</td><td>من يربح فعلا بعد التكلفة الكاملة؟</td><td>عميل، منتج، قناة، فترة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>المبيعات والذمم والائتمان (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>مبيعات بحسب عميل ومنتج وفرع</td><td>أين تتركز المبيعات والهامش؟</td><td>فترة، عميل، منتج، فرع، مندوب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>أعمار الذمم المدينة</td><td>من المتأخر وكم عمر الدين؟</td><td>تاريخ أعمار، عميل، فرع، مسؤول تحصيل</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>كشوف حساب العملاء</td><td>ما رصيد العميل وحركاته؟</td><td>عميل، فترة، عملة، حالة بند</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>حدود الائتمان والتجاوزات</td><td>من تجاوز حده وما الخطر؟</td><td>عميل، حد، رصيد، طلبات مفتوحة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تحصيلات ووسائل دفع</td><td>ما المحصل وبأي وسيلة؟</td><td>فترة، وسيلة، بنك، محصل</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مرتجعات وإشعارات دائنة</td><td>ما أسباب المرتجع وأثرها؟</td><td>فترة، عميل، منتج، سبب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>خط فرص المبيعات</td><td>ما المتوقع إغلاقه ومتى؟</td><td>مرحلة، مالك، فترة، احتمال</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>طلبات مفتوحة ومتأخرة التسليم</td><td>ما الذي لم يسلم ولماذا؟</td><td>عميل، موعد، مخزن، حالة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h3>المشتريات والمخزون (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>مشتريات بحسب مورد وصنف</td><td>أين ننفق ومع من؟</td><td>فترة، مورد، صنف، مركز تكلفة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>أعمار الذمم الدائنة</td><td>لمن تأخرنا ومتى نستحق الدفع؟</td><td>تاريخ أعمار، مورد، عملة، حالة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>مطابقة ثلاثية واستثناءات</td><td>أين فروق الطلب والاستلام والفاتورة؟</td><td>مورد، أمر، فرق سعر أو كمية</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>أداء الموردين</td><td>من يلتزم بالسعر والموعد والجودة؟</td><td>مورد، فترة، فئة، مؤشر</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تقييم المخزون</td><td>ما قيمة البضاعة وهل تطابق الأستاذ؟</td><td>مخزن، صنف، تاريخ، طريقة تقييم</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>حركة صنف وراكد وسالب</td><td>ما الراكد أو السالب أو قريب النفاد؟</td><td>صنف، مخزن، آخر حركة، حد طلب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>جرد وفروق مخزون</td><td>ما فروق الجرد ومن اعتمدها؟</td><td>جرد، مخزن، صنف، فرق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تكلفة وصول وهامش صنف</td><td>ما التكلفة الحقيقية بعد الشحن والرسوم؟</td><td>صنف، شحنة، مورد، فترة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>الخزينة والضرائب والأصول (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>أرصدة نقد وبنوك</td><td>كم النقد المتاح بكل عملة وحساب؟</td><td>شركة، بنك، عملة، تاريخ</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تسوية بنكية وفروق معلقة</td><td>ما غير المطابق وعمره؟</td><td>بنك، فترة، حالة مطابقة، عمر فرق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>توقع سيولة</td><td>هل تكفي المقبوضات للمدفوعات القادمة؟</td><td>أفق زمني، شركة، سيناريو، حساب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>أدوات دفع وشيكات</td><td>ما الصادر والوارد غير المصروف؟</td><td>أداة، بنك، استحقاق، حالة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إقرار ضريبة القيمة المضافة</td><td>ما المستحق أو المسترد ومن أي فواتير؟</td><td>دولة، شركة، فترة إقرار</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>فوترة إلكترونية مرفوضة</td><td>ما المرفوض وسبب الرفض؟</td><td>دولة، نظام، حالة، سبب</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>أصول ثابتة وإهلاك</td><td>ما القيمة الدفترية وإهلاك الفترة؟</td><td>فئة، موقع، فترة، حالة أصل</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إيجارات وقروض والتزامات</td><td>ما الالتزامات ومواعيد سدادها؟</td><td>عقد، جهة، استحقاق، عملة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h3>الموارد البشرية والتشغيل (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>رواتب وتكلفة صاحب عمل</td><td>ما تكلفة كل موظف وإدارة وقيدها؟</td><td>فترة رواتب، قسم، تشغيل معتمد</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>حضور وإجازات وإضافي</td><td>أين الغياب والإضافي ورصيد الإجازة؟</td><td>موظف، قسم، فترة، نوع</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>هيكل وشواغر ودوران موظفين</td><td>أين الشواغر والدوران؟</td><td>قسم، وظيفة، فترة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>نهاية خدمة واستحقاقات</td><td>ما الالتزام المتراكم للموظفين؟</td><td>شركة، قسم، تاريخ، نظام دولة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>إنتاج وتكلفة وانحراف</td><td>ما تكلفة الوحدة وانحراف المواد والعمالة؟</td><td>أمر، منتج، مركز عمل، فترة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>جودة وعدم مطابقة</td><td>أين العيوب والهالك والإجراءات؟</td><td>منتج، دفعة، سبب، حالة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مشاريع وربحية ونسبة إنجاز</td><td>هل المشروع رابح ومتقدم؟</td><td>مشروع، عميل، مدير، حالة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>صيانة وخدمة ميدانية</td><td>ما الأعطال والالتزام بزمن الحل؟</td><td>أصل، أولوية، فني، فترة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>التعليم والتعاون (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>رسوم تعليم ومتبقيات</td><td>ما المفوتر والمحصل والمتأخر لكل طالب؟</td><td>سنة دراسية، مرحلة، فصل، حالة سداد</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>قبول وتسجيل وسعات</td><td>أين الشواغر والانتظار؟</td><td>مرحلة، فصل، سنة، حالة طلب</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>حضور وغياب طلاب ومعلمين</td><td>من الغائب وما النمط؟</td><td>فصل، مادة، فترة، طالب أو معلم</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>نتائج وترقية ورسوب</td><td>ما توزيع النتائج وقرارات الترقية؟</td><td>مرحلة، مادة، فصل، قرار</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>عبء معلم وجدول</td><td>هل التوزيع عادل وبلا تعارض؟</td><td>معلم، مادة، فصل، فترة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>برامج جامعية وتخرج</td><td>من يقترب من التخرج ومن متعثر؟</td><td>برنامج، دفعة، معدل، حالة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>نشاط بريد واجتماعات</td><td>ما حجم النشاط دون كشف محتوى الرسائل؟</td><td>فترة، شركة، قسم</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>مهام متابعة متأخرة</td><td>ما القرارات المتأخرة ومن مالكها؟</td><td>مالك، قسم، خطورة، استحقاق</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h3>الرقابة والمنصة والاشتراك (8)</h3>
+<div class="bmkx-scroll"><table class="bmkx-table "><thead><tr><th>التقرير</th><th>السؤال الذي يجيب عنه</th><th>المرشحات والأبعاد الرئيسة</th><th>الحالة</th></tr></thead><tbody><tr><td>تدقيق وضوابط وتنبيهات</td><td>من فعل ماذا وما الاستثناءات المفتوحة؟</td><td>فترة، شركة، خطورة، نوع، حالة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>تعارض فصل مهام</td><td>أين جمع شخص بين إنشاء واعتماد؟</td><td>مستخدم، دور، عملية، فترة</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>صلاحيات ونطاق وصول</td><td>من يستطيع رؤية أو تعديل ماذا؟</td><td>مستخدم، دور، شركة، إجراء</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>استخدام ذكاء اصطناعي وتكلفته</td><td>كم استهلكنا وما الدقة والاعتمادات؟</td><td>فترة، سطح ذكاء، مستخدم، مزود</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تكاملات وأخطاء ربط</td><td>ما الفاشل وما يحتاج إعادة محاولة؟</td><td>تكامل، حالة، فترة، خطأ</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>اشتراكات واستخدام وحدود</td><td>من قرب الحد أو تعثر أو يقترب تجديده؟</td><td>خطة، حالة، فترة، بعد استخدام</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>تحويل تجربة إلى اشتراك</td><td>كم تجربة تحولت ولماذا توقفت أخرى؟</td><td>فترة، خطة، صناعة، حالة</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+<tr><td>استدامة ومؤشرات بيئية</td><td>ما الأثر البيئي ودلائل القياس؟</td><td>مؤشر، موقع، فترة، دليل</td><td><span class="bmkx-st bmkx-plan">مخطط</span></td></tr>
+</tbody></table></div>
+<h2>رابع عشر: مثال مالي متسق من المستند إلى التقرير</h2>
+<div class="bmkx-scroll"><table class="bmkx-table"><thead><tr><th>الحدث</th><th>الأثر المحاسبي أو الإداري</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>فاتورة شركة الأفق <bdi class="num">INV-2026-0142</bdi></td><td>مدين ذمم العملاء <span class="num">399,000</span>؛ دائن المبيعات <span class="num">350,000</span>؛ دائن ضريبة قيمة مضافة مستحقة <span class="num">49,000</span>؛ وينقص المخزون بتكلفته.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>قيد إيجار المقر</td><td>مدين مصروف إيجار <span class="num">50,000</span> ومدين ضريبة مدخلات <span class="num">7,000</span>؛ دائن البنك <span class="num">57,000</span>؛ باعتماد شخص غير المنشئ.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>قائمة دخل شهر القاهرة</td><td>مبيعات <span class="num">1,240,000</span> ناقص تكلفة بضاعة <span class="num">780,000</span> يساوي مجمل ربح <span class="num">460,000</span>؛ ناقص مصروفات تشغيل <span class="num">300,000</span> يساوي صافي ربح <span class="num">160,000</span>.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>ميزانية توضيحية</td><td>نقد وبنوك <span class="num">2,075,000</span> وعملاء <span class="num">980,000</span> ومخزون <span class="num">1,450,000</span> وأصول ثابتة <span class="num">1,500,000</span>؛ الإجمالي <span class="num">6,005,000</span> يساوي الالتزامات وحقوق الملكية.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>إقرار ضريبة توضيحي</td><td>ضريبة مخرجات <span class="num">173,600</span> ناقص ضريبة مدخلات <span class="num">114,800</span> يساوي مستحقا <span class="num">58,800</span>. هذا شكل مستهدف؛ الإقرار الحي اليوم يرجع أصفارا.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+<tr><td>أعمار ذمم الأفق</td><td>إجمالي مستحق <span class="num">380,000</span>، منه <span class="num">120,000</span> متأخر من 31 إلى 60 يوما، و<span class="num">90,000</span> متأخر أكثر من 60 يوما.</td><td><span class="bmkx-st bmkx-part">جزئي</span></td></tr>
+</tbody></table></div>
+<h2>خامس عشر: بوابة القبول قبل أي ادعاء أو بيع</h2>
+<ol>
+<li>سيناريو حي من البداية إلى النهاية بمستأجرين وشركتين على الأقل، لا لقطة واجهة وحدها.</li>
+<li>اختبارات سلبية للعزل والصلاحية وفصل المهام والتصدير والبحث.</li>
+<li>مطابقة أستاذ: ميزان مراجعة وحسابات رقابة وخزينة ومخزون وذمم بحسب الدورة.</li>
+<li>إصلاح عيوب ضريبة القيمة المضافة وسطور كشوف البنوك والترحيلات غير الحية، ثم إعادة اختبارها حيا.</li>
+<li>توحيد عدد المظاهر ومعرفاتها، وحسم ترتيب حزم الدول، وأسعار الاشتراك وشروطه القانونية قبل البيع.</li>
+<li>لا تتحول حالة أي عنصر إلى «موجود» لمجرد وجود شاشة أو جدول أو نموذج تصوري؛ تتحول بدليل قبول منشور قابل لإعادة الاختبار.</li>
+</ol>
+<p class="bmkx-note"><strong>الخلاصة الصادقة:</strong> التصور واسع بقصد: قدرة مؤسسية كبيرة بسعر منخفض ومستندات عربية أصيلة وحزم دولة وصناعة وتعليم على نواة واحدة. الواقع اليوم نواة جزئية واعدة، ومصفوفة التتبع عند <span class="num">0/106</span> قبولا رسميا. قيمة هذا الكتالوج أنه يثبت الصورة والترتيب ومعيار الإثبات، لا أنه يدعي اكتمال المنتج.</p>
+</section>
+
+<h2 id="decision">صفحة القرار — اعتمادك على التصور</h2>
+<p>هذا الكتالوج تصور مفصل غير ملزم نهائياً؛ واعتمادك عليه يعني: «هذا هو الاتجاه والشكل المطلوبان، فابدأ التنفيذ عليهما». وأي بند لا يعجبك يعدل قبل أن نبنيه.</p>
+<ul class="check">
+<li>☐ أوافق على الفكرة العامة: إمكانات البرامج الكبيرة بسعر منخفض، عربي أصيل، جاهز لكل صناعة.</li>
+<li>☐ أوافق على رحلة المستخدم ومعالج الإعداد (المجموعة أولاً ثم كل شركة).</li>
+<li>☐ أوافق على الوحدات وترتيب الموجات.</li>
+<li>☐ أوافق على شكل الشاشات التقريبي والتقارير المتوقعة.</li>
+<li>☐ أوافق على قواعد الرقابة: فصل مهام، لا تعديل صامت، ذكاء اصطناعي يقترح ولا يرحّل.</li>
+<li>☐ تعديلاتي: ………………………………………………………………</li>
+</ul>
+<div class="note">بعد اعتمادك تثبت النسخة المعتمدة في مستودع المشروع، ويراجعها الفريق على النسخة نفسها، وتبدأ الموجة الأولى. وتبقى المهام المجدولة موقوفة حتى يصدر قرار منفصل منك بإعادة تشغيلها.</div>
+</div>
+
+<div class="foot"><bdi>BMK Nexus</bdi> — كتالوج تصور للاعتماد قبل التنفيذ • الصور والأرقام تقريبية للتوضيح • ديسمبر ٢٠٢٦</div>
+</div></body></html>
