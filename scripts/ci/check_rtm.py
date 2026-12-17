@@ -2,10 +2,12 @@
 """Validate the RTM and report evidence-based counts (no external dependencies)."""
 import argparse
 import collections
+from datetime import date
 import json
 import pathlib
 import re
 import sys
+from urllib.parse import urlparse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT = ROOT / "docs/rtm/requirements.json"
@@ -19,6 +21,21 @@ ENUMS = {
     "live": {"unknown", "absent", "partial", "verified", "na"},
 }
 TEXT_FIELDS = ("id", "domain", "source", "evidence", "acceptance")
+
+def _is_https_url(value):
+    if not isinstance(value, str):
+        return False
+    parsed = urlparse(value)
+    return parsed.scheme == "https" and bool(parsed.netloc) and bool(parsed.hostname) and parsed.username is None and parsed.password is None
+
+def _is_reproducible_transcript(value):
+    if not isinstance(value, str) or not value.startswith("transcript:"):
+        return False
+    transcript = value[len("transcript:"):]
+    return bool(re.search(r"(?im)^command:\\s*\\S", transcript)) and bool(
+        re.search(r"(?im)^output:\\s*\\S", transcript)
+    )
+
 def validate(doc):
     errors = []
     if doc.get("schema_version") != 1:
@@ -60,6 +77,25 @@ def validate(doc):
                     errors.append(f"{rid}: acceptance evidence missing {field}")
             if not re.fullmatch(r"[0-9a-f]{40}", str(evidence.get("commit", ""))):
                 errors.append(f"{rid}: acceptance SHA invalid")
+            if not _is_https_url(evidence.get("review")):
+                errors.append(f"{rid}: acceptance review must be an HTTPS URL")
+            if not (
+                _is_https_url(evidence.get("test_result"))
+                or _is_reproducible_transcript(evidence.get("test_result"))
+            ):
+                errors.append(
+                    f"{rid}: acceptance test_result must be an HTTPS URL or a reproducible transcript with command and output"
+                )
+            evidence_date = evidence.get("date")
+            try:
+                if (
+                    not isinstance(evidence_date, str)
+                    or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", evidence_date)
+                ):
+                    raise ValueError
+                date.fromisoformat(evidence_date)
+            except ValueError:
+                errors.append(f"{rid}: acceptance evidence date must be a valid YYYY-MM-DD date")
             if row.get("code") != "implemented" or row.get("tests") != "verified":
                 errors.append(f"{rid}: accepted without verified implementation/tests")
             if row.get("ui") not in ("verified", "na") or row.get("live") not in ("verified", "na"):
