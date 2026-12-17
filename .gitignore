@@ -31,7 +31,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment files (never commit real values; see .env.example)
-.env
+# Environment files: .env is tracked ONLY because Lovable requires VITE_
+# build-time values in .env (Secrets rejects VITE_/SUPABASE_ names) and it
+# contains publishable public values only. Never add service/secret keys.
 .env.*
 !.env.example
+!.env
