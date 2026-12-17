@@ -47,6 +47,7 @@ type Props = {
   onConfiguration: () => void;
 };
 type Evidence<T> = { state: "checking" | "unknown" } | { state: "read"; value: T };
+type PrerequisiteStateKey = "checking" | "unknown" | "evidenceVerified";
 
 export function ImplementationCenter(props: Props) {
   return (
@@ -193,6 +194,33 @@ function ScopedImplementationCenter({
     uat: "uat",
     goLive: "goLive",
   };
+  const prerequisiteState = (dependency: ImplementationDependencyId): PrerequisiteStateKey => {
+    if (dependency === "subscription") {
+      if (entitlements.state === "checking") return "checking";
+      if (entitlements.state !== "read" || !entitlements.value.managed) return "unknown";
+      return entitlements.value.subscription_active ? "evidenceVerified" : "unknown";
+    }
+    if (dependency === "companySettings") {
+      if (settings.state === "checking") return "checking";
+      if (settings.state !== "read") return "unknown";
+      const companySettingsComplete = Boolean(
+        settings.value.country_code?.trim() &&
+          settings.value.base_currency.trim() &&
+          settings.value.tax_regime?.trim() &&
+          settings.value.fiscal_calendar?.trim(),
+      );
+      return companySettingsComplete ? "evidenceVerified" : "unknown";
+    }
+    if (dependency === "chart") {
+      if (!ledgerEnabled || !preview || chart.state === "unknown") return "unknown";
+      if (chart.state === "checking") return "checking";
+      return chart.value.length > 0 ? "evidenceVerified" : "unknown";
+    }
+    // The remaining dependencies are implementation tasks with no server status API.
+    return "unknown";
+  };
+  const isEvidenceDependency = (dependency: ImplementationDependencyId) =>
+    dependency === "subscription" || dependency === "companySettings" || dependency === "chart";
   const roleLabels = {
     groupAdmin: l("groupAdminRole"),
     companyAdmin: l("companyAdminRole"),
@@ -230,7 +258,7 @@ function ScopedImplementationCenter({
         <EnterpriseSetupAssistant token={token} arabic={arabic} tenantId={tenant_id} />
       )}
       <div id="implementation-evidence" className="grid scroll-mt-4 gap-3 sm:grid-cols-2">
-        <section className={box}>
+        <section id="implementation-evidence-subscription" className={box}>
           <h3 className="font-semibold">{l("subscriptionTitle")}</h3>
           {entitlements.state === "checking" ? (
             <p role="status" className="text-sm">
@@ -270,7 +298,7 @@ function ScopedImplementationCenter({
             </>
           )}
         </section>
-        <section className={box}>
+        <section id="implementation-evidence-companySettings" className={box}>
           <h3 className="font-semibold">{l("taxCurrency")}</h3>
           {settings.state === "read" ? (
             <dl className="grid gap-2 text-sm">
@@ -316,7 +344,7 @@ function ScopedImplementationCenter({
             {l("openConfiguration")}
           </Button>
         </section>
-        <section className={box}>
+        <section id="implementation-evidence-chart" className={box}>
           <h3 className="font-semibold">{l("chart")}</h3>
           {!ledgerEnabled || !preview ? <p className="text-sm">{unknown}</p> : null}
           {ledgerEnabled && (
@@ -370,13 +398,29 @@ function ScopedImplementationCenter({
                 <dl className="mt-2 grid gap-2">
                   <div>
                     <dt className="font-medium">{l("taskDependencies")}</dt>
-                    <dd>
-                      {task.dependencies.map((dependency, index) => (
-                        <span key={dependency}>
-                          {index > 0 ? ", " : ""}
-                          {l(dependencyLabels[dependency])}
-                        </span>
-                      ))}
+                    <dd className="flex flex-wrap gap-x-2 gap-y-1">
+                      {task.dependencies.map((dependency) => {
+                        const status = prerequisiteState(dependency);
+                        const label = l(dependencyLabels[dependency]);
+                        return (
+                          <span key={dependency}>
+                            {isEvidenceDependency(dependency) ? (
+                              <a
+                                className="underline underline-offset-2"
+                                href={`#implementation-evidence-${dependency}`}
+                              >
+                                {label}
+                              </a>
+                            ) : (
+                              label
+                            )}
+                            <span className="text-xs text-muted-foreground">
+                              {" · "}
+                              {l(status)}
+                            </span>
+                          </span>
+                        );
+                      })}
                     </dd>
                   </div>
                   <div>
