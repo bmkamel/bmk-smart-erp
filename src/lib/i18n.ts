@@ -330,6 +330,10 @@ export const implementationCenterCopy = {
     en: "Checking server evidence…",
     ar: "جارٍ التحقق من بيانات الخادم…",
   },
+  evidenceVerified: {
+    en: "Prerequisite verified",
+    ar: "تم التحقق من المتطلب المسبق",
+  },
   postingRules: {
     en: "Posting rules",
     ar: "قواعد الترحيل",

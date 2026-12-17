@@ -70,6 +70,31 @@ describe("read-only Implementation Center", () => {
     expect(
       await screen.findByText("The server confirms an active subscription for this company."),
     ).toBeTruthy();
+    const subscriptionEvidence = await screen.findAllByRole("link", {
+      name: "Organization and subscription",
+    });
+    expect(subscriptionEvidence[0]?.getAttribute("href")).toBe(
+      "#implementation-evidence-subscription",
+    );
+    expect(
+      subscriptionEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
+    const incompleteSettingsEvidence = await screen.findAllByRole("link", {
+      name: "Currency and tax settings",
+    });
+    expect(incompleteSettingsEvidence.length).toBeGreaterThan(0);
+    expect(
+      incompleteSettingsEvidence.every((link) =>
+        link.parentElement?.textContent?.includes("Not verified"),
+      ),
+    ).toBe(true);
+    const chartEvidenceLinks = screen.getAllByRole("link", {
+      name: "Chart of accounts",
+    });
+    expect(chartEvidenceLinks[0]?.getAttribute("href")).toBe("#implementation-evidence-chart");
+    expect(chartEvidenceLinks[0]?.parentElement?.textContent).toContain("Not verified");
     expect(await screen.findByText("General ledger")).toBeTruthy();
     expect(await screen.findByText("Receivables")).toBeTruthy();
     expect(screen.queryByText("Payables")).toBeNull();
@@ -94,6 +119,15 @@ describe("read-only Implementation Center", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
+    const verifiedChartEvidence = await screen.findAllByRole("link", {
+      name: "Chart of accounts",
+    });
+    expect(verifiedChartEvidence.length).toBeGreaterThan(0);
+    expect(
+      verifiedChartEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
@@ -105,6 +139,41 @@ describe("read-only Implementation Center", () => {
     ).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open configuration" }));
     expect(props.onConfiguration).toHaveBeenCalled();
+  });
+
+  it("keeps an empty chart unverified and verifies complete company settings", async () => {
+    calls.mockImplementation((name) => {
+      if (name === "bmk_company_settings_get")
+        return Promise.resolve({
+          ...settings("company-a", "AED"),
+          tax_regime: "VAT",
+          fiscal_calendar: "JAN-DEC",
+        });
+      if (name === "bmk_my_entitlements") return Promise.resolve(activeEntitlements);
+      if (name === "bmk_module_catalog") return Promise.resolve(catalog);
+      if (name === "bmk_chart_workspace") return Promise.resolve({ accounts: [] });
+      return Promise.reject(new Error(`Unexpected RPC ${name}`));
+    });
+
+    render(<ImplementationCenter {...props} />);
+    const completeSettingsEvidence = await screen.findAllByRole("link", {
+      name: "Currency and tax settings",
+    });
+    expect(completeSettingsEvidence.length).toBeGreaterThan(0);
+    expect(
+      completeSettingsEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
+    expect(screen.getAllByRole("link", { name: "Chart of accounts" }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
+    expect(await screen.findByText("No accounts returned. Setup is not verified.")).toBeTruthy();
+    const emptyChartEvidence = screen.getAllByRole("link", { name: "Chart of accounts" });
+    expect(emptyChartEvidence.length).toBeGreaterThan(0);
+    expect(
+      emptyChartEvidence.every((link) => link.parentElement?.textContent?.includes("Not verified")),
+    ).toBe(true);
   });
 
   it("shows proposed task dependencies and roles without inventing readiness or assignments", async () => {
@@ -214,6 +283,14 @@ describe("read-only Implementation Center", () => {
     ).toBe("rtl");
     expect(screen.getByText(/ترتيب مقترح وأدوار مسؤولة مقترحة فقط/)).toBeTruthy();
     expect(screen.getAllByText("غير متحقق منه").length).toBeGreaterThan(1);
+    const subscriptionEvidenceLinks = screen.getAllByRole("link");
+    expect(
+      subscriptionEvidenceLinks.some(
+        (link) =>
+          link.getAttribute("href") === "#implementation-evidence-subscription" &&
+          link.textContent?.includes("الشركة والاشتراك"),
+      ),
+    ).toBe(true);
     expect(screen.queryByRole("button", { name: "معاينة دليل الشركة" })).toBeNull();
     expect(calls.mock.calls.map(([name]) => name).sort()).toEqual([
       "bmk_company_settings_get",
