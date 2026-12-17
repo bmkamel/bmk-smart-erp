@@ -37,8 +37,7 @@ function parseMinorUnits(amount: string, decimals: number): bigint | null {
   const whole = match[2];
   if (whole === undefined) return null;
   const fraction = match[3] ?? "";
-  if (whole.length + fraction.length > MAX_INPUT_DIGITS || fraction.length > decimals)
-    return null;
+  if (whole.length + fraction.length > MAX_INPUT_DIGITS || fraction.length > decimals) return null;
 
   const scale = 10n ** BigInt(decimals);
   const fractionalUnits = decimals === 0 ? 0n : BigInt(fraction.padEnd(decimals, "0") || "0");
@@ -81,7 +80,9 @@ export function validateEntry(
   decimals: CurrencyScale = 2,
 ): string | null {
   const codes = new Set(accounts.map((account) => account.code));
-  const used = lines.filter((line) => hasNonZeroAmount(line.debit, decimals) || hasNonZeroAmount(line.credit, decimals));
+  const used = lines.filter(
+    (line) => hasNonZeroAmount(line.debit, decimals) || hasNonZeroAmount(line.credit, decimals),
+  );
   if (used.length < 2) return "minLines";
 
   let debitTotal = 0n;
