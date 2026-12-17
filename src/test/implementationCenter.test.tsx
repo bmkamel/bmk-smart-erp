@@ -71,19 +71,22 @@ describe("read-only Implementation Center", () => {
       await screen.findByText("The server confirms an active subscription for this company."),
     ).toBeTruthy();
     const subscriptionEvidence = await screen.findAllByRole("link", {
-      name: "Organization and subscription · Prerequisite verified",
+      name: "Organization and subscription",
     });
     expect(subscriptionEvidence[0]?.getAttribute("href")).toBe(
       "#implementation-evidence-subscription",
     );
+    expect(subscriptionEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
     const incompleteSettingsEvidence = await screen.findAllByRole("link", {
-      name: "Currency and tax settings · Not verified",
+      name: "Currency and tax settings",
     });
     expect(incompleteSettingsEvidence.length).toBeGreaterThan(0);
+    expect(incompleteSettingsEvidence.every((link) => link.parentElement?.textContent?.includes("Not verified"))).toBe(true);
     const chartEvidenceLinks = screen.getAllByRole("link", {
-      name: "Chart of accounts · Not verified",
+      name: "Chart of accounts",
     });
     expect(chartEvidenceLinks[0]?.getAttribute("href")).toBe("#implementation-evidence-chart");
+    expect(chartEvidenceLinks[0]?.parentElement?.textContent).toContain("Not verified");
     expect(await screen.findByText("General ledger")).toBeTruthy();
     expect(await screen.findByText("Receivables")).toBeTruthy();
     expect(screen.queryByText("Payables")).toBeNull();
@@ -109,9 +112,10 @@ describe("read-only Implementation Center", () => {
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
     expect(await screen.findByText("Cash")).toBeTruthy();
     const verifiedChartEvidence = await screen.findAllByRole("link", {
-      name: "Chart of accounts · Prerequisite verified",
+      name: "Chart of accounts",
     });
     expect(verifiedChartEvidence.length).toBeGreaterThan(0);
+    expect(verifiedChartEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
@@ -141,11 +145,12 @@ describe("read-only Implementation Center", () => {
 
     render(<ImplementationCenter {...props} />);
     const completeSettingsEvidence = await screen.findAllByRole("link", {
-      name: "Currency and tax settings · Prerequisite verified",
+      name: "Currency and tax settings",
     });
     expect(completeSettingsEvidence.length).toBeGreaterThan(0);
+    expect(completeSettingsEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
     expect(
-      screen.getAllByRole("link", { name: "Chart of accounts · Not verified" }).length,
+      screen.getAllByRole("link", { name: "Chart of accounts" }).length,
     ).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Preview company chart" }));
