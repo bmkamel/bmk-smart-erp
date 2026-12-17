@@ -353,3 +353,80 @@ test("profile structure conflicts block review with English and Arabic guidance"
   ).toBeTruthy();
   expect(screen.queryByText("٢ من ٢ · معاينة قبل الاعتماد")).toBeNull();
 });
+
+
+test.each([
+  ["tenant", "tenant-b", "token-a"],
+  ["auth token", "tenant-a", "token-b"],
+])("clears resumed setup data on %s scope change and starts a new save", async (_scope, nextTenant, nextToken) => {
+  const nextDraft = {
+    ...savedDraft,
+    id: "2a4a086d-3b1b-4a8f-89bb-000000000002",
+    payload: {
+      ...savedDraft.payload,
+      entities: [
+        {
+          ...savedDraft.payload.entities[0]!,
+          code: "TENANT-B",
+          name: "New scope plan",
+        },
+      ],
+    },
+  };
+  vi.mocked(callRpc)
+    .mockResolvedValueOnce(ref)
+    .mockResolvedValueOnce([savedDraft])
+    .mockResolvedValueOnce(ref)
+    .mockResolvedValueOnce(nextDraft);
+
+  const { rerender } = render(
+    <EnterpriseSetupAssistant token="token-a" tenantId="tenant-a" arabic={false} />,
+  );
+  await screen.findByLabelText("Country");
+  fireEvent.click(screen.getByRole("button", { name: "Load saved drafts" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Resume saved proposal" }));
+  expect((screen.getByLabelText("Entity code") as HTMLInputElement).value).toBe("ROOT");
+  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe(
+    "Gulf Holding",
+  );
+
+  rerender(
+    <EnterpriseSetupAssistant token={nextToken} tenantId={nextTenant} arabic={false} />,
+  );
+  await waitFor(() =>
+    expect((screen.getByLabelText("Entity code") as HTMLInputElement).value).toBe(""),
+  );
+  expect((screen.getByLabelText("Legal entity name") as HTMLInputElement).value).toBe("");
+  expect(screen.queryByRole("button", { name: "Resume saved proposal" })).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("Country"), { target: { value: "AE" } });
+  fireEvent.change(screen.getByLabelText("Entity code"), { target: { value: "SCOPE01" } });
+  fireEvent.change(screen.getByLabelText("Legal entity name"), {
+    target: { value: "New tenant plan" },
+  });
+  fireEvent.click(screen.getByLabelText("General Ledger"));
+  fireEvent.click(screen.getByRole("button", { name: "Review draft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save proposal" }));
+  await screen.findByText("Draft saved. It remains a proposal and was not applied.");
+
+  expect(callRpc).toHaveBeenNthCalledWith(
+    4,
+    "bmk_setup_draft_save",
+    expect.objectContaining({
+      t: nextTenant,
+      p_id: null,
+      p_expected_version: null,
+      p_payload: expect.objectContaining({
+        entities: [expect.objectContaining({ code: "SCOPE01", name: "New tenant plan" })],
+      }),
+    }),
+    nextToken,
+    undefined,
+  );
+  expect(callRpc).not.toHaveBeenCalledWith(
+    "bmk_setup_draft_save",
+    expect.objectContaining({ p_id: savedDraft.id }),
+    expect.any(String),
+    undefined,
+  );
+});
