@@ -6,6 +6,8 @@ describe("FinancialCore exact decimal input", () => {
   it("preserves and renders a large exact amount without converting it to Number", () => {
     const { container } = render(<FinancialCore lang="en" scopeKey="tenant-a-company-a" />);
 
+    fireEvent.change(screen.getByRole("combobox", { name: /1$/ }), { target: { value: "1100" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /2$/ }), { target: { value: "4100" } });
     const debit = screen.getByRole("textbox", { name: "Debit 1" }) as HTMLInputElement;
     const credit = screen.getByRole("textbox", { name: "Credit 2" }) as HTMLInputElement;
     expect(debit.type).toBe("text");
@@ -29,6 +31,8 @@ describe("FinancialCore exact decimal input", () => {
   it("rejects malformed precision and keeps Arabic labels", () => {
     render(<FinancialCore lang="ar" scopeKey="tenant-a-company-a" />);
 
+    fireEvent.change(screen.getByRole("combobox", { name: /1$/ }), { target: { value: "1100" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /2$/ }), { target: { value: "4100" } });
     const debit = screen.getByRole("textbox", { name: "مدين 1" });
     const credit = screen.getByRole("textbox", { name: "دائن 2" });
     fireEvent.change(debit, { target: { value: "1.005" } });
