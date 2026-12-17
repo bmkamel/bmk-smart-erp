@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { implementationCenterCopy } from "@/lib/i18n";
 import { EnterpriseSetupAssistant } from "@/components/erp/EnterpriseSetupAssistant";
+import { SetupWizard } from "@/components/erp/SetupWizard";
 import { Button } from "@/components/ui/button";
 import { settingsSchema } from "@/lib/bmk/financialWorkspace";
 import { localizedName } from "@/lib/bmk/localizedName";
@@ -255,7 +256,10 @@ function ScopedImplementationCenter({
             : "Open Enterprise Setup Assistant"}
       </Button>
       {assistantOpen && (
-        <EnterpriseSetupAssistant token={token} arabic={arabic} tenantId={tenant_id} />
+        <>
+          <SetupWizard token={token} arabic={arabic} tenantId={tenant_id} />
+          <EnterpriseSetupAssistant token={token} arabic={arabic} tenantId={tenant_id} />
+        </>
       )}
       <div id="implementation-evidence" className="grid scroll-mt-4 gap-3 sm:grid-cols-2">
         <section id="implementation-evidence-subscription" className={box}>
