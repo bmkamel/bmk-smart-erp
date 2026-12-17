@@ -4,7 +4,7 @@ import { FinancialCore } from "@/components/erp/FinancialCore";
 
 describe("FinancialCore exact decimal input", () => {
   it("preserves and renders a large exact amount without converting it to Number", () => {
-    render(<FinancialCore lang="en" scopeKey="tenant-a-company-a" />);
+    const { container } = render(<FinancialCore lang="en" scopeKey="tenant-a-company-a" />);
 
     const debit = screen.getByRole("textbox", { name: "Debit 1" }) as HTMLInputElement;
     const credit = screen.getByRole("textbox", { name: "Credit 2" }) as HTMLInputElement;
@@ -18,7 +18,7 @@ describe("FinancialCore exact decimal input", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Post entry" }));
 
-    expect(screen.getByText(/JE-0005/)).toBeTruthy();
+    expect(container.querySelector("li bdi")?.textContent).toContain("JE-0005");
     expect(screen.getAllByText("90,071,992,547,409.91")).toHaveLength(2);
     expect(debit.value).toBe("");
     expect(
