@@ -1,5 +1,7 @@
-// Pure double-entry ledger rules. Mirrors the database posting guard (balanced, >=2 lines, postable accounts).
+// Pure double-entry ledger rules for the local demo. Money stays as decimal text
+// at the UI boundary and is aggregated as exact integer minor units.
 export type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense";
+export type CurrencyScale = 0 | 2 | 3;
 export interface Account {
   code: string;
   name: { en: string; ar: string };
@@ -7,8 +9,8 @@ export interface Account {
 }
 export interface Line {
   account: string;
-  debit: number;
-  credit: number;
+  debit: string;
+  credit: string;
 }
 export interface Entry {
   no: number;
@@ -17,48 +19,84 @@ export interface Entry {
   lines: Line[];
 }
 
-const MAX_SAFE_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 const MONEY_TEXT = /^(-?)(\d+)(?:\.(\d+))?$/;
+const MAX_INPUT_DIGITS = 38;
 
-/** Convert a finite decimal number to exact cents without rounding excess precision. */
-function parseCents(amount: number): bigint | null {
-  if (!Number.isFinite(amount)) return null;
-  const match = MONEY_TEXT.exec(amount.toString());
+function isCurrencyScale(decimals: number): decimals is CurrencyScale {
+  return decimals === 0 || decimals === 2 || decimals === 3;
+}
+
+/** Parse a decimal string without rounding; blank form fields represent zero. */
+function parseMinorUnits(amount: string, decimals: number): bigint | null {
+  if (!isCurrencyScale(decimals) || amount === undefined || amount === null) return null;
+  if (amount === "") return 0n;
+
+  const match = MONEY_TEXT.exec(amount);
   if (!match) return null;
 
   const whole = match[2];
   if (whole === undefined) return null;
   const fraction = match[3] ?? "";
-  if (fraction.length > 2) return null;
+  if (
+    whole.length + fraction.length > MAX_INPUT_DIGITS ||
+    fraction.length > decimals
+  )
+    return null;
 
-  let value = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
-  if (match[1] === "-") value = -value;
-  return value >= -MAX_SAFE_CENTS && value <= MAX_SAFE_CENTS ? value : null;
+  const scale = 10n ** BigInt(decimals);
+  const fractionalUnits =
+    decimals === 0 ? 0n : BigInt(fraction.padEnd(decimals, "0") || "0");
+  const magnitude = BigInt(whole) * scale + fractionalUnits;
+  return match[1] === "-" ? -magnitude : magnitude;
 }
 
-function requireCents(amount: number): bigint {
-  const value = parseCents(amount);
-  if (value === null) throw new RangeError("Amount cannot be represented as safe cents");
-  return value;
+function amountFromMinorUnits(amount: bigint, decimals: CurrencyScale): string {
+  const negative = amount < 0n;
+  const magnitude = negative ? -amount : amount;
+  const scale = 10n ** BigInt(decimals);
+  const whole = magnitude / scale;
+  const sign = negative ? "-" : "";
+
+  if (decimals === 0) return `${sign}${whole}`;
+  const fraction = String(magnitude % scale).padStart(decimals, "0");
+  return `${sign}${whole}.${fraction}`;
 }
 
-function amountFromCents(cents: bigint): number {
-  if (cents < -MAX_SAFE_CENTS || cents > MAX_SAFE_CENTS)
-    throw new RangeError("Total cannot be represented as safe cents");
-  return Number(cents) / 100;
+/** Sum exact decimal strings, returning null if any input is invalid for this scale. */
+export function sumMoney(amounts: readonly string[], decimals: CurrencyScale = 2): string | null {
+  let total = 0n;
+  for (const amount of amounts) {
+    const parsed = parseMinorUnits(amount, decimals);
+    if (parsed === null) return null;
+    total += parsed;
+  }
+  return amountFromMinorUnits(total, decimals);
 }
 
-export function validateEntry(lines: Line[], accounts: Account[]): string | null {
-  const codes = new Set(accounts.map((a) => a.code));
-  const used = lines.filter((l) => l.debit !== 0 || l.credit !== 0);
+/** True for nonzero or malformed input, so validation does not silently drop bad text. */
+export function hasNonZeroAmount(amount: string, decimals: CurrencyScale = 2): boolean {
+  const parsed = parseMinorUnits(amount, decimals);
+  return parsed === null || parsed !== 0n;
+}
+
+export function validateEntry(
+  lines: Line[],
+  accounts: Account[],
+  decimals: CurrencyScale = 2,
+): string | null {
+  const codes = new Set(accounts.map((account) => account.code));
+  const used = lines.filter(
+    (line) =>
+      hasNonZeroAmount(line.debit, decimals) || hasNonZeroAmount(line.credit, decimals),
+  );
   if (used.length < 2) return "minLines";
 
   let debitTotal = 0n;
   let creditTotal = 0n;
   for (const line of used) {
     if (!codes.has(line.account)) return "badAccount";
-    const debit = parseCents(line.debit);
-    const credit = parseCents(line.credit);
+    const debit = parseMinorUnits(line.debit, decimals);
+    const credit = parseMinorUnits(line.credit, decimals);
     if (
       debit === null ||
       credit === null ||
@@ -69,33 +107,34 @@ export function validateEntry(lines: Line[], accounts: Account[]): string | null
       return "badAmount";
     debitTotal += debit;
     creditTotal += credit;
-    if (
-      debitTotal < -MAX_SAFE_CENTS ||
-      debitTotal > MAX_SAFE_CENTS ||
-      creditTotal < -MAX_SAFE_CENTS ||
-      creditTotal > MAX_SAFE_CENTS
-    )
-      return "badAmount";
   }
   return debitTotal === creditTotal ? null : "unbalanced";
 }
 
 export interface TbRow {
   code: string;
-  debit: number;
-  credit: number;
-  balance: number;
+  debit: string;
+  credit: string;
+  balance: string;
 }
 /** Trial balance; balance is natural-sign (debit-normal for assets/expenses). */
-export function trialBalance(entries: Entry[], accounts: Account[]): TbRow[] {
+export function trialBalance(
+  entries: Entry[],
+  accounts: Account[],
+  decimals: CurrencyScale = 2,
+): TbRow[] {
   return accounts.map((account) => {
     let debitTotal = 0n;
     let creditTotal = 0n;
     for (const entry of entries) {
       for (const line of entry.lines) {
         if (line.account === account.code) {
-          debitTotal += requireCents(line.debit);
-          creditTotal += requireCents(line.credit);
+          const debit = parseMinorUnits(line.debit, decimals);
+          const credit = parseMinorUnits(line.credit, decimals);
+          if (debit === null || credit === null)
+            throw new RangeError("Amount cannot be represented at the currency precision");
+          debitTotal += debit;
+          creditTotal += credit;
         }
       }
     }
@@ -103,20 +142,27 @@ export function trialBalance(entries: Entry[], accounts: Account[]): TbRow[] {
     const balance = debitNormal ? debitTotal - creditTotal : creditTotal - debitTotal;
     return {
       code: account.code,
-      debit: amountFromCents(debitTotal),
-      credit: amountFromCents(creditTotal),
-      balance: amountFromCents(balance),
+      debit: amountFromMinorUnits(debitTotal, decimals),
+      credit: amountFromMinorUnits(creditTotal, decimals),
+      balance: amountFromMinorUnits(balance, decimals),
     };
   });
 }
 
-export function statements(entries: Entry[], accounts: Account[]) {
-  const tb = trialBalance(entries, accounts);
+export function statements(
+  entries: Entry[],
+  accounts: Account[],
+  decimals: CurrencyScale = 2,
+) {
+  const tb = trialBalance(entries, accounts, decimals);
   const accountTypes = new Map(accounts.map((account) => [account.code, account.type]));
   const sumCents = (type: AccountType) =>
     tb.reduce((sum, row) => {
       if (accountTypes.get(row.code) !== type) return sum;
-      return sum + requireCents(row.balance);
+      const parsed = parseMinorUnits(row.balance, decimals);
+      if (parsed === null)
+        throw new RangeError("Balance cannot be represented at the currency precision");
+      return sum + parsed;
     }, 0n);
 
   const revenue = sumCents("revenue");
@@ -126,12 +172,12 @@ export function statements(entries: Entry[], accounts: Account[]) {
   const liabilities = sumCents("liability");
   const equity = sumCents("equity") + netIncome;
   return {
-    revenue: amountFromCents(revenue),
-    expenses: amountFromCents(expenses),
-    netIncome: amountFromCents(netIncome),
-    assets: amountFromCents(assets),
-    liabilities: amountFromCents(liabilities),
-    equity: amountFromCents(equity),
+    revenue: amountFromMinorUnits(revenue, decimals),
+    expenses: amountFromMinorUnits(expenses, decimals),
+    netIncome: amountFromMinorUnits(netIncome, decimals),
+    assets: amountFromMinorUnits(assets, decimals),
+    liabilities: amountFromMinorUnits(liabilities, decimals),
+    equity: amountFromMinorUnits(equity, decimals),
     balanced: assets === liabilities + equity,
   };
 }
