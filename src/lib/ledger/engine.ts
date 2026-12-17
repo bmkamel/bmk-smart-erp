@@ -32,7 +32,7 @@ function parseMinorUnits(amount: string, decimals: number): bigint | null {
   if (amount === "") return 0n;
 
   const match = MONEY_TEXT.exec(amount);
-  if (!match) return null;
+  if (!match || match[0] !== amount) return null;
 
   const whole = match[2];
   if (whole === undefined) return null;
