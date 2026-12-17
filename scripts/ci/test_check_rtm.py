@@ -73,7 +73,7 @@ class RTMAcceptanceEvidenceTests(unittest.TestCase):
                 self.assertIn("GOV-001: acceptance evidence date must be a valid YYYY-MM-DD date", errors)
 
     def test_review_must_be_an_https_link(self):
-        for review in ("Baz approved", "http://github.com/org/repo/pull/1", "https:///pull/1"):
+        for review in ("Baz approved", "http://github.com/org/repo/pull/1", "https:///pull/1", "https://["):
             with self.subTest(review=review):
                 item = accepted_row()
                 item["acceptance_evidence"]["review"] = review
