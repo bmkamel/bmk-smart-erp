@@ -32,8 +32,8 @@ def _is_reproducible_transcript(value):
     if not isinstance(value, str) or not value.startswith("transcript:"):
         return False
     transcript = value[len("transcript:"):]
-    return bool(re.search(r"(?im)^command:\\s*\\S", transcript)) and bool(
-        re.search(r"(?im)^output:\\s*\\S", transcript)
+    return bool(re.search(r"(?im)^command:\s*\S", transcript)) and bool(
+        re.search(r"(?im)^output:\s*\S", transcript)
     )
 
 def validate(doc):
@@ -90,7 +90,7 @@ def validate(doc):
             try:
                 if (
                     not isinstance(evidence_date, str)
-                    or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", evidence_date)
+                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", evidence_date)
                 ):
                     raise ValueError
                 date.fromisoformat(evidence_date)
