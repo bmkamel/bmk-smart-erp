@@ -391,9 +391,7 @@ test.each([
       "Gulf Holding",
     );
 
-    rerender(
-      <EnterpriseSetupAssistant token={nextToken} tenantId={nextTenant} arabic={false} />,
-    );
+    rerender(<EnterpriseSetupAssistant token={nextToken} tenantId={nextTenant} arabic={false} />);
     await waitFor(() =>
       expect((screen.getByLabelText("Entity code") as HTMLInputElement).value).toBe(""),
     );
