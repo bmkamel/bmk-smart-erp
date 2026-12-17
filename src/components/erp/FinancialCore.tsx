@@ -232,14 +232,10 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
               <tr className="border-t font-semibold">
                 <td className="py-2">{L("total")}</td>
                 <td className="text-end">
-                  <Money
-                    value={sumMoney(tb.map((row) => row.debit)) ?? "0.00"}
-                  />
+                  <Money value={sumMoney(tb.map((row) => row.debit)) ?? "0.00"} />
                 </td>
                 <td className="text-end">
-                  <Money
-                    value={sumMoney(tb.map((row) => row.credit)) ?? "0.00"}
-                  />
+                  <Money value={sumMoney(tb.map((row) => row.credit)) ?? "0.00"} />
                 </td>
               </tr>
             </tbody>
