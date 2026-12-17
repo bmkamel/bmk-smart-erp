@@ -19,9 +19,8 @@ features — not documentation.
   wrapper functions; do not extend `public` with new ERP modules.
 
 ## How schema changes ship
-- Author as **Drizzle SQL migrations** in `drizzle/migrations/` (schema.ts is blank),
-  targeting the `bmk` schema (`CREATE TABLE bmk.<name> …`). Lovable applies them via
-  `LOVABLE_DB_MIGRATION_URL` on sync/deploy.
+- Author reviewed, additive **Drizzle SQL migrations** in `drizzle/migrations/` (schema.ts is blank),
+  targeting the `bmk` schema (`CREATE TABLE bmk.<name> …`). **Merging a migration file does not apply it live.** Live application is only through the owner-approved Lovable managed migration path after backup/registry checks; no manual SQL, direct DDL, or sync/deploy assumption.
 - Ship via **GitHub branches + PRs**. Do **not** use Lovable's AI agent
   (`send_message`) — it costs credits. Use Lovable tools for read/deploy only.
 - Additive only (no DROP/TRUNCATE). Validate the full chain on a local Postgres
