@@ -246,6 +246,52 @@ describe("typed procurement workspace", () => {
       await nextResponse;
     });
   });
+  it("ignores a late save result after the user changes branch scope", async () => {
+    let resolveSave!: (value: string) => void;
+    const saveResponse = new Promise<string>((resolve) => {
+      resolveSave = resolve;
+    });
+    const nextScope = { ...scope, branch_id: "branch-b" };
+    callRpcMock.mockImplementation((name: string, args: { b?: string }) => {
+      if (name === "bmk_procurement_workspace") return Promise.resolve(emptyWorkspace);
+      if (name === "bmk_save_po") return saveResponse;
+      return Promise.resolve(null);
+    });
+
+    const view = render(<ProcurementWorkspace scope={scope} token="token" arabic={false} />);
+    await screen.findByLabelText("Supplier");
+    fireEvent.change(screen.getByLabelText("Supplier"), { target: { value: "supplier-1" } });
+    fireEvent.change(screen.getByLabelText("PO number"), { target: { value: "PO-OLD-SCOPE" } });
+    fireEvent.change(screen.getByLabelText("Description 1"), { target: { value: "Consulting" } });
+    fireEvent.change(screen.getByLabelText("Quantity 1"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Unit price 1"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() =>
+      expect(callRpcMock).toHaveBeenCalledWith(
+        "bmk_save_po",
+        expect.objectContaining({ b: "branch", p_po_number: "PO-OLD-SCOPE" }),
+        "token",
+      ),
+    );
+
+    view.rerender(<ProcurementWorkspace scope={nextScope} token="token" arabic={false} />);
+    await screen.findByLabelText("Supplier");
+    const branchBReadsBeforeLateSave = callRpcMock.mock.calls.filter(
+      ([name, args]) => name === "bmk_procurement_workspace" && args.b === "branch-b",
+    ).length;
+    await act(async () => {
+      resolveSave("po-old-scope");
+      await saveResponse;
+    });
+
+    expect(screen.queryByText("Saved. The procurement workspace is refreshed.")).toBeNull();
+    expect(
+      callRpcMock.mock.calls.filter(
+        ([name, args]) => name === "bmk_procurement_workspace" && args.b === "branch-b",
+      ),
+    ).toHaveLength(branchBReadsBeforeLateSave);
+  });
+
   it("preserves Arabic labels and isolates Latin order references in RTL", async () => {
     const workspace = {
       ...draftWorkspace,
