@@ -13,22 +13,29 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
-- Migration registry later reported at 67 rows on #283 (0062–0065 timestamps matched plus unexplained row 67 pending managed reconciliation; registration is not acceptance);
+- Migration registry **69 rows live** after 0066/0067 (reported 2026-12-17;
+  journal 68 entries idx 0–67, prefix 0056 absent, 0030 duplicated). Exactly
+  one live row has no repository file: the former tail row 67, a morning
+  2026-12-17 security migration applied live before 0066 — see
+  `docs/security/missing-security-migration-reconciliation_AR_EN.md`
+  (managed read-only fingerprint/content recovery, recreate identical, never
+  re-run; registration is not acceptance). **#270 closed live**
+  (`bank_statement_lines` isolation, 0066+0067). VAT fix in progress as
+  **0068** (prepared in this change; code only until managed application).
   P0 exposures closed (legacy write RPCs revoked, journal tables SELECT-only
   for authenticated, `lease_posting_requests` RLS on).
 - PR #212 (docs checkpoint), PR #217 (setup draft persistence, merge
   `ae1b78e`), PR #218 (GOV-002 evidence gap, merge `2336336`, closes #214)
   PR #220 (Maker/Checker reject + reversal, merge `c47c5df`, closes
   #213) and PR #222 (README/PROJECT_STATE checkpoint, merge `bf4acec`,
-  closes #215) merged 2026-12-16. Repository journal now includes 0062–0065;
-  registered live per the 67-row report, but not accepted/verified live. Migrations 0062–0065 are
-  code only; Lovable Cloud application requires owner approval.
+  closes #215) merged 2026-12-16. Repository journal now includes 0062–0067;
+  0062–0065 timestamps matched live registry rows, but registration alone
+  does not prove acceptance/verification live.
 - GOV-002 remains partial / not accepted; RTM 0/106.
 - 2026-12-17 merges (all 7/7 checks on exact head, verified independently):
   PR #232 (#231 onboarding jurisdiction test), PR #234 (#233 bank-statement
-  ACL CI wiring; production cross-company `bank_statement_lines` exposure
-  still NOT fixed live, pending reviewed Lovable managed change + owner
-  approval), PR #236 (#235 PLT-009 evidence), PR #242 (#241 FIN-002 opening
+  ACL CI wiring; the production `bank_statement_lines` exposure was later
+  closed live as #270 via 0066/0067, registry 69 rows), PR #236 (#235 PLT-009 evidence), PR #242 (#241 FIN-002 opening
   balance CI), PR #237 (#228 O2C VAT/tenant isolation), PR #238 (#229 Sales
   action notices), PR #240 (#239 branch-scoped journal authorization).
 - Lovable free Publish 2026-12-17 exposed that untracking `.env` (PR #226)
@@ -55,10 +62,15 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 - Legal entity/country for BMK Nexus: unconfirmed.
 - Live DDL / publishing / auth / secrets: Bassem approval required, always.
-- Live application of migrations 0062–0065: owner approval required.
+- Missing security-migration file (former registry row 67): managed
+  read-only reconciliation pending owner approval incl. explicit credit
+  question; never re-run it, never renumber applied tags, 0068 reserved
+  for the VAT fix. See
+  `docs/security/missing-security-migration-reconciliation_AR_EN.md`.
 
 ## Do not redo / do not break
 
-- Do not re-apply or edit migrations 0060/0061; do not reopen legacy write
+- Do not re-apply or edit migrations 0060/0061 or 0066/0067; do not re-run
+  the missing morning security migration once recovered; do not reopen legacy write
   paths; do not weaken required checks (`verify`, `static-and-migrations`,
   `db-reproducibility`); do not work from a state older than this file.

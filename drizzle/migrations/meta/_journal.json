@@ -477,6 +477,13 @@
       "when": 1797534141819,
       "tag": "0067_apply_pending_bank_statement_lines_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797534809998,
+      "tag": "0068_bmk_vat_tagging_and_return",
+      "breakpoints": true
     }
   ]
 }

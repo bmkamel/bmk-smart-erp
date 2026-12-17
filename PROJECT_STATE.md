@@ -1,4 +1,28 @@
-# Current verified checkpoint — 2026-12-16 14:28 UTC
+# Current checkpoint — 2026-12-17 evening (Asia/Dubai)
+
+This checkpoint supersedes the migration counts below. Live counts are as
+reported on 2026-12-17 after the #270 closure; they were not re-queried for
+this docs update. No commit/push or Lovable credits were used for it.
+
+- **Migration boundary:** repository journal has **68 entries, idx 0–67**
+  (through `0067_apply_pending_bank_statement_lines_isolation`), with prefix
+  **0056 absent** (0055 at idx 56, 0057 at idx 57) and prefix **0030
+  duplicated** (idx 30–31). Live Lovable Cloud registry has **69 rows**
+  after 0066/0067 — exactly one live row with no repository file: the former
+  tail row 67, a morning 2026-12-17 security migration applied live before
+  0066, documented in
+  `docs/security/missing-security-migration-reconciliation_AR_EN.md` with a
+  safe recovery plan (managed read-only fingerprint/content recovery,
+  recreate the file identical, never re-run). Registration is not acceptance.
+- **#270 closed live:** `bank_statement_lines` isolation (0066 + companion
+  0067) is applied live through the managed path; the apply packet in
+  `docs/security/bank-statement-lines-270-apply-packet.md` is historical
+  pre-apply evidence (registry then 67 rows, tail id 67).
+- **VAT:** fix prepared as **0068** in this change (code only; live application needs the managed path and explicit owner approval for any credit use).
+  0068 is reserved for that fix and must not be reused for the missing-file
+  recovery. No applied tag may be renumbered.
+
+# Previous verified checkpoint — 2026-12-16 14:28 UTC
 
 This checkpoint was read against GitHub `main` at `b1c738cebf5f37909d516797e5006c342f101a6f`. It supersedes earlier status headers below. Dated checkpoint and migration sections below are retained for history; conflicting older claims are not current.
 
