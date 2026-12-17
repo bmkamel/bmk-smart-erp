@@ -2,7 +2,7 @@
 -- Problem: bmk_vat_return (0033) only aggregates journal_lines tagged with tax_code_id, but no
 -- posting path ever wrote the tag, so the return always reported zeros for real postings whose
 -- tax sat on the tax code's GL account (tax_codes.account_id).
--- Fix, additive and idempotent:
+-- Fix, additive and idempotent (preserves live tax-module gate from registry row 67):
 --   (1) bmk.post_balanced_journal accepts optional tax_code_id / tax_base per JSON line and
 --       persists them on bmk.journal_lines (validated: code must belong to the same
 --       tenant/company; a base without a code, or beyond currency precision, is rejected).
@@ -110,6 +110,7 @@ DECLARE
   v_out_base numeric; v_in_base numeric; v_by_code jsonb;
 BEGIN
   IF v_read IS NULL THEN RAISE EXCEPTION 'Ledger access denied' USING errcode='42501'; END IF;
+  PERFORM bmk.require_module(t,c,'tax');
   SELECT coalesce(cur.decimals,2) INTO v_dec FROM bmk.companies co
     LEFT JOIN bmk.currencies cur ON cur.code=co.base_currency
     WHERE co.tenant_id=t AND co.id=c;
