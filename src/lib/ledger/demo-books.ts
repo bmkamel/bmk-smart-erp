@@ -20,8 +20,8 @@ export const demoEntries: Entry[] = [
     date: "2026-01-01",
     memo: "Capital injection",
     lines: [
-      { account: "1100", debit: 500000, credit: 0 },
-      { account: "3100", debit: 0, credit: 500000 },
+      { account: "1100", debit: "500000", credit: "0" },
+      { account: "3100", debit: "0", credit: "500000" },
     ],
   },
   {
@@ -29,8 +29,8 @@ export const demoEntries: Entry[] = [
     date: "2026-01-05",
     memo: "Equipment on credit",
     lines: [
-      { account: "1500", debit: 120000, credit: 0 },
-      { account: "2100", debit: 0, credit: 120000 },
+      { account: "1500", debit: "120000", credit: "0" },
+      { account: "2100", debit: "0", credit: "120000" },
     ],
   },
   {
@@ -38,9 +38,9 @@ export const demoEntries: Entry[] = [
     date: "2026-01-20",
     memo: "Invoice INV-001 + 5% VAT",
     lines: [
-      { account: "1200", debit: 210000, credit: 0 },
-      { account: "4100", debit: 0, credit: 200000 },
-      { account: "2200", debit: 0, credit: 10000 },
+      { account: "1200", debit: "210000", credit: "0" },
+      { account: "4100", debit: "0", credit: "200000" },
+      { account: "2200", debit: "0", credit: "10000" },
     ],
   },
   {
@@ -48,9 +48,9 @@ export const demoEntries: Entry[] = [
     date: "2026-01-31",
     memo: "January payroll and rent",
     lines: [
-      { account: "5100", debit: 85000, credit: 0 },
-      { account: "5200", debit: 25000, credit: 0 },
-      { account: "1100", debit: 0, credit: 110000 },
+      { account: "5100", debit: "85000", credit: "0" },
+      { account: "5200", debit: "25000", credit: "0" },
+      { account: "1100", debit: "0", credit: "110000" },
     ],
   },
 ];

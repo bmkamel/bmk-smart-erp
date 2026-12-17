@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  hasNonZeroAmount,
   statements,
+  sumMoney,
   trialBalance,
   validateEntry,
   type Entry,
@@ -14,34 +16,48 @@ import {
 import { demoAccounts as accounts, demoEntries } from "@/lib/ledger/demo-books";
 import { t, type Key, type Lang } from "@/lib/i18n";
 
-const fmt = (n: number) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const Num = ({ v }: { v: number }) => (
+const formatMoney = (amount: string) => {
+  const [signedWhole = "0", fraction = ""] = amount.split(".");
+  const negative = signedWhole.startsWith("-");
+  const whole = negative ? signedWhole.slice(1) : signedWhole;
+  const groupedWhole = BigInt(whole).toLocaleString("en-US");
+  return `${negative ? "-" : ""}${groupedWhole}.${fraction.padEnd(2, "0")}`;
+};
+const Money = ({ value }: { value: string }) => (
   <bdi dir="ltr" className="font-mono tabular-nums">
-    {fmt(v)}
+    {formatMoney(value)}
   </bdi>
 );
-const blank = (): Line => ({ account: "", debit: 0, credit: 0 });
+const blank = (): Line => ({ account: "", debit: "", credit: "" });
 
 export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string }) {
-  const L = (k: Key) => t(k, lang);
+  const L = (key: Key) => t(key, lang);
   const [books, setBooks] = useState<Record<string, Entry[]>>({});
   const entries = books[scopeKey] ?? demoEntries;
   const [memo, setMemo] = useState("");
   const [lines, setLines] = useState<Line[]>([blank(), blank()]);
   const [error, setError] = useState<string | null>(null);
-  const name = (code: string) => accounts.find((a) => a.code === code)?.name[lang] ?? code;
+  const name = (code: string) =>
+    accounts.find((account) => account.code === code)?.name[lang] ?? code;
   const tb = trialBalance(entries, accounts);
   const fs = statements(entries, accounts);
-  const totD = lines.reduce((s, l) => s + (l.debit || 0), 0),
-    totC = lines.reduce((s, l) => s + (l.credit || 0), 0);
-  const setLine = (i: number, p: Partial<Line>) =>
-    setLines(lines.map((l, j) => (j === i ? { ...l, ...p } : l)));
+  const totD = sumMoney(lines.map((line) => line.debit));
+  const totC = sumMoney(lines.map((line) => line.credit));
+  const totalsBalanced =
+    totD !== null &&
+    totC !== null &&
+    totD === totC &&
+    totD !== "0.00" &&
+    validateEntry(lines, accounts) === null;
+  const setLine = (index: number, patch: Partial<Line>) =>
+    setLines(lines.map((line, lineIndex) => (lineIndex === index ? { ...line, ...patch } : line)));
 
   const post = () => {
-    const err = validateEntry(lines, accounts);
-    if (err) return setError(err);
-    const used = lines.filter((l) => l.debit || l.credit);
+    const validationError = validateEntry(lines, accounts);
+    if (validationError) return setError(validationError);
+    const used = lines.filter(
+      (line) => hasNonZeroAmount(line.debit) || hasNonZeroAmount(line.credit),
+    );
     setBooks({
       ...books,
       [scopeKey]: [
@@ -77,52 +93,50 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
               aria-label={L("memo")}
               placeholder={L("memo")}
               value={memo}
-              onChange={(e) => setMemo(e.target.value)}
+              onChange={(event) => setMemo(event.target.value)}
             />
-            {lines.map((l, i) => (
+            {lines.map((line, index) => (
               <div
-                key={i}
+                key={index}
                 className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2"
               >
                 <select
-                  aria-label={`${L("account")} ${i + 1}`}
+                  aria-label={`${L("account")} ${index + 1}`}
                   className="h-9 min-w-0 rounded-md border bg-background px-2 text-sm"
-                  value={l.account}
-                  onChange={(e) => setLine(i, { account: e.target.value })}
+                  value={line.account}
+                  onChange={(event) => setLine(index, { account: event.target.value })}
                 >
                   <option value="">{L("account")}</option>
-                  {accounts.map((a) => (
-                    <option key={a.code} value={a.code}>
-                      {a.code} · {a.name[lang]}
+                  {accounts.map((account) => (
+                    <option key={account.code} value={account.code}>
+                      {account.code} · {account.name[lang]}
                     </option>
                   ))}
                 </select>
                 <Input
-                  aria-label={`${L("debit")} ${i + 1}`}
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  aria-label={`${L("debit")} ${index + 1}`}
+                  type="text"
+                  inputMode="decimal"
                   dir="ltr"
                   placeholder={L("debit")}
-                  value={l.debit || ""}
-                  onChange={(e) => setLine(i, { debit: Number(e.target.value) })}
+                  value={line.debit}
+                  onChange={(event) => setLine(index, { debit: event.target.value })}
                 />
                 <Input
-                  aria-label={`${L("credit")} ${i + 1}`}
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  aria-label={`${L("credit")} ${index + 1}`}
+                  type="text"
+                  inputMode="decimal"
                   dir="ltr"
                   placeholder={L("credit")}
-                  value={l.credit || ""}
-                  onChange={(e) => setLine(i, { credit: Number(e.target.value) })}
+                  value={line.credit}
+                  onChange={(event) => setLine(index, { credit: event.target.value })}
                 />
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label={L("removeLine")}
                   disabled={lines.length <= 2}
-                  onClick={() => setLines(lines.filter((_, j) => j !== i))}
+                  onClick={() => setLines(lines.filter((_, lineIndex) => lineIndex !== index))}
                 >
                   <Trash2 />
                 </Button>
@@ -132,10 +146,9 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
               <Button variant="outline" size="sm" onClick={() => setLines([...lines, blank()])}>
                 <Plus /> {L("addLine")}
               </Button>
-              <span
-                className={totD === totC && totD > 0 ? "text-success" : "text-muted-foreground"}
-              >
-                <Num v={totD} /> / <Num v={totC} />
+              <span className={totalsBalanced ? "text-success" : "text-muted-foreground"}>
+                {totD === null ? "—" : <Money value={totD} />} /{" "}
+                {totC === null ? "—" : <Money value={totC} />}
               </span>
             </div>
             {error && (
@@ -146,26 +159,26 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
             <Button onClick={post}>{L("post")}</Button>
           </div>
           <ul className="space-y-2 text-sm">
-            {[...entries].reverse().map((e) => (
-              <li key={e.no} className="rounded-md border p-3">
+            {[...entries].reverse().map((entry) => (
+              <li key={entry.no} className="rounded-md border p-3">
                 <p className="font-medium">
                   <bdi dir="ltr">
-                    JE-{String(e.no).padStart(4, "0")} · {e.date}
+                    JE-{String(entry.no).padStart(4, "0")} · {entry.date}
                   </bdi>{" "}
-                  — {e.memo}
+                  — {entry.memo}
                 </p>
-                {e.lines.map((l, i) => (
+                {entry.lines.map((line, index) => (
                   <p
-                    key={i}
+                    key={index}
                     className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-muted-foreground"
                   >
-                    <span className="truncate">{name(l.account)}</span>
+                    <span className="truncate">{name(line.account)}</span>
                     <span>
-                      {l.debit ? (
-                        <Num v={l.debit} />
+                      {hasNonZeroAmount(line.debit) ? (
+                        <Money value={line.debit} />
                       ) : (
                         <>
-                          (<Num v={l.credit} />)
+                          (<Money value={line.credit} />)
                         </>
                       )}
                     </span>
@@ -178,13 +191,16 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
 
         <TabsContent value="coa">
           <ul className="divide-y text-sm">
-            {accounts.map((a) => (
-              <li key={a.code} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] gap-2 py-2">
+            {accounts.map((account) => (
+              <li
+                key={account.code}
+                className="grid grid-cols-[4rem_minmax(0,1fr)_auto] gap-2 py-2"
+              >
                 <bdi dir="ltr" className="font-mono">
-                  {a.code}
+                  {account.code}
                 </bdi>
-                <span>{a.name[lang]}</span>
-                <span className="text-muted-foreground">{L(`type_${a.type}` as Key)}</span>
+                <span>{account.name[lang]}</span>
+                <span className="text-muted-foreground">{L(`type_${account.type}` as Key)}</span>
               </li>
             ))}
           </ul>
@@ -201,25 +217,25 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
             </thead>
             <tbody>
               {tb
-                .filter((r) => r.debit || r.credit)
-                .map((r) => (
-                  <tr key={r.code} className="border-t">
-                    <td className="py-2">{name(r.code)}</td>
+                .filter((row) => row.debit !== "0.00" || row.credit !== "0.00")
+                .map((row) => (
+                  <tr key={row.code} className="border-t">
+                    <td className="py-2">{name(row.code)}</td>
                     <td className="text-end">
-                      <Num v={r.debit} />
+                      <Money value={row.debit} />
                     </td>
                     <td className="text-end">
-                      <Num v={r.credit} />
+                      <Money value={row.credit} />
                     </td>
                   </tr>
                 ))}
               <tr className="border-t font-semibold">
                 <td className="py-2">{L("total")}</td>
                 <td className="text-end">
-                  <Num v={tb.reduce((s, r) => s + r.debit, 0)} />
+                  <Money value={sumMoney(tb.map((row) => row.debit)) ?? "0.00"} />
                 </td>
                 <td className="text-end">
-                  <Num v={tb.reduce((s, r) => s + r.credit, 0)} />
+                  <Money value={sumMoney(tb.map((row) => row.credit)) ?? "0.00"} />
                 </td>
               </tr>
             </tbody>
@@ -229,28 +245,28 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
         <TabsContent value="fs" className="grid gap-4 sm:grid-cols-2">
           {[
             {
-              h: L("incomeStatement"),
+              heading: L("incomeStatement"),
               rows: [
                 ["revenue", fs.revenue],
                 ["expenses", fs.expenses],
                 ["netIncome", fs.netIncome],
-              ],
+              ] as const,
             },
             {
-              h: L("financialPosition"),
+              heading: L("financialPosition"),
               rows: [
                 ["assets", fs.assets],
                 ["liabilities", fs.liabilities],
                 ["equity", fs.equity],
-              ],
+              ] as const,
             },
-          ].map((b) => (
-            <div key={b.h} className="rounded-md border p-3 text-sm">
-              <h3 className="font-semibold">{b.h}</h3>
-              {b.rows.map(([k, v]) => (
-                <p key={k as string} className="mt-2 flex justify-between gap-2">
-                  <span>{L(k as Key)}</span>
-                  <Num v={v as number} />
+          ].map((block) => (
+            <div key={block.heading} className="rounded-md border p-3 text-sm">
+              <h3 className="font-semibold">{block.heading}</h3>
+              {block.rows.map(([key, value]) => (
+                <p key={key} className="mt-2 flex justify-between gap-2">
+                  <span>{L(key as Key)}</span>
+                  <Money value={value} />
                 </p>
               ))}
             </div>
