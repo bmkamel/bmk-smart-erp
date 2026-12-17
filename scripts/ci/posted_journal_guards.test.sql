@@ -315,4 +315,84 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS: branch-A maker submits; branch-B checker is denied direct and parameter-tampered approval';
 END $branch_scope$;
+
+-- FIN-001 regression: a five-level COA must allow detail posting only.
+-- Every header deliberately keeps is_postable=true at fixture insertion time;
+-- the journal-line trigger must still reject it because it has children.
+DO $coa_leaf_hierarchy$
+DECLARE
+  t uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
+  c uuid:=gen_random_uuid(); c_other uuid:=gen_random_uuid();
+  fy uuid:=gen_random_uuid(); period_id uuid:=gen_random_uuid();
+  root_id uuid:=gen_random_uuid(); level2_id uuid:=gen_random_uuid();
+  level3_id uuid:=gen_random_uuid(); level4_id uuid:=gen_random_uuid();
+  leaf_id uuid:=gen_random_uuid(); other_account_id uuid:=gen_random_uuid();
+  journal_id uuid:=gen_random_uuid(); denied boolean;
+BEGIN
+  INSERT INTO bmk.tenants(id,code,name)
+    VALUES(t,'COA-LEAF-'||t::text,'Disposable COA hierarchy test');
+  INSERT INTO bmk.business_groups(tenant_id,id,code,name)
+    VALUES(t,g,'COA-G','COA hierarchy group');
+  INSERT INTO bmk.companies(tenant_id,id,group_id,code,name,base_currency) VALUES
+    (t,c,g,'COA-C','COA hierarchy company','AED'),
+    (t,c_other,g,'COA-C-OTHER','Other company in same tenant','AED');
+  INSERT INTO bmk.fiscal_years(tenant_id,company_id,id,code,starts_on,ends_on,closed)
+    VALUES(t,c,fy,'COA-FY',DATE '2026-01-01',DATE '2026-12-31',false);
+  INSERT INTO bmk.fiscal_periods(tenant_id,company_id,id,fiscal_year_id,code,starts_on,ends_on,is_open)
+    VALUES(t,c,period_id,fy,'COA-P01',DATE '2026-01-01',DATE '2026-12-31',true);
+
+  INSERT INTO bmk.chart_of_accounts(tenant_id,company_id,id,parent_id,code,name,active,is_postable,account_category,normal_side)
+    VALUES
+      (t,c,root_id,NULL,'COA-1','Root header',true,true,'ASSET','D'),
+      (t,c,level2_id,root_id,'COA-1-1','Level 2 header',true,true,'ASSET','D'),
+      (t,c,level3_id,level2_id,'COA-1-1-1','Level 3 header',true,true,'ASSET','D'),
+      (t,c,level4_id,level3_id,'COA-1-1-1-1','Level 4 header',true,true,'ASSET','D'),
+      (t,c,leaf_id,level4_id,'COA-1-1-1-1-1','Level 5 detail',true,true,'ASSET','D'),
+      (t,c_other,other_account_id,NULL,'COA-OTHER','Other-company account',true,true,'ASSET','D');
+
+  IF NOT (
+    SELECT count(*)=5
+    FROM bmk.chart_of_accounts a
+    WHERE a.tenant_id=t AND a.company_id=c
+  ) OR NOT EXISTS (
+    SELECT 1 FROM bmk.chart_of_accounts a
+    WHERE a.tenant_id=t AND a.company_id=c AND a.id=leaf_id AND a.parent_id=level4_id
+  ) THEN
+    RAISE EXCEPTION 'Five-level COA fixture was not created';
+  END IF;
+
+  INSERT INTO bmk.journal_entries(tenant_id,company_id,id,period_id,entry_date,status,request_key)
+    VALUES(t,c,journal_id,period_id,DATE '2026-06-30','DRAFT',gen_random_uuid());
+
+  -- A detail account at depth five remains eligible for a journal line.
+  INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+    VALUES(t,c,journal_id,1,leaf_id,1,0);
+
+  denied:=false;
+  BEGIN
+    INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+      VALUES(t,c,journal_id,2,root_id,1,0);
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'COA root/header accepted a journal line'; END IF;
+
+  denied:=false;
+  BEGIN
+    INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+      VALUES(t,c,journal_id,3,level4_id,1,0);
+  EXCEPTION WHEN invalid_parameter_value THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Depth-four header accepted a journal line'; END IF;
+
+  denied:=false;
+  BEGIN
+    INSERT INTO bmk.journal_lines(tenant_id,company_id,journal_id,line_no,account_id,debit,credit)
+      VALUES(t,c,journal_id,4,other_account_id,1,0);
+  EXCEPTION WHEN foreign_key_violation THEN denied:=true;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'Journal line accepted an account from another company'; END IF;
+
+  RAISE NOTICE 'PASS: FIN-001 five-level hierarchy, leaf-only posting, and same-company account scope';
+END $coa_leaf_hierarchy$;
+
 ROLLBACK;
