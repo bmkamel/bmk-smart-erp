@@ -76,12 +76,20 @@ describe("read-only Implementation Center", () => {
     expect(subscriptionEvidence[0]?.getAttribute("href")).toBe(
       "#implementation-evidence-subscription",
     );
-    expect(subscriptionEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
+    expect(
+      subscriptionEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
     const incompleteSettingsEvidence = await screen.findAllByRole("link", {
       name: "Currency and tax settings",
     });
     expect(incompleteSettingsEvidence.length).toBeGreaterThan(0);
-    expect(incompleteSettingsEvidence.every((link) => link.parentElement?.textContent?.includes("Not verified"))).toBe(true);
+    expect(
+      incompleteSettingsEvidence.every((link) =>
+        link.parentElement?.textContent?.includes("Not verified"),
+      ),
+    ).toBe(true);
     const chartEvidenceLinks = screen.getAllByRole("link", {
       name: "Chart of accounts",
     });
@@ -115,7 +123,11 @@ describe("read-only Implementation Center", () => {
       name: "Chart of accounts",
     });
     expect(verifiedChartEvidence.length).toBeGreaterThan(0);
-    expect(verifiedChartEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
+    expect(
+      verifiedChartEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
     expect(calls).toHaveBeenCalledWith(
       "bmk_chart_workspace",
       expect.objectContaining({ t: "tenant-a", c: "company-a" }),
@@ -148,7 +160,11 @@ describe("read-only Implementation Center", () => {
       name: "Currency and tax settings",
     });
     expect(completeSettingsEvidence.length).toBeGreaterThan(0);
-    expect(completeSettingsEvidence.some((link) => link.parentElement?.textContent?.includes("Prerequisite verified"))).toBe(true);
+    expect(
+      completeSettingsEvidence.some((link) =>
+        link.parentElement?.textContent?.includes("Prerequisite verified"),
+      ),
+    ).toBe(true);
     expect(
       screen.getAllByRole("link", { name: "Chart of accounts" }).length,
     ).toBeGreaterThan(0);
