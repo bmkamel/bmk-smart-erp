@@ -25,8 +25,12 @@ TEXT_FIELDS = ("id", "domain", "source", "evidence", "acceptance")
 def _is_https_url(value):
     if not isinstance(value, str):
         return False
-    parsed = urlparse(value)
-    return parsed.scheme == "https" and bool(parsed.netloc) and bool(parsed.hostname) and parsed.username is None and parsed.password is None
+    try:
+        parsed = urlparse(value)
+        hostname = parsed.hostname
+    except ValueError:
+        return False
+    return parsed.scheme == "https" and bool(parsed.netloc) and bool(hostname) and parsed.username is None and parsed.password is None
 
 def _is_reproducible_transcript(value):
     if not isinstance(value, str) or not value.startswith("transcript:"):
