@@ -44,6 +44,7 @@ import {
   cashCurrency,
 } from "@/lib/bmk/functionalCurrency";
 import { ThemePicker } from "@/components/erp/ThemePicker";
+import { ContactForm } from "@/components/erp/ContactForm";
 import { t } from "@/lib/i18n";
 import { BrandPanel } from "@/components/erp/BrandPanel";
 import { LoginScenery } from "@/components/erp/LoginScenery";
@@ -1228,6 +1229,7 @@ export function ManagedWorkspace() {
               +971 55 927 6944
             </a>
           </span>
+          <ContactForm arabic={arabic} />
         </footer>
       </main>
     </EnterpriseWorkspaceShell>
