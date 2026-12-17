@@ -763,3 +763,141 @@ Single record of agreed architectural decisions. Consensus requires explicit Baz
 | ADR-002 | 2026-12-17 | No duplicate rebuild; extend existing core, industry packs ready out-of-box per owner directive | PROPOSED | PROJECT_VISION.md 2026-12-17 |
 | ADR-003 | 2026-12-17 | Required CI checks must always report, incl. docs-only PRs | PROPOSED | PR #280 deadlock |
 | ADR-004 | 2026-12-17 | Migrations only via Lovable managed path, additive, owner approval; zero Lovable credits for code/docs | PROPOSED | AI_STATE.md |
+
+---
+# ملحق الاتفاق | Agreement Appendix — أقسام 44–59
+> 2026-12-17. هذا الملحق يثبت ما نوقش مع ChatGPT العادي (40 قسماً) ومراجعة Baz المستقلة وتوجيهات Bassem الأخيرة. الحالة: **مقترح للاعتماد — لا إجماع مُدعى** حتى يراجع ChatGPT وCodex صراحة نفس النسخة بنداً بنداً في GitHub (issue #283). الصور: `mockups.html` (8 شاشات) + مخططات Mermaid أدناه. لا قدرة تُسوّق قبل دليل قبول حي.
+> This appendix records the ChatGPT discussion, Baz's independent review, and Bassem's latest directives. Status: **proposed — consensus not claimed** until explicit same-revision reviews. No capability is marketed before live acceptance evidence.
+
+## 44. ERP عملاق لكل الصناعات | Giant ERP for Every Industry
+نواة مؤسسية واحدة + حزم صناعات جاهزة تُفعّل بالويزرد، لا تفصيل مخصوص لكل شركة ولا فروع كود منفصلة. One enterprise core + ready industry packs activated by the wizard; no bespoke build per company, no forked codebases.
+
+```mermaid
+flowchart TD
+  W[Setup Wizard: Group or Single?] --> G[Group setup] --> C[Each company: settings + COA + cost centers]
+  W --> C
+  C --> P[Industry pack activation] --> M[Modules entitlement per company]
+```
+
+| الحزمة / Pack | جاهز من الأصل / Ready out-of-box | الحالة / State |
+|---|---|---|
+| تعليم SCH/UNI/ACM | قبول، رسوم على AR، بوابات، خصوصية | جزئي مدرسي |
+| صحة إدارية، عقارات، مقاولات | دورات القطاع على نفس الأستاذ | غائب |
+| تجزئة/POS، ضيافة، توزيع/لوجستيات | مخزون، إيفاء، تكلفة | غائب/جزئي |
+| تصنيع، زراعة، سيارات/أسطول | MRP، دورات إنتاج، صيانة | غائب |
+| خدمات مهنية، غير ربحي، قطاع عام، طاقة | مشاريع، منح، IPSAS، فوترة قياس | غائب |
+
+## 45. التموضع والسعر | Positioning & Pricing
+| البعد / Dimension | الاتفاق / Agreement |
+|---|---|
+| السقف / Ceiling | عمق SAP S/4HANA وOracle Fusion في المالية والمجموعات والضوابط |
+| الأرضية / Floor | تجاوز Zoho وOdoo في اجتماع: Multi-GAAP + تجميع + عربي أصيل + امتثال محلي + تعليم متكامل + AI محكوم |
+| السعر / Price | رخيص اشتراكي؛ التسعير الرقمي قرار مفتوح، وحدة اقتصاد AI تُنمذج قبل الإطلاق |
+| الصدق / Honesty | لا ادعاء تفوق تسويقي قبل تحقق رسمي من المنافسين ودليل قبول حي |
+
+## 46. منهج المراجع | Reference Method
+| المصدر / Source | الاستخدام / Use | الحد / Limit |
+|---|---|---|
+| SAP/Oracle/Dynamics كتالوجات | سلوك مؤسسي واختبارات قبول | لا نسخ كود/نص |
+| 60 مستودعاً مفتوحاً مثبتاً | أدلة تنفيذ ومفاهيم | ترخيص يُراجع لكل شريحة |
+| Odoo/ERPNext/Zoho | أرضية مقارنة | لا تقليد واجهة |
+
+## 47. الورك فلو وترابط الأنظمة | Workflow & System Integration
+```mermaid
+flowchart LR
+  L2C[Lead-to-Cash] --> GL[(Ledger)]
+  S2P[Source-to-Pay] --> GL
+  H2R[Hire-to-Retire] --> GL
+  P2P2[Plan-to-Produce] --> GL
+  GL --> R2R[Record-to-Report] --> CON[Consolidation]
+  WF[Workflow/Approvals] -.-> L2C & S2P & R2R
+  AI[Governed AI] -.proposes.-> WF
+```
+| الدورة / Cycle | الترابط / Integration | الضابط / Control |
+|---|---|---|
+| O2C/P2P | CRM→طلب→مخزون→فاتورة→AR/AP→خزينة→أستاذ | Maker/Checker، مطابقة ثلاثية |
+| R2R/إقفال | قيود→ميزان→قوائم→تجميع Intercompany | قفل فترة، عكس لا حذف |
+| HCM/تصنيع/مشاريع | رواتب/تكلفة/فوترة على نفس الأستاذ | مراكز تكلفة وربح إلزامية |
+
+## 48. الشاشات والتقارير المتفق عليها | Agreed Screens & Reports
+الكتالوج الكامل في جدولي الشاشات (28) والتقارير (17) أعلى الملف وموك أب `mockups.html`. كل شاشة: عربي/إنجليزي، RTL/LTR، صلاحية وعزل شركة خادمياً، رابط عميق، تدقيق. Every screen: bilingual, server-enforced scope, deep link, audit trail.
+
+## 49. مصمم التقارير | Report Designer
+| العنصر / Element | التصميم / Design |
+|---|---|
+| بناء / Build | سحب وإفلات: مصدر بيانات، حقول، تجميع، مجاميع، رسوم، قوالب |
+| منطق / Logic | صيغ وفلاتر وبارامترات بصلاحيات؛ لا SQL حر للمستخدم |
+| نشر / Publish | إصدارات، مشاركة، تصدير PDF/XLSX/CSV، جدولة |
+| الحالة / State | مقترح/مخطط — غائب اليوم |
+
+## 50. مصمم الشاشات | Screen Designer
+| العنصر / Element | التصميم / Design |
+|---|---|
+| بناء / Build | مكونات سحب وإفلات مربوطة بكيانات وقواعد تحقق |
+| منطق / Logic | حقول مشروطة، ورك فلو، صلاحيات، عربي/إنجليزي |
+| نشر / Publish | إصدارات وتراجع، لا كسر للنواة، اختبار قبول قبل النشر |
+| الحالة / State | مقترح — غير معتمد تنفيذياً بعد |
+
+## 51. الذكاء الاصطناعي المدمج | Embedded AI Architecture
+```mermaid
+flowchart LR
+  U[User] --> AI[AI proposes/drafts] --> INBOX[Proposals Inbox] --> H[Human approves] --> ENG[Governed engines post]
+  AI -.never posts.-> ENG
+```
+| القاعدة / Rule | التفصيل / Detail |
+|---|---|
+| لا ترحيل ذاتي | AI يقترح ويفسر، الإنسان يعتمد، المحركات المحكومة ترحل |
+| حوكمة | سجل وكيل، تكلفة/حصة لكل اشتراك، تقييم قبول لكل سطح AI |
+| مزودون | توجيه متعدد مجاني أولاً، تبديل عند نفاد الحصة |
+
+## 52. المحاسب الذكي | Smart Accountant
+اقتراح قيد متوازن من مستند/نص، تصنيف حسابات ومراكز تكلفة، تفسير عربي/إنجليزي، تنبيه ضريبة وفترة مقفلة، اعتماد بشري قبل الترحيل. Drafts balanced journals, classifies accounts/cost centers, explains bilingually; human approval before posting. الحالة: غائب مثبتاً.
+
+## 53. المدقق الذكي | Smart Auditor
+فحص شذوذ وازدواج وفصل مهام وتجاوز حدود، مطابقة أستاذ فرعي، عينات تدقيق وسجل أدلة، لا تعديل بيانات. Anomaly/duplicate/SoD checks, subledger reconciliation, audit sampling with evidence; read-only. الحالة: غائب.
+
+## 54. التوصيات الذكية وCFO الذكي | Smart Recommendations & Smart CFO
+| التوصية / Recommendation | المصدر / Source | الضابط / Control |
+|---|---|---|
+| سيولة وتحصيل | AR/AP وخزينة | تفسير + اعتماد |
+| موازنة وتكلفة | فعلي مقابل موازنة | لا تغيير تلقائي |
+| إقفال وامتثال | تقويم فترات وضرائب | تنبيه لا تنفيذ ذاتي |
+
+## 55. البريد الداخلي | Internal Mail
+تفصيله في قسم 41 (COM-01..06): رسائل بين موظفي الشركة/المجموعة، مرفقات مستندات، ربط بقيود واعتمادات، عزل شركات خادمياً، بحث وتدقيق. Internal mail linked to documents/journals/approvals with server-enforced company isolation. الحالة: غائب.
+
+## 56. الاجتماعات والتقويم | Meetings & Calendar
+دعوات وتقويم ومحاضر ومهام متابعة بمسؤولين ومواعيد، ربط بمشاريع واعتمادات، تذكير وتصعيد تأخير. Invitations, minutes, follow-up tasks with owners/dates, linked to projects/approvals. الحالة: غائب.
+
+## 57. الأمن والحوكمة والقبول | Security, Governance & Acceptance
+| البند / Item | الاتفاق / Agreement |
+|---|---|
+| عزل | مستأجر/مجموعة/شركة/فرع خادمياً + اختبارات سلبية |
+| ترحيلات | Lovable مدار فقط، إضافية، نسخ احتياطي وسجل، موافقة مالك؛ صفر رصيد للكود |
+| CI | الفحوص الإلزامية تُبلّغ دائماً حتى PRs المستندات |
+| قبول | RTM بدليل حي؛ لا تسويق قبل قبول؛ RPO/RTO مقاس |
+
+## 58. اتفاق التنفيذ | Implementation Agreement
+| الموجة / Wave | المحتوى / Content | بوابة الخروج / Exit gate |
+|---|---|---|
+| S0 | أمان/CI/مصالحة DB، إغلاق تعرض بنكي | فحوص خضراء + تحقق حي |
+| S1 | نواة ترحيل وR2R وVAT دولة واحدة | إقرار غير صفري مثبت |
+| S2 | O2C/P2P/مخزون/خزينة حقيقية | دورات E2E مقبولة |
+| S3 | تجميع/Intercompany/تعليم | قوائم مجمعة مثبتة |
+| S4 | HCM محلي وحزم صناعات بعمق | حزمة واحدة مقبولة كل مرة |
+| S5 | AI ومصممان وبريد/اجتماعات | بوابة تقييم AI وقبول بشري |
+
+## 59. المهام المجدولة المحدثة والإجماع | Updated Scheduled Tasks & Consensus
+تبقى مهام Codex الخمس ساعية بفارق 12 دقيقة وبكامل صلاحيات الدمج والنشر كما صممها Bassem، وتُحدّث برومبتاتها لتشير إلى هذا الملحق (44–59) كمصدر عمل: كل تشغيل يصنع شيئاً جديداً من موجة S0–S5 الحالية، يقرأ AI_COORDINATION/AI_STATE/AI_LESSONS وهذا Blueprint، يدمج فقط بفحوص خضراء على exact head، ينشر مجانياً ويتحقق حياً، صفر رصيد Lovable للكود.
+The five hourly Codex tasks keep Bassem's cadence/permissions; prompts are updated to cite sections 44–59, build one tangible S0–S5 slice per run, merge only on green exact-head checks, publish free and verify live.
+
+| المهمة / Task | الموعد / Slot | تركيز محدث / Updated focus |
+|---|---|---|
+| Onboarding | :31 | ويزرد مجموعة/شركة وحزم صناعات |
+| Cycles | :43 | O2C/P2P/R2R وورك فلو |
+| P0 Security | :55 | عزل، ACL بنكي، CI دائم الإبلاغ |
+| RTM | :07 | أدلة قبول 106 وBlueprint 44–59 |
+| Accounting | :19 | نواة ترحيل، VAT، تجميع |
+
+**حالة الإجماع:** مقترح. ChatGPT العادي ناقش وقدم 40 قسماً؛ Baz راجع وسجل؛ Codex رصيده منتهٍ ومراجعته معلقة. لا إجماع حتى مراجعات صريحة على نفس النسخة في GitHub.
+**Consensus status:** proposed; explicit same-revision reviews still required.
