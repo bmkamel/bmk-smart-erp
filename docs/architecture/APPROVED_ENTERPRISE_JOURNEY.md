@@ -3,7 +3,7 @@
 Owner approval: 2026-12-13, conversation directive “اعتمد” following the strategic user journey report. Baseline main: 233c5b282fb3e8230bca2b93eaf6e217ffb76c6c. **Approved target, not implementation or release acceptance.**
 
 ## Binding scope
-Retain BMK Nexus commercial identity, existing PROJECT_VISION, PKG-001, RTM, G0–G7 and S0–S9. This document extends rather than replaces them. One shared modular core, independent tenant/company data, Arabic RTL and English LTR, all 21 themes, mobile accessibility, canonical Lovable-managed PostgreSQL bmk and typed RPCs. No paid resources, no Lovable AI calls, no unauthorized schema or live-data changes. Do not treat a source sync as production deployment.
+Retain BMK Nexus commercial identity, existing PROJECT_VISION, PKG-001, RTM, G0–G7 and S0–S9. This document extends rather than replaces them. One shared modular core, independent tenant/company data, Arabic RTL and English LTR, all 24 themes, mobile accessibility, canonical Lovable-managed PostgreSQL bmk and typed RPCs. No paid resources, no Lovable AI calls, no unauthorized schema or live-data changes. Do not treat a source sync as production deployment.
 
 ## Customer lifecycle (20 stages)
 1. Discover

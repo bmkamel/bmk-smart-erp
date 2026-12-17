@@ -1,7 +1,7 @@
 # BMK Nexus — enterprise product recovery (2026-12-11)
 
 ## Source of truth
-Original November master dossier §1–7, Record Linkage and Gate 0–7; roadmap; December PROJECT_VISION.md; RTM (106 provisional groups). Preserve independent core, canonical bmk, 90-day trial, group/company entitlements, company-specific tax/currency, >=5-level COA, opening through prior-year close, business partner roles, module settings, three education packages, Arabic/English, 21 themes and separate BADP. Historical infrastructure IDs are not current. The original dossier already required global research; correction is to make research operational before feature design, not to replace the approved vision.
+Original November master dossier §1–7, Record Linkage and Gate 0–7; roadmap; December PROJECT_VISION.md; RTM (106 provisional groups). Preserve independent core, canonical bmk, 90-day trial, group/company entitlements, company-specific tax/currency, >=5-level COA, opening through prior-year close, business partner roles, module settings, three education packages, Arabic/English, 24 themes and separate BADP. Historical infrastructure IDs are not current. The original dossier already required global research; correction is to make research operational before feature design, not to replace the approved vision.
 
 ## Definition of deliverable
 Each vertical slice starts with actual user work (role, settings, input, validation, exception handling, approval, posting, report, drilldown). Trace relevant source and RTM IDs; inspect existing code; reuse; independently implement; demonstrate in browser with synthetic data, reconcile GL, test authorization and regression. No release claim based on table counts. No new catalog placeholders unless needed for a real workflow. Reference-only licenses do not become runtime dependencies.
@@ -10,7 +10,7 @@ Each vertical slice starts with actual user work (role, settings, input, validat
 | Slice | Deliverable | Acceptance |
 |---|---|---|
 | S0 | Environment, reproducible CI and deployment manifest; reconcile 0048–0054 with live, backups/restore, scoped entitlements | Two synthetic tenants, role matrix, isolated restore, independent acceptance before live DDL |
-| S1 | Real role-based Nexus Launchpad, company module activation, master data/configuration, navigable workspaces | Company-specific entitlements, no stale scope; user can locate tasks/settings/reports; 21 themes, EN/AR |
+| S1 | Real role-based Nexus Launchpad, company module activation, master data/configuration, navigable workspaces | Company-specific entitlements, no stale scope; user can locate tasks/settings/reports; 24 themes, EN/AR |
 | S2 | Record-to-report: COA, posting rules/events, journals, opening, close, reversal, TB/GL/financial statements | exact decimal, approved balanced atomic posting, closed period, no duplicated balances, source drilldown |
 | S3 | AR/AP and cash: invoices/credit notes/allocations, aging, statements, bank rec, FX | control accounts reconcile; partial/overpayment/duplicate/rate cases; user-facing forms |
 | S4 | Source-to-pay and order-to-cash: requisition, RFQ, PO, receipt, matching, invoice, settlement; quote/order/delivery/return | document linkage, quantity/value/tax/currency mismatch and exception handling; GL/stock tie |
