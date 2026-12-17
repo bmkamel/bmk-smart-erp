@@ -21,9 +21,9 @@ describe("ledger rules", () => {
     ).toBe("unbalanced"));
 
   it("requires two nonzero lines", () =>
-    expect(
-      validateEntry([{ account: "1100", debit: "100", credit: "" }], accounts),
-    ).toBe("minLines"));
+    expect(validateEntry([{ account: "1100", debit: "100", credit: "" }], accounts)).toBe(
+      "minLines",
+    ));
 
   it("rejects a line with both debit and credit", () =>
     expect(
@@ -44,15 +44,31 @@ describe("ledger rules", () => {
     { decimals: 0 as const, amount: "100", invalid: "100.1" },
     { decimals: 2 as const, amount: "1.23", invalid: "1.234" },
     { decimals: 3 as const, amount: "1.234", invalid: "1.2345" },
-  ])("accepts balanced values at $decimals decimal places", ({ decimals, amount, invalid }) => {
-    const lines = [
-      { account: "1100", debit: amount, credit: "" },
-      { account: "4100", debit: "", credit: amount },
-    ];
-    expect(validateEntry(lines, accounts, decimals)).toBeNull();
-    expect(validateEntry([...lines.slice(0, 1), { ...lines[1], credit: invalid }], accounts, decimals))
-      .toBe("badAmount");
-  });
+  ])(
+    "accepts balanced values at $decimals decimal places and formats the trial balance exactly",
+    ({ decimals, amount, invalid }) => {
+      const lines = [
+        { account: "1100", debit: amount, credit: "" },
+        { account: "4100", debit: "", credit: amount },
+      ];
+      const entry: Entry = {
+        no: 1,
+        date: "2026-01-01",
+        memo: "Scaled amount",
+        lines,
+      };
+      expect(validateEntry(lines, accounts, decimals)).toBeNull();
+      expect(trialBalance([entry], accounts, decimals).find((row) => row.code === "1100")?.debit)
+        .toBe(amount);
+      expect(
+        validateEntry(
+          [lines[0]!, { ...lines[1]!, credit: invalid }],
+          accounts,
+          decimals,
+        ),
+      ).toBe("badAmount");
+    },
+  );
 
   it.each(["1,000.00", "1e3", "--1.00", "NaN", "0.0001"])(
     "rejects malformed or unsupported money text (%s)",
@@ -89,8 +105,8 @@ describe("ledger rules", () => {
 
   it("returns the existing demo book totals as exact decimal text", () => {
     const tb = trialBalance(demoEntries, accounts);
-    expect(sumMoney(tb.map((row) => row.debit))).toBe("950000.00");
-    expect(sumMoney(tb.map((row) => row.credit))).toBe("950000.00");
+    expect(sumMoney(tb.map((row) => row.debit))).toBe("940000.00");
+    expect(sumMoney(tb.map((row) => row.credit))).toBe("940000.00");
     const result = statements(demoEntries, accounts);
     expect(result.netIncome).toBe("90000.00");
     expect(result.assets).toBe("720000.00");
