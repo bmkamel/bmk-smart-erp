@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  statements,
-  sumMoney,
-  trialBalance,
-  validateEntry,
-  type Entry,
-} from "@/lib/ledger/engine";
+import { statements, sumMoney, trialBalance, validateEntry, type Entry } from "@/lib/ledger/engine";
 import { demoAccounts as accounts, demoEntries } from "@/lib/ledger/demo-books";
 
 describe("ledger rules", () => {
@@ -58,15 +52,10 @@ describe("ledger rules", () => {
         lines,
       };
       expect(validateEntry(lines, accounts, decimals)).toBeNull();
-      expect(trialBalance([entry], accounts, decimals).find((row) => row.code === "1100")?.debit)
-        .toBe(amount);
       expect(
-        validateEntry(
-          [lines[0]!, { ...lines[1]!, credit: invalid }],
-          accounts,
-          decimals,
-        ),
-      ).toBe("badAmount");
+        trialBalance([entry], accounts, decimals).find((row) => row.code === "1100")?.debit,
+      ).toBe(amount);
+      expect(validateEntry([lines[0]!, { ...lines[1]!, credit: invalid }], accounts, decimals)).toBe("badAmount");
     },
   );
 
