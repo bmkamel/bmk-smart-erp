@@ -3,7 +3,15 @@ name: Period close and posting race
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/period-close-posting-race.yml'
+      - 'drizzle/**'
+      - 'scripts/ci/**'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
