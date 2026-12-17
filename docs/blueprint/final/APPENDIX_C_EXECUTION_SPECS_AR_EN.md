@@ -180,26 +180,28 @@ erDiagram
 
 ### 3.5 كتالوج العائلات | Contract families (مستهدف؛ الوجود الحي لكل عقد يُثبت بالجرد §3.6)
 
+> **اصطلاح التسمية الملزم:** الأسماء أدناه مجموعات منطقية بصيغة `public.bmk_<family>_<verb>`؛ الاسم القابل للاستدعاء فعلياً هو توقيع `public.bmk_*` المسجل في `src/lib/bmk/contract.ts` والجرد الحي، ولا توجد مسارات كتابة بديلة أو أسماء منقّطة قابلة للاستدعاء.
+
 | العائلة Family | عقود نموذجية Representative contracts | كتابة/ترحيل | مرجع |
 |---|---|---|---|
-| `bmk.org.*` | create_group, create_company, freeze_company, setup_draft_save/resume/complete | إعداد | §3–§4 SCR-02 |
-| `bmk.iam.*` | invite_member, grant_role, revoke_role, list_memberships | حساسة | §5 SCR-24 |
-| `bmk.master.*` | partner_upsert (بمنع تكرار), item_upsert, fx_rate_record | بيانات | §6 |
-| `bmk.coa.*` | template_apply, account_create/deactivate, account_balance | إعداد محاسبي | §7 SCR-09 |
-| `bmk.gl.*` | journal_create_draft, journal_submit, journal_approve, journal_post, journal_reverse, trial_balance, statements | **ترحيل حتمي** | §8–§9 SCR-03/10/11 |
-| `bmk.close.*` | close_task_complete, period_close, year_close, period_reopen (استثنائي مدقق) | حساسة | §9 SCR-12 |
-| `bmk.treasury.*` | bank_statement_import, bank_match, bank_reconciliation_approve, payment_create/approve | ترحيل | §11 SCR-13 |
-| `bmk.tax.*` | tax_return_draft, tax_return_approve, einvoice_submit/retry | إرسال خارجي | §12 SCR-14 |
-| `bmk.arap.*` | invoice_issue, credit_note, receipt_allocate, aging, credit_hold_release | ترحيل | §13/§16 |
-| `bmk.assets.*` | asset_acquire, depreciation_run (محظور حتى SoD), lease_post, asset_dispose | ترحيل محظور حالياً | §14 |
-| `bmk.sales.*` / `bmk.procurement.*` | quote/order/deliver/invoice · requisition/rfq/po/receive/match/pay | دورات | §16–§17 SCR-15/16 |
-| `bmk.inventory.*` | movement_post, count_adjust_approve, valuation_report | ترحيل قيمة | §18 SCR-17 |
-| `bmk.hcm.*` / `bmk.projects.*` / `bmk.education.*` | payroll_run_approve · timesheet_approve, milestone_invoice · enroll, fee_issue, results_publish | دورات | §21/§22/§25 |
-| `bmk.workflow.*` | definition_publish, instance_start, step_decide, delegate, escalate | اعتماد | §27 SCR-28 |
-| `bmk.designer.*` | report/screen definition save/publish/version | نشر بإصدار | §30–§31 SCR-05/06 |
-| `bmk.ai.*` | suggestion_request, suggestion_accept/reject (بسبب), auditor_alert_disposition | اقتراح فقط | §32–§35 SCR-03/04 |
-| `bmk.collab.*` | message_send, event_invite/respond, minutes_approve, task_update | تواصل | §41 SCR-25–27 |
-| `bmk.platform.*` | entitlement_set, export_request, audit_export, webhook_manage | إدارة | §36–§38 |
+| `public.bmk_org_*` | create_group, create_company, freeze_company, setup_draft_save/resume/complete | إعداد | §3–§4 SCR-02 |
+| `public.bmk_iam_*` | invite_member, grant_role, revoke_role, list_memberships | حساسة | §5 SCR-24 |
+| `public.bmk_master_*` | partner_upsert (بمنع تكرار), item_upsert, fx_rate_record | بيانات | §6 |
+| `public.bmk_coa_*` | template_apply, account_create/deactivate, account_balance | إعداد محاسبي | §7 SCR-09 |
+| `public.bmk_gl_*` | journal_create_draft, journal_submit, journal_approve, journal_post, journal_reverse, trial_balance, statements | **ترحيل حتمي** | §8–§9 SCR-03/10/11 |
+| `public.bmk_close_*` | close_task_complete, period_close, year_close, period_reopen (استثنائي مدقق) | حساسة | §9 SCR-12 |
+| `public.bmk_treasury_*` | bank_statement_import, bank_match, bank_reconciliation_approve, payment_create/approve | ترحيل | §11 SCR-13 |
+| `public.bmk_tax_*` | tax_return_draft, tax_return_approve, einvoice_submit/retry | إرسال خارجي | §12 SCR-14 |
+| `public.bmk_arap_*` | invoice_issue, credit_note, receipt_allocate, aging, credit_hold_release | ترحيل | §13/§16 |
+| `public.bmk_assets_*` | asset_acquire, depreciation_run (محظور حتى SoD), lease_post, asset_dispose | ترحيل محظور حالياً | §14 |
+| `public.bmk_sales_*` / `public.bmk_procurement_*` | quote/order/deliver/invoice · requisition/rfq/po/receive/match/pay | دورات | §16–§17 SCR-15/16 |
+| `public.bmk_inventory_*` | movement_post, count_adjust_approve, valuation_report | ترحيل قيمة | §18 SCR-17 |
+| `public.bmk_hcm_*` / `public.bmk_projects_*` / `public.bmk_education_*` | payroll_run_approve · timesheet_approve, milestone_invoice · enroll, fee_issue, results_publish | دورات | §21/§22/§25 |
+| `public.bmk_workflow_*` | definition_publish, instance_start, step_decide, delegate, escalate | اعتماد | §27 SCR-28 |
+| `public.bmk_designer_*` | report/screen definition save/publish/version | نشر بإصدار | §30–§31 SCR-05/06 |
+| `public.bmk_ai_*` | suggestion_request, suggestion_accept/reject (بسبب), auditor_alert_disposition | اقتراح فقط | §32–§35 SCR-03/04 |
+| `public.bmk_collab_*` | message_send, event_invite/respond, minutes_approve, task_update | تواصل | §41 SCR-25–27 |
+| `public.bmk_platform_*` | entitlement_set, export_request, audit_export, webhook_manage | إدارة | §36–§38 |
 
 ### 3.6 التحقق من ادعاء 159 | Verifying the 159 claim
 
@@ -390,17 +392,14 @@ erDiagram
 
 ### 13.1 ADR محاسبية A1/A2/A7 | Accounting ADRs A1/A2/A7
 
-**تنبيه مصدر:** ملفات المخطط المتاحة تسمي A1/A2/A7 وتشترط حسمها قبل تجميد مخطط القيود (`../APPENDIX_B_DECISIONS_REVIEWS.md`)، لكنها **لا تعرّف موضوع كل رمز** فيها. الموضوعات المحاسبية المفتوحة الموثقة في نفس الملفات هي: دلالات الدفتر الموازي/IPSAS (ADR-8.1)، المبدأ المحاسبي القابل للضبط حسب كيان وولاية مقابل IFRS إلزامي عالمياً، وتصحيحات CTA وأساس نقدي IPSAS. لذلك القرار الأول إلزامي قبل أي اختيار:
+**المراجع الحاكمة:** [ADR-A1 — الدفاتر المتوازية وتعدد المعايير](../../architecture/adr/ADR-A1-parallel-ledgers-multi-gaap.md)؛ [ADR-A2 — المحاسبة الموازنية والصناديق IPSAS](../../architecture/adr/ADR-A2-public-sector-budgetary-fund-accounting.md)؛ [ADR-A7 — العملات وإعادة التقييم وCTA](../../architecture/adr/ADR-A7-fx-revaluation-translation-cta.md). الثلاثة **PROPOSED** حتى تصويت المراجعين الأربعة على رأس واحد واعتماد المالك؛ لا تجميد لمخطط القيود أو المبالغ قبل ذلك.
 
 | # | القرار المطلوب بالضبط Exact decision | خيارات Options | أثر التأجيل Deferral effect |
 |---|---|---|---|
-| D-A0 | تأكيد تعريف كل رمز: A1 = ؟، A2 = ؟، A7 = ؟ (نص موضوع كل واحد ومرجعه) | اعتماد التعريفات المكتوبة هنا بعد إلحاقها / تصحيحها | لا حسم ممكن ولا تجميد مخطط قيود |
-| D-A1 | حسم A1 باختيار مكتوب ونطاق سريان (كل الشركات/دولة/قطاع) وتاريخ أثر | خيار 1 / خيار 2 / تأجيل صريح لما قبل مرحلة مسماة | يبقى البُعد محجوزاً بلا ترحيل/تسويق مرتبط |
-| D-A2 | حسم A2 بنفس الصيغة | خيار 1 / خيار 2 / تأجيل صريح | كما أعلاه |
-| D-A7 | حسم A7 بنفس الصيغة | خيار 1 / خيار 2 / تأجيل صريح | كما أعلاه |
-| D-A3 | دلالات دفتر موازي/IPSAS: دفاتر كاملة أم قيود فروق فقط؟ وأول معيار ثانٍ يُبنى؟ (مالك + محاسب معايير) | كاملة / فروق / تأجيل لما قبل ترحيل متعدد معايير | لا Multi-GAAP ولا تسويقه؛ بُعد دفتر محجوز فقط |
-| D-A4 | مبدأ محاسبي: قابل للضبط حسب كيان وولاية أم IFRS إلزامي عالمياً؟ | قابل للضبط (اتجاه ChatGPT المسجل) / إلزامي | قوالب COA وقوائم بلا إطار محسوم |
-| D-A5 | وضع منفرد وSoD | معتمِد خارجي مستقل فعلياً أو وضع مقيد بلا ترحيل؛ الاعتماد الذاتي محظور | منفرد لا يرحّل قيده — مانع إطلاق تجاري |
+| D-A1 | اعتماد ADR-A1: مبدأ رائد **قابل للضبط لكل كيان وولاية** (IFRS مرشح افتراضي لا إلزام عالمي)، ودفاتر متوازية كاملة لأي دفتر قانوني/ضريبي/خارجي، وتمثيل الفروق للعروض الإدارية الداخلية الموسومة غير القانونية فقط | اعتماد المقترح / تعديله بنداً بنداً / تأجيل صريح لما قبل تجميد المخطط | لا تجميد مخطط قيود ولا تسويق Multi-GAAP |
+| D-A2 | اعتماد ADR-A2: أساس نقدي IPSAS معيار إبلاغ مستقل، ومطابقة IPSAS 24، وحجوزات موازنة آمنة للتزامن بلا ازدواج التزام ومصروف | اعتماد المقترح / تعديله / تأجيل لما قبل حزمة القطاع العام | لا بناء محاسبة موازنية ولا ادعاء IPSAS |
+| D-A7 | اعتماد ADR-A7: فصل عملة المعاملة والعملة الوظيفية للكيان وعملة الدفتر وعملة العرض، وإعادة تقييم كل دفتر مطبق، وتدوير CTA عند الاستبعاد وفق IAS 21 §48–48C | اعتماد المقترح / تعديله / تأجيل لما قبل تجميد أعمدة المبالغ | لا تجميد أعمدة مبالغ ولا ترحيل متعدد عملات موسع |
+| D-A5 | وضع منفرد وSoD: اعتماد ذاتي موثق بتحذير أم معتمِد خارجي إلزامي؟ | ذاتي موثق / خارجي | منفرد لا يرحّل قيده — مانع إطلاق تجاري |
 
 ### 13.2 التسعير والتجاري | Pricing & commercial (مفتوح — بلا أرقام مقترحة هنا)
 
