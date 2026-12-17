@@ -250,7 +250,7 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
                 ["revenue", fs.revenue],
                 ["expenses", fs.expenses],
                 ["netIncome", fs.netIncome],
-              ],
+              ] as const,
             },
             {
               heading: L("financialPosition"),
@@ -258,7 +258,7 @@ export function FinancialCore({ lang, scopeKey }: { lang: Lang; scopeKey: string
                 ["assets", fs.assets],
                 ["liabilities", fs.liabilities],
                 ["equity", fs.equity],
-              ],
+              ] as const,
             },
           ].map((block) => (
             <div key={block.heading} className="rounded-md border p-3 text-sm">
