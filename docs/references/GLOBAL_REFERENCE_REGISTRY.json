@@ -16,7 +16,7 @@
     "registry-erp-process.json",
     "registry-specialists.json"
   ],
-  "policy": "Use upstream pinned reviewed revision first. A discovery commit is a snapshot, not a reviewed release. For each implementation slice, pin exact source commit and license, inspect relevant files, map requirements and tests to RTM, implement independently and preserve canonical bmk schema and 21 themes. No paid calls, commercial code copying, public disclosure of private SAP files, automatic installation, or production changes. Forks optional; existing owner repo ancestry not confirmed. No create-fork action in current GitHub connector.",
+  "policy": "Use upstream pinned reviewed revision first. A discovery commit is a snapshot, not a reviewed release. For each implementation slice, pin exact source commit and license, inspect relevant files, map requirements and tests to RTM, implement independently and preserve canonical bmk schema and 24 themes. No paid calls, commercial code copying, public disclosure of private SAP files, automatic installation, or production changes. Forks optional; existing owner repo ancestry not confirmed. No create-fork action in current GitHub connector.",
   "repositories": [
     {
       "upstream": "SAP/architecture-center",

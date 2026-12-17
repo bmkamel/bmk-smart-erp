@@ -5,7 +5,7 @@ This document translates the approved product vision into an implementation map.
 
 ## 1. Source of truth and boundaries | مرجعية وحدود
 - Approved scope: [PROJECT_VISION.md](../../PROJECT_VISION.md), original November master dossier/architecture/roadmap, [RTM](../rtm/requirements.json), [RECOVERY_PLAN.md](../references/RECOVERY_PLAN.md).
-- Current system: React 19/TypeScript/TanStack Start/Tailwind/Radix, Lovable-managed authentication and database APIs, PostgreSQL `bmk`, public bmk_* RPCs; GitHub CI. Preserve existing code and branding/21 themes; independent modular monolith, no premature microservices or third-party ERP runtime.
+- Current system: React 19/TypeScript/TanStack Start/Tailwind/Radix, Lovable-managed authentication and database APIs, PostgreSQL `bmk`, public bmk_* RPCs; GitHub CI. Preserve existing code and branding/24 themes; independent modular monolith, no premature microservices or third-party ERP runtime.
 - Reference library: [GLOBAL_REFERENCE_REGISTRY.json](../references/GLOBAL_REFERENCE_REGISTRY.json), 60 exact revisions (reviewed or discovery); inspect relevant source + license per slice, not a claim of full analysis. User-supplied private SAP scope/Analytics/Joule and Fiori catalogs remain private. Reference systems are research input only, not live dependencies.
 - Original November infrastructure is historical; December canonical Lovable DB takes precedence. BADP is a separate development platform, not the ERP runtime.
 - Evidence status: current code/database inspection is read-only and partial; no browser UAT, load/restore test, penetration test, migration application or new runtime modifications in this batch.
@@ -36,7 +36,7 @@ flowchart TB
   U["Users • accountants • employees • customers • guardians"] --> UI
   O["Platform owner / group / company admins"] --> CP
   subgraph Experience["Experience | تجربة المستخدم"]
-    UI["Nexus Launchpad • EN/AR • 21 themes • mobile"]
+    UI["Nexus Launchpad • EN/AR • 24 themes • mobile"]
     CP["SaaS control console"]
     UI --> WS["Role workspaces • tasks • reports • search"]
   end
@@ -158,7 +158,7 @@ flowchart LR
 Allow many-to-many partial matches with line-level quantity, UOM conversion, amount, tax, currency and reversals. Track document/version/scope/source and target IDs, type, timestamps, correlation, idempotency, allocation, approval and evidence. Detect orphan, duplicate, quantity/value mismatch, missing journal or bad sequence. Do not silently repair accounting links. State machines specific to each document; returns/credit notes and cancellations are explicit events.
 
 ## 8. UX blueprint | المخطط الوظيفي للشاشات
-Replace generic RPC forms progressively, not login branding. Layout: global company/branch + fiscal period selector; navigation by role/entitlement, favorites, search, task inbox; workspace header with scope, KPIs backed by authorized data, list/filter, saved views; typed document editor with master/detail, lookup names not raw IDs, validation, attachments, approval/history, accounting preview, related records; reports with drill-down/export. No fabricated KPI values. Administration includes setup checklist, effective-date/config version and import preview/validation. Product-wide EN/AR and bidi codes, mobile/keyboard accessibility and stable 21 themes. Use SAP Fiori and Oracle Redwood as references; UI5 React evaluation only, no mandatory library switch.
+Replace generic RPC forms progressively, not login branding. Layout: global company/branch + fiscal period selector; navigation by role/entitlement, favorites, search, task inbox; workspace header with scope, KPIs backed by authorized data, list/filter, saved views; typed document editor with master/detail, lookup names not raw IDs, validation, attachments, approval/history, accounting preview, related records; reports with drill-down/export. No fabricated KPI values. Administration includes setup checklist, effective-date/config version and import preview/validation. Product-wide EN/AR and bidi codes, mobile/keyboard accessibility and stable 24 themes. Use SAP Fiori and Oracle Redwood as references; UI5 React evaluation only, no mandatory library switch.
 
 ## 9. Execution dependency map and acceptance | خريطة التنفيذ
 ```mermaid
