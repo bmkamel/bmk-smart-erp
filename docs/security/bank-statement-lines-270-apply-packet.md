@@ -1,11 +1,13 @@
 # Issue #270 — bank_statement_lines live ACL apply packet
 
-Status: **prepared, not applied**. The live cross-company write exposure remains open until the owner explicitly approves the Lovable managed apply and post-apply verification passes. No Lovable credits, manual SQL, or direct DDL are authorized by this packet.
+Status: **owner-approved, prepared, not yet applied**. On 2026-12-17 the owner approved closing #270 and specified: cross-company access only for a user explicitly scoped to more than one company within the same group (intercompany); otherwise forbidden. No Lovable credits are authorized without explicit further approval; no manual SQL/direct DDL.
+
+Pre-apply live snapshot (2026-12-17T18:29:50Z, read-only): `bank_statement_lines` rows=0, public companies/groups/scopes=0, RLS enabled, four scoped policies via `user_company_ids()` (which also grants blanket system_admin access), anon+authenticated hold all table privileges, migration registry=67 rows (tail id 67, created_at 1797500891717). This snapshot is the logical backup for this ACL-only change (no rows to restore); rollback is a reviewed managed migration restoring prior grants/policies.
 
 ## Reviewed candidate
-`scripts/ci/candidates/legacy_bank_statement_lines_acl.sql` revokes all direct privileges on `public.bank_statement_lines` from `PUBLIC`, `anon`, and `authenticated`, then grants `SELECT` only to `authenticated`. Existing company-scope RLS remains the read boundary; service-role access is preserved for governed server reconciliation.
+Migration `0066_bank_statement_lines_isolation` (mirrored in `scripts/ci/candidates/legacy_bank_statement_lines_acl.sql`) revokes all direct privileges from `PUBLIC`, `anon`, and `authenticated`, grants `SELECT` only to `authenticated`, drops write policies, and replaces read RLS with explicit-scope access: same-group multi-company scopes may read their scoped companies (intercompany), cross-group scopes fail closed, and unscoped system_admin gets no blanket access. Service-role access is preserved for governed server writes.
 
-Regression proof: `scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql`, run by `.github/workflows/legacy-bank-statement-acl.yml`. It reproduces the cross-company reference on the historical ACL, applies the candidate only in a disposable transaction, then proves authenticated INSERT/UPDATE/DELETE denial, company-scoped reads, anon denial, RLS retention, and service-role retention.
+Regression proof: `scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql`, run by `.github/workflows/legacy-bank-statement-acl.yml`. It proves authenticated INSERT/UPDATE/DELETE denial, single-company own read, same-group multi-company positive read, cross-group-scope negative (fail closed), unscoped system_admin negative, anon denial, RLS retention, and service-role retention.
 
 ## Managed apply sequence (owner approval required)
 1. Record owner approval on issue #270 for this exact candidate and the Lovable managed path, including whether any credit-consuming step is authorized.
