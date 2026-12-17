@@ -21,7 +21,7 @@ describe("FinancialCore exact decimal input", () => {
     expect(screen.getByText(/JE-0005/)).toBeTruthy();
     expect(screen.getAllByText("90,071,992,547,409.91")).toHaveLength(2);
     expect(debit.value).toBe("");
-    expect(screen.getByText("90,071,992,547,409.91").tagName).toBe("BDI");
+    expect(screen.getAllByText("90,071,992,547,409.91").every((value) => value.tagName === "BDI")).toBe(true);
   });
 
   it("rejects malformed precision and keeps Arabic labels", () => {
