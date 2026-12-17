@@ -13,7 +13,7 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
-- Migrations 0060 + 0061 applied and registered live (registry 62 rows);
+- Migration registry later reported at 67 rows on #283 (0062–0065 timestamps matched plus unexplained row 67 pending managed reconciliation; registration is not acceptance);
   P0 exposures closed (legacy write RPCs revoked, journal tables SELECT-only
   for authenticated, `lease_posting_requests` RLS on).
 - PR #212 (docs checkpoint), PR #217 (setup draft persistence, merge
@@ -21,7 +21,7 @@ Protocol: `docs/AI_COORDINATION.md`.
   PR #220 (Maker/Checker reject + reversal, merge `c47c5df`, closes
   #213) and PR #222 (README/PROJECT_STATE checkpoint, merge `bf4acec`,
   closes #215) merged 2026-12-16. Repository journal now includes 0062–0065;
-  only through 0061 is applied/registered live. Migrations 0062–0065 are
+  registered live per the 67-row report, but not accepted/verified live. Migrations 0062–0065 are
   code only; Lovable Cloud application requires owner approval.
 - GOV-002 remains partial / not accepted; RTM 0/106.
 - 2026-12-17 merges (all 7/7 checks on exact head, verified independently):
