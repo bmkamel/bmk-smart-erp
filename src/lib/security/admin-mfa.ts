@@ -21,7 +21,7 @@ export interface MfaGateInput {
   /** Authoritative role from session bootstrap (null when unknown). */
   role: string | null | undefined;
   /** Granted permission codes from session bootstrap. */
-  permissions?: readonly string[];
+  permissions?: readonly string[] | undefined;
   /** Current authenticator assurance level ("aal1" | "aal2" | null). */
   currentLevel: string | null | undefined;
   /** Highest level reachable with enrolled factors ("aal1" | "aal2" | null). */
@@ -140,7 +140,7 @@ export async function listVerifiedTotpFactors(mfa: MfaAuthApi): Promise<MfaFacto
  */
 export async function checkAdminMfaGate(
   mfa: MfaAuthApi,
-  session: { role: string | null | undefined; permissions?: readonly string[] },
+  session: { role: string | null | undefined; permissions?: readonly string[] | undefined },
 ): Promise<MfaGateDecision> {
   if (!requiresAdminMfa(session.role, session.permissions ?? [])) {
     return { action: "allow", required: false, reason: "not an admin session" };
