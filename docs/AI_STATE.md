@@ -22,9 +22,7 @@ Protocol: `docs/AI_COORDINATION.md`.
   the legacy-table RPCs, and wires Treasury UI (governed posting defaulting
   to treasury receipt; bank reconciliation gated by
   `VITE_BMK_BANK_RECONCILIATION_0074_APPLIED`). Assets/recurring governed
-  inboxes now default to depreciation/recurring kinds. Workflow-file changes
-  are no longer classified docs-only in CI (#303); governed/posting-policy/
-  bank-reconciliation SQL regressions are wired into CI. NOT live until
+  inboxes now default to depreciation/recurring kinds. NOT live until
   owner-approved managed application of 0070-0074 and live verification.
 
 - 2026-12-18: per-company posting policy (owner directive) — Setup Wizard and
