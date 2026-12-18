@@ -13,6 +13,13 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: PR #315 merged (0069 sync, 0070 accounts ACL, 0071 governed
+  maker/checker/poster posting + bank import/match, contract types) — code
+  only, NOT live; live apply of 0070-0072 needs owner-approved Lovable
+  managed path (credit question explicit). Governed inbox UI gated by
+  VITE_BMK_GOVERNED_POSTING_0072_APPLIED until verified live. VAT 0068/0069
+  applied live earlier (registry 71). RTM still 0/106.
+
 - Migration registry **69 rows live** after 0066/0067 (reported 2026-12-17;
   journal 68 entries idx 0–67, prefix 0056 absent, 0030 duplicated). Exactly
   one live row has no repository file: the former tail row 67, a morning

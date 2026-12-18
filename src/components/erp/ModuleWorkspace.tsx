@@ -22,6 +22,7 @@ import { RecurringJournalWorkspace } from "@/components/erp/RecurringJournalWork
 import { FixedAssetsWorkspace } from "@/components/erp/FixedAssetsWorkspace";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
 import { LeasePostingWorkspace } from "@/components/erp/LeasePostingWorkspace";
+import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -33,6 +34,8 @@ const periodCloseMigrationVerified =
   import.meta.env["VITE_BMK_PERIOD_CLOSE_0049_APPLIED"] === "true";
 const recurringTemplateMigrationVerified =
   import.meta.env["VITE_BMK_RECURRING_TEMPLATE_0034_APPLIED"] === "true";
+const governedPostingMigrationVerified =
+  import.meta.env["VITE_BMK_GOVERNED_POSTING_0072_APPLIED"] === "true";
 const leasePostingMigrationVerified =
   import.meta.env["VITE_BMK_LEASE_POSTING_0056_APPLIED"] === "true";
 const inventoryTransfersMigrationVerified =
@@ -402,16 +405,28 @@ export function ModuleWorkspace({
     );
   if (area.id === "recurring")
     return (
-      <RecurringJournalWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}:${token}`}
-        scope={scope}
-        token={token}
-        arabic={arabic}
-        enabled={recurringTemplateMigrationVerified}
-      />
+      <>
+        <RecurringJournalWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}:${token}`}
+          scope={scope}
+          token={token}
+          arabic={arabic}
+          enabled={recurringTemplateMigrationVerified}
+        />
+        {governedPostingMigrationVerified && (
+          <GovernedPostingWorkspace scope={scope} token={token} arabic={arabic} />
+        )}
+      </>
     );
   if (area.id === "assets")
-    return <FixedAssetsWorkspace scope={scope} token={token} arabic={arabic} />;
+    return (
+      <>
+        <FixedAssetsWorkspace scope={scope} token={token} arabic={arabic} />
+        {governedPostingMigrationVerified && (
+          <GovernedPostingWorkspace scope={scope} token={token} arabic={arabic} />
+        )}
+      </>
+    );
   if (area.id === "procurement")
     return <ProcurementWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "sales") return <SalesWorkspace scope={scope} token={token} arabic={arabic} />;
