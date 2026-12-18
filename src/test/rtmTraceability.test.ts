@@ -15,9 +15,9 @@ type Link = { req: string; scr: string | null; rpc: string[]; tests: string[]; a
 const trace = JSON.parse(readFileSync(join(root, "docs/rtm/traceability.json"), "utf8")) as {
   links: Link[];
 };
-const requirements = JSON.parse(
-  readFileSync(join(root, "docs/rtm/requirements.json"), "utf8"),
-) as { requirements: { id: string; accepted?: boolean }[] };
+const requirements = JSON.parse(readFileSync(join(root, "docs/rtm/requirements.json"), "utf8")) as {
+  requirements: { id: string; accepted?: boolean }[];
+};
 const reqById = new Map(requirements.requirements.map((r) => [r.id, r]));
 const areaIds = new Set(AREAS.map((a) => a.id));
 
