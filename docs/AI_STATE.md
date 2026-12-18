@@ -13,6 +13,13 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: per-company posting policy (owner directive) — Setup Wizard and
+  Configuration Center choose `direct` (save posts automatically, for companies
+  without enough users) or `maker_checker_poster` (safe default); migration
+  0073 enforces it server-side for manual journals and governed requests with
+  balance/period/account/scope/audit checks retained. Code only until
+  owner-approved managed application of 0070-0073 and live verification.
+
 - 2026-12-18: PR #315 merged (0069 sync, 0070 accounts ACL, 0071 governed
   maker/checker/poster posting + bank import/match, contract types) — code
   only, NOT live; live apply of 0070-0072 needs owner-approved Lovable

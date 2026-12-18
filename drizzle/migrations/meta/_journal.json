@@ -512,6 +512,13 @@
       "when": 1797537073368,
       "tag": "0072_governed_posting_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797537074368,
+      "tag": "0073_company_posting_policy",
+      "breakpoints": true
     }
   ]
 }

@@ -3198,3 +3198,14 @@ RTM ‏0/106، رؤية مكتملة جزئياً، جاهزية بيع غير �
 - `screens-reports-catalog.md` — حقول وأزرار وصلاحيات شاشات ومنطق تقارير RPT-01…17 ومخططات ترابط.
 - `BLUEPRINT_EXECUTION_PACK_AR_EN.md` — معيار تفصيل §2 ودفعات §4.
 - معايير مذكورة كإطار تصميم لا ادعاء امتثال: IAS/IFRS/IPSAS عند إحالة قسم. أي ادعاء مقارن SAP/Oracle/Zoho/Odoo يحتاج مصدراً رسمياً موثقاً قبل نشره — لا ادعاءات مقارنة في هذه الدفعة.
+
+## إضافة مالك 2026-12-18 — سياسة ترحيل لكل شركة | Owner addendum: per-company posting policy
+
+بعض الشركات لا يتوفر لديها عدد كافٍ من المستخدمين لتطبيق فصل الإدخال والمراجعة والترحيل بصورة مناسبة. لذلك يسأل معالج الإعداد عن كل شركة على حدة، ويختار المسؤول واحداً من وضعين، ويستطيع تغييره لاحقاً من مركز التهيئة بصلاحية مسؤول الشركة:
+
+1. **إدخال ومراجعة وترحيل `maker_checker_poster` (الافتراضي الآمن):** يُعدّ مستخدم المعاملة، ويراجعها مستخدم مختلف، ويرحّلها ثالث مختلف عنهما.
+2. **ترحيل مباشر `direct`:** عند حفظ المعاملة تُرحّل تلقائياً في العملية الخادمية نفسها، دون اشتراط مراجع أو مرحّل منفصل.
+
+الترحيل المباشر لا يلغي أي تحقق محاسبي أو أمني: التوازن التام، فترة مفتوحة تحتوي تاريخ الترحيل، حسابات نشطة قابلة للترحيل وأوراق نهائية في الشركة نفسها، استحقاق الوحدة، نطاق المستأجر والشركة، والتدقيق الكامل بهوية المنفذ ووسم `direct_post`. أي فشل يلغي الحفظ كله فلا يبقى ترحيل جزئي. الطلبات الجارية قبل تغيير السياسة تبقى على فصل المهام حتى لا يُضعف الضابط بأثر رجعي. التنفيذ: ترحيل `0073_company_posting_policy` واختيار المعالج ومركز التهيئة وسلوك القيد اليدوي والترحيل المحكوم خادمياً؛ الدمج والنشر لا يعنيان التفعيل الحي قبل تطبيق 0073 بالمسار المدار المعتمد والتحقق الحي. الحالة تبقى `review_candidate` وRTM ‏0/106.
+
+Some companies lack enough users for maker/checker/poster separation. The Setup Wizard therefore asks per company, and a company admin may change it later in Configuration Center: `maker_checker_poster` (safe default; three different people) or `direct` (save posts automatically in the same server transaction). Direct never bypasses balance, open-period, active postable leaf-account, module, tenant/company scope or audit checks; failure rolls back the whole save, and in-flight requests keep separation of duties. Implemented in migration 0073 plus wizard/configuration/server behaviour; merge/publish do not prove live activation before managed application and live verification.

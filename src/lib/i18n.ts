@@ -228,6 +228,15 @@ const dict = {
     en: "No governed posting requests yet.",
     ar: "لا توجد طلبات ترحيل محكوم بعد.",
   },
+  governedPostingDirectIntro: {
+    en: "This company uses direct posting: saving posts automatically after server validation. No separate checker or poster is required.",
+    ar: "تستخدم هذه الشركة الترحيل المباشر: الحفظ يرحّل تلقائياً بعد تحقق الخادم، دون مراجع أو مرحّل منفصل.",
+  },
+  governedPostingDirectSubmit: { en: "Save and post", ar: "حفظ وترحيل" },
+  governedPostingDirectPosted: {
+    en: "Saved and posted automatically.",
+    ar: "حُفظ ورُحّل تلقائياً.",
+  },
   governedKindDepreciation: { en: "Depreciation", ar: "إهلاك" },
   governedKindDisposal: { en: "Asset disposal", ar: "استبعاد أصل" },
   governedKindRecurring: { en: "Recurring journal", ar: "قيد متكرر" },

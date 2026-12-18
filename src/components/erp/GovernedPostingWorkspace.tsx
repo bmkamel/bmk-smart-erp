@@ -11,6 +11,10 @@ import {
 } from "@/lib/bmk/governedPosting";
 
 const schema = z.object({
+  posting_policy: z
+    .enum(["direct", "maker_checker_poster"])
+    .optional()
+    .default("maker_checker_poster"),
   permissions: z.object({ request: z.boolean(), check: z.boolean(), post: z.boolean() }),
   periods: z.array(
     z.object({ id: z.uuid(), code: z.string(), starts_on: z.string(), ends_on: z.string() }),
@@ -104,7 +108,13 @@ export function GovernedPostingWorkspace({ scope, token, arabic }: Props) {
         governedPostingArgs(tenant_id, company_id, kind, periodId, date, description, parsedLines),
         token,
       );
-      setNotice(label("governedPostingSubmitted"));
+      setNotice(
+        label(
+          data.posting_policy === "direct"
+            ? "governedPostingDirectPosted"
+            : "governedPostingSubmitted",
+        ),
+      );
       setRevision((v) => v + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : label("requestFailed"));
@@ -143,7 +153,11 @@ export function GovernedPostingWorkspace({ scope, token, arabic }: Props) {
   return (
     <section className="grid gap-4" aria-label={label("governedPostingTitle")}>
       <h3 className="text-lg font-semibold">{label("governedPostingTitle")}</h3>
-      <p>{label("governedPostingIntro")}</p>
+      <p>
+        {label(
+          data.posting_policy === "direct" ? "governedPostingDirectIntro" : "governedPostingIntro",
+        )}
+      </p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {data.permissions.request && (
@@ -256,7 +270,11 @@ export function GovernedPostingWorkspace({ scope, token, arabic }: Props) {
               {label("governedPostingAddLine")}
             </Button>
             <Button type="submit" disabled={!!lineError || busy !== null}>
-              {label("governedPostingSubmit")}
+              {label(
+                data.posting_policy === "direct"
+                  ? "governedPostingDirectSubmit"
+                  : "governedPostingSubmit",
+              )}
             </Button>
           </div>
           {lineError && <p>{lineError}</p>}
