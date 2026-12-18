@@ -82,19 +82,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BMK Nexus" },
+      { title: "Nexus Cloud ERP by BMK Nexus" },
       {
         name: "description",
         content:
-          "BMK Nexus — bilingual cloud ERP workspace by BMK (Business and Management Knowledge), in active development.",
+          "Nexus Cloud ERP by BMK Nexus (BMK = Business . Management . Knowledge) — bilingual cloud ERP workspace, in active development.",
       },
-      { name: "author", content: "BMK" },
-      { property: "og:title", content: "BMK Nexus" },
+      { name: "author", content: "BMK Nexus" },
+      { property: "og:title", content: "Nexus Cloud ERP by BMK Nexus" },
       {
         property: "og:description",
-        content: "Bilingual cloud ERP workspace by BMK, in active development.",
+        content:
+          "Nexus Cloud ERP by BMK Nexus (BMK = Business . Management . Knowledge) — bilingual cloud ERP workspace, in active development.",
       },
-      { property: "og:site_name", content: "BMK Nexus" },
+      { property: "og:site_name", content: "Nexus Cloud ERP" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

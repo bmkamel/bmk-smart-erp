@@ -4,14 +4,24 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `80fdc6808c25ee439533ca80acb5c627c4fcd9c4`
-  (merge of PR #319; later commits may follow).
+- **main at last update:** `01114147f0403d2ff806cfbe120dca282c4c1410`
+  (merge of PR #321, RPC contract schemas #299; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: legal/SEO batch (code): public bilingual (formal Arabic RTL +
+  English) /terms and /privacy for Nexus Cloud ERP by BMK Nexus
+  (BMK = Business . Management . Knowledge), footer links, sitemap entries,
+  and root/index title/description naming correction (product Nexus Cloud
+  ERP, company BMK Nexus; logo symbol unchanged). Honest active-development
+  status; no operator/licence/registration details and no governing-law
+  claim; contact info@bmknexus.com. Payments/subscriptions still NOT done
+  and not offered through the website. Migrations 0070-0075 remain code
+  only, not live.
 
 - 2026-12-18: PR #319 merged (main `80fdc68`, governed generation 0075 +
   generation UI, head `2e43d01`); Lovable synced 04:55:20Z, is_published.
@@ -84,7 +94,7 @@ Protocol: `docs/AI_COORDINATION.md`.
   broke the live build config; `.env` restored publishable-only (see
   AI_LESSONS). Verify live after every publish.
 - Commercial readiness ~45–50/100; RTM formal acceptance still the gap;
-  payments/legal/SEO not yet done.
+  legal/SEO done in code (this batch); payments not yet done.
 
 ## Open claims
 
@@ -99,8 +109,9 @@ Protocol: `docs/AI_COORDINATION.md`.
 1. Owner-approved Lovable managed application of migrations 0070–0075,
    then live verification of governed posting, per-company policy, bank
    reconciliation and governed generation (all code-only until then).
-2. Legal pages (/terms, /privacy) + payments + SEO before any commercial
-   push; no operator/licence details until the owner supplies them.
+2. Payments before any commercial push (legal pages /terms + /privacy and
+   SEO naming/sitemap done in code 2026-12-18); no operator/licence details
+   until the owner supplies them.
 3. MFA for admins; CSP enforcement after Report-Only violation review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
