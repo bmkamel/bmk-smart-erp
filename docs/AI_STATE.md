@@ -4,15 +4,41 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `dbc5fd3` (merge of PR #350, IAS 12 deferred-tax
-  engine; PR #349 migration-integrity fix beneath it; the income-tax suite
-  below follows it).
+- **main at last update:** `db58630` (merge of PR #351, Nexus-5Batch-1/5
+  income-tax suite; the Nexus-5Batch-2/5 billing suite below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: Nexus-5Batch-2/5 subscription billing suite (code): new
+  `billing` area (module `gl`, Financials) renders `BillingWorkspace` —
+  bilingual formal AR/EN tabs for quote/invoice, mid-cycle proration,
+  collection/dunning and deferred revenue. `billing.ts` is the executable
+  core for AI_STATE next task 2 (payments before any commercial push):
+  seat x module quote with discount before tax and largest-remainder line
+  nets (acceptance: (10x50+10x30)x12 = 9,600 gross, -10% = 8,640 net,
+  +5% tax 432, total 9,072; Dr receivable / Cr deferred revenue + Cr tax
+  payable, tax never revenue), proration crediting unused old plan and
+  charging the new plan for remaining days (1,200->1,800, 20/30 days left:
+  credit 800, charge 1,200, net due 400; downgrade credit carried, never
+  silently refunded), oldest-due-first payment allocation with partial
+  remainders exact and overpayment as customer credit, dunning lifecycle
+  trial/active/past_due grace/suspended/cancelled with fail-closed access
+  and recovery on payment, refunds capped at cash paid and not yet
+  refunded, IFRS 15 straight-line deferred-revenue recognition summing
+  exactly (8,640/12 = 720/month), and payment-event idempotency for a
+  future gateway (duplicate event ids apply once, currency mismatch fails
+  closed, success is terminal). Honest boundary on screen: calculation/
+  proposals only — NO gateway connected, no card data, no published
+  prices, nothing saved/charged/posted; live collection still awaits a
+  confirmed legal entity, a gateway account, owner-approved pricing and
+  an owner-approved Lovable managed migration for persistence/webhooks
+  (0070-0076 also still code only). No migration, no live-DB change, no
+  logo/theme change, no Lovable credits; RTM still 0/106, Blueprint
+  review_candidate.
 
 - 2026-12-18: Nexus-5Batch-1/5 income-tax suite (code): new `income-tax` area (module `tax`,
   Financials section) renders `IncomeTaxWorkspace` — bilingual formal AR/EN
@@ -349,9 +375,12 @@ Protocol: `docs/AI_COORDINATION.md`.
 1. Owner-approved Lovable managed application of migrations 0070–0075,
    then live verification of governed posting, per-company policy, bank
    reconciliation and governed generation (all code-only until then).
-2. Payments before any commercial push (legal pages /terms + /privacy and
-   SEO naming/sitemap done in code 2026-12-18); no operator/licence details
-   until the owner supplies them.
+2. Payments before any commercial push: billing core + screens done in
+   code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
+   confirmed legal entity, gateway account, approved pricing, managed
+   persistence/webhook migration, then live collection verification.
+   Legal pages /terms + /privacy and SEO naming/sitemap done in code;
+   no operator/licence details until the owner supplies them.
 3. Admin MFA go-live: enrollment UI, the real-path sign-in challenge and
    the platform/group/company admin signal done 2026-12-18 (verified
    factor always challenged; enforced admins of any tier without a factor

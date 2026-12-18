@@ -84,6 +84,18 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "billing",
+    module: "gl",
+    section: "financials",
+    en: "Subscription billing",
+    ar: "فوترة الاشتراكات",
+    // Calculation/proposal screens only: no gateway is connected and no
+    // price is published. Persistence/webhooks await a confirmed legal
+    // entity, a gateway account and an owner-approved managed migration.
+    views: [],
+    actions: [],
+  },
+  {
     id: "recurring",
     module: "gl",
     section: "financials",

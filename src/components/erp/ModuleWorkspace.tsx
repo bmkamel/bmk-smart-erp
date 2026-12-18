@@ -28,6 +28,7 @@ import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWork
 import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWorkspace";
 import { EndOfServiceWorkspace } from "@/components/erp/EndOfServiceWorkspace";
 import { IncomeTaxWorkspace } from "@/components/erp/IncomeTaxWorkspace";
+import { BillingWorkspace } from "@/components/erp/BillingWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -307,6 +308,7 @@ export function ModuleWorkspace({
   const isSpecializedCostingArea = area.id === "inventory-costing";
   const isSpecializedEosbArea = area.id === "end-of-service";
   const isSpecializedIncomeTaxArea = area.id === "income-tax";
+  const isSpecializedBillingArea = area.id === "billing";
   const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -324,6 +326,7 @@ export function ModuleWorkspace({
         isSpecializedCostingArea ||
         isSpecializedEosbArea ||
         isSpecializedIncomeTaxArea ||
+        isSpecializedBillingArea ||
         view === undefined ||
         isOpenItemsView ||
         !ready
@@ -362,6 +365,7 @@ export function ModuleWorkspace({
       isSpecializedCostingArea,
       isSpecializedEosbArea,
       isSpecializedIncomeTaxArea,
+      isSpecializedBillingArea,
       requestKey,
     ],
   );
@@ -440,6 +444,14 @@ export function ModuleWorkspace({
   if (area.id === "income-tax")
     return (
       <IncomeTaxWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
+    );
+  if (area.id === "billing")
+    return (
+      <BillingWorkspace
         key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
         companyId={scope.company_id}
         arabic={arabic}
