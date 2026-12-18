@@ -6,6 +6,7 @@ BEGIN;
 -- 0070 closed direct account writes; grant UPDATE inside this rollback-only
 -- transaction solely to exercise the audit trigger path.
 GRANT UPDATE ON public.accounts TO authenticated;
+CREATE POLICY "audit path test update" ON public.accounts FOR UPDATE TO authenticated USING (company_id IN (select public.user_company_ids())) WITH CHECK (company_id IN (select public.user_company_ids()));
 
 DO $fixture$
 BEGIN
