@@ -42,6 +42,8 @@ BEGIN
     (t,c,po_draft_b,bb,'LS-PO-DRAFT-B',supplier,current_date,'DRAFT'),
     (t,c,po_b,bb,'LS-PO-B',supplier,current_date,'APPROVED'),
     (t,c,po_a,ba,'LS-PO-A',supplier,current_date,'DRAFT');
+  INSERT INTO bmk.purchase_order_lines(tenant_id,company_id,po_id,line_no,description,quantity,unit_price,line_amount)
+    VALUES(t,c,po_a,1,'Line',1,10,10),(t,c,po_draft_b,1,'Line',1,10,10);
   INSERT INTO bmk.sales_orders(tenant_id,company_id,id,branch_id,so_number,customer_id,order_date,status)
     VALUES(t,c,so_b,bb,'LS-SO-B',customer,current_date,'CONFIRMED');
   INSERT INTO bmk.stock_transfers(tenant_id,company_id,id,branch_id,transfer_number,request_key,transfer_date,
