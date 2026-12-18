@@ -78,6 +78,7 @@ import { MfaChallengeCard } from "@/components/erp/MfaChallengeCard";
 import { mfaClientForToken, tokenAssuranceLevel } from "@/lib/security/mfa-rest";
 import {
   aggregateAdminSignal,
+  companyAdminProbeScopes,
   decideSignInMfa,
   isAdminMfaEnforced,
   type AdminSignal,
@@ -473,10 +474,24 @@ export function ManagedWorkspace() {
     const platform = await probe("/rest/v1/rpc/bmk_platform_overview", {});
     if (platform === "admin") return "admin";
     const tenants = [...new Set(scopes.map((scope) => scope.tenant_id))];
-    const group = await Promise.all(
-      tenants.map((tenant) => probe("/rest/v1/rpc/bmk_group_overview", { t: tenant })),
-    );
-    return aggregateAdminSignal([platform, ...group]);
+    // bmk_company_settings_get is restricted server-side to platform, group
+    // and company admins of that company (can_admin_company, migration
+    // 0011), so a success here proves the company_admin tier the overview
+    // RPCs cannot see; a definitive denial proves the opposite per company.
+    const [group, company] = await Promise.all([
+      Promise.all(
+        tenants.map((tenant) => probe("/rest/v1/rpc/bmk_group_overview", { t: tenant })),
+      ),
+      Promise.all(
+        companyAdminProbeScopes(scopes).map((scope) =>
+          probe("/rest/v1/rpc/bmk_company_settings_get", {
+            t: scope.tenant_id,
+            c: scope.company_id,
+          }),
+        ),
+      ),
+    ]);
+    return aggregateAdminSignal([platform, ...group, ...company]);
   }
 
   function discardHalfOpenSession(token: string) {
@@ -485,8 +500,8 @@ export function ManagedWorkspace() {
   }
 
   // MFA gate on the real sign-in path (AI_STATE next-task #3): a verified
-  // factor is always challenged below AAL2; enforced platform/group admins
-  // without a factor are blocked until enrollment. Blocked half-open
+  // factor is always challenged below AAL2; enforced platform/group/company
+  // admins without a factor are blocked until enrollment. Blocked half-open
   // sessions are signed out so no usable AAL1 token lingers. Returns false
   // when blocked (the error is already shown).
   async function establishSession(

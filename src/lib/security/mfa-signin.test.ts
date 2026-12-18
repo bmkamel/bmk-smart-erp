@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { aggregateAdminSignal, decideSignInMfa, isAdminMfaEnforced } from "./mfa-signin";
+import {
+  aggregateAdminSignal,
+  companyAdminProbeScopes,
+  decideSignInMfa,
+  isAdminMfaEnforced,
+} from "./mfa-signin";
 
 describe("decideSignInMfa", () => {
   it("allows a session already at AAL2 without a challenge", () => {
@@ -91,6 +96,35 @@ describe("aggregateAdminSignal", () => {
     expect(aggregateAdminSignal(["denied", "denied"])).toBe("not_admin");
     expect(aggregateAdminSignal(["denied", "error"])).toBe("unknown");
     expect(aggregateAdminSignal([])).toBe("unknown");
+  });
+});
+
+describe("companyAdminProbeScopes", () => {
+  it("dedupes branch repeats of one company, preserving order", () => {
+    expect(
+      companyAdminProbeScopes([
+        { tenant_id: "t1", company_id: "c1" },
+        { tenant_id: "t1", company_id: "c1" },
+        { tenant_id: "t1", company_id: "c2" },
+        { tenant_id: "t1", company_id: "c1" },
+      ]),
+    ).toEqual([
+      { tenant_id: "t1", company_id: "c1" },
+      { tenant_id: "t1", company_id: "c2" },
+    ]);
+  });
+
+  it("keeps the same company id under another tenant distinct", () => {
+    expect(
+      companyAdminProbeScopes([
+        { tenant_id: "t1", company_id: "c1" },
+        { tenant_id: "t2", company_id: "c1" },
+      ]),
+    ).toHaveLength(2);
+  });
+
+  it("returns no probes for a user without scopes", () => {
+    expect(companyAdminProbeScopes([])).toEqual([]);
   });
 });
 
