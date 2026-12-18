@@ -292,9 +292,7 @@ export function deferredTax(input: DeferredTaxInput): DeferredTaxResult {
     let recognised = unusedCredits;
     if (capRemaining !== undefined) {
       if (input.lossRateBasisPoints === undefined || input.lossRateBasisPoints === 0) {
-        throw new Error(
-          "lossRateBasisPoints is required to cap unused credits by probable profit",
-        );
+        throw new Error("lossRateBasisPoints is required to cap unused credits by probable profit");
       }
       const impliedBase = Math.floor((unusedCredits * 10_000) / input.lossRateBasisPoints);
       const allowedBase = takeCap(impliedBase);

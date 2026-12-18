@@ -132,7 +132,7 @@ describe("deferred tax engine (IAS 12)", () => {
     });
     expect(result.grossDeferredTaxLiabilityMinor).toBe(0);
     expect(result.exemptDifferenceMinor).toBe(80_000_000);
-    expect(result.items[0].classification).toBe("exempt");
+    expect(result.items[0]?.classification).toBe("exempt");
     expect(result.journalProposal).toEqual([]);
   });
 
@@ -156,9 +156,9 @@ describe("deferred tax engine (IAS 12)", () => {
     expect(result.journalProposal).toContainEqual(
       expect.objectContaining({ accountCode: "3900", debitMinor: 7_200_000 }),
     );
-    expect(() =>
-      deferredTax({ ...input, accounts: { ...base.accounts, oci: undefined } }),
-    ).toThrow(/oci/);
+    expect(() => deferredTax({ ...input, accounts: { ...base.accounts, oci: undefined } })).toThrow(
+      /oci/,
+    );
   });
 
   it("a DTL decrease debits the DTL account, not the DTA account", () => {
