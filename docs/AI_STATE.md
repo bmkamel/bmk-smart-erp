@@ -14,6 +14,19 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: Lovable Security six-finding closure (code only): migration
+  0078 scopes invites to platform/tenant-wide group admins, scoped group
+  admins, or own-company operational invites; expires/revokes invites and
+  prevents expired/revoked reactivation; requires active membership for
+  company/group admin and workflow roles (closing former-admin posting-policy
+  and deleted-collaborator 0011/0046 paths); branch-filters remaining 0041
+  procurement/sales workspaces; and hides the chart in AP/AR/procurement/
+  sales/assets when GL is disabled, including explicit disable on unmanaged
+  tenants. Rollback-only regression wired into apply_chain. NOT live:
+  0070-0078 remain code only until owner-approved managed application,
+  live verification, and Advanced checks re-run. No Lovable credits spent
+  on this GitHub fix; RTM still 0/106, Blueprint review_candidate.
+
 - 2026-12-19: durable calculation persistence & readiness (code only):
   migration 0077 adds one governed store for all eight calculation suites
   (income-tax, billing, payroll, consolidation, parallel-ledgers,

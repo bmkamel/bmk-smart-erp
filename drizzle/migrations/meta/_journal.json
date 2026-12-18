@@ -547,6 +547,13 @@
       "when": 1797627000000,
       "tag": "0077_calculation_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797630000000,
+      "tag": "0078_lovable_security_six_scope",
+      "breakpoints": true
     }
   ]
 }
