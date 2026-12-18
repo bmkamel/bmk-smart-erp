@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { AdminMfaEnrollment } from "@/components/erp/AdminMfaEnrollment";
 import { Input } from "@/components/ui/input";
 import { callRpc, scopedArgs, RpcError, type Scope } from "@/lib/bmk/rpc";
 import {
@@ -411,6 +412,7 @@ export function ConfigurationCenter({ scope, token, arabic, onNavigate, destinat
           </details>
         </>
       )}
+      <AdminMfaEnrollment arabic={arabic} token={token} />
       {shortcuts.length > 0 && (
         <section className="grid gap-2 rounded-lg border p-4">
           <h3 className="font-semibold">
