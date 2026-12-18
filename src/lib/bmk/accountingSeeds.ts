@@ -384,7 +384,7 @@ export function isBalanced(lines: readonly SeedJournalLine[]): boolean {
   for (const l of lines) {
     if (!Number.isSafeInteger(l.debitMinor) || !Number.isSafeInteger(l.creditMinor)) return false;
     if (l.debitMinor < 0 || l.creditMinor < 0) return false;
-    if ((l.debitMinor > 0) === (l.creditMinor > 0)) return false;
+    if (l.debitMinor > 0 === l.creditMinor > 0) return false;
     debit += l.debitMinor;
     credit += l.creditMinor;
   }
@@ -565,8 +565,7 @@ export type JournalActors = {
 };
 
 export type TransitionResult =
-  | { ok: true; next: JournalState | "REVERSAL_DRAFT" }
-  | { ok: false; reason: string };
+  { ok: true; next: JournalState | "REVERSAL_DRAFT" } | { ok: false; reason: string };
 
 /**
  * Maker/Checker/Poster segregation of duties. Posted journals are immutable
