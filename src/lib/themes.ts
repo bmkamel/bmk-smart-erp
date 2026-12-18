@@ -29,6 +29,12 @@ export const THEMES = [
     light: false,
   },
   { id: "warm-redwood", en: "Warm Redwood", ar: "خشب أحمر دافئ", light: true },
+  {
+    id: "nexus-future-login",
+    en: "Nexus Future Login (Preview)",
+    ar: "دخول Nexus المستقبلي (معاينة)",
+    light: true,
+  },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
 export const DEFAULT_THEME: ThemeId = "bmk";
@@ -39,6 +45,7 @@ export function resolveTheme(value: string | null): ThemeId {
 
 export const ENTERPRISE_THEMES = [
   "bmk",
+  "nexus-future-login",
   "midnight-executive",
   "clean-slate",
 ] as const satisfies readonly ThemeId[];
