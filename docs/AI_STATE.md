@@ -14,6 +14,27 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: governed AR/AP settlement readiness (code only): migration
+  0079 adds `bmk_generate_ar_receipt_request` /
+  `bmk_generate_ap_payment_request` — server-computed balanced lines from
+  the draft receipt/payment (cash GL vs customer/supplier control, full
+  amount, unallocated remainder on-account), submitted through the governed
+  maker/checker/poster path or atomic direct post under the company's 0073
+  policy, duplicate active requests refused, allocation snapshot frozen and
+  revalidated fail-closed at posting, `paid_amount`/document POSTED applied
+  only on actual posting via `apply_governed_source`; reject/cancel leaves
+  the document DRAFT. This closes the gap 0071 would otherwise open live
+  (direct posters revoked, no governed document path). Client:
+  `arapSettlement.ts` exact 4dp oldest-first multi-invoice allocation +
+  aging buckets; treasury forms allocate oldest-first (excess on-account)
+  and submit via the new RPCs only when
+  `VITE_BMK_ARAP_GOVERNED_0079_APPLIED=true` after managed application +
+  live verification. Rollback-only SQL regression wired into apply_chain.
+  NOT live: 0079 remains code only; 0070-0078 were applied live by owner-approved
+  managed application (live registry 82). A new explicit owner approval
+  naming 0079 is required before its managed application or credit use. No Lovable
+  credits spent; RTM still 0/106, Blueprint review_candidate.
+
 - 2026-12-19: Lovable Security six-finding closure (code only): migration
   0078 scopes invites to platform/tenant-wide group admins, scoped group
   admins, or own-company operational invites; expires/revokes invites and
@@ -22,10 +43,10 @@ Protocol: `docs/AI_COORDINATION.md`.
   and deleted-collaborator 0011/0046 paths); branch-filters remaining 0041
   procurement/sales workspaces; and hides the chart in AP/AR/procurement/
   sales/assets when GL is disabled, including explicit disable on unmanaged
-  tenants. Rollback-only regression wired into apply_chain. NOT live:
-  0070-0078 remain code only until owner-approved managed application,
-  live verification, and Advanced checks re-run. No Lovable credits spent
-  on this GitHub fix; RTM still 0/106, Blueprint review_candidate.
+  tenants. Rollback-only regression wired into apply_chain. Applied live
+  by owner-approved managed application (live registry 82); Advanced
+  checks re-run pending. No Lovable credits spent on this GitHub fix;
+  RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-19: durable calculation persistence & readiness (code only):
   migration 0077 adds one governed store for all eight calculation suites
