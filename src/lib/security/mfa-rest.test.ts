@@ -63,12 +63,24 @@ describe("mfa-rest client", () => {
       "POST /auth/v1/factors/f9/challenge": { id: "ch1" },
       "POST /auth/v1/factors/f9/verify": { access_token: "t" },
     });
-    await createMfaRestClient(transport).verifyCode("f9", " 123456 ");
+    const session = await createMfaRestClient(transport).verifyCode("f9", " 123456 ");
+    expect(session).toBeNull();
     expect(calls.map((c) => c.path)).toEqual([
       "/auth/v1/factors/f9/challenge",
       "/auth/v1/factors/f9/verify",
     ]);
     expect(calls[1]?.body).toEqual({ challenge_id: "ch1", code: "123456" });
+  });
+
+  it("returns the upgraded AAL2 session from a challenge verify", async () => {
+    const { transport } = fakeTransport({
+      "POST /auth/v1/factors/f9/challenge": { id: "ch1" },
+      "POST /auth/v1/factors/f9/verify": { access_token: "aal2-token", expires_in: 3600 },
+    });
+    await expect(createMfaRestClient(transport).verifyCode("f9", "123456")).resolves.toEqual({
+      accessToken: "aal2-token",
+      expiresIn: 3600,
+    });
   });
 
   it("refuses malformed codes before any request", async () => {

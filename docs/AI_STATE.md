@@ -4,14 +4,33 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `d3743b0f37701e3c4fcebb86af1e5679b3b9abd6`
-  (merge of PR #342, inventory costing screens; later commits may follow).
+- **main at last update:** `101e0df5707aee5c69eff40f06b47a7b2adbf882`
+  (merge of PR #343, end-of-service engine; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: sign-in MFA challenge in the real ManagedWorkspace path
+  (code): after password or OAuth sign-in, before the session opens, the
+  flow reads the token AAL claim and the account's verified TOTP factors
+  over GoTrue REST (`mfa-signin.ts` pure decision + `MfaChallengeCard`
+  bilingual formal AR/EN). Any account with a verified factor below AAL2
+  must complete the 6-digit challenge — enrollment is the opt-in — and the
+  session opens only on the upgraded AAL2 token GoTrue returns (verify
+  response parsed fail-closed in `mfa-rest.ts`); cancelling or a blocked
+  attempt signs the half-open AAL1 session out, and a later refresh of the
+  pre-challenge token cannot replace the AAL2 session. With
+  `VITE_BMK_ADMIN_MFA_ENFORCED=true` (still default off), platform/group
+  admins without a verified factor are blocked until enrollment, using the
+  same server-authorized overview RPCs as navigation as the admin signal;
+  an undeterminable admin state fails closed. Honest limits: no
+  company_admin role signal in the real sign-in path yet, no server-side
+  AAL2 enforcement for admin RPCs, flag still off — MFA is not fully live.
+  No migration, no live-DB change, no Lovable credits; RTM still 0/106,
+  Blueprint review_candidate.
 
 - 2026-12-18: end-of-service benefit engine + screens (code): new
   `end-of-service` area (module `gl`, Financials section) renders
@@ -273,11 +292,13 @@ Protocol: `docs/AI_COORDINATION.md`.
 2. Payments before any commercial push (legal pages /terms + /privacy and
    SEO naming/sitemap done in code 2026-12-18); no operator/licence details
    until the owner supplies them.
-3. Admin MFA go-live: enrollment UI done 2026-12-18 (Configuration Center);
-   remaining: every admin enrolled, admin-role signal + challenge UI in the
-   real ManagedWorkspace sign-in path, server-side AAL2 enforcement, then
-   enable enforcement (not live yet). CSP enforcement after Report-Only
-   review.
+3. Admin MFA go-live: enrollment UI and the real-path sign-in challenge
+   done 2026-12-18 (verified factor always challenged; enforced
+   platform/group admins without a factor blocked, flag default off);
+   remaining: every admin enrolled, a company_admin role signal in the
+   real sign-in path, server-side AAL2 enforcement for admin RPCs, then
+   enable `VITE_BMK_ADMIN_MFA_ENFORCED` (not fully live yet). CSP
+   enforcement after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
 

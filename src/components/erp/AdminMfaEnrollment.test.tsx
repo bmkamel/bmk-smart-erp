@@ -18,7 +18,7 @@ function fakeClient(overrides: Partial<MfaRestClient> = {}): MfaRestClient {
       secret: "SECRETKEY",
       uri: "otpauth://totp/x",
     })),
-    verifyCode: vi.fn(async () => undefined),
+    verifyCode: vi.fn(async () => null),
     unenroll: vi.fn(async () => undefined),
     ...overrides,
   };
