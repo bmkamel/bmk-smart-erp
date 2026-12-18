@@ -4,8 +4,8 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `f76bd4c95b55fb4af85417eeca8a1e75e3bdcb86`
-  (merge of PR #323, entitlement catalog #301; later commits may follow).
+- **main at last update:** `b525ee3b3c8f003ac6b61782fdd8044346f78019`
+  (merge of PR #324, approved logo + main navy & gold theme; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
