@@ -4,14 +4,46 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `db58630` (merge of PR #351, Nexus-5Batch-1/5
-  income-tax suite; the Nexus-5Batch-2/5 billing suite below follows it).
+- **main at last update:** `72e14c9` (merge of PR #353, Nexus-5Batch-2/5
+  billing suite; the Nexus-5Batch-3/5 payroll suite below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: Nexus-5Batch-3/5 HCM payroll suite (code): new `payroll`
+  area (module `hr_payroll` — the code already existed in the module seed /
+  trial signup and RTM ENT-001 but had no area, screen or calculation core;
+  end-of-service was the only people calculation) renders
+  `PayrollWorkspace` — bilingual formal AR/EN tabs for payslip, payroll
+  run & WPS summary, leave & employee loans, and maker/checker run
+  controls. `payroll.ts` is the executable core: basic + fixed allowances
+  prorated by paid days, overtime from an exact rational hourly rate,
+  social insurance on the contributory wage bounded by caller floor/cap
+  with employee/employer shares separate, progressive income tax after
+  non-taxable items, employee insurance and the personal exemption, a loan
+  instalment capped at a caller share of take-home with the excess carried
+  forward (never a negative net), employer cost with EOSB accrual and a
+  balanced journal proposal (acceptance: gross 14,721.15, employee
+  insurance 1,320 on the 12,000 cap, tax 785.17, net 10,915.98, employer
+  cost 17,381.15); run totals with duplicate employees refused and
+  cost-centre totals reconciling to employer cost; WPS summary paying
+  positive nets only, accounts masked, shared-account fraud flag; leave
+  accrual/encashment; loan schedules summing exactly; run lifecycle
+  draft -> calculated -> reviewed -> approved -> paid with calculator
+  unable to review/approve and approver unable to pay; signed retro
+  arrears/recovery. Jurisdiction honesty on screen and in code: insurance
+  rates, caps/floors, tax brackets, multipliers and accrual rates are
+  caller inputs per enacted Egypt/Saudi/UAE rules, never hard-coded law.
+  Honest boundary: calculation/proposals only — no employee records,
+  attendance, WPS file, payment or posting; persistence and restricted
+  salary-data access await an owner-approved Lovable managed migration
+  (0070-0076 also still code only), posting then follows the per-company
+  policy. Entitlement catalog now derives 11 module codes from AREAS. No
+  migration, no live-DB change, no logo/theme change, no Lovable credits;
+  RTM still 0/106 (ENT-001 not accepted), Blueprint review_candidate.
 
 - 2026-12-18: Nexus-5Batch-2/5 subscription billing suite (code): new
   `billing` area (module `gl`, Financials) renders `BillingWorkspace` —
