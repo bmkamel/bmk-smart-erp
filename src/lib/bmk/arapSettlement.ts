@@ -1,5 +1,5 @@
 /**
- * AR receipt / AP payment settlement core (0078 readiness).
+ * AR receipt / AP payment settlement core (0079 readiness).
  *
  * Exact decimal arithmetic at 4 decimal places (the numeric(20,4) document
  * scale) using BigInt minor units — never binary floats for money.

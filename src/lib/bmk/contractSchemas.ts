@@ -76,8 +76,8 @@ const CORE_RPC_DEFINITIONS = {
   bmk_set_company_posting_policy: { area: "posting", output: "json", gatedBy: "0073" },
   bmk_generate_depreciation_request: { area: "posting", output: "json", gatedBy: "0075" },
   bmk_generate_recurring_request: { area: "posting", output: "json", gatedBy: "0075" },
-  bmk_generate_ar_receipt_request: { area: "posting", output: "json", gatedBy: "0078" },
-  bmk_generate_ap_payment_request: { area: "posting", output: "json", gatedBy: "0078" },
+  bmk_generate_ar_receipt_request: { area: "posting", output: "json", gatedBy: "0079" },
+  bmk_generate_ap_payment_request: { area: "posting", output: "json", gatedBy: "0079" },
   // Onboarding core. Setup drafts are gated by migration 0064.
   bmk_provision_tenant: { area: "onboarding", output: "string" },
   bmk_signup_group: { area: "onboarding", output: "string" },

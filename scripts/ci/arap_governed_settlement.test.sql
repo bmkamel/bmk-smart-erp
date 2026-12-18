@@ -1,4 +1,4 @@
--- Rollback-only regression for 0078 governed AR/AP settlement.
+-- Rollback-only regression for 0079 governed AR/AP settlement.
 -- Proves catalog/ACL shape and fail-closed guards without live data:
 -- the two generate RPCs are authenticated-only, the legacy direct posters
 -- stay revoked for authenticated (0071), apply_governed_source is not
@@ -35,7 +35,7 @@ BEGIN
     RAISE EXCEPTION 'authenticated can call apply_governed_source directly';
   END IF;
 
-  -- Source linkage columns from 0075 must exist for the 0078 tagging.
+  -- Source linkage columns from 0075 must exist for the 0079 tagging.
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                   WHERE table_schema='bmk' AND table_name='governed_posting_requests'
                     AND column_name='source_payload') THEN

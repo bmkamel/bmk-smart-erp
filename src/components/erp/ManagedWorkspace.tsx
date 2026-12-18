@@ -35,13 +35,13 @@ import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
 import { allocateOldestFirst } from "@/lib/bmk/arapSettlement";
 
-// 0078 governed AR/AP settlement: only after the owner-approved managed
+// 0079 governed AR/AP settlement: only after the owner-approved managed
 // application + live verification may receipts/payments be submitted
 // through the governed maker/checker/poster path. Until then the legacy
 // direct posters remain the live behaviour (they are revoked by 0071,
 // so this flag must be enabled together with that application).
 const arapGovernedSettlementVerified =
-  import.meta.env["VITE_BMK_ARAP_GOVERNED_0078_APPLIED"] === "true";
+  import.meta.env["VITE_BMK_ARAP_GOVERNED_0079_APPLIED"] === "true";
 import {
   checkedJournalDate,
   checkedJournalLines,

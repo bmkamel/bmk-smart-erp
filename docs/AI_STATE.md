@@ -15,7 +15,7 @@ Protocol: `docs/AI_COORDINATION.md`.
 ## Verified state
 
 - 2026-12-19: governed AR/AP settlement readiness (code only): migration
-  0078 adds `bmk_generate_ar_receipt_request` /
+  0079 adds `bmk_generate_ar_receipt_request` /
   `bmk_generate_ap_payment_request` — server-computed balanced lines from
   the draft receipt/payment (cash GL vs customer/supplier control, full
   amount, unallocated remainder on-account), submitted through the governed
@@ -28,13 +28,26 @@ Protocol: `docs/AI_COORDINATION.md`.
   `arapSettlement.ts` exact 4dp oldest-first multi-invoice allocation +
   aging buckets; treasury forms allocate oldest-first (excess on-account)
   and submit via the new RPCs only when
-  `VITE_BMK_ARAP_GOVERNED_0078_APPLIED=true` after managed application +
+  `VITE_BMK_ARAP_GOVERNED_0079_APPLIED=true` after managed application +
   live verification. Rollback-only SQL regression wired into apply_chain.
-  NOT live: 0070-0078 remain code only, live registry still 71, Lovable
-  credits exhausted; 0078 (like 0077) is NOT covered by the 2026-12-18
-  approval for 0070-0076 — a new explicit owner approval naming 0077+0078
-  is required before any managed application or credit use. No Lovable
-  credits spent; RTM still 0/106, Blueprint review_candidate.
+  NOT live: 0070-0079 remain code only, live registry still 71, Lovable
+  credits exhausted; 0079 (like 0077/0078) is NOT covered by the
+  2026-12-18 approval for 0070-0076 — a new explicit owner approval naming
+  0077-0079 is required before any managed application or credit use. No
+  Lovable credits spent; RTM still 0/106, Blueprint review_candidate.
+
+- 2026-12-19: Lovable Security six-finding closure (code only): migration
+  0078 scopes invites to platform/tenant-wide group admins, scoped group
+  admins, or own-company operational invites; expires/revokes invites and
+  prevents expired/revoked reactivation; requires active membership for
+  company/group admin and workflow roles (closing former-admin posting-policy
+  and deleted-collaborator 0011/0046 paths); branch-filters remaining 0041
+  procurement/sales workspaces; and hides the chart in AP/AR/procurement/
+  sales/assets when GL is disabled, including explicit disable on unmanaged
+  tenants. Rollback-only regression wired into apply_chain. NOT live:
+  0070-0078 remain code only until owner-approved managed application,
+  live verification, and Advanced checks re-run. No Lovable credits spent
+  on this GitHub fix; RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-19: durable calculation persistence & readiness (code only):
   migration 0077 adds one governed store for all eight calculation suites
