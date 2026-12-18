@@ -4,8 +4,8 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `e76b71e136f4e5cbcb78733209ac9426253c79da`
-  (merge of PR #317; later commits may follow).
+- **main at last update:** `80fdc6808c25ee439533ca80acb5c627c4fcd9c4`
+  (merge of PR #319; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
@@ -13,7 +13,9 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
-- 2026-12-18: PR #318 merged (main `5df771a`), published free, live bundle
+- 2026-12-18: PR #319 merged (main `80fdc68`, governed generation 0075 +
+  generation UI, head `2e43d01`); Lovable synced 04:55:20Z, is_published.
+  PR #318 merged (main `5df771a`), published free, live bundle
   verified (bank-reconciliation 0074 gate message present, flag off).
   Governed generation (migration 0075, code only): legacy depreciation/
   recurring direct posters were revoked in 0060, leaving manual-line entry
@@ -86,17 +88,22 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Open claims
 
-- #224 claimed by Baz (contact info; live verification pending publish fix),
-  #227 claimed by chatgpt (GOV-005, no PR yet), #230 `status:ready`
-  (Inventory + Purchasing audit). No open PRs at this update.
+- No open PRs at this update. Open `ai-task` issues #298–#303 are
+  `status:ready` (Wave 1 contracts/RTM/catalogues; #303 workflow docs
+  classification is blocked on the GitHub App workflows permission, 403
+  on `.github/workflows/**` tree creation — needs App permission or an
+  owner push; prepared patch kept locally by Baz).
 
 ## Next tasks (in order)
 
-1. Fix drifted docs (README / project description / PROJECT_STATE) to match
-   current implementation, record 0060/0061 closure.
-2. Close P0 RTM requirements one by one with acceptance evidence + tests.
-3. `.env` hygiene, security headers (CSP/frame-ancestors), MFA for admins.
-4. Legal pages + payments + SEO before any commercial push.
+1. Owner-approved Lovable managed application of migrations 0070–0075,
+   then live verification of governed posting, per-company policy, bank
+   reconciliation and governed generation (all code-only until then).
+2. Legal pages (/terms, /privacy) + payments + SEO before any commercial
+   push; no operator/licence details until the owner supplies them.
+3. MFA for admins; CSP enforcement after Report-Only violation review.
+4. Close P0 RTM requirements one by one with acceptance evidence + tests;
+   RTM stays 0/106 accepted until independent acceptance.
 
 ## Blockers / owner decisions pending
 
