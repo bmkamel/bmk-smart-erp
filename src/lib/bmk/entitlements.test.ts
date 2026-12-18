@@ -49,9 +49,7 @@ describe("module catalog (#301)", () => {
       const entry = MODULE_CATALOG.find((m) => m.code === area.module);
       expect(entry?.areaIds).toContain(area.id);
     }
-    expect(MODULE_CATALOG.flatMap((m) => m.areaIds).sort()).toEqual(
-      AREAS.map((a) => a.id).sort(),
-    );
+    expect(MODULE_CATALOG.flatMap((m) => m.areaIds).sort()).toEqual(AREAS.map((a) => a.id).sort());
     expect(FAMILY_31.moduleCode).toBeNull();
     expect(FAMILY_31.ownerConfirmedOn).toBe("2026-12-17");
   });
@@ -78,9 +76,9 @@ describe("AllowedAccess negative tests N1-N8 (#301)", () => {
   });
 
   it("N2: module not subscribed denies, unknown module denies", () => {
-    expect(
-      evaluateAccess(ctx({ subscribedModules: ["tax"] }), target).reasons,
-    ).toContain("module_not_subscribed");
+    expect(evaluateAccess(ctx({ subscribedModules: ["tax"] }), target).reasons).toContain(
+      "module_not_subscribed",
+    );
     expect(evaluateAccess(ctx(), { ...target, module: "collaboration" }).reasons).toContain(
       "module_unknown",
     );
@@ -130,9 +128,7 @@ describe("AllowedAccess negative tests N1-N8 (#301)", () => {
 
   it("N7: trial past ends_on denies as trial_expired; renewal restores", () => {
     const trial = { status: "TRIAL", startsOn: "2026-12-01", endsOn: "2026-12-14", trial: true };
-    expect(evaluateAccess(ctx({ subscription: trial }), target).reasons).toEqual([
-      "trial_expired",
-    ]);
+    expect(evaluateAccess(ctx({ subscription: trial }), target).reasons).toEqual(["trial_expired"]);
     const renewed = { status: "ACTIVE", startsOn: "2026-12-15", endsOn: "2027-12-14" };
     expect(evaluateAccess(ctx({ subscription: renewed }), target).allowed).toBe(true);
     expect(evaluateAccess(ctx({ subscription: null }), target).reasons).toEqual([
@@ -164,9 +160,7 @@ describe("setup profiles vs pricing tiers", () => {
   });
 
   it("rejects an unknown profile instead of guessing", () => {
-    expect(() => applySetupProfile("platinum", [...MODULE_CODES])).toThrow(
-      /unknown setup profile/,
-    );
+    expect(() => applySetupProfile("platinum", [...MODULE_CODES])).toThrow(/unknown setup profile/);
   });
 
   it("authorizedAreas offers only areas passing the full rule", () => {

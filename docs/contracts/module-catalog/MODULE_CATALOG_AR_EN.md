@@ -17,29 +17,29 @@ Any false term ⇒ deny (fail-closed). Trial is a subscription state with explic
 
 ## Areas → module codes (as in code; 10 distinct module codes)
 
-| Area (SCR) | Module code | EN | عربي |
-|---|---|---|---|
-| `chart` | `gl` | Chart of accounts | دليل الحسابات |
-| `reports` | `gl` | Fiscal year & reports | السنة المالية والتقارير |
-| `budgets` | `gl` | Budgets | الموازنات |
-| `assets` | `fixed_assets` | Fixed assets | الأصول الثابتة |
-| `leases` | `fixed_assets` | Leases | عقود الإيجار |
-| `tax` | `tax` | Tax & VAT | الضرائب |
-| `recurring` | `gl` | Recurring journals | القيود المتكررة |
-| `allocations` | `gl` | Cost allocations | توزيع التكاليف |
-| `period-close` | `gl` | Period close | إقفال الفترة |
-| `fx` | `gl` | Foreign exchange | العملات الأجنبية |
-| `reference` | `gl` | Reference & numbering | البيانات المرجعية والترقيم |
-| `procurement` | `procurement` | Procurement | المشتريات |
-| `sales` | `sales` | Sales orders | أوامر البيع |
-| `receivables` | `ar` | Receivables | الذمم المدينة |
-| `payables` | `ap` | Payables | الذمم الدائنة |
-| `inventory` | `inventory` | Inventory | المخزون |
-| `treasury` | `treasury` | Treasury & cash | الخزينة |
-| `school` | `education` | Students & enrollment | الطلاب والتسجيل |
-| `fees` | `education` | Fees | الرسوم |
-| `assessments` | `education` | Assessments | التقييمات |
-| `timetable` | `education` | Timetable & attendance | الجدول والحضور |
+| Area (SCR)     | Module code    | EN                     | عربي                       |
+| -------------- | -------------- | ---------------------- | -------------------------- |
+| `chart`        | `gl`           | Chart of accounts      | دليل الحسابات              |
+| `reports`      | `gl`           | Fiscal year & reports  | السنة المالية والتقارير    |
+| `budgets`      | `gl`           | Budgets                | الموازنات                  |
+| `assets`       | `fixed_assets` | Fixed assets           | الأصول الثابتة             |
+| `leases`       | `fixed_assets` | Leases                 | عقود الإيجار               |
+| `tax`          | `tax`          | Tax & VAT              | الضرائب                    |
+| `recurring`    | `gl`           | Recurring journals     | القيود المتكررة            |
+| `allocations`  | `gl`           | Cost allocations       | توزيع التكاليف             |
+| `period-close` | `gl`           | Period close           | إقفال الفترة               |
+| `fx`           | `gl`           | Foreign exchange       | العملات الأجنبية           |
+| `reference`    | `gl`           | Reference & numbering  | البيانات المرجعية والترقيم |
+| `procurement`  | `procurement`  | Procurement            | المشتريات                  |
+| `sales`        | `sales`        | Sales orders           | أوامر البيع                |
+| `receivables`  | `ar`           | Receivables            | الذمم المدينة              |
+| `payables`     | `ap`           | Payables               | الذمم الدائنة              |
+| `inventory`    | `inventory`    | Inventory              | المخزون                    |
+| `treasury`     | `treasury`     | Treasury & cash        | الخزينة                    |
+| `school`       | `education`    | Students & enrollment  | الطلاب والتسجيل            |
+| `fees`         | `education`    | Fees                   | الرسوم                     |
+| `assessments`  | `education`    | Assessments            | التقييمات                  |
+| `timetable`    | `education`    | Timetable & attendance | الجدول والحضور             |
 
 ## العائلات / Families — honest boundary
 
@@ -48,16 +48,16 @@ Any false term ⇒ deny (fail-closed). Trial is a subscription state with explic
 
 ## اختبارات سلبية محددة / Negative entitlement tests (specified, PLT-007/008/009)
 
-| # | Setup | Action | Expected |
-|---|---|---|---|
-| N1 | subscription EXPIRED | open `chart` area / call `bmk_chart_workspace` | deny |
-| N2 | module not in tenant_module_subscriptions | call area RPC | deny, no data leak in error |
-| N3 | subscribed but company activation disabled | same RPC, that company | deny; other company unaffected |
-| N4 | role scoped to company A | RPC with company B id (same tenant) | deny |
-| N5 | role scoped to branch A | journal create for branch B | deny |
-| N6 | foreign tenant id in `bmk_my_entitlements` | lookup | deny/empty, never foreign rows |
-| N7 | trial past ends_on | write RPC | deny; renewal restores without data loss |
-| N8 | disabled module re-saved in setup | save activations | disabled selection preserved (PLT-008), not re-enabled |
+| #   | Setup                                      | Action                                         | Expected                                               |
+| --- | ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------ |
+| N1  | subscription EXPIRED                       | open `chart` area / call `bmk_chart_workspace` | deny                                                   |
+| N2  | module not in tenant_module_subscriptions  | call area RPC                                  | deny, no data leak in error                            |
+| N3  | subscribed but company activation disabled | same RPC, that company                         | deny; other company unaffected                         |
+| N4  | role scoped to company A                   | RPC with company B id (same tenant)            | deny                                                   |
+| N5  | role scoped to branch A                    | journal create for branch B                    | deny                                                   |
+| N6  | foreign tenant id in `bmk_my_entitlements` | lookup                                         | deny/empty, never foreign rows                         |
+| N7  | trial past ends_on                         | write RPC                                      | deny; renewal restores without data loss               |
+| N8  | disabled module re-saved in setup          | save activations                               | disabled selection preserved (PLT-008), not re-enabled |
 
 Existing evidence file: `scripts/ci/entitlement_scope_candidate.test.sql` (candidate — not acceptance).
 
