@@ -172,9 +172,7 @@ export function endOfServiceBenefit(input: EndOfServiceInput): EndOfServiceResul
   }
 
   const payableMinor =
-    fraction.num === 0
-      ? 0
-      : divRoundHalfUp(fullEntitlementMinor * fraction.num, fraction.den);
+    fraction.num === 0 ? 0 : divRoundHalfUp(fullEntitlementMinor * fraction.num, fraction.den);
 
   const priorMonths = Math.max(0, serviceMonths - 12);
   const priorFullMinor =
