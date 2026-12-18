@@ -116,9 +116,7 @@ export function FinancialEnginesWorkspace({
         dimensions: { companyId },
       };
       const schedule = prepaidSchedule(contract);
-      const first = schedule[0]
-        ? prepaidAmortizationProposal(contract, schedule[0].period)
-        : null;
+      const first = schedule[0] ? prepaidAmortizationProposal(contract, schedule[0].period) : null;
       return { schedule, first, error: null as string | null };
     } catch (e) {
       return {
@@ -227,15 +225,15 @@ export function FinancialEnginesWorkspace({
                 value={kind}
                 onChange={(e) => setKind(e.target.value as PrepaidKind)}
               >
-                <option value="prepaid_expense">
-                  {label("Prepaid expense", "مصروف مقدم")}
-                </option>
-                <option value="deferred_revenue">
-                  {label("Deferred revenue", "إيراد مقدم")}
-                </option>
+                <option value="prepaid_expense">{label("Prepaid expense", "مصروف مقدم")}</option>
+                <option value="deferred_revenue">{label("Deferred revenue", "إيراد مقدم")}</option>
               </select>
             </label>
-            <Field label={label("Total amount", "المبلغ الإجمالي")} value={total} onChange={setTotal} />
+            <Field
+              label={label("Total amount", "المبلغ الإجمالي")}
+              value={total}
+              onChange={setTotal}
+            />
             <Field
               label={label("Start period (yyyy-mm)", "فترة البدء (yyyy-mm)")}
               value={startPeriod}
@@ -320,14 +318,34 @@ export function FinancialEnginesWorkspace({
       {tab === "accrual" && (
         <div className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label={label("Provision opening", "رصيد المخصص الافتتاحي")} value={opening} onChange={setOpening} />
+            <Field
+              label={label("Provision opening", "رصيد المخصص الافتتاحي")}
+              value={opening}
+              onChange={setOpening}
+            />
             <Field label={label("Charged", "المكوَّن")} value={charged} onChange={setCharged} />
             <Field label={label("Used", "المستخدم")} value={used} onChange={setUsed} />
             <Field label={label("Released", "المحرَّر")} value={released} onChange={setReleased} />
-            <Field label={label("Discount unwind (IAS 37)", "فك الخصم (IAS 37)")} value={unwind} onChange={setUnwind} />
-            <Field label={label("Accrued estimate", "الاستحقاق المقدَّر")} value={accrued} onChange={setAccrued} />
-            <Field label={label("Actual invoice/payment", "الفاتورة أو الدفع الفعلي")} value={actual} onChange={setActual} />
-            <Field label={label("ECL exposure", "التعرض للخسارة الائتمانية")} value={exposure} onChange={setExposure} />
+            <Field
+              label={label("Discount unwind (IAS 37)", "فك الخصم (IAS 37)")}
+              value={unwind}
+              onChange={setUnwind}
+            />
+            <Field
+              label={label("Accrued estimate", "الاستحقاق المقدَّر")}
+              value={accrued}
+              onChange={setAccrued}
+            />
+            <Field
+              label={label("Actual invoice/payment", "الفاتورة أو الدفع الفعلي")}
+              value={actual}
+              onChange={setActual}
+            />
+            <Field
+              label={label("ECL exposure", "التعرض للخسارة الائتمانية")}
+              value={exposure}
+              onChange={setExposure}
+            />
             <Field label={label("PD %", "احتمال التعثر %")} value={pd} onChange={setPd} />
             <Field label={label("LGD %", "الخسارة عند التعثر %")} value={lgd} onChange={setLgd} />
           </div>
@@ -353,7 +371,12 @@ export function FinancialEnginesWorkspace({
                   )}
                 </p>
               </Result>
-              <Result title={label("Expected credit loss (IFRS 9)", "الخسارة الائتمانية المتوقعة (IFRS 9)")}>
+              <Result
+                title={label(
+                  "Expected credit loss (IFRS 9)",
+                  "الخسارة الائتمانية المتوقعة (IFRS 9)",
+                )}
+              >
                 <p dir="ltr" className="text-lg font-semibold">
                   {fmt(accrual.ecl)}
                 </p>
@@ -366,12 +389,36 @@ export function FinancialEnginesWorkspace({
       {tab === "revenue" && (
         <div className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label={label("Transaction price", "سعر المعاملة")} value={price} onChange={setPrice} />
-            <Field label={label("Obligation 1 standalone price", "السعر المستقل للالتزام الأول")} value={ssp1} onChange={setSsp1} />
-            <Field label={label("Obligation 2 standalone price", "السعر المستقل للالتزام الثاني")} value={ssp2} onChange={setSsp2} />
-            <Field label={label("Previous progress %", "نسبة الإنجاز السابقة %")} value={prevProgress} onChange={setPrevProgress} />
-            <Field label={label("Current progress %", "نسبة الإنجاز الحالية %")} value={progress} onChange={setProgress} />
-            <Field label={label("Billed to date", "المفوتر حتى الآن")} value={billed} onChange={setBilled} />
+            <Field
+              label={label("Transaction price", "سعر المعاملة")}
+              value={price}
+              onChange={setPrice}
+            />
+            <Field
+              label={label("Obligation 1 standalone price", "السعر المستقل للالتزام الأول")}
+              value={ssp1}
+              onChange={setSsp1}
+            />
+            <Field
+              label={label("Obligation 2 standalone price", "السعر المستقل للالتزام الثاني")}
+              value={ssp2}
+              onChange={setSsp2}
+            />
+            <Field
+              label={label("Previous progress %", "نسبة الإنجاز السابقة %")}
+              value={prevProgress}
+              onChange={setPrevProgress}
+            />
+            <Field
+              label={label("Current progress %", "نسبة الإنجاز الحالية %")}
+              value={progress}
+              onChange={setProgress}
+            />
+            <Field
+              label={label("Billed to date", "المفوتر حتى الآن")}
+              value={billed}
+              onChange={setBilled}
+            />
           </div>
           {revenue.error ? (
             <p role="alert" className="text-sm text-destructive">
