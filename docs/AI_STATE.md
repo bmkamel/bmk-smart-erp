@@ -3,7 +3,7 @@
 Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
-- **Last updated:** 2026-12-18 (Asia/Dubai)
+- **Last updated:** 2026-12-19 (Asia/Dubai)
 - **main at last update:** `c8e90b5` (merge of PR #355, Nexus-5Batch-4/5
   consolidation suite; the Nexus-5Batch-5/5 parallel-ledgers suite below
   follows it and closes the owner's five-batch order — no sixth batch).
@@ -13,6 +13,27 @@ Protocol: `docs/AI_COORDINATION.md`.
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: durable calculation persistence & readiness (code only):
+  migration 0077 adds one governed store for all eight calculation suites
+  (income-tax, billing, payroll, consolidation, parallel-ledgers,
+  financial-engines, end-of-service, inventory-costing):
+  `bmk.calculation_runs` + append-only events, RLS on, direct table access
+  revoked for anon/authenticated, SECURITY DEFINER RPCs only
+  (workspace/get/save/transition) enforcing tenant/company/branch scope,
+  suite module gate, bounded JSON payload/result, SHA-256 envelope hash,
+  idempotent replay (same key + different content conflicts), optimistic
+  versioning, draft-only edits, and maker/reviewer/approver separation.
+  Saving never posts a journal. Client: canonical-JSON envelope
+  (`calculationPersistence.ts`), shared bilingual panel under every suite
+  workspace; until `VITE_BMK_CALCULATION_PERSISTENCE_0077_APPLIED=true`
+  after managed application + live verification, the panel exports a
+  portable envelope and explicitly does not claim a server save.
+  Rollback-only SQL regression wired into apply_chain. NOT live:
+  0070-0077 remain code only, live registry still 71, Lovable credits
+  exhausted, five Security findings still open until managed application
+  + live verification + Advanced checks re-run. No Lovable credits spent;
+  RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-18: Nexus-5Batch-5/5 parallel ledgers & multi-GAAP suite
   (code) — FINAL batch of the owner's five-batch order, no sixth batch:

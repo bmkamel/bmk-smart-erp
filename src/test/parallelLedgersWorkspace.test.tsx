@@ -4,11 +4,11 @@ import { ParallelLedgersWorkspace } from "@/components/erp/ParallelLedgersWorksp
 import { AREAS, visibleAreas } from "@/lib/bmk/areas";
 
 describe("parallel ledgers workspace", () => {
-  it("is offered under the gl module with no RPC views yet", () => {
+  it("is offered under the gl module with durable persistence RPCs prepared", () => {
     const area = AREAS.find((a) => a.id === "parallel-ledgers");
     expect(area?.module).toBe("gl");
-    expect(area?.views).toEqual([]);
-    expect(area?.actions).toEqual([]);
+    expect(area?.views).toContain("bmk_calculation_runs_workspace");
+    expect(area?.actions).toContain("bmk_save_calculation_run");
     expect(visibleAreas(["gl"]).some((a) => a.id === "parallel-ledgers")).toBe(true);
     expect(visibleAreas(["tax"]).some((a) => a.id === "parallel-ledgers")).toBe(false);
   });

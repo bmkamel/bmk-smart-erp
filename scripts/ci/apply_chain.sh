@@ -34,6 +34,8 @@ for tag in "${TAGS[@]}"; do
 done
 echo "==> running rollback-only Lovable Security branch/module scope regression (0076)"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/lovable_security_branch_scope.test.sql"
+echo "==> running rollback-only calculation persistence regression (0077)"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/calculation_persistence.test.sql"
 echo "==> running rollback-only inventory transfer lifecycle UAT"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/inventory_transfers.test.sql"
 echo "==> verifying P0 finance ACLs after migration replay"

@@ -4,10 +4,10 @@ import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWork
 import { AREAS, visibleAreas } from "@/lib/bmk/areas";
 
 describe("inventory costing workspace", () => {
-  it("is offered under the inventory module with no RPC views yet", () => {
+  it("is offered under the inventory module with durable persistence RPCs prepared", () => {
     const area = AREAS.find((a) => a.id === "inventory-costing");
     expect(area?.module).toBe("inventory");
-    expect(area?.views).toEqual([]);
+    expect(area?.views).toContain("bmk_calculation_runs_workspace");
     expect(visibleAreas(["inventory"]).some((a) => a.id === "inventory-costing")).toBe(true);
     expect(visibleAreas(["gl"]).some((a) => a.id === "inventory-costing")).toBe(false);
   });
