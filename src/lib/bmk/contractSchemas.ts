@@ -26,7 +26,8 @@ export interface RpcFieldSchema {
   scope: boolean;
 }
 
-export type RpcErrorCategory = "denied" | "conflict" | "validation" | "reference" | "business_rule" | "unknown";
+export type RpcErrorCategory =
+  "denied" | "conflict" | "validation" | "reference" | "business_rule" | "unknown";
 
 export interface RpcErrorSchema {
   code: string;
@@ -173,9 +174,9 @@ function fieldTypeError(field: RpcFieldSchema, value: unknown): string | null {
       (typeof value === "number" && Number.isFinite(value))
       ? null
       : bad;
-  if (type === "integer") return typeof value === "number" && Number.isSafeInteger(value) ? null : bad;
-  if (type === "bigint")
-    return typeof value === "string" && /^[+-]?\d+$/.test(value) ? null : bad;
+  if (type === "integer")
+    return typeof value === "number" && Number.isSafeInteger(value) ? null : bad;
+  if (type === "bigint") return typeof value === "string" && /^[+-]?\d+$/.test(value) ? null : bad;
   if (type === "boolean") return typeof value === "boolean" ? null : bad;
   if (type === "jsonb") return value === undefined ? bad : null;
   if (type === "uuid[]")
