@@ -99,9 +99,7 @@ describe("current tax engine (IAS 12)", () => {
     expect(() =>
       currentTax({
         ...base,
-        adjustments: [
-          { id: "x", kind: "permanent_add", amountMinor: -1 },
-        ],
+        adjustments: [{ id: "x", kind: "permanent_add", amountMinor: -1 }],
       }),
     ).toThrow();
     expect(() =>

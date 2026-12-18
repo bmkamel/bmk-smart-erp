@@ -45,10 +45,7 @@
 import { assertBalanced, type Dimensions, type JournalLineProposal } from "./financialEngines";
 
 export type TaxAdjustmentKind =
-  | "permanent_add"
-  | "permanent_deduct"
-  | "temporary_add"
-  | "temporary_deduct";
+  "permanent_add" | "permanent_deduct" | "temporary_add" | "temporary_deduct";
 
 export type TaxAdjustment = {
   id: string;
@@ -165,25 +162,22 @@ export function currentTax(input: CurrentTaxInput): CurrentTaxResult {
       throw new Error(`${adjustment.id}.kind is invalid`);
     }
     assertNonNegativeMinor(adjustment.amountMinor, `${adjustment.id}.amountMinor`);
-    const signed =
-      adjustment.kind.endsWith("_add") ? adjustment.amountMinor : -adjustment.amountMinor;
+    const signed = adjustment.kind.endsWith("_add")
+      ? adjustment.amountMinor
+      : -adjustment.amountMinor;
     if (adjustment.kind.startsWith("permanent")) permanentNet += signed;
     else temporaryNet += signed;
   }
 
-  const taxableBeforeLoss =
-    input.accountingProfitMinor + permanentNet + temporaryNet;
+  const taxableBeforeLoss = input.accountingProfitMinor + permanentNet + temporaryNet;
   if (utilised > carried) {
     throw new Error("losses utilised may not exceed losses carried forward");
   }
   if (utilised > Math.max(taxableBeforeLoss, 0)) {
-    throw new Error(
-      "losses utilised may not exceed taxable profit before loss relief",
-    );
+    throw new Error("losses utilised may not exceed taxable profit before loss relief");
   }
   const taxableProfit = taxableBeforeLoss - utilised;
-  const grossCurrentTax =
-    taxableProfit > 0 ? taxEffect(taxableProfit, input.rateBasisPoints) : 0;
+  const grossCurrentTax = taxableProfit > 0 ? taxEffect(taxableProfit, input.rateBasisPoints) : 0;
   const currentTaxExpense = grossCurrentTax + prior;
   const netPayable = currentTaxExpense - credits - payments;
 
@@ -262,9 +256,7 @@ export type TaxReconciliationResult = {
   effectiveRateBasisPoints: number | null;
 };
 
-export function taxReconciliation(
-  input: TaxReconciliationInput,
-): TaxReconciliationResult {
+export function taxReconciliation(input: TaxReconciliationInput): TaxReconciliationResult {
   assertSignedMinor(input.accountingProfitMinor, "accountingProfitMinor");
   assertSignedMinor(input.actualTaxExpenseMinor, "actualTaxExpenseMinor");
   assertRate(input.statutoryRateBasisPoints, "statutoryRateBasisPoints");
@@ -277,10 +269,7 @@ export function taxReconciliation(
     assertSignedMinor(item.taxEffectMinor, `${item.id}.taxEffectMinor`);
     itemsTotal += item.taxEffectMinor;
   }
-  const atStatutory = taxEffect(
-    input.accountingProfitMinor,
-    input.statutoryRateBasisPoints,
-  );
+  const atStatutory = taxEffect(input.accountingProfitMinor, input.statutoryRateBasisPoints);
   const explained = atStatutory + itemsTotal;
   let effectiveRate: number | null = null;
   if (input.accountingProfitMinor !== 0) {
@@ -288,8 +277,7 @@ export function taxReconciliation(
     const numerator = BigInt(Math.abs(input.actualTaxExpenseMinor)) * 10_000n;
     const denominator = BigInt(Math.abs(input.accountingProfitMinor));
     const rounded = (numerator + denominator / 2n) / denominator;
-    const sign =
-      input.actualTaxExpenseMinor < 0 !== input.accountingProfitMinor < 0 ? -1 : 1;
+    const sign = input.actualTaxExpenseMinor < 0 !== input.accountingProfitMinor < 0 ? -1 : 1;
     effectiveRate = sign * Number(rounded);
   }
   return {
@@ -312,10 +300,7 @@ export function totalTaxExpense(input: {
   deferredMovementProfitOrLossMinor: number;
 }): { deferredTaxExpenseMinor: number; totalTaxExpenseMinor: number } {
   assertSignedMinor(input.currentTaxExpenseMinor, "currentTaxExpenseMinor");
-  assertSignedMinor(
-    input.deferredMovementProfitOrLossMinor,
-    "deferredMovementProfitOrLossMinor",
-  );
+  assertSignedMinor(input.deferredMovementProfitOrLossMinor, "deferredMovementProfitOrLossMinor");
   const deferredTaxExpense = -input.deferredMovementProfitOrLossMinor;
   return {
     deferredTaxExpenseMinor: deferredTaxExpense,

@@ -95,13 +95,7 @@ function Journal({
   );
 }
 
-export function IncomeTaxWorkspace({
-  companyId,
-  arabic,
-}: {
-  companyId: string;
-  arabic: boolean;
-}) {
+export function IncomeTaxWorkspace({ companyId, arabic }: { companyId: string; arabic: boolean }) {
   const label: Label = (en, ar) => (arabic ? ar : en);
   const [tab, setTab] = useState<Tab>("current");
 
@@ -258,8 +252,7 @@ export function IncomeTaxWorkspace({
     if (!current.value || !deferred.value) return null;
     const total = totalTaxExpense({
       currentTaxExpenseMinor: current.value.currentTaxExpenseMinor,
-      deferredMovementProfitOrLossMinor:
-        deferred.value.movementByOriginMinor.profit_or_loss,
+      deferredMovementProfitOrLossMinor: deferred.value.movementByOriginMinor.profit_or_loss,
     });
     try {
       const value = taxReconciliation({
@@ -381,10 +374,7 @@ export function IncomeTaxWorkspace({
               onChange={setPayments}
             />
             <Field
-              label={label(
-                "Prior-period under/(over) provision",
-                "نقص/(زيادة) مخصص فترة سابقة",
-              )}
+              label={label("Prior-period under/(over) provision", "نقص/(زيادة) مخصص فترة سابقة")}
               value={priorPeriod}
               onChange={setPriorPeriod}
             />
@@ -420,21 +410,11 @@ export function IncomeTaxWorkspace({
                     )}
                   </p>
                 </Result>
-                <Result
-                  title={label(
-                    "Net payable / (receivable)",
-                    "صافي المستحق / (المسترد)",
-                  )}
-                >
+                <Result title={label("Net payable / (receivable)", "صافي المستحق / (المسترد)")}>
                   <Amount minor={current.value.netPayableMinor} />
                 </Result>
               </div>
-              <Result
-                title={label(
-                  "Current-tax journal proposal",
-                  "اقتراح قيد الضريبة الحالية",
-                )}
-              >
+              <Result title={label("Current-tax journal proposal", "اقتراح قيد الضريبة الحالية")}>
                 <Journal lines={current.value.journalProposal} label={label} />
               </Result>
             </>
@@ -490,10 +470,7 @@ export function IncomeTaxWorkspace({
               type="text"
             />
             <Field
-              label={label(
-                "Deferred tax liability account",
-                "حساب الالتزام الضريبي المؤجل",
-              )}
+              label={label("Deferred tax liability account", "حساب الالتزام الضريبي المؤجل")}
               value={dtlAccount}
               onChange={setDtlAccount}
               type="text"
@@ -514,12 +491,7 @@ export function IncomeTaxWorkspace({
                   "Same taxation authority",
                   "السلطة الضريبية نفسها",
                 ],
-                [
-                  offsetEntity,
-                  setOffsetEntity,
-                  "Same taxable entity",
-                  "الكيان الخاضع نفسه",
-                ],
+                [offsetEntity, setOffsetEntity, "Same taxable entity", "الكيان الخاضع نفسه"],
               ] as const
             ).map(([checked, setter, en, ar]) => (
               <label key={en} className="flex items-center gap-2">
@@ -549,10 +521,7 @@ export function IncomeTaxWorkspace({
                   </p>
                 </Result>
                 <Result
-                  title={label(
-                    "Gross deferred tax liability",
-                    "الالتزام الضريبي المؤجل الإجمالي",
-                  )}
+                  title={label("Gross deferred tax liability", "الالتزام الضريبي المؤجل الإجمالي")}
                 >
                   <Amount minor={deferred.value.grossDeferredTaxLiabilityMinor} />
                 </Result>
@@ -573,12 +542,7 @@ export function IncomeTaxWorkspace({
                   </p>
                 </Result>
               </div>
-              <Result
-                title={label(
-                  "Deferred-tax journal proposal",
-                  "اقتراح قيد الضريبة المؤجلة",
-                )}
-              >
+              <Result title={label("Deferred-tax journal proposal", "اقتراح قيد الضريبة المؤجلة")}>
                 <Journal lines={deferred.value.journalProposal} label={label} />
               </Result>
             </>
@@ -590,10 +554,7 @@ export function IncomeTaxWorkspace({
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field
-              label={label(
-                "Permanent differences (tax effect)",
-                "الفروق الدائمة (الأثر الضريبي)",
-              )}
+              label={label("Permanent differences (tax effect)", "الفروق الدائمة (الأثر الضريبي)")}
               value={reconPermanent}
               onChange={setReconPermanent}
             />
