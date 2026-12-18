@@ -66,3 +66,11 @@ POSTED is immutable: no edit/delete/truncate; correction only by approved revers
 Specified tests: maker=checker denied; checker=poster denied; post before approve denied; edit posted header/line denied; reversal of unposted denied; every transition writes `audit_events` with actor+request_id. Existing evidence: `scripts/ci/bmk_journal_lifecycle.test.sql`, `posted_journal_guards.test.sql`, `lease_posting_sod_candidate.test.sql` (candidates ≠ acceptance).
 
 Refs #300 #283.
+
+## Executable form (2026-12-18)
+
+`src/lib/bmk/accountingSeeds.ts` + `accountingSeeds.test.ts` make this
+contract executable: COA template with structural validation, deterministic
+determination precedence (fail-closed), balanced journal builders in integer
+minor units, numbering allocator semantics, and Maker/Checker/Poster SoD
+transitions. Still PROPOSED/no live seed apply; server remains authority.

@@ -13,6 +13,17 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: executable accounting seeds (#300, code): `src/lib/bmk/accountingSeeds.ts`
+  makes COA_SEEDS_AR_EN.md executable — COA template + structural validation
+  (unique codes, parents, leaf-only posting, control dimensions),
+  deterministic account determination (explicit > partner/item/tax >
+  company table > template, fail-closed), balanced journal builders in
+  integer minor units (sales/purchase/goods-receipt/customer-receipt, VAT on
+  VAT accounts), numbering `{TYPE}-{YYYY}-{seq:06}` no-reuse allocator
+  semantics, Maker/Checker/Poster SoD state machine. Pure module + tests;
+  no migration, no live seed apply, no live-DB change, no Lovable credits;
+  server remains authority, RTM still 0/106.
+
 - 2026-12-18: admin MFA enrollment UI (code): the gate from the earlier
   batch had no way for anyone to enroll, so enforcement could never be
   switched on safely. `AdminMfaEnrollment` (Configuration Center, bilingual
