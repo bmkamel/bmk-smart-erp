@@ -33,6 +33,15 @@ import { ImplementationCenter } from "@/components/erp/ImplementationCenter";
 import { FinancialReports } from "@/components/erp/FinancialReports";
 import { workspaceItems } from "@/lib/bmk/workspaceNavigation";
 import { decimalText, displayDecimal, invoiceLines } from "@/lib/bmk/decimalText";
+import { allocateOldestFirst } from "@/lib/bmk/arapSettlement";
+
+// 0079 governed AR/AP settlement: only after the owner-approved managed
+// application + live verification may receipts/payments be submitted
+// through the governed maker/checker/poster path. Until then the legacy
+// direct posters remain the live behaviour (they are revoked by 0071,
+// so this flag must be enabled together with that application).
+const arapGovernedSettlementVerified =
+  import.meta.env["VITE_BMK_ARAP_GOVERNED_0079_APPLIED"] === "true";
 import {
   checkedJournalDate,
   checkedJournalLines,
@@ -3633,19 +3642,27 @@ function Treasury({
                   String(f.get("cash")),
                   baseCurrency,
                 );
-                // Treasury's legacy open-item response omits currency. Verify the
-                // selected invoice through its scoped workspace before allocating.
-                if (inv) {
+                // Allocate oldest-first across the customer's open invoices
+                // (or only the selected invoice); any excess stays on-account.
+                const openForCustomer = data.open_ar.filter(
+                  (i) => i.customer_id === String(f.get("customer")) && (!inv || i.id === inv),
+                );
+                const settlement = allocateOldestFirst(amount, openForCustomer);
+                // Treasury's legacy open-item response omits currency. Verify
+                // every allocated invoice through its scoped workspace first.
+                if (settlement.allocations.length > 0) {
                   const invoiceData = arShape.parse(
                     await request("/rest/v1/rpc/bmk_ar_workspace", ctx, token),
                   );
-                  const selected = invoiceData.invoices.find(
-                    (i) =>
-                      i.id === inv &&
-                      i.customer_id === String(f.get("customer")) &&
-                      i.status === "POSTED",
-                  );
-                  requireFunctionalCurrency(selected?.currency, currency);
+                  for (const allocation of settlement.allocations) {
+                    const selected = invoiceData.invoices.find(
+                      (i) =>
+                        i.id === allocation.invoice_id &&
+                        i.customer_id === String(f.get("customer")) &&
+                        i.status === "POSTED",
+                    );
+                    requireFunctionalCurrency(selected?.currency, currency);
+                  }
                 }
                 await request(
                   "/rest/v1/rpc/bmk_save_ar_receipt",
@@ -3658,7 +3675,7 @@ function Treasury({
                     p_cash_account_id: String(f.get("cash")),
                     p_currency: currency,
                     p_amount: amount,
-                    p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
+                    p_allocations: settlement.allocations,
                   },
                   token,
                 );
@@ -3723,7 +3740,7 @@ function Treasury({
               className={sel}
               aria-label={label("Apply to invoice", "تخصيص لفاتورة")}
             >
-              <option value="">{label("On account", "على الحساب")}</option>
+              <option value="">{label("Oldest first (auto)", "الأقدم أولاً (تلقائي)")}</option>
               {data.open_ar
                 .filter((i) => rcCustomer && i.customer_id === rcCustomer)
                 .map((i) => (
@@ -3773,14 +3790,18 @@ function Treasury({
                       onClick={() =>
                         void act(() =>
                           request(
-                            "/rest/v1/rpc/bmk_post_ar_receipt",
+                            arapGovernedSettlementVerified
+                              ? "/rest/v1/rpc/bmk_generate_ar_receipt_request"
+                              : "/rest/v1/rpc/bmk_post_ar_receipt",
                             { ...ctx, p_id: r.id },
                             token,
                           ),
                         )
                       }
                     >
-                      {label("Post", "ترحيل")}
+                      {arapGovernedSettlementVerified
+                        ? label("Submit for posting", "إرسال للترحيل")
+                        : label("Post", "ترحيل")}
                     </Button>
                   )}
                 </td>
@@ -3814,19 +3835,27 @@ function Treasury({
                   String(f.get("cash")),
                   baseCurrency,
                 );
-                // Treasury's legacy open-item response omits currency. Verify the
-                // selected invoice through its scoped workspace before allocating.
-                if (inv) {
+                // Allocate oldest-first across the supplier's open invoices
+                // (or only the selected invoice); any excess stays on-account.
+                const openForSupplier = data.open_ap.filter(
+                  (i) => i.supplier_id === String(f.get("supplier")) && (!inv || i.id === inv),
+                );
+                const settlement = allocateOldestFirst(amount, openForSupplier);
+                // Treasury's legacy open-item response omits currency. Verify
+                // every allocated invoice through its scoped workspace first.
+                if (settlement.allocations.length > 0) {
                   const invoiceData = apShape.parse(
                     await request("/rest/v1/rpc/bmk_ap_workspace", ctx, token),
                   );
-                  const selected = invoiceData.invoices.find(
-                    (i) =>
-                      i.id === inv &&
-                      i.supplier_id === String(f.get("supplier")) &&
-                      i.status === "POSTED",
-                  );
-                  requireFunctionalCurrency(selected?.currency, currency);
+                  for (const allocation of settlement.allocations) {
+                    const selected = invoiceData.invoices.find(
+                      (i) =>
+                        i.id === allocation.invoice_id &&
+                        i.supplier_id === String(f.get("supplier")) &&
+                        i.status === "POSTED",
+                    );
+                    requireFunctionalCurrency(selected?.currency, currency);
+                  }
                 }
                 await request(
                   "/rest/v1/rpc/bmk_save_ap_payment",
@@ -3839,7 +3868,7 @@ function Treasury({
                     p_cash_account_id: String(f.get("cash")),
                     p_currency: currency,
                     p_amount: amount,
-                    p_allocations: inv === "" ? [] : [{ invoice_id: inv, amount }],
+                    p_allocations: settlement.allocations,
                   },
                   token,
                 );
@@ -3904,7 +3933,7 @@ function Treasury({
               className={sel}
               aria-label={label("Apply to invoice", "تخصيص لفاتورة")}
             >
-              <option value="">{label("On account", "على الحساب")}</option>
+              <option value="">{label("Oldest first (auto)", "الأقدم أولاً (تلقائي)")}</option>
               {data.open_ap
                 .filter((i) => payVendor && i.supplier_id === payVendor)
                 .map((i) => (
@@ -3954,14 +3983,18 @@ function Treasury({
                       onClick={() =>
                         void act(() =>
                           request(
-                            "/rest/v1/rpc/bmk_post_ap_payment",
+                            arapGovernedSettlementVerified
+                              ? "/rest/v1/rpc/bmk_generate_ap_payment_request"
+                              : "/rest/v1/rpc/bmk_post_ap_payment",
                             { ...ctx, p_id: p.id },
                             token,
                           ),
                         )
                       }
                     >
-                      {label("Post", "ترحيل")}
+                      {arapGovernedSettlementVerified
+                        ? label("Submit for posting", "إرسال للترحيل")
+                        : label("Post", "ترحيل")}
                     </Button>
                   )}
                 </td>
