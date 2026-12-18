@@ -154,3 +154,6 @@ Protocol: `docs/AI_COORDINATION.md`.
   the missing morning security migration once recovered; do not reopen legacy write
   paths; do not weaken required checks (`verify`, `static-and-migrations`,
   `db-reproducibility`); do not work from a state older than this file.
+
+## Owner update 2026-12-18 — financial engines
+Prepaid Engine, Accrual Engine and Revenue Engine added to Blueprint/architecture spec `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`; design approved, implementation/acceptance pending. Logo/main theme applied separately in PR #324.
