@@ -6,6 +6,7 @@ const AR_ACTIONS = new Set<RpcName>([
   "bmk_post_ar_invoice",
   "bmk_save_ar_receipt",
   "bmk_post_ar_receipt",
+  "bmk_generate_ar_receipt_request",
 ]);
 
 const AP_ACTIONS = new Set<RpcName>([
@@ -13,6 +14,7 @@ const AP_ACTIONS = new Set<RpcName>([
   "bmk_post_ap_invoice",
   "bmk_save_ap_payment",
   "bmk_post_ap_payment",
+  "bmk_generate_ap_payment_request",
 ]);
 const COMMERCIAL_GUARDED_ACTIONS = new Set<RpcName>([
   "bmk_approve_po",

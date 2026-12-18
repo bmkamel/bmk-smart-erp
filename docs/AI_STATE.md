@@ -14,6 +14,28 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: governed AR/AP settlement readiness (code only): migration
+  0078 adds `bmk_generate_ar_receipt_request` /
+  `bmk_generate_ap_payment_request` — server-computed balanced lines from
+  the draft receipt/payment (cash GL vs customer/supplier control, full
+  amount, unallocated remainder on-account), submitted through the governed
+  maker/checker/poster path or atomic direct post under the company's 0073
+  policy, duplicate active requests refused, allocation snapshot frozen and
+  revalidated fail-closed at posting, `paid_amount`/document POSTED applied
+  only on actual posting via `apply_governed_source`; reject/cancel leaves
+  the document DRAFT. This closes the gap 0071 would otherwise open live
+  (direct posters revoked, no governed document path). Client:
+  `arapSettlement.ts` exact 4dp oldest-first multi-invoice allocation +
+  aging buckets; treasury forms allocate oldest-first (excess on-account)
+  and submit via the new RPCs only when
+  `VITE_BMK_ARAP_GOVERNED_0078_APPLIED=true` after managed application +
+  live verification. Rollback-only SQL regression wired into apply_chain.
+  NOT live: 0070-0078 remain code only, live registry still 71, Lovable
+  credits exhausted; 0078 (like 0077) is NOT covered by the 2026-12-18
+  approval for 0070-0076 — a new explicit owner approval naming 0077+0078
+  is required before any managed application or credit use. No Lovable
+  credits spent; RTM still 0/106, Blueprint review_candidate.
+
 - 2026-12-19: durable calculation persistence & readiness (code only):
   migration 0077 adds one governed store for all eight calculation suites
   (income-tax, billing, payroll, consolidation, parallel-ledgers,

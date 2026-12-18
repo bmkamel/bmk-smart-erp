@@ -1260,6 +1260,18 @@ export const RPC_SIGNATURES = {
     ["p_recurring", "uuid"],
     ["p_period_id", "uuid"],
   ],
+  bmk_generate_ar_receipt_request: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["b", "uuid"],
+    ["p_id", "uuid"],
+  ],
+  bmk_generate_ap_payment_request: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["b", "uuid"],
+    ["p_id", "uuid"],
+  ],
   bmk_request_governed_posting: [
     ["t", "uuid"],
     ["c", "uuid"],
