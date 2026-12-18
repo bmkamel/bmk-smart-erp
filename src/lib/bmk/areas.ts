@@ -77,11 +77,11 @@ export const AREAS: Area[] = [
     section: "financials",
     en: "Income tax (IAS 12)",
     ar: "ضريبة الدخل (IAS 12)",
-    // Calculation/proposal screens only until persistence tables/RPCs are
-    // applied through the owner-approved managed migration path; no RPC is
+    // Calculation/proposal screens; durable persistence (0077) is
+    // code-only until applied through the owner-approved managed migration path; no RPC is
     // called from this area yet, so views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "billing",
@@ -92,8 +92,8 @@ export const AREAS: Area[] = [
     // Calculation/proposal screens only: no gateway is connected and no
     // price is published. Persistence/webhooks await a confirmed legal
     // entity, a gateway account and an owner-approved managed migration.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "payroll",
@@ -106,8 +106,8 @@ export const AREAS: Area[] = [
     // managed migration path; no RPC is called from this area yet, so
     // views/actions stay empty by design. The hr_payroll module code
     // already exists in the module seed / trial signup.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "consolidation",
@@ -120,8 +120,8 @@ export const AREAS: Area[] = [
     // managed migration path; cross-company access stays restricted to
     // users authorised in the group companies for intercompany, so
     // views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "parallel-ledgers",
@@ -133,8 +133,8 @@ export const AREAS: Area[] = [
     // tables/RPCs are applied through the owner-approved managed
     // migration path; the governing principle is configurable per
     // entity/jurisdiction, so views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "recurring",
@@ -151,11 +151,11 @@ export const AREAS: Area[] = [
     section: "financials",
     en: "Financial engines (prepaid / accrual / revenue)",
     ar: "المحركات المالية (المقدمات والاستحقاقات والإيراد)",
-    // Calculation/proposal screens only until persistence tables/RPCs are
-    // applied through the owner-approved managed migration path; no RPC is
+    // Calculation/proposal screens; durable persistence (0077) is
+    // code-only until applied through the owner-approved managed migration path; no RPC is
     // called from this area yet, so views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "end-of-service",
@@ -163,11 +163,11 @@ export const AREAS: Area[] = [
     section: "financials",
     en: "End-of-service benefit (UAE / Saudi Arabia)",
     ar: "مكافأة نهاية الخدمة (الإمارات / السعودية)",
-    // Calculation/proposal screens only until persistence tables/RPCs are
-    // applied through the owner-approved managed migration path; no RPC is
+    // Calculation/proposal screens; durable persistence (0077) is
+    // code-only until applied through the owner-approved managed migration path; no RPC is
     // called from this area yet, so views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "allocations",
@@ -270,11 +270,11 @@ export const AREAS: Area[] = [
     section: "commercial",
     en: "Inventory costing (IAS 2)",
     ar: "تكلفة المخزون (IAS 2)",
-    // Calculation/proposal screens only until persistence tables/RPCs are
-    // applied through the owner-approved managed migration path; no RPC is
+    // Calculation/proposal screens; durable persistence (0077) is
+    // code-only until applied through the owner-approved managed migration path; no RPC is
     // called from this area yet, so views/actions stay empty by design.
-    views: [],
-    actions: [],
+    views: ["bmk_calculation_runs_workspace", "bmk_get_calculation_run"],
+    actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
     id: "treasury",

@@ -4,11 +4,11 @@ import { PayrollWorkspace } from "@/components/erp/PayrollWorkspace";
 import { AREAS, visibleAreas } from "@/lib/bmk/areas";
 
 describe("payroll workspace", () => {
-  it("is offered under the hr_payroll module with no RPC views yet", () => {
+  it("is offered under the hr_payroll module with durable persistence RPCs prepared", () => {
     const area = AREAS.find((a) => a.id === "payroll");
     expect(area?.module).toBe("hr_payroll");
-    expect(area?.views).toEqual([]);
-    expect(area?.actions).toEqual([]);
+    expect(area?.views).toContain("bmk_calculation_runs_workspace");
+    expect(area?.actions).toContain("bmk_save_calculation_run");
     expect(visibleAreas(["hr_payroll"]).some((a) => a.id === "payroll")).toBe(true);
     expect(visibleAreas(["gl"]).some((a) => a.id === "payroll")).toBe(false);
   });

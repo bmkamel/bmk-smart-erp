@@ -4,12 +4,12 @@ import { IncomeTaxWorkspace } from "@/components/erp/IncomeTaxWorkspace";
 import { AREAS, visibleAreas } from "@/lib/bmk/areas";
 
 describe("income-tax workspace", () => {
-  it("is offered under the tax module with no RPC views yet", () => {
+  it("is offered under the tax module with durable persistence RPCs prepared", () => {
     const area = AREAS.find((a) => a.id === "income-tax");
     expect(area?.module).toBe("tax");
     expect(area?.section).toBe("financials");
-    expect(area?.views).toEqual([]);
-    expect(area?.actions).toEqual([]);
+    expect(area?.views).toContain("bmk_calculation_runs_workspace");
+    expect(area?.actions).toContain("bmk_save_calculation_run");
     expect(visibleAreas(["tax"]).some((a) => a.id === "income-tax")).toBe(true);
     expect(visibleAreas(["sales"]).some((a) => a.id === "income-tax")).toBe(false);
   });

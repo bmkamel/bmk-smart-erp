@@ -32,6 +32,8 @@ import { BillingWorkspace } from "@/components/erp/BillingWorkspace";
 import { PayrollWorkspace } from "@/components/erp/PayrollWorkspace";
 import { ConsolidationWorkspace } from "@/components/erp/ConsolidationWorkspace";
 import { ParallelLedgersWorkspace } from "@/components/erp/ParallelLedgersWorkspace";
+import { CalculationPersistencePanel } from "@/components/erp/CalculationPersistencePanel";
+import type { CalculationSuite } from "@/lib/bmk/calculationPersistence";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -253,6 +255,27 @@ function readArgs(name: RpcName, form: HTMLFormElement) {
   return out;
 }
 
+function CalculationSuiteShell({
+  suite,
+  scope,
+  token,
+  arabic,
+  children,
+}: {
+  suite: CalculationSuite;
+  scope: Scope;
+  token: string;
+  arabic: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-4">
+      {children}
+      <CalculationPersistencePanel suite={suite} scope={scope} token={token} arabic={arabic} />
+    </div>
+  );
+}
+
 export function ModuleWorkspace({
   area,
   scope,
@@ -287,9 +310,11 @@ export function ModuleWorkspace({
     key: string;
   }>({ status: "loading", key: requestKey });
   const [action, setAction] = useState<RpcName | null>(null);
-  const [actionMsg, setActionMsg] = useState<{ ok: boolean; text: string; data?: unknown } | null>(
-    null,
-  );
+  const [actionMsg, setActionMsg] = useState<{
+    ok: boolean;
+    text: string;
+    data?: unknown;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const {
     actions: genericActions,
@@ -390,7 +415,12 @@ export function ModuleWorkspace({
   const visibleState =
     state.key === requestKey
       ? state
-      : { status: "loading" as const, data: undefined, error: undefined, key: requestKey };
+      : {
+          status: "loading" as const,
+          data: undefined,
+          error: undefined,
+          key: requestKey,
+        };
   const refs = useMemo(() => collectRefs(visibleState.data, arabic), [visibleState.data, arabic]);
 
   async function runAction(e: FormEvent<HTMLFormElement>) {
@@ -431,67 +461,83 @@ export function ModuleWorkspace({
     return <FxRevaluationWorkspace scope={scope} token={token} arabic={arabic} />;
   if (area.id === "financial-engines")
     return (
-      <FinancialEnginesWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="financial-engines" scope={scope} token={token} arabic={arabic}>
+        <FinancialEnginesWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "inventory-costing")
     return (
-      <InventoryCostingWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="inventory-costing" scope={scope} token={token} arabic={arabic}>
+        <InventoryCostingWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "end-of-service")
     return (
-      <EndOfServiceWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="end-of-service" scope={scope} token={token} arabic={arabic}>
+        <EndOfServiceWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "income-tax")
     return (
-      <IncomeTaxWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="income-tax" scope={scope} token={token} arabic={arabic}>
+        <IncomeTaxWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "billing")
     return (
-      <BillingWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="billing" scope={scope} token={token} arabic={arabic}>
+        <BillingWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "payroll")
     return (
-      <PayrollWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="payroll" scope={scope} token={token} arabic={arabic}>
+        <PayrollWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "consolidation")
     return (
-      <ConsolidationWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="consolidation" scope={scope} token={token} arabic={arabic}>
+        <ConsolidationWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "parallel-ledgers")
     return (
-      <ParallelLedgersWorkspace
-        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
-        companyId={scope.company_id}
-        arabic={arabic}
-      />
+      <CalculationSuiteShell suite="parallel-ledgers" scope={scope} token={token} arabic={arabic}>
+        <ParallelLedgersWorkspace
+          key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+          companyId={scope.company_id}
+          arabic={arabic}
+        />
+      </CalculationSuiteShell>
     );
   if (area.id === "period-close")
     return (
@@ -593,7 +639,11 @@ export function ModuleWorkspace({
             try {
               setViewArgs(readArgs(view, e.currentTarget));
             } catch (err) {
-              setState({ status: "error", error: describeError(err, label), key: requestKey });
+              setState({
+                status: "error",
+                error: describeError(err, label),
+                key: requestKey,
+              });
             }
           }}
         >

@@ -4,10 +4,10 @@ import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWork
 import { AREAS, visibleAreas } from "@/lib/bmk/areas";
 
 describe("financial engines workspace", () => {
-  it("is offered under the gl module with no RPC views yet", () => {
+  it("is offered under the gl module with durable persistence RPCs prepared", () => {
     const area = AREAS.find((a) => a.id === "financial-engines");
     expect(area?.module).toBe("gl");
-    expect(area?.views).toEqual([]);
+    expect(area?.views).toContain("bmk_calculation_runs_workspace");
     expect(visibleAreas(["gl"]).some((a) => a.id === "financial-engines")).toBe(true);
     expect(visibleAreas(["sales"]).some((a) => a.id === "financial-engines")).toBe(false);
   });
