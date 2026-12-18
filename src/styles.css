@@ -1269,9 +1269,61 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .enterprise-header .bmk-header button { font-size: 12px; }
 }
 
-/* Approved BMK logo placements: symbol unchanged, white plate keeps it legible
-   on navy chrome/sidebar and in dark themes. */
-.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; border-radius: 18px; background: #FFFFFF; padding: 10px; box-shadow: 0 18px 44px -22px color-mix(in oklab, #0A234E 55%, transparent); }
-.nexus-header-logo { height: 52px; width: auto; border-radius: 10px; background: #FFFFFF; padding: 3px 8px; }
-.nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; border-radius: 8px; background: #FFFFFF; padding: 2px 6px; flex: none; }
+/* Approved BMK logo placements: symbol unchanged, transparent background
+   (owner directive 2026-12-18) so it adapts to the theme colour. The dark
+   variant (navy letters lightened, gold preserved) shows wherever the
+   surface behind it is dark; header/sidebar chrome is navy in the main
+   theme, so chrome defaults to the dark variant except on light-chrome
+   themes. */
+.nexus-logo-surface { display: inline-flex; max-width: 100%; }
+.nexus-logo-surface img { background: transparent; }
+.nexus-logo-auth .nexus-logo-dark { display: none; }
+:root[data-theme="onyx"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="sapphire"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="emerald"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="platinum"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="amethyst"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="navy"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="crimson"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="forest"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="cobalt"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="graphite"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="burgundy"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="bronze"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="carbon"] .nexus-logo-auth .nexus-logo-light,
+:root[data-theme="midnight-executive"] .nexus-logo-auth .nexus-logo-light { display: none; }
+:root[data-theme="onyx"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="sapphire"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="emerald"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="platinum"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="amethyst"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="navy"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="crimson"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="forest"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="cobalt"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="graphite"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="burgundy"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="bronze"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="carbon"] .nexus-logo-auth .nexus-logo-dark,
+:root[data-theme="midnight-executive"] .nexus-logo-auth .nexus-logo-dark { display: block; }
+.nexus-logo-chrome .nexus-logo-light { display: none; }
+:root[data-theme="sand"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="nordic"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="titanium"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="amber"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="steel"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="sunset"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="pearl"] .nexus-logo-chrome .nexus-logo-light,
+:root[data-theme="clean-slate"] .nexus-logo-chrome .nexus-logo-light { display: block; }
+:root[data-theme="sand"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="nordic"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="titanium"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="amber"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="steel"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="sunset"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="pearl"] .nexus-logo-chrome .nexus-logo-dark,
+:root[data-theme="clean-slate"] .nexus-logo-chrome .nexus-logo-dark { display: none; }
+.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; }
+.nexus-header-logo { height: 52px; width: auto; }
+.nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; flex: none; }
 @media (max-width: 640px) { .nexus-approved-logo { width: min(320px, 100%); } .nexus-header-logo { height: 42px; } }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { NEXUS_CLOUD_ERP_LOGO } from "@/assets/nexus-cloud-erp-logo";
+import { NexusLogo } from "@/components/erp/NexusLogo";
 import { Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -189,7 +189,7 @@ export function CommandCenter() {
       )}
     >
       <div className="flex h-12 items-center gap-2 px-3 border-b border-sidebar-border">
-        <img src={NEXUS_CLOUD_ERP_LOGO} alt="Nexus Cloud ERP" className="nexus-sidebar-logo" />
+        <NexusLogo surface="chrome" alt="Nexus Cloud ERP" className="nexus-sidebar-logo" />
         {!collapsed && (
           <span className="min-w-0 truncate text-sm font-semibold">
             <bdi dir="ltr">Nexus Cloud ERP</bdi>
