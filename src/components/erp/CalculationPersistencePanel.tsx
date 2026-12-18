@@ -54,7 +54,9 @@ export function CalculationPersistencePanel({
       try {
         const data = await callRpc<Workspace>(
           "bmk_calculation_runs_workspace",
-          scopedArgs("bmk_calculation_runs_workspace", scope, { p_suite: suite }),
+          scopedArgs("bmk_calculation_runs_workspace", scope, {
+            p_suite: suite,
+          }),
           token,
           signal,
         );
@@ -132,10 +134,7 @@ export function CalculationPersistencePanel({
       );
       setMessage({
         ok: true,
-        text: label(
-          "Saved as a draft. Nothing was posted.",
-          "تم الحفظ مسودة. لم يُرحَّل شيء.",
-        ),
+        text: label("Saved as a draft. Nothing was posted.", "تم الحفظ مسودة. لم يُرحَّل شيء."),
       });
       await load();
     } catch (e) {
@@ -238,7 +237,10 @@ export function CalculationPersistencePanel({
           : label("Export portable envelope", "تصدير مظروف قابل للنقل")}
       </Button>
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm" : "text-sm text-destructive"}>
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={message.ok ? "text-sm" : "text-sm text-destructive"}
+        >
           {message.text}
         </p>
       )}
@@ -264,20 +266,32 @@ export function CalculationPersistencePanel({
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-2">
                       {run.status === "draft" && (
-                        <Button size="sm" variant="outline" disabled={busy || !workspace.can_review}
-                          onClick={() => void transition(run, "review")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy || !workspace.can_review}
+                          onClick={() => void transition(run, "review")}
+                        >
                           {label("Review", "مراجعة")}
                         </Button>
                       )}
                       {run.status === "reviewed" && (
-                        <Button size="sm" variant="outline" disabled={busy || !workspace.can_review}
-                          onClick={() => void transition(run, "approve")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy || !workspace.can_review}
+                          onClick={() => void transition(run, "approve")}
+                        >
                           {label("Approve", "اعتماد")}
                         </Button>
                       )}
                       {run.status !== "archived" && (
-                        <Button size="sm" variant="outline" disabled={busy || !workspace.can_review}
-                          onClick={() => void transition(run, "archive")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy || !workspace.can_review}
+                          onClick={() => void transition(run, "archive")}
+                        >
                           {label("Archive", "أرشفة")}
                         </Button>
                       )}

@@ -42,11 +42,7 @@ describe("calculation persistence envelope", () => {
     const hash = await envelopeHash(env);
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
     expect(await envelopeHash(envelope())).toBe(hash);
-    const key = idempotencyKey(
-      { tenant_id: "t", company_id: "c", branch_id: "b" },
-      env,
-      hash,
-    );
+    const key = idempotencyKey({ tenant_id: "t", company_id: "c", branch_id: "b" }, env, hash);
     expect(key).toContain("payroll");
     expect(key).toContain(hash);
   });
@@ -73,7 +69,11 @@ describe("calculation persistence envelope", () => {
     expect(nextStatus("reviewed", "approve")).toBe("approved");
     expect(() => nextStatus("draft", "approve")).toThrow();
     expect(() => nextStatus("archived", "archive")).toThrow();
-    const draft = { status: "draft" as const, created_by: "maker", reviewed_by: null };
+    const draft = {
+      status: "draft" as const,
+      created_by: "maker",
+      reviewed_by: null,
+    };
     expect(canTransition(draft, "review", "maker")).toBe(false);
     expect(canTransition(draft, "review", "checker")).toBe(true);
     const reviewed = {

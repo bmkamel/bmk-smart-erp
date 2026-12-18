@@ -32,8 +32,8 @@ Protocol: `docs/AI_COORDINATION.md`.
   Rollback-only SQL regression wired into apply_chain. NOT live:
   0070-0077 remain code only, live registry still 71, Lovable credits
   exhausted, five Security findings still open until managed application
-  + live verification + Advanced checks re-run. No Lovable credits spent;
-  RTM still 0/106, Blueprint review_candidate.
+  - live verification + Advanced checks re-run. No Lovable credits spent;
+    RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-18: Nexus-5Batch-5/5 parallel ledgers & multi-GAAP suite
   (code) — FINAL batch of the owner's five-batch order, no sixth batch:

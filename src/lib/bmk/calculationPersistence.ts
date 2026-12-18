@@ -129,14 +129,9 @@ export function idempotencyKey(
   envelope: CalculationRunEnvelope,
   hash: string,
 ): string {
-  return [
-    "calc",
-    scope.tenant_id,
-    scope.company_id,
-    scope.branch_id,
-    envelope.suite,
-    hash,
-  ].join(":");
+  return ["calc", scope.tenant_id, scope.company_id, scope.branch_id, envelope.suite, hash].join(
+    ":",
+  );
 }
 
 export function nextStatus(
