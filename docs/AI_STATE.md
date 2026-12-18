@@ -4,14 +4,29 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `0174f4c` (merge of PR #347, Lovable Security
-  branch/module scope; the migration-integrity fix below follows it).
+- **main at last update:** `dbc5fd3` (merge of PR #350, IAS 12 deferred
+  tax engine; the deferred tax screen below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: IAS 12 deferred tax screen (code): `DeferredTaxWorkspace`
+  under a new gl `deferred-tax` area (views/actions empty by design, no RPC
+  called) wires the PR #350 engine to a bilingual formal AR/EN screen —
+  asset/liability carrying amount, tax base, enacted rate, origin
+  (profit or loss / OCI / equity) and initial-recognition exemption per
+  item, unused losses/credits, probable-profit recognition cap,
+  IAS 12.74 offset conditions, per-item classification table, gross and
+  presented DTA/DTL, unrecognised DTA, movement by origin and the balanced
+  journal proposal, fail-closed on invalid input. Acceptance defaults:
+  PPE 1,000,000 vs 600,000 at 9% = 36,000 DTL, provision 500,000 = 45,000
+  DTA, offset presented net DTA 9,000. Calculation/proposal only: nothing
+  saved or posted, not tax advice; persistence awaits an owner-approved
+  managed migration. No Lovable credits; RTM still 0/106, Blueprint
+  review_candidate.
 
 - 2026-12-18: migration integrity fixes (code only, NOT live-applied):
   0071 snapshot `prevId` corrected to the 0070 snapshot id
@@ -322,7 +337,7 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Next tasks (in order)
 
-1. Owner-approved Lovable managed application of migrations 0070–0075,
+1. Owner-approved Lovable managed application of migrations 0070–0076,
    then live verification of governed posting, per-company policy, bank
    reconciliation and governed generation (all code-only until then).
 2. Payments before any commercial push (legal pages /terms + /privacy and

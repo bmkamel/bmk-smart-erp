@@ -27,6 +27,7 @@ import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliation
 import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWorkspace";
 import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWorkspace";
 import { EndOfServiceWorkspace } from "@/components/erp/EndOfServiceWorkspace";
+import { DeferredTaxWorkspace } from "@/components/erp/DeferredTaxWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -428,6 +429,14 @@ export function ModuleWorkspace({
   if (area.id === "end-of-service")
     return (
       <EndOfServiceWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
+    );
+  if (area.id === "deferred-tax")
+    return (
+      <DeferredTaxWorkspace
         key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
         companyId={scope.company_id}
         arabic={arabic}

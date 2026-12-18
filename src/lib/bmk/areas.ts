@@ -93,6 +93,18 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "deferred-tax",
+    module: "gl",
+    section: "financials",
+    en: "Deferred tax (IAS 12)",
+    ar: "الضريبة المؤجلة (IAS 12)",
+    // Calculation/proposal screen only until persistence tables/RPCs are
+    // applied through the owner-approved managed migration path; no RPC is
+    // called from this area yet, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "end-of-service",
     module: "gl",
     section: "financials",
