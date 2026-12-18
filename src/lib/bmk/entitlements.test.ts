@@ -138,18 +138,18 @@ describe("AllowedAccess negative tests N1-N8 (#301)", () => {
 
   it("N8: setup profile preserves an explicitly disabled module (PLT-008)", () => {
     const result = applySetupProfile("core_finance", [...MODULE_CODES], { tax: false });
-    expect(result.activations.tax).toBe(false);
+    expect(result.activations["tax"]).toBe(false);
     expect(result.preservedDisabled).toEqual(["tax"]);
-    expect(result.activations.gl).toBe(true);
+    expect(result.activations["gl"]).toBe(true);
   });
 });
 
 describe("setup profiles vs pricing tiers", () => {
   it("a profile activates only subscribed modules and reports the rest", () => {
     const result = applySetupProfile("trading", ["gl", "tax", "sales"]);
-    expect(result.activations.gl).toBe(true);
-    expect(result.activations.sales).toBe(true);
-    expect(result.activations.inventory).toBe(false);
+    expect(result.activations["gl"]).toBe(true);
+    expect(result.activations["sales"]).toBe(true);
+    expect(result.activations["inventory"]).toBe(false);
     expect(result.skippedNotSubscribed).toEqual([
       "treasury",
       "ar",
