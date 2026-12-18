@@ -8,8 +8,8 @@ import {
 } from "@/lib/themes";
 
 describe("Appearance presets", () => {
-  it("provides Clean Slate as the default plus twenty-three additional choices", () => {
-    expect(DEFAULT_THEME).toBe("clean-slate");
+  it("provides Nexus Navy & Gold as the default plus twenty-three additional choices", () => {
+    expect(DEFAULT_THEME).toBe("bmk");
     expect(THEMES.filter((theme) => theme.id !== DEFAULT_THEME)).toHaveLength(23);
     expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(24);
   });
@@ -42,11 +42,11 @@ describe("Appearance presets", () => {
     expect(THEMES.some((theme) => theme.light)).toBe(true);
     expect(THEMES.some((theme) => !theme.light)).toBe(true);
   });
-  it("adds the three enterprise themes after the original presets", () => {
-    expect(THEMES.map((theme) => theme.id).slice(21)).toEqual([...ENTERPRISE_THEMES]);
+  it("offers the main navy/gold theme first in enterprise themes", () => {
+    expect([...ENTERPRISE_THEMES]).toEqual(["bmk", "midnight-executive", "clean-slate"]);
   });
-  it("falls back to Clean Slate for invalid or missing choices", () => {
-    expect(resolveTheme("unknown")).toBe("clean-slate");
-    expect(resolveTheme(null)).toBe("clean-slate");
+  it("falls back to the main Nexus theme for invalid or missing choices", () => {
+    expect(resolveTheme("unknown")).toBe("bmk");
+    expect(resolveTheme(null)).toBe("bmk");
   });
 });
