@@ -2,6 +2,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { BrandPanel } from "@/components/erp/BrandPanel";
+import {
+  NEXUS_CLOUD_ERP_LOGO_DARK,
+  NEXUS_CLOUD_ERP_LOGO_LIGHT,
+} from "@/assets/nexus-cloud-erp-logo";
 
 afterEach(cleanup);
 
@@ -18,6 +22,14 @@ describe("Nexus login brand", () => {
     for (const label of ["Finance", "HR", "Supply chain", "CRM", "Operations"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
+  });
+
+  it("embeds both transparent gold-outline logo variants", () => {
+    for (const logo of [NEXUS_CLOUD_ERP_LOGO_LIGHT, NEXUS_CLOUD_ERP_LOGO_DARK]) {
+      expect(logo.startsWith("data:image/webp;base64,UklGR")).toBe(true);
+      expect(logo.length).toBeGreaterThan(50_000);
+    }
+    expect(NEXUS_CLOUD_ERP_LOGO_LIGHT).not.toBe(NEXUS_CLOUD_ERP_LOGO_DARK);
   });
 
   it("retains Arabic text and right-to-left module layout", () => {
