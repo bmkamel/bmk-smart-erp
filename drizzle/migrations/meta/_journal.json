@@ -533,6 +533,13 @@
       "when": 1797537076368,
       "tag": "0075_governed_generation",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797609000000,
+      "tag": "0076_lovable_security_branch_module_scope",
+      "breakpoints": true
     }
   ]
 }

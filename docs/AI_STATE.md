@@ -13,6 +13,19 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: Lovable Security five findings closure in code (migration
+  0076, code only): branch-scoped actors can no longer approve another
+  branch's stock transfer or purchase order (company-admin bypass bound to
+  the record branch), receive/invoice another branch's PO, or
+  deliver/invoice another branch's SO; AP/AR workspaces list only the
+  caller's branch plus company-wide invoices; chart workspace requires the
+  gl module. Company-wide records (branch_id IS NULL) remain actionable.
+  Rollback-only regression `lovable_security_branch_scope.test.sql` runs in
+  apply_chain. NOT live: panel closure still needs owner-approved managed
+  application of 0070-0076, live verification, and an Advanced checks
+  re-run in Lovable. No Lovable credits; RTM still 0/106, Blueprint
+  review_candidate.
+
 - 2026-12-18: company_admin signal in the real sign-in MFA gate (code):
   `probeAdminSignal` now also probes `bmk_company_settings_get` once per
   unique (tenant, company) in the user's scopes (deduped by the pure,
