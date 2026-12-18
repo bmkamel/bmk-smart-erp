@@ -4,15 +4,30 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `2f28eeec69b9e278e6c58d35acc8ffdea8530c55`
-  (merge of PR #338, executable Prepaid/Accrual/Revenue engines; later
-  commits may follow).
+- **main at last update:** `971753322c9fa2b413b7f0ae4e3356830753daa1`
+  (merge of PR #341, financial engines screens; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: inventory costing screens (code): new `inventory-costing`
+  area (module `inventory`, Commercial section) renders
+  `InventoryCostingWorkspace` — bilingual formal AR/EN tabs comparing FIFO
+  layers with the moving weighted average on the same receipts/issue
+  (100x10 + 50x12, issue 120: FIFO 1,240 vs average 1,280) with a balanced
+  cost-of-sales journal proposal, landed-cost allocation by value with
+  IAS 2.16 expense categories refused on screen, and lower-of-cost-and-NRV
+  measurement with capped reversal (IAS 2.33) plus balanced write-down /
+  reversal proposals, all computed by `inventoryCosting.ts` with
+  fail-closed inputs (over-issue rejected). Honest boundary shown on
+  screen: calculation/proposals only, nothing saved or posted; persistence
+  tables/RPCs still await an owner-approved Lovable managed migration
+  (0070-0075 also still code only), posting then follows the per-company
+  policy. No migration, no live-DB change, no Lovable credits; RTM still
+  0/106, Blueprint review_candidate.
 
 - 2026-12-18: financial engines screens (code): new `financial-engines`
   area (module `gl`, Financials section) renders
