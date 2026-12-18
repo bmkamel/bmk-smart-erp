@@ -110,6 +110,20 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "consolidation",
+    module: "gl",
+    section: "financials",
+    en: "Group consolidation & intercompany",
+    ar: "توحيد المجموعة والمعاملات بين الشركات",
+    // Calculation/proposal screens only until entity packs and
+    // persistence tables/RPCs are applied through the owner-approved
+    // managed migration path; cross-company access stays restricted to
+    // users authorised in the group companies for intercompany, so
+    // views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "recurring",
     module: "gl",
     section: "financials",
