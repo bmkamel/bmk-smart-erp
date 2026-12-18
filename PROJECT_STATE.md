@@ -1,3 +1,7 @@
+# Presentation checkpoint — 2026-12-18
+
+Logo artwork now has a transparent background with white placement plates removed. Browser checks passed at 1280×1800 and 631×628; build OK. No database, authentication or publication changes.
+
 # Current checkpoint — 2026-12-17 evening (Asia/Dubai)
 
 This checkpoint supersedes the migration counts below. Live counts are as
