@@ -4,14 +4,54 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `72e14c9` (merge of PR #353, Nexus-5Batch-2/5
-  billing suite; the Nexus-5Batch-3/5 payroll suite below follows it).
+- **main at last update:** `4139729` (merge of PR #354, Nexus-5Batch-3/5
+  payroll suite; the Nexus-5Batch-4/5 consolidation suite below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: Nexus-5Batch-4/5 group consolidation & intercompany suite
+  (code): new `consolidation` area (module `gl`, Financials) renders
+  `ConsolidationWorkspace` — bilingual formal AR/EN tabs for acquisition
+  & NCI, eliminations & worksheet, translation & associates, and
+  matching & controls. `consolidation.ts` is the executable core for
+  RTM FIN-026 (intercompany/Gate 4, the largest remaining P1 finance
+  scope with no screen or core): IFRS 3 goodwill under proportionate and
+  fair-value (full-goodwill) NCI bases with bargain-purchase gain and a
+  documented-control-basis gate at/below 50% (acceptance: 80% for
+  960,000 over net assets 1,000,000 = NCI 200,000, goodwill 160,000;
+  full goodwill 210,000 at NCI fair value 250,000); IFRS 10 NCI
+  roll-forward attributing losses into a debit balance (200,000 +
+  30,000 + 2,000 - 10,000 = 222,000); balanced elimination journals for
+  investment-vs-equity, intercompany balances (mismatch reported, never
+  plugged), intercompany sales with unrealised profit in inventory
+  (500,000 at 20% margin, 40% unsold = 40,000; upstream NCI bears
+  8,000), loan interest, dividends (NCI share stays a real
+  distribution) and intra-group asset transfers released through excess
+  depreciation; IAS 21 foreign-operation translation (closing/average/
+  historical/dividend rates, CTA 48,250 in OCI split parent/NCI, FC
+  balance enforced); IAS 28 equity method with loss cap at zero carrying
+  amount and unrecognised-loss tracking (400,000 + 60,000 - 15,000 -
+  20,000 = 425,000); IFRS 10 ownership change without loss of control
+  as an equity transaction and loss-of-control disposal with retained
+  interest at fair value (gain 182,000); consolidation worksheet
+  aggregating entity trial balances plus eliminations to an exactly
+  balancing consolidated balance (duplicate/unbalanced entities fail
+  closed); intercompany matching with tolerance and differences listed
+  with both sides; pack controls draft -> matched ->
+  eliminations_reviewed -> approved -> published with preparer/
+  reviewer/approver/publisher separation. Honest boundary on screen:
+  calculation/proposals only — nothing saved/posted, no consolidated
+  statements published; cross-company access stays restricted to users
+  authorised in the group companies for intercompany (owner rule);
+  entity packs and persistence await an owner-approved Lovable managed
+  migration (0070-0076 also still code only), posting then follows the
+  per-company policy. No migration, no live-DB change, no logo/theme
+  change, no Lovable credits; RTM still 0/106 (FIN-026 not accepted),
+  Blueprint review_candidate.
 
 - 2026-12-18: Nexus-5Batch-3/5 HCM payroll suite (code): new `payroll`
   area (module `hr_payroll` — the code already existed in the module seed /
