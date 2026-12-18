@@ -67,6 +67,14 @@ describe("governed posting workspace", () => {
       expect.anything(),
     );
   });
+  it("shows direct save-and-post behavior for small companies", async () => {
+    callRpcMock.mockResolvedValue({ ...workspace, posting_policy: "direct", requests: [] });
+    render(<GovernedPostingWorkspace scope={scope} token="t" arabic={false} />);
+    expect(
+      await screen.findByText(/direct posting: saving posts automatically/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save and post" })).toBeInTheDocument();
+  });
   it("shows Arabic kind labels and empty state", async () => {
     callRpcMock.mockResolvedValue({ ...workspace, requests: [] });
     render(<GovernedPostingWorkspace scope={scope} token="t" arabic />);

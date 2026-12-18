@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { callRpc } from "@/lib/bmk/rpc";
+import { callRpc, RpcError } from "@/lib/bmk/rpc";
 import {
   addCompany,
   applyPlan,
@@ -141,7 +141,30 @@ export function SetupWizard({
               },
               token,
             );
-            c = { ...c, progress: "done", error: null };
+            let policyPending = false;
+            try {
+              await callRpc(
+                "bmk_set_company_posting_policy",
+                { t: tenantId, c: c.companyId, p_policy: c.postingPolicy },
+                token,
+              );
+            } catch (e) {
+              // Migration 0073 not applied live yet: keep the explicit choice in
+              // wizard state and warn; never claim direct posting is active.
+              if (e instanceof RpcError && (e.status === 404 || e.code === "PGRST202"))
+                policyPending = true;
+              else throw e;
+            }
+            c = {
+              ...c,
+              progress: "done",
+              error: policyPending
+                ? l(
+                    "Posting policy choice saved in the wizard; it activates after migration 0073 is applied.",
+                    "حُفظ اختيار سياسة الترحيل في المعالج؛ يُفعّل بعد تطبيق الترحيل 0073.",
+                  )
+                : null,
+            };
           }
           state = { ...state, companies: state.companies.map((x, j) => (j === i ? c : x)) };
           setS(state);
@@ -298,6 +321,46 @@ export function SetupWizard({
             (v) => patchCompany(ci, { endsOn: v }),
             "date",
           )}
+          <fieldset className="grid gap-2 sm:col-span-2">
+            <legend className="font-medium">
+              {l("Posting policy for this company", "سياسة الترحيل لهذه الشركة")}
+            </legend>
+            <p className="text-sm text-muted-foreground">
+              {l(
+                "Choose direct posting if the company does not have enough users for separate entry, review and posting.",
+                "اختر الترحيل المباشر إذا لم يكن لدى الشركة عدد كافٍ من المستخدمين لفصل الإدخال والمراجعة والترحيل.",
+              )}
+            </p>
+            {(
+              [
+                [
+                  "maker_checker_poster",
+                  l(
+                    "Entry, review and posting (separate people)",
+                    "إدخال ومراجعة وترحيل (أشخاص منفصلون)",
+                  ),
+                ],
+                [
+                  "direct",
+                  l(
+                    "Direct posting: save posts automatically",
+                    "ترحيل مباشر: الحفظ يرحّل تلقائياً",
+                  ),
+                ],
+              ] as const
+            ).map(([value, caption]) => (
+              <Button
+                key={value}
+                type="button"
+                variant={company.postingPolicy === value ? "default" : "outline"}
+                className="min-h-11 justify-start"
+                aria-pressed={company.postingPolicy === value}
+                onClick={() => patchCompany(ci, { postingPolicy: value })}
+              >
+                {caption}
+              </Button>
+            ))}
+          </fieldset>
           {s.mode === "group" && (
             <Button
               type="button"
@@ -320,7 +383,10 @@ export function SetupWizard({
           {s.companies.map((c, i) => (
             <p key={i}>
               <bdi>{c.companyCode}</bdi> · {c.companyName} · {c.countryCode} · {c.baseCurrency} ·{" "}
-              {c.progress}
+              {c.postingPolicy === "direct"
+                ? l("Direct posting", "ترحيل مباشر")
+                : l("Entry / review / posting", "إدخال / مراجعة / ترحيل")}{" "}
+              · {c.progress}
               {c.error ? ` · ${c.error}` : ""}
             </p>
           ))}

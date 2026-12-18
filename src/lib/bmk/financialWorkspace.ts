@@ -7,6 +7,10 @@ export const settingsSchema = z.object({
   country_code: z.string().nullable(),
   tax_regime: z.string().nullable(),
   fiscal_calendar: z.string().nullable(),
+  posting_policy: z
+    .enum(["direct", "maker_checker_poster"])
+    .optional()
+    .default("maker_checker_poster"),
   group_default_country: z.string().nullable(),
   group_presentation_currency: z.string().nullable(),
 });

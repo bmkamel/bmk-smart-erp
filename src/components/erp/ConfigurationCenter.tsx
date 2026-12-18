@@ -170,6 +170,9 @@ export function ConfigurationCenter({ scope, token, arabic, onNavigate, destinat
                 );
                 if (JSON.stringify(latest) !== JSON.stringify(data.settings))
                   throw new Error("Concurrent change");
+                const policy = String(f.get("posting_policy") ?? "maker_checker_poster");
+                if (policy !== "direct" && policy !== "maker_checker_poster")
+                  throw new Error("Invalid posting policy");
                 await callRpc(
                   "bmk_set_company_settings",
                   scopedArgs("bmk_set_company_settings", scope, {
@@ -179,6 +182,12 @@ export function ConfigurationCenter({ scope, token, arabic, onNavigate, destinat
                   }),
                   token,
                 );
+                if (policy !== data.settings.posting_policy)
+                  await callRpc(
+                    "bmk_set_company_posting_policy",
+                    scopedArgs("bmk_set_company_posting_policy", scope, { p_policy: policy }),
+                    token,
+                  );
               })
             }
           >
@@ -228,6 +237,33 @@ export function ConfigurationCenter({ scope, token, arabic, onNavigate, destinat
               <label className="grid gap-1 text-sm">
                 {l("Tax regime identifier", "معرف النظام الضريبي")}
                 <Input name="tax" defaultValue={data.settings.tax_regime ?? ""} />
+              </label>
+              <label className="grid gap-1 text-sm">
+                {l("Posting policy", "سياسة الترحيل")}
+                <select
+                  name="posting_policy"
+                  defaultValue={data.settings.posting_policy}
+                  className={selectClass}
+                >
+                  <option value="maker_checker_poster">
+                    {l(
+                      "Entry, review and posting (separate people)",
+                      "إدخال ومراجعة وترحيل (أشخاص منفصلون)",
+                    )}
+                  </option>
+                  <option value="direct">
+                    {l(
+                      "Direct posting: save posts automatically",
+                      "ترحيل مباشر: الحفظ يرحّل تلقائياً",
+                    )}
+                  </option>
+                </select>
+                <span className="text-xs text-muted-foreground">
+                  {l(
+                    "For companies without enough users for separation of duties. Direct posting still enforces balance, period, account and audit checks on the server.",
+                    "للشركات التي لا يتوفر لديها عدد كافٍ من المستخدمين لفصل المهام. يظل الترحيل المباشر خاضعاً لتحقق الخادم من التوازن والفترة والحسابات والتدقيق.",
+                  )}
+                </span>
               </label>
               <label className="grid gap-1 text-sm">
                 {l("Fiscal calendar identifier", "معرف التقويم المالي")}

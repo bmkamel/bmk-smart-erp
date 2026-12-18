@@ -992,6 +992,11 @@ export const RPC_SIGNATURES = {
     ["c", "uuid"],
     ["p_enabled", "text[]"],
   ],
+  bmk_set_company_posting_policy: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_policy", "text"],
+  ],
   bmk_set_company_settings: [
     ["t", "uuid"],
     ["c", "uuid"],

@@ -59,3 +59,4 @@ END $p0$;
 -- The historical public chart table must not remain a parallel client write path.
 \ir legacy_account_table_acl_candidate.test.sql
 \ir governed_posting.test.sql
+\ir posting_policy.test.sql

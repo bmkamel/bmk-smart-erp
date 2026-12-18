@@ -2,9 +2,12 @@ import { validateCompanySetupInput, type CompanySetupInput } from "./organizatio
 
 /** Setup Wizard: installer-style, resumable, group-first then per-company. */
 export type WizardMode = "group" | "single";
+/** Per-company posting policy: direct auto-post on save, or maker/checker/poster. */
+export type PostingPolicy = "direct" | "maker_checker_poster";
 export type CompanyProgress = "pending" | "created" | "chart" | "fiscal" | "done" | "failed";
 export type WizardCompany = Omit<CompanySetupInput, "groupId"> & {
   framework: string;
+  postingPolicy: PostingPolicy;
   progress: CompanyProgress;
   companyId: string | null;
   error: string | null;
@@ -34,6 +37,7 @@ export function blankCompany(year = new Date().getFullYear()): WizardCompany {
     startsOn: `${year}-01-01`,
     endsOn: `${year}-12-31`,
     framework: "ifrs",
+    postingPolicy: "maker_checker_poster",
     progress: "pending",
     companyId: null,
     error: null,
@@ -109,7 +113,11 @@ export function parseWizard(raw: string | null): SetupWizardState | null {
     return {
       ...initialWizard(),
       ...v,
-      companies: v.companies.map((c) => ({ ...blankCompany(), ...c })),
+      companies: v.companies.map((c) => ({
+        ...blankCompany(),
+        ...c,
+        postingPolicy: c.postingPolicy === "direct" ? "direct" : "maker_checker_poster",
+      })),
     };
   } catch {
     return null;
