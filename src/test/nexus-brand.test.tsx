@@ -19,6 +19,7 @@ describe("Nexus login brand", () => {
         name: "BMK — Business . Management . Knowledge — Nexus Cloud ERP",
       }),
     ).toBeTruthy();
+    expect(screen.queryByText("BUSINESS · MANAGEMENT · KNOWLEDGE")).toBeNull();
     for (const label of ["Finance", "HR", "Supply chain", "CRM", "Operations"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
@@ -34,6 +35,7 @@ describe("Nexus login brand", () => {
 
   it("retains Arabic text and right-to-left module layout", () => {
     const { container } = render(<BrandPanel arabic />);
+    expect(screen.queryByText("الأعمال · الإدارة · المعرفة")).toBeNull();
     expect(screen.getByText("المالية")).toBeTruthy();
     expect(screen.getByText("الموارد البشرية")).toBeTruthy();
     expect(screen.getByText("علاقات العملاء")).toBeTruthy();

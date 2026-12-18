@@ -4,7 +4,6 @@ const dict = {
   brandFinance: { en: "Finance", ar: "المالية" },
   brandPeople: { en: "HR", ar: "الموارد البشرية" },
   brandCrm: { en: "CRM", ar: "علاقات العملاء" },
-  brandValues: { en: "BUSINESS · MANAGEMENT · KNOWLEDGE", ar: "الأعمال · الإدارة · المعرفة" },
   brandSupply: { en: "Supply chain", ar: "سلسلة الإمداد" },
   brandEducation: { en: "Education", ar: "التعليم" },
   brandOperations: { en: "Operations", ar: "العمليات" },
