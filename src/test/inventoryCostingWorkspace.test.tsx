@@ -19,7 +19,7 @@ describe("inventory costing workspace", () => {
     // 120/150 x 1,600 = 1,280 under weighted average (320 remaining).
     expect(screen.getByText(/L1: 100 → 1,000\.00/)).toBeTruthy();
     expect(screen.getByText(/L2: 20 → 240\.00/)).toBeTruthy();
-    expect(screen.getByText(/1,240\.00/)).toBeTruthy();
+    expect(screen.getAllByText(/1,240\.00/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/30 \/ 360\.00/)).toBeTruthy();
     expect(screen.getByText(/1,280\.00/)).toBeTruthy();
     expect(screen.getByText(/30 \/ 320\.00/)).toBeTruthy();
@@ -59,7 +59,7 @@ describe("inventory costing workspace", () => {
     // 1,200, so the write-down is 250. Recovered NRV 1,100 against
     // original cost 1,200 caps the reversal at 150 of the prior 250.
     expect(screen.getByText(/9\.50/)).toBeTruthy();
-    expect(screen.getByText(/950\.00/)).toBeTruthy();
+    expect(screen.getAllByText(/950\.00/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Dr 5150 250.00")).toBeTruthy();
     expect(screen.getByText("Cr 1200 250.00")).toBeTruthy();
     expect(screen.getByText("Dr 1200 150.00")).toBeTruthy();
