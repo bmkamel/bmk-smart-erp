@@ -45,6 +45,8 @@ done
 
 echo "==> verifying P0 finance ACLs after both migration replays"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/p0_finance_security_migration.test.sql"
+echo "==> running company posting policy catalog/ACL/gl-gate regression (0073)"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/posting_policy.test.sql"
 echo "==> running rollback-only legacy bank-statement ACL regression"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/legacy_bank_statement_lines_acl_candidate.test.sql"
 echo "==> running rollback-only canonical journal lifecycle behavior UAT"

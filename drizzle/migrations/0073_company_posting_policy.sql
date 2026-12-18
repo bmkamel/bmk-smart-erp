@@ -193,6 +193,7 @@ BEGIN
   IF actor IS NULL THEN
     RAISE EXCEPTION 'Journal access denied' USING errcode = '42501';
   END IF;
+  PERFORM bmk.require_module(t,c,'gl');
   IF request_id IS NULL OR jsonb_typeof(lines) IS DISTINCT FROM 'array' THEN
     RAISE EXCEPTION 'Request ID and line array required' USING errcode = '22023';
   END IF;
