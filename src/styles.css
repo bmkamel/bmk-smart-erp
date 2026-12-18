@@ -1320,7 +1320,7 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 :root[data-theme="sunset"] .nexus-logo-chrome .nexus-logo-dark,
 :root[data-theme="pearl"] .nexus-logo-chrome .nexus-logo-dark,
 :root[data-theme="clean-slate"] .nexus-logo-chrome .nexus-logo-dark { display: none; }
-.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; }
+.nexus-approved-logo { width: min(380px, 82%); height: auto; margin-inline: auto; }
 .nexus-header-logo { height: 52px; width: auto; }
 .nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; flex: none; }
-@media (max-width: 640px) { .nexus-approved-logo { width: min(320px, 100%); } .nexus-header-logo { height: 42px; } }
+@media (max-width: 640px) { .nexus-approved-logo { width: min(260px, 78%); } .nexus-header-logo { height: 42px; } }
