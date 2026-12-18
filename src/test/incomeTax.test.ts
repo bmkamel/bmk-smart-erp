@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  currentTax,
-  taxReconciliation,
-  totalTaxExpense,
-  type CurrentTaxInput,
-} from "@/lib/bmk/incomeTax";
+import { currentTax, taxReconciliation, totalTaxExpense, type CurrentTaxInput } from "@/lib/bmk/incomeTax";
 
 // IAS 12 current-tax / reconciliation acceptance examples. Amounts are
 // integer minor units; the 9% rate (900 bps) is an example input only —
@@ -99,7 +94,9 @@ describe("current tax engine (IAS 12)", () => {
     expect(() =>
       currentTax({
         ...base,
-        adjustments: [{ id: "x", kind: "permanent_add", amountMinor: -1 }],
+        adjustments: [
+          { id: "x", kind: "permanent_add", amountMinor: -1 },
+        ],
       }),
     ).toThrow();
     expect(() =>

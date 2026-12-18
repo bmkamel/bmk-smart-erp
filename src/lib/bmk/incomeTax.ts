@@ -44,8 +44,8 @@
  */
 import { assertBalanced, type Dimensions, type JournalLineProposal } from "./financialEngines";
 
-export type TaxAdjustmentKind =
-  "permanent_add" | "permanent_deduct" | "temporary_add" | "temporary_deduct";
+export type TaxAdjustmentKind = "permanent_add" | "permanent_deduct" | "temporary_add"
+  | "temporary_deduct";
 
 export type TaxAdjustment = {
   id: string;

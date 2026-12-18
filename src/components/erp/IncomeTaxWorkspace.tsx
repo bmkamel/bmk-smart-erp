@@ -410,11 +410,15 @@ export function IncomeTaxWorkspace({ companyId, arabic }: { companyId: string; a
                     )}
                   </p>
                 </Result>
-                <Result title={label("Net payable / (receivable)", "صافي المستحق / (المسترد)")}>
+                <Result
+                  title={label("Net payable / (receivable)", "صافي المستحق / (المسترد)")}
+                >
                   <Amount minor={current.value.netPayableMinor} />
                 </Result>
               </div>
-              <Result title={label("Current-tax journal proposal", "اقتراح قيد الضريبة الحالية")}>
+              <Result
+                title={label("Current-tax journal proposal", "اقتراح قيد الضريبة الحالية")}
+              >
                 <Journal lines={current.value.journalProposal} label={label} />
               </Result>
             </>
@@ -491,7 +495,9 @@ export function IncomeTaxWorkspace({ companyId, arabic }: { companyId: string; a
                   "Same taxation authority",
                   "السلطة الضريبية نفسها",
                 ],
-                [offsetEntity, setOffsetEntity, "Same taxable entity", "الكيان الخاضع نفسه"],
+                [
+                  offsetEntity, setOffsetEntity, "Same taxable entity", "الكيان الخاضع نفسه",
+                ],
               ] as const
             ).map(([checked, setter, en, ar]) => (
               <label key={en} className="flex items-center gap-2">
@@ -542,7 +548,9 @@ export function IncomeTaxWorkspace({ companyId, arabic }: { companyId: string; a
                   </p>
                 </Result>
               </div>
-              <Result title={label("Deferred-tax journal proposal", "اقتراح قيد الضريبة المؤجلة")}>
+              <Result
+                title={label("Deferred-tax journal proposal", "اقتراح قيد الضريبة المؤجلة")}
+              >
                 <Journal lines={deferred.value.journalProposal} label={label} />
               </Result>
             </>
