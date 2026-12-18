@@ -18,7 +18,7 @@ export function parseMoney4(value: string): bigint {
   const text = value.trim();
   const match = /^(-?)(\d+)(?:\.(\d{1,4}))?$/.exec(text);
   if (!match) throw new Error(`Invalid amount: ${value}`);
-  const units = BigInt(match[2]) * SCALE + BigInt((match[3] ?? "").padEnd(4, "0"));
+  const units = BigInt(match[2] ?? "0") * SCALE + BigInt((match[3] ?? "").padEnd(4, "0"));
   return match[1] === "-" ? -units : units;
 }
 
