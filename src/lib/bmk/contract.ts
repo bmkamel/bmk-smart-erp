@@ -1214,6 +1214,17 @@ export const RPC_SIGNATURES = {
     ["p_journal", "uuid"],
     ["p_line_no", "integer"],
   ],
+  bmk_generate_depreciation_request: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_period_id", "uuid"],
+  ],
+  bmk_generate_recurring_request: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+    ["p_recurring", "uuid"],
+    ["p_period_id", "uuid"],
+  ],
   bmk_request_governed_posting: [
     ["t", "uuid"],
     ["c", "uuid"],

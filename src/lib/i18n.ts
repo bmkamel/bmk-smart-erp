@@ -242,6 +242,29 @@ const dict = {
   governedKindRecurring: { en: "Recurring journal", ar: "قيد متكرر" },
   governedKindTreasuryReceipt: { en: "Treasury receipt", ar: "مقبوضات خزينة" },
   governedKindTreasuryPayment: { en: "Treasury payment", ar: "مدفوعات خزينة" },
+  governedGenerateTitle: { en: "Generate from register / template", ar: "توليد من السجل / القالب" },
+  governedGenerateDepreciation: {
+    en: "Generate depreciation for selected period",
+    ar: "توليد إهلاك الفترة المحددة",
+  },
+  governedGenerateRecurring: {
+    en: "Generate recurring journal for selected period",
+    ar: "توليد القيد المتكرر للفترة المحددة",
+  },
+  governedGenerateTemplate: { en: "Recurring template", ar: "قالب القيد المتكرر" },
+  governedGenerateChooseTemplate: { en: "Choose template…", ar: "اختر القالب…" },
+  governedGenerateDone: {
+    en: "Generated and submitted through the governed path.",
+    ar: "تم التوليد والإرسال عبر المسار المحكوم.",
+  },
+  governedGenerateFailed: {
+    en: "Generation failed: already generated for this period, or nothing to generate.",
+    ar: "فشل التوليد: سبق التوليد لهذه الفترة، أو لا يوجد ما يُولَّد.",
+  },
+  governedGenerateGate: {
+    en: "Automatic generation is unavailable until migration 0075 is applied and verified live; manual lines remain available.",
+    ar: "التوليد التلقائي غير متاح حتى تطبيق الترحيل 0075 والتحقق منه حياً؛ تبقى السطور اليدوية متاحة.",
+  },
   bankRecTitle: { en: "Bank reconciliation", ar: "المطابقة البنكية" },
   bankRecIntro: {
     en: "Import statement lines for a cash account, then match each line to a posted journal line of exactly the same amount on that account. Duplicates are skipped by the server.",

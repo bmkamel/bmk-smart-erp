@@ -13,6 +13,20 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: PR #318 merged (main `5df771a`), published free, live bundle
+  verified (bank-reconciliation 0074 gate message present, flag off).
+  Governed generation (migration 0075, code only): legacy depreciation/
+  recurring direct posters were revoked in 0060, leaving manual-line entry
+  only with no register link. 0075 adds server-generated depreciation
+  (register-computed lines) and recurring (template lines) governed requests,
+  duplicate-per-period guard, and register side effects (depreciation_runs +
+  accumulated depreciation; recurring_runs + next_run) applied only at
+  posting (maker/checker/poster or atomic direct policy). UI generation
+  section gated by `VITE_BMK_GOVERNED_GENERATION_0075_APPLIED`. NOT live
+  until owner-approved managed application of 0070-0075 + live verification.
+  Workflow CI wiring for the new SQL regressions remains blocked by the
+  GitHub App workflows permission (403, see #303); patch kept locally.
+
 - 2026-12-18: canonical bank reconciliation (migration 0074, code only) —
   0071 bank import/match validated legacy `public.cash_accounts` /
   `public.journal_lines` while treasury/governed journals live in `bmk.*`,
