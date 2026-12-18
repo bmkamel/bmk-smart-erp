@@ -11,9 +11,9 @@
 // verify / unenroll) plus the sign-in challenge verify, which returns the
 // upgraded AAL2 session GoTrue issues. This still does NOT make MFA fully
 // "live": enforcement for admins without a factor stays behind
-// VITE_BMK_ADMIN_MFA_ENFORCED, there is no company_admin role signal in the
-// real sign-in path, and server-side AAL2 checks for admin RPCs are still
-// pending (see docs/AI_STATE.md). The enrollment secret is returned once by
+// VITE_BMK_ADMIN_MFA_ENFORCED, and server-side AAL2 checks for admin RPCs
+// are still pending (see docs/AI_STATE.md). The sign-in admin signal now
+// covers platform, group and company admins via server-authorized RPCs. The enrollment secret is returned once by
 // enroll() for display to the user; it is never logged or persisted here.
 import { resolveRpcConfiguration } from "@/lib/bmk/rpc";
 

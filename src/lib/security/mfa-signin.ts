@@ -12,11 +12,13 @@
 //   admin or not, flag or not: enrolling a factor is the opt-in, and not
 //   challenging would make enrollment security theatre.
 // - Without a verified factor, only enforced admins are blocked (they must
-//   enroll first). The admin signal available to the real sign-in path is
-//   platform/group administration (the same server-authorized overview RPCs
-//   that drive navigation); there is still no company_admin role signal and
-//   no server-side AAL2 check, so enforcement stays behind the flag and MFA
-//   must not be described as fully live until those land.
+//   enroll first). The admin signal covers all three admin tiers through
+//   server-authorized RPCs: platform and group overview, plus
+//   bmk_company_settings_get per company in the user's scopes, which the
+//   server restricts to platform/group/company admins (can_admin_company,
+//   migration 0011). There is still no server-side AAL2 check for admin
+//   RPCs, so enforcement stays behind the flag and MFA must not be
+//   described as fully live until that lands and every admin is enrolled.
 // - When enforcement is on and the admin signal cannot be determined, fail
 //   closed: an unverifiable admin state never opens a session.
 
@@ -76,10 +78,35 @@ export function decideSignInMfa(input: SignInMfaInput): SignInMfaDecision {
   return { action: "allow", reason: "not an admin session" };
 }
 
+export interface AdminProbeScope {
+  tenant_id: string;
+  company_id: string;
+}
+
 /**
- * Aggregates admin-probe outcomes (platform overview, then group overview
- * per tenant). Any success proves admin; only definitive denials prove
- * not-admin; any other failure leaves the signal unknown.
+ * Unique (tenant, company) pairs to probe for the company_admin signal.
+ * Session scopes repeat a company once per branch; probing each branch
+ * would multiply sign-in requests without adding evidence, so dedupe
+ * while preserving first-seen order. Cross-tenant companies stay distinct:
+ * the same company id under another tenant is a different authorization.
+ */
+export function companyAdminProbeScopes(scopes: readonly AdminProbeScope[]): AdminProbeScope[] {
+  const seen = new Set<string>();
+  const unique: AdminProbeScope[] = [];
+  for (const scope of scopes) {
+    const key = `${scope.tenant_id}\u0000${scope.company_id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push({ tenant_id: scope.tenant_id, company_id: scope.company_id });
+  }
+  return unique;
+}
+
+/**
+ * Aggregates admin-probe outcomes (platform overview, group overview per
+ * tenant, company settings per company). Any success proves admin; only
+ * definitive denials prove not-admin; any other failure leaves the
+ * signal unknown.
  */
 export function aggregateAdminSignal(
   results: readonly ("admin" | "denied" | "error")[],

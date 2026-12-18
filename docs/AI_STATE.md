@@ -4,14 +4,26 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `101e0df5707aee5c69eff40f06b47a7b2adbf882`
-  (merge of PR #343, end-of-service engine; later commits may follow).
+- **main at last update:** `f62843a` (merge of PR #344, sign-in MFA
+  challenge; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: company_admin signal in the real sign-in MFA gate (code):
+  `probeAdminSignal` now also probes `bmk_company_settings_get` once per
+  unique (tenant, company) in the user's scopes (deduped by the pure,
+  tested `companyAdminProbeScopes`); the server restricts that RPC to
+  platform/group/company admins (`can_admin_company`, migration 0011, live),
+  so under `VITE_BMK_ADMIN_MFA_ENFORCED=true` a company admin without a
+  verified factor is blocked until enrollment, closing the last admin-tier
+  gap in the sign-in signal. Flag still default off; remaining for MFA
+  go-live: every admin enrolled, server-side AAL2 for admin RPCs, then
+  enable the flag. No migration, no live-DB change, no Lovable credits;
+  RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-18: sign-in MFA challenge in the real ManagedWorkspace path
   (code): after password or OAuth sign-in, before the session opens, the
@@ -26,9 +38,10 @@ Protocol: `docs/AI_COORDINATION.md`.
   `VITE_BMK_ADMIN_MFA_ENFORCED=true` (still default off), platform/group
   admins without a verified factor are blocked until enrollment, using the
   same server-authorized overview RPCs as navigation as the admin signal;
-  an undeterminable admin state fails closed. Honest limits: no
-  company_admin role signal in the real sign-in path yet, no server-side
-  AAL2 enforcement for admin RPCs, flag still off — MFA is not fully live.
+  an undeterminable admin state fails closed. (The company_admin tier was
+  added to that signal later the same day; see the entry above.) Honest
+  limits: no server-side AAL2 enforcement for admin RPCs, flag still
+  off — MFA is not fully live.
   No migration, no live-DB change, no Lovable credits; RTM still 0/106,
   Blueprint review_candidate.
 
@@ -292,13 +305,13 @@ Protocol: `docs/AI_COORDINATION.md`.
 2. Payments before any commercial push (legal pages /terms + /privacy and
    SEO naming/sitemap done in code 2026-12-18); no operator/licence details
    until the owner supplies them.
-3. Admin MFA go-live: enrollment UI and the real-path sign-in challenge
-   done 2026-12-18 (verified factor always challenged; enforced
-   platform/group admins without a factor blocked, flag default off);
-   remaining: every admin enrolled, a company_admin role signal in the
-   real sign-in path, server-side AAL2 enforcement for admin RPCs, then
-   enable `VITE_BMK_ADMIN_MFA_ENFORCED` (not fully live yet). CSP
-   enforcement after Report-Only review.
+3. Admin MFA go-live: enrollment UI, the real-path sign-in challenge and
+   the platform/group/company admin signal done 2026-12-18 (verified
+   factor always challenged; enforced admins of any tier without a factor
+   blocked, flag default off); remaining: every admin enrolled,
+   server-side AAL2 enforcement for admin RPCs, then enable
+   `VITE_BMK_ADMIN_MFA_ENFORCED` (not fully live yet). CSP enforcement
+   after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
 
