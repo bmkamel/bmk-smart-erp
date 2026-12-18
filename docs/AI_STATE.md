@@ -14,7 +14,7 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
-- 2026-12-18: income-tax suite (code): new `income-tax` area (module `tax`,
+- 2026-12-18: Nexus-5Batch-1/5 income-tax suite (code): new `income-tax` area (module `tax`,
   Financials section) renders `IncomeTaxWorkspace` — bilingual formal AR/EN
   tabs for current tax, deferred tax and reconciliation/effective rate.
   `incomeTax.ts` adds the IAS 12 current-tax core (accounting profit adjusted
