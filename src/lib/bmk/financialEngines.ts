@@ -109,9 +109,7 @@ export function nextPeriod(period: string): string {
   assertPeriod(period);
   const year = Number(period.slice(0, 4));
   const month = Number(period.slice(5, 7));
-  return month === 12
-    ? `${year + 1}-01`
-    : `${year}-${String(month + 1).padStart(2, "0")}`;
+  return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, "0")}`;
 }
 
 export function periodRange(startPeriod: string, count: number): string[] {
