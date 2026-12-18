@@ -20,9 +20,6 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
         alt="BMK — Business . Management . Knowledge — Nexus Cloud ERP"
         className="nexus-approved-logo"
       />
-      <p className="nexus-brand-values" dir={arabic ? "rtl" : "ltr"}>
-        {t("brandValues", lang)}
-      </p>
       <div className="nexus-brand-modules" dir={arabic ? "rtl" : "ltr"}>
         {modules.map(({ icon: Icon, key }) => (
           <div key={key}>
