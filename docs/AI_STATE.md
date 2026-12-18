@@ -4,25 +4,14 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `f76bd4c95b55fb4af85417eeca8a1e75e3bdcb86`
-  (merge of PR #323, entitlement catalog #301; later commits may follow).
+- **main at last update:** `01114147f0403d2ff806cfbe120dca282c4c1410`
+  (merge of PR #321, RPC contract schemas #299; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
-
-- 2026-12-18: approved logo + main theme (owner directive "نفذ وانشر"):
-  owner-approved BMK logo (Business . Management . Knowledge / Nexus Cloud
-  ERP, symbol unchanged, resized/compressed only, embedded as data URI in
-  `src/assets/nexus-cloud-erp-logo.ts` because the GitHub snapshot route is
-  UTF-8 only) on sign-in BrandPanel, workspace header, command-center
-  sidebar and favicon. Main theme is now Nexus navy & gold (light
-  #F6F8FC/#0A234E/#1B3A6B, gold #C9A227/#E8C96A accent, navy sidebar) as
-  DEFAULT_THEME `bmk`, with `midnight-executive` recolored as its dark
-  counterpart; other themes remain selectable, animated logo pending owner
-  approval later. No migration, no live-DB change; RTM still 0/106.
 
 - 2026-12-18: executable module/entitlement catalog (#301, code):
   `src/lib/bmk/entitlements.ts` — fail-closed AllowedAccess
@@ -154,3 +143,9 @@ Protocol: `docs/AI_COORDINATION.md`.
   the missing morning security migration once recovered; do not reopen legacy write
   paths; do not weaken required checks (`verify`, `static-and-migrations`,
   `db-reproducibility`); do not work from a state older than this file.
+
+## Owner update 2026-12-18 — logo, main theme, financial engines
+- BMK Nexus is the company; product is Nexus Cloud ERP; BMK = Business . Management . Knowledge.
+- Temporary approved logo in `public/nexus-cloud-erp-logo.svg`; never change its symbol when editing name/text. Animated logo approval pending.
+- Main theme only for now: navy/gold light+dark (`#0A234E #1B3A6B #C9A227 #E8C96A #F6F8FC`), RTL, responsive, eye-comfortable. Stable theme IDs retained.
+- Prepaid Engine, Accrual Engine and Revenue Engine added to Blueprint/architecture spec `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`; design approved, implementation/acceptance pending.

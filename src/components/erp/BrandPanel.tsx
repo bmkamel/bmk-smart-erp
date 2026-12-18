@@ -1,5 +1,4 @@
 import { BarChart3, Boxes, Handshake, Settings2, Users } from "lucide-react";
-import { NEXUS_CLOUD_ERP_LOGO } from "@/assets/nexus-cloud-erp-logo";
 import { t } from "@/lib/i18n";
 
 export function BrandPanel({ arabic }: { arabic: boolean }) {
@@ -13,14 +12,17 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
   ] as const;
   return (
     <section className="bmk-brand nexus-brand" aria-label="BMK Nexus Cloud ERP">
-      <h1 className="sr-only">BMK Nexus Cloud ERP</h1>
-      <p className="sr-only">Business . Management . Knowledge</p>
-      <img
-        src={NEXUS_CLOUD_ERP_LOGO}
-        alt="BMK — Business . Management . Knowledge — Nexus Cloud ERP"
-        className="nexus-approved-logo"
-        fetchPriority="high"
-      />
+      <div className="nexus-globe-stage">
+        <img src="/nexus-cloud-erp-logo.svg" alt="BMK — Business . Management . Knowledge — NEXUS CLOUD ERP" className="nexus-approved-logo" fetchPriority="high" />
+      </div>
+      <div className="nexus-logo sr-only" dir="ltr">
+        <div>
+          <h1 className="bmk-wordmark">BMK</h1>
+          <p className="nexus-product-name">
+            <span>NEXUS</span> CLOUD ERP
+          </p>
+        </div>
+      </div>
       <p className="nexus-brand-values" dir={arabic ? "rtl" : "ltr"}>
         {t("brandValues", lang)}
       </p>

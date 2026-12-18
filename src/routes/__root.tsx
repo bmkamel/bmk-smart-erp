@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { NEXUS_CLOUD_ERP_LOGO } from "@/assets/nexus-cloud-erp-logo";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -90,7 +89,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Nexus Cloud ERP by BMK Nexus (BMK = Business . Management . Knowledge) — bilingual cloud ERP workspace, in active development.",
       },
       { name: "author", content: "BMK Nexus" },
-      { name: "theme-color", content: "#0A234E" },
       { property: "og:title", content: "Nexus Cloud ERP by BMK Nexus" },
       {
         property: "og:description",
@@ -111,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: NEXUS_CLOUD_ERP_LOGO, type: "image/webp" },
+      { rel: "icon", href: "/nexus-cloud-erp-logo.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
