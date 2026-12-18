@@ -72,6 +72,18 @@ export const AREAS: Area[] = [
     actions: ["bmk_set_tax_code"],
   },
   {
+    id: "income-tax",
+    module: "tax",
+    section: "financials",
+    en: "Income tax (IAS 12)",
+    ar: "ضريبة الدخل (IAS 12)",
+    // Calculation/proposal screens only until persistence tables/RPCs are
+    // applied through the owner-approved managed migration path; no RPC is
+    // called from this area yet, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "recurring",
     module: "gl",
     section: "financials",

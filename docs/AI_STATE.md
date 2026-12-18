@@ -4,14 +4,38 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `0174f4c` (merge of PR #347, Lovable Security
-  branch/module scope; the migration-integrity fix below follows it).
+- **main at last update:** `dbc5fd3` (merge of PR #350, IAS 12 deferred-tax
+  engine; PR #349 migration-integrity fix beneath it; the income-tax suite
+  below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: income-tax suite (code): new `income-tax` area (module `tax`,
+  Financials section) renders `IncomeTaxWorkspace` — bilingual formal AR/EN
+  tabs for current tax, deferred tax and reconciliation/effective rate.
+  `incomeTax.ts` adds the IAS 12 current-tax core (accounting profit adjusted
+  for permanent/temporary differences, fail-closed loss-utilisation caps,
+  enacted-rate measurement, credits/payments as settlement not expense,
+  prior-period under/(over) provision, net payable/(receivable), balanced
+  journal proposal; acceptance: taxable 1,000,000 at 9% = 90,000, expense
+  92,000 with prior-period 2,000, net payable 27,000 after credits 5,000 and
+  payments 60,000), the IAS 12.81 statutory-to-effective reconciliation
+  (unexplained remainder reported, never plugged; effective rate null at
+  zero profit) and total tax expense joining current tax with the deferred
+  profit-or-loss movement from `deferredTax.ts` (#350, now with its screen:
+  gross DTA 12,700 / DTL 9,000 presented net 3,700 when IAS 12.74 conditions
+  hold, gross when they do not). Honest boundary shown on screen:
+  calculation/proposals only, nothing saved or posted; persistence
+  tables/RPCs still await an owner-approved Lovable managed migration
+  (0070-0076 also still code only), posting then follows the per-company
+  policy. Group relief, loss carry-back/expiry and IFRIC 23 are disclosed
+  jurisdiction inputs outside the core. No migration, no live-DB change, no
+  logo/theme change, no Lovable credits; RTM still 0/106, Blueprint
+  review_candidate.
 
 - 2026-12-18: migration integrity fixes (code only, NOT live-applied):
   0071 snapshot `prevId` corrected to the 0070 snapshot id
