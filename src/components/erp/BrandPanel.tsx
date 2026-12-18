@@ -21,9 +21,6 @@ export function BrandPanel({ arabic }: { arabic: boolean }) {
         className="nexus-approved-logo"
         fetchPriority="high"
       />
-      <p className="nexus-brand-values" dir={arabic ? "rtl" : "ltr"}>
-        {t("brandValues", lang)}
-      </p>
       <div className="nexus-brand-modules" dir={arabic ? "rtl" : "ltr"}>
         {modules.map(({ icon: Icon, key }) => (
           <div key={key}>

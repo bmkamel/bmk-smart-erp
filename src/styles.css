@@ -1138,7 +1138,6 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 .nexus-logo { display: grid; justify-content: center; text-align: center; margin-top: 8px; }
 .nexus-brand .bmk-wordmark { font-family: Arial, sans-serif; font-size: 76px; font-weight: 900; font-style: italic; color: var(--auth-foreground); line-height: .98; letter-spacing: 0; text-shadow: 0 2px 2px var(--auth-glow); }
 .nexus-product-name { font-size: 26px; font-weight: 500; letter-spacing: 0; margin-top: 0; white-space: nowrap; }
-.nexus-brand-values { font-size: 13px; letter-spacing: 0; margin-top: 20px; color: var(--auth-foreground); }
 .nexus-brand-modules { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); margin-top: 30px; }
 .nexus-brand-modules > div { min-width: 0; display: flex; align-items: center; flex-direction: column; gap: 7px; padding-inline: 4px; font-size: 12px; color: var(--auth-foreground); }
 .nexus-brand-modules > div + div { border-inline-start: 1px solid var(--auth-border); }
@@ -1180,7 +1179,6 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .nexus-brand-modules { max-width: 480px; margin-inline: auto; margin-top: 16px; }
   .nexus-brand .bmk-wordmark { font-size: 48px; }
   .nexus-product-name { font-size: 19px; }
-  .nexus-brand-values { margin-top: 10px; font-size: 11px; }
   .bmk-access .nexus-login-card { padding: 28px; }
   .nexus-skyline, .nexus-office { opacity: .2; width: 15%; }
 }
@@ -1192,7 +1190,6 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .nexus-brand .nexus-globe { max-width: 156px; }
   .nexus-brand .bmk-wordmark { font-size: 40px; }
   .nexus-product-name { font-size: 16px; }
-  .nexus-brand-values { font-size: 10px; }
   .nexus-brand-modules { display: none; }
   .bmk-access .nexus-login-card { padding: 22px 18px; gap: 14px; }
   .bmk-access .nexus-login-card h2 { font-size: 27px; }
@@ -1269,9 +1266,11 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .enterprise-header .bmk-header button { font-size: 12px; }
 }
 
-/* Approved BMK logo placements: symbol unchanged, white plate keeps it legible
-   on navy chrome/sidebar and in dark themes. */
-.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; border-radius: 18px; background: #FFFFFF; padding: 10px; box-shadow: 0 18px 44px -22px color-mix(in oklab, #0A234E 55%, transparent); }
-.nexus-header-logo { height: 52px; width: auto; border-radius: 10px; background: #FFFFFF; padding: 3px 8px; }
-.nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; border-radius: 8px; background: #FFFFFF; padding: 2px 6px; flex: none; }
+/* Approved BMK logo placements: transparent artwork, symbol unchanged, no
+   white plate. Navy letters need a light halo on navy chrome/sidebar and
+   in the dark theme, where navy-on-navy would be illegible. */
+.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; border-radius: 18px; background: transparent; padding: 10px; }
+.nexus-header-logo { height: 52px; width: auto; border-radius: 10px; background: transparent; padding: 3px 8px; filter: drop-shadow(0 0 5px rgb(246 248 252 / 90%)) drop-shadow(0 0 2px rgb(246 248 252 / 90%)); }
+.nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; border-radius: 8px; background: transparent; padding: 2px 6px; flex: none; filter: drop-shadow(0 0 5px rgb(246 248 252 / 90%)) drop-shadow(0 0 2px rgb(246 248 252 / 90%)); }
+:root[data-theme="midnight-executive"] .nexus-approved-logo { filter: drop-shadow(0 0 8px rgb(246 248 252 / 75%)) drop-shadow(0 0 3px rgb(246 248 252 / 75%)); }
 @media (max-width: 640px) { .nexus-approved-logo { width: min(320px, 100%); } .nexus-header-logo { height: 42px; } }

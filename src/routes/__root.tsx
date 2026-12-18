@@ -111,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: NEXUS_CLOUD_ERP_LOGO, type: "image/webp" },
+      { rel: "icon", href: NEXUS_CLOUD_ERP_LOGO, type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
