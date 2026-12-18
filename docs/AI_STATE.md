@@ -13,6 +13,21 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: financial engines screens (code): new `financial-engines`
+  area (module `gl`, Financials section) renders
+  `FinancialEnginesWorkspace` — bilingual formal AR/EN tabs for Prepaid
+  (schedule table + balanced first-period journal proposal, acceptance
+  example 120,000/12 = 10,000), Accrual (IAS 37 provision roll-forward,
+  settlement difference, IFRS 9 ECL) and Revenue (IFRS 15 relative-SSP
+  allocation, progress-capped cumulative/period revenue, contract
+  asset/liability), all computed by `financialEngines.ts` with fail-closed
+  input errors. Honest boundary shown on screen: calculation/proposals
+  only, nothing saved or posted; persistence tables/RPCs still await an
+  owner-approved Lovable managed migration (0070-0075 also still code
+  only), posting then follows the per-company policy. No migration, no
+  live-DB change, no Lovable credits; RTM still 0/106, Blueprint
+  review_candidate.
+
 - 2026-12-18: executable financial engines (code): `src/lib/bmk/financialEngines.ts`
   implements the owner-approved Prepaid / Accrual / Revenue design as a pure
   calculation core — integer minor units, largest-remainder allocation that

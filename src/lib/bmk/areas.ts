@@ -81,6 +81,18 @@ export const AREAS: Area[] = [
     actions: ["bmk_save_recurring", "bmk_run_recurring"],
   },
   {
+    id: "financial-engines",
+    module: "gl",
+    section: "financials",
+    en: "Financial engines (prepaid / accrual / revenue)",
+    ar: "المحركات المالية (المقدمات والاستحقاقات والإيراد)",
+    // Calculation/proposal screens only until persistence tables/RPCs are
+    // applied through the owner-approved managed migration path; no RPC is
+    // called from this area yet, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "allocations",
     module: "gl",
     section: "financials",

@@ -24,6 +24,7 @@ import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorksp
 import { LeasePostingWorkspace } from "@/components/erp/LeasePostingWorkspace";
 import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorkspace";
 import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliationWorkspace";
+import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -259,7 +260,7 @@ export function ModuleWorkspace({
   onNavigate: (id: string) => void;
 }) {
   const label = useCallback<L>((en, ar) => (arabic ? ar : en), [arabic]);
-  const [view, setView] = useState<RpcName>(area.views[0]!);
+  const [view, setView] = useState<RpcName | undefined>(area.views[0]);
   const [viewArgs, setViewArgs] = useState<Record<string, unknown>>({});
   const requestKey = JSON.stringify([
     area.id,
@@ -299,7 +300,8 @@ export function ModuleWorkspace({
   const isSpecializedAssetsArea = area.id === "assets";
   const isSpecializedChartArea = area.id === "chart";
   const isSpecializedLeaseArea = area.id === "leases" && leasePostingMigrationVerified;
-  const needsInput = !isOpenItemsView && userArgs(view).length > 0;
+  const isSpecializedEnginesArea = area.id === "financial-engines";
+  const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
   const load = useCallback(
@@ -312,6 +314,8 @@ export function ModuleWorkspace({
         isSpecializedAssetsArea ||
         isSpecializedChartArea ||
         isSpecializedLeaseArea ||
+        isSpecializedEnginesArea ||
+        view === undefined ||
         isOpenItemsView ||
         !ready
       ) {
@@ -345,6 +349,7 @@ export function ModuleWorkspace({
       isSpecializedAssetsArea,
       isSpecializedChartArea,
       isSpecializedLeaseArea,
+      isSpecializedEnginesArea,
       requestKey,
     ],
   );
@@ -396,6 +401,14 @@ export function ModuleWorkspace({
 
   if (area.id === "fx" && fxRevaluationMigrationVerified)
     return <FxRevaluationWorkspace scope={scope} token={token} arabic={arabic} />;
+  if (area.id === "financial-engines")
+    return (
+      <FinancialEnginesWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
+    );
   if (area.id === "period-close")
     return (
       <PeriodCloseWorkspace
@@ -487,7 +500,7 @@ export function ModuleWorkspace({
           ))}
         </div>
       )}
-      {needsInput && (
+      {needsInput && view && (
         <form
           key={view}
           className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3"
