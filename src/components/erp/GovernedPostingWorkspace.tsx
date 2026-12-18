@@ -20,6 +20,18 @@ const schema = z.object({
     z.object({ id: z.uuid(), code: z.string(), starts_on: z.string(), ends_on: z.string() }),
   ),
   accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string() })),
+  recurring_templates: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        code: z.string(),
+        name: z.string(),
+        frequency: z.string(),
+        next_run: z.string().nullable(),
+      }),
+    )
+    .optional()
+    .default([]),
   requests: z.array(
     z.object({
       id: z.uuid(),
@@ -41,6 +53,8 @@ const schema = z.object({
   ),
 });
 type Data = z.infer<typeof schema>;
+const generationMigrationVerified =
+  import.meta.env["VITE_BMK_GOVERNED_GENERATION_0075_APPLIED"] === "true";
 type Props = { scope: Scope; token: string; arabic: boolean; defaultKind?: GovernedPostingKind };
 const KINDS: { value: GovernedPostingKind; label: Key }[] = [
   { value: "depreciation", label: "governedKindDepreciation" },
@@ -70,6 +84,7 @@ export function GovernedPostingWorkspace({
     { account_id: "", debit: "", credit: "" },
     { account_id: "", debit: "", credit: "" },
   ]);
+  const [templateId, setTemplateId] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const { tenant_id, company_id, branch_id } = scope;
@@ -123,6 +138,39 @@ export function GovernedPostingWorkspace({
       setRevision((v) => v + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : label("requestFailed"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function generate() {
+    if (!data?.permissions.request || !periodId || busy) return;
+    if (kind === "recurring" && !templateId) return;
+    setBusy("generate");
+    setNotice(null);
+    setError(null);
+    try {
+      if (kind === "depreciation") {
+        await callRpc(
+          "bmk_generate_depreciation_request",
+          { t: tenant_id, c: company_id, p_period_id: periodId },
+          token,
+        );
+      } else {
+        await callRpc(
+          "bmk_generate_recurring_request",
+          { t: tenant_id, c: company_id, p_recurring: templateId, p_period_id: periodId },
+          token,
+        );
+      }
+      setNotice(
+        label(
+          data.posting_policy === "direct" ? "governedPostingDirectPosted" : "governedGenerateDone",
+        ),
+      );
+      setRevision((v) => v + 1);
+    } catch {
+      setError(label("governedGenerateFailed"));
     } finally {
       setBusy(null);
     }
@@ -284,6 +332,49 @@ export function GovernedPostingWorkspace({
           </div>
           {lineError && <p>{lineError}</p>}
         </form>
+      )}
+      {data.permissions.request && (kind === "depreciation" || kind === "recurring") && (
+        <section className="grid gap-3 rounded-xl border bg-card p-4">
+          <h4 className="font-semibold">{label("governedGenerateTitle")}</h4>
+          {!generationMigrationVerified ? (
+            <p role="note" className="text-sm text-muted-foreground">
+              {label("governedGenerateGate")}
+            </p>
+          ) : (
+            <>
+              {kind === "recurring" && (
+                <label>
+                  {label("governedGenerateTemplate")}
+                  <select
+                    aria-label={label("governedGenerateTemplate")}
+                    value={templateId}
+                    onChange={(e) => setTemplateId(e.target.value)}
+                  >
+                    <option value="">{label("governedGenerateChooseTemplate")}</option>
+                    {data.recurring_templates.map((tpl) => (
+                      <option key={tpl.id} value={tpl.id}>
+                        {tpl.code} — {tpl.name} · {tpl.frequency}
+                        {tpl.next_run ? ` · ${tpl.next_run}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <Button
+                type="button"
+                className="w-fit"
+                disabled={!periodId || busy !== null || (kind === "recurring" && !templateId)}
+                onClick={() => void generate()}
+              >
+                {label(
+                  kind === "depreciation"
+                    ? "governedGenerateDepreciation"
+                    : "governedGenerateRecurring",
+                )}
+              </Button>
+            </>
+          )}
+        </section>
       )}
       <label>
         {label("leasePostingReason")}

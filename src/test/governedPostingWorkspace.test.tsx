@@ -87,6 +87,21 @@ describe("governed posting workspace", () => {
     );
     expect(await screen.findByLabelText("Kind")).toHaveValue("depreciation");
   });
+  it("keeps automatic generation honestly gated until 0075 is live", async () => {
+    callRpcMock.mockResolvedValue({ ...workspace, requests: [] });
+    render(
+      <GovernedPostingWorkspace
+        scope={scope}
+        token="t"
+        arabic={false}
+        defaultKind="depreciation"
+      />,
+    );
+    expect(await screen.findByText(/migration 0075 is applied/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Generate depreciation/i }),
+    ).not.toBeInTheDocument();
+  });
   it("shows Arabic kind labels and empty state", async () => {
     callRpcMock.mockResolvedValue({ ...workspace, requests: [] });
     render(<GovernedPostingWorkspace scope={scope} token="t" arabic />);
