@@ -479,9 +479,7 @@ export function ManagedWorkspace() {
     // 0011), so a success here proves the company_admin tier the overview
     // RPCs cannot see; a definitive denial proves the opposite per company.
     const [group, company] = await Promise.all([
-      Promise.all(
-        tenants.map((tenant) => probe("/rest/v1/rpc/bmk_group_overview", { t: tenant })),
-      ),
+      Promise.all(tenants.map((tenant) => probe("/rest/v1/rpc/bmk_group_overview", { t: tenant }))),
       Promise.all(
         companyAdminProbeScopes(scopes).map((scope) =>
           probe("/rest/v1/rpc/bmk_company_settings_get", {
