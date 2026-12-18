@@ -124,6 +124,19 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "parallel-ledgers",
+    module: "gl",
+    section: "financials",
+    en: "Parallel ledgers & multi-GAAP",
+    ar: "الدفاتر المتوازية وتعدد المبادئ المحاسبية",
+    // Calculation/proposal screens only until ledger persistence
+    // tables/RPCs are applied through the owner-approved managed
+    // migration path; the governing principle is configurable per
+    // entity/jurisdiction, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "recurring",
     module: "gl",
     section: "financials",

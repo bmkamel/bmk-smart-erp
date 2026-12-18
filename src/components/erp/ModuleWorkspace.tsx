@@ -31,6 +31,7 @@ import { IncomeTaxWorkspace } from "@/components/erp/IncomeTaxWorkspace";
 import { BillingWorkspace } from "@/components/erp/BillingWorkspace";
 import { PayrollWorkspace } from "@/components/erp/PayrollWorkspace";
 import { ConsolidationWorkspace } from "@/components/erp/ConsolidationWorkspace";
+import { ParallelLedgersWorkspace } from "@/components/erp/ParallelLedgersWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -313,6 +314,7 @@ export function ModuleWorkspace({
   const isSpecializedBillingArea = area.id === "billing";
   const isSpecializedPayrollArea = area.id === "payroll";
   const isSpecializedConsolidationArea = area.id === "consolidation";
+  const isSpecializedParallelLedgersArea = area.id === "parallel-ledgers";
   const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -333,6 +335,7 @@ export function ModuleWorkspace({
         isSpecializedBillingArea ||
         isSpecializedPayrollArea ||
         isSpecializedConsolidationArea ||
+        isSpecializedParallelLedgersArea ||
         view === undefined ||
         isOpenItemsView ||
         !ready
@@ -374,6 +377,7 @@ export function ModuleWorkspace({
       isSpecializedBillingArea,
       isSpecializedPayrollArea,
       isSpecializedConsolidationArea,
+      isSpecializedParallelLedgersArea,
       requestKey,
     ],
   );
@@ -476,6 +480,14 @@ export function ModuleWorkspace({
   if (area.id === "consolidation")
     return (
       <ConsolidationWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
+    );
+  if (area.id === "parallel-ledgers")
+    return (
+      <ParallelLedgersWorkspace
         key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
         companyId={scope.company_id}
         arabic={arabic}
