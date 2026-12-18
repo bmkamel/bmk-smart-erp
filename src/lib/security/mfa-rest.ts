@@ -8,11 +8,13 @@
 // request(): publishable key + Bearer session token, https origin only.
 //
 // Scope: enrollment management for the signed-in user (list / enroll /
-// verify / unenroll). This does NOT enforce MFA at sign-in and does NOT make
-// MFA "live": enforcement still needs every admin enrolled, a role signal in
-// the real sign-in path, and server-side AAL2 checks for admin RPCs
-// (see docs/AI_STATE.md). The enrollment secret is returned once by enroll()
-// for display to the user; it is never logged or persisted here.
+// verify / unenroll) plus the sign-in challenge verify, which returns the
+// upgraded AAL2 session GoTrue issues. This still does NOT make MFA fully
+// "live": enforcement for admins without a factor stays behind
+// VITE_BMK_ADMIN_MFA_ENFORCED, there is no company_admin role signal in the
+// real sign-in path, and server-side AAL2 checks for admin RPCs are still
+// pending (see docs/AI_STATE.md). The enrollment secret is returned once by
+// enroll() for display to the user; it is never logged or persisted here.
 import { resolveRpcConfiguration } from "@/lib/bmk/rpc";
 
 export interface MfaFactorInfo {
@@ -51,11 +53,21 @@ export type MfaTransport = (
   init: { method: string; body?: unknown },
 ) => Promise<unknown>;
 
+/** Session GoTrue issues after a successful challenge verify (AAL2). */
+export interface MfaVerifiedSession {
+  accessToken: string;
+  expiresIn: number;
+}
+
 export interface MfaRestClient {
   listFactors(): Promise<MfaFactorInfo[]>;
   enroll(friendlyName?: string): Promise<MfaEnrollment>;
-  /** Challenge + verify in one step; resolves when the factor is verified. */
-  verifyCode(factorId: string, code: string): Promise<void>;
+  /**
+   * Challenge + verify in one step. Resolves with the upgraded session when
+   * GoTrue returns one, or null when the response carries no usable session
+   * (callers that need AAL2 must fail closed on null).
+   */
+  verifyCode(factorId: string, code: string): Promise<MfaVerifiedSession | null>;
   unenroll(factorId: string): Promise<void>;
 }
 
@@ -119,10 +131,20 @@ export function createMfaRestClient(transport: MfaTransport): MfaRestClient {
       if (!isRecord(challenge) || typeof challenge["id"] !== "string") {
         throw new MfaRestError(0, "Unexpected challenge response");
       }
-      await transport(`/auth/v1/factors/${encodeURIComponent(factorId)}/verify`, {
+      const verified = await transport(`/auth/v1/factors/${encodeURIComponent(factorId)}/verify`, {
         method: "POST",
         body: { challenge_id: challenge["id"], code: trimmed },
       });
+      if (
+        isRecord(verified) &&
+        typeof verified["access_token"] === "string" &&
+        verified["access_token"].length > 0 &&
+        typeof verified["expires_in"] === "number" &&
+        verified["expires_in"] > 0
+      ) {
+        return { accessToken: verified["access_token"], expiresIn: verified["expires_in"] };
+      }
+      return null;
     },
 
     async unenroll(factorId) {

@@ -74,11 +74,24 @@ import {
   permittedWorkspaceTabs,
   type WorkspaceTabs,
 } from "@/lib/bmk/workspaceTabs";
+import { MfaChallengeCard } from "@/components/erp/MfaChallengeCard";
+import { mfaClientForToken, tokenAssuranceLevel } from "@/lib/security/mfa-rest";
+import {
+  aggregateAdminSignal,
+  decideSignInMfa,
+  isAdminMfaEnforced,
+  type AdminSignal,
+} from "@/lib/security/mfa-signin";
 
 const projectUrl = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const publicKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
 export const managedWorkspaceEnabled = Boolean(
   projectUrl && publicKey?.startsWith("sb_publishable_"),
+);
+
+/** Admin MFA enforcement flag; see docs/AI_STATE.md before enabling. */
+const adminMfaEnforced = isAdminMfaEnforced(
+  import.meta.env["VITE_BMK_ADMIN_MFA_ENFORCED"] as string | undefined,
 );
 
 const tokenShape = z.object({ access_token: z.string().min(1), expires_in: z.number().positive() });
@@ -246,8 +259,27 @@ export function ManagedWorkspace() {
   const [scopeIndex, setScopeIndex] = useState(0);
   const [tabState, setTabState] = useState<{ key: string; tabs: WorkspaceTabs } | null>(null);
   const [error, setError] = useState<
-    "signin" | "signup" | "signupDisabled" | "signupStatus" | "expired" | "reset" | null
+    | "signin"
+    | "signup"
+    | "signupDisabled"
+    | "signupStatus"
+    | "expired"
+    | "reset"
+    | "mfaEnroll"
+    | "mfaUnverified"
+    | null
   >(null);
+  const [pendingMfa, setPendingMfa] = useState<{
+    token: string;
+    expiresAt: number;
+    factorId: string;
+    epoch: number;
+  } | null>(null);
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaFailed, setMfaFailed] = useState(false);
+  const pendingMfaRef = useRef<string | null>(null);
+  const mfaClearedTokens = useRef(new Set<string>());
+  const activeTokenRef = useRef<string | null>(null);
   const [entitlementState, setEntitlementState] = useState<{
     key: string;
     modules: string[];
@@ -399,6 +431,10 @@ export function ManagedWorkspace() {
 
   function invalidateSession(error: "expired" | null = null) {
     beginSessionEpoch(authEpoch.current);
+    setPendingMfa(null);
+    pendingMfaRef.current = null;
+    setMfaFailed(false);
+    activeTokenRef.current = null;
     setSession(null);
     setScopeIndex(0);
     setTabState(null);
@@ -413,10 +449,146 @@ export function ManagedWorkspace() {
       epoch,
       async () => sessionShape.parse(await requestWorkspaceAfterInviteClaim(request, token)),
       (workspace) => {
+        activeTokenRef.current = token;
         setScopeIndex(0);
         setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
       },
     );
+  }
+
+  async function probeAdminSignal(
+    token: string,
+    scopes: NonNullable<z.infer<typeof sessionShape>>["scopes"],
+  ): Promise<AdminSignal> {
+    const probe = async (path: string, body: unknown) => {
+      try {
+        await request(path, body, token);
+        return "admin" as const;
+      } catch (err) {
+        return err instanceof WorkspaceResponseError && (err.status === 401 || err.status === 403)
+          ? ("denied" as const)
+          : ("error" as const);
+      }
+    };
+    const platform = await probe("/rest/v1/rpc/bmk_platform_overview", {});
+    if (platform === "admin") return "admin";
+    const tenants = [...new Set(scopes.map((scope) => scope.tenant_id))];
+    const group = await Promise.all(
+      tenants.map((tenant) => probe("/rest/v1/rpc/bmk_group_overview", { t: tenant })),
+    );
+    return aggregateAdminSignal([platform, ...group]);
+  }
+
+  function discardHalfOpenSession(token: string) {
+    void request("/auth/v1/logout?scope=local", {}, token).catch(() => undefined);
+    void supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+  }
+
+  // MFA gate on the real sign-in path (AI_STATE next-task #3): a verified
+  // factor is always challenged below AAL2; enforced platform/group admins
+  // without a factor are blocked until enrollment. Blocked half-open
+  // sessions are signed out so no usable AAL1 token lingers. Returns false
+  // when blocked (the error is already shown).
+  async function establishSession(
+    token: string,
+    expiresAt: number,
+    epoch: number,
+    knownWorkspace?: NonNullable<z.infer<typeof sessionShape>> | null,
+  ): Promise<boolean> {
+    if (pendingMfaRef.current === token) return true;
+    if (
+      mfaClearedTokens.current.has(token) &&
+      activeTokenRef.current !== null &&
+      activeTokenRef.current !== token
+    ) {
+      // A refresh of the pre-challenge AAL1 token must not replace the
+      // AAL2 session the challenge opened.
+      return true;
+    }
+    const open = async (workspace?: NonNullable<z.infer<typeof sessionShape>> | null) => {
+      if (workspace !== undefined) {
+        if (!isSessionEpochCurrent(authEpoch.current, epoch)) return;
+        activeTokenRef.current = token;
+        setScopeIndex(0);
+        setSession({ token, expiresAt, workspace: workspace ?? { display_name: "", scopes: [] } });
+      } else {
+        await openSession(token, expiresAt, epoch);
+      }
+    };
+    if (tokenAssuranceLevel(token) === "aal2" || mfaClearedTokens.current.has(token)) {
+      await open(knownWorkspace);
+      return true;
+    }
+    let verifiedFactorIds: string[];
+    try {
+      const factors = await mfaClientForToken(token).listFactors();
+      verifiedFactorIds = factors.filter((f) => f.status === "verified").map((f) => f.id);
+    } catch {
+      if (!isSessionEpochCurrent(authEpoch.current, epoch)) return true;
+      discardHalfOpenSession(token);
+      setError("mfaUnverified");
+      return false;
+    }
+    if (!isSessionEpochCurrent(authEpoch.current, epoch)) return true;
+    let workspace = knownWorkspace;
+    let adminSignal: AdminSignal = "unknown";
+    if (verifiedFactorIds.length === 0 && adminMfaEnforced) {
+      workspace ??= sessionShape.parse(await requestWorkspaceAfterInviteClaim(request, token));
+      if (!isSessionEpochCurrent(authEpoch.current, epoch)) return true;
+      adminSignal = await probeAdminSignal(token, workspace?.scopes ?? []);
+      if (!isSessionEpochCurrent(authEpoch.current, epoch)) return true;
+    }
+    const decision = decideSignInMfa({
+      aal: tokenAssuranceLevel(token),
+      verifiedFactorCount: verifiedFactorIds.length,
+      adminSignal,
+      enforced: adminMfaEnforced,
+    });
+    if (decision.action === "allow") {
+      await open(workspace);
+      return true;
+    }
+    if (decision.action === "challenge") {
+      pendingMfaRef.current = token;
+      setMfaFailed(false);
+      setPendingMfa({ token, expiresAt, factorId: verifiedFactorIds[0] ?? "", epoch });
+      return true;
+    }
+    discardHalfOpenSession(token);
+    setError(decision.action === "block_enroll" ? "mfaEnroll" : "mfaUnverified");
+    return false;
+  }
+
+  async function submitMfaChallenge(code: string) {
+    if (!pendingMfa || mfaBusy) return;
+    const pending = pendingMfa;
+    setMfaBusy(true);
+    setMfaFailed(false);
+    try {
+      const verified = await mfaClientForToken(pending.token).verifyCode(pending.factorId, code);
+      if (!verified || tokenAssuranceLevel(verified.accessToken) !== "aal2") {
+        throw new Error("MFA verify did not return an AAL2 session");
+      }
+      if (!isSessionEpochCurrent(authEpoch.current, pending.epoch)) return;
+      mfaClearedTokens.current.add(pending.token);
+      mfaClearedTokens.current.add(verified.accessToken);
+      setPendingMfa(null);
+      pendingMfaRef.current = null;
+      await openSession(
+        verified.accessToken,
+        Date.now() + verified.expiresIn * 1000,
+        pending.epoch,
+      );
+    } catch {
+      if (isSessionEpochCurrent(authEpoch.current, pending.epoch)) setMfaFailed(true);
+    } finally {
+      setMfaBusy(false);
+    }
+  }
+
+  function cancelMfaChallenge() {
+    if (pendingMfa) discardHalfOpenSession(pendingMfa.token);
+    invalidateSession();
   }
 
   // Picks up a Google sign-in session (popup in preview, redirect on the published site).
@@ -431,7 +603,7 @@ export function ManagedWorkspace() {
       setEntitlementErrorKey(null);
       setError(null);
       const expiresAt = s.expires_at ? s.expires_at * 1000 : Date.now() + 3600_000;
-      void openSession(s.access_token, expiresAt, epoch).catch(() => {
+      void establishSession(s.access_token, expiresAt, epoch).catch(() => {
         if (isSessionEpochCurrent(authEpoch.current, epoch)) setError("signin");
       });
     };
@@ -521,13 +693,7 @@ export function ManagedWorkspace() {
       const workspace = sessionShape.parse(
         await requestWorkspaceAfterInviteClaim(request, issued.access_token),
       );
-      if (!isSessionEpochCurrent(authEpoch.current, epoch)) return;
-      setScopeIndex(0);
-      setSession({
-        token: issued.access_token,
-        expiresAt,
-        workspace: workspace ?? { display_name: "", scopes: [] },
-      });
+      await establishSession(issued.access_token, expiresAt, epoch, workspace);
     } catch {
       if (isSessionEpochCurrent(authEpoch.current, epoch)) setError("signin");
     } finally {
@@ -741,7 +907,15 @@ export function ManagedWorkspace() {
                 {label("Subscription active for this company.", "الاشتراك فعّال لهذه الشركة.")}
               </p>
             )}
-            {recovery ? null : !session ? (
+            {recovery ? null : pendingMfa ? (
+              <MfaChallengeCard
+                arabic={arabic}
+                busy={mfaBusy}
+                failed={mfaFailed}
+                onSubmit={(code) => void submitMfaChallenge(code)}
+                onCancel={cancelMfaChallenge}
+              />
+            ) : !session ? (
               <form
                 onSubmit={signIn}
                 className="bmk-access-card nexus-login-card mx-auto grid w-full gap-4 rounded-lg border bg-card p-6 sm:p-8"
@@ -866,7 +1040,17 @@ export function ManagedWorkspace() {
                                   "We could not verify that registration is open, so no account was created. Try again later.",
                                   "تعذّر التحقق من إتاحة التسجيل، لذلك لم يُنشأ أي حساب. حاول لاحقًا.",
                                 )
-                              : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
+                              : error === "mfaEnroll"
+                                ? label(
+                                    "Two-factor authentication is required for administrators. Enroll an authenticator app before signing in.",
+                                    "المصادقة الثنائية مطلوبة للمسؤولين. سجّل تطبيق مصادقة قبل تسجيل الدخول.",
+                                  )
+                                : error === "mfaUnverified"
+                                  ? label(
+                                      "We could not verify your account security, so sign-in was not completed. Try again.",
+                                      "تعذّر التحقق من أمان حسابك، لذلك لم يكتمل تسجيل الدخول. حاول مجددًا.",
+                                    )
+                                  : label("Sign-in was unsuccessful.", "تعذّر تسجيل الدخول.")}
                   </p>
                 )}
                 <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>

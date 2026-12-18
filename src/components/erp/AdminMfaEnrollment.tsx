@@ -4,8 +4,9 @@
 // gate existed (src/lib/security/admin-mfa.ts) but no user could enroll, so
 // enforcement could never be switched on safely. Enrollment here uses the
 // live session token over GoTrue REST (see mfa-rest.ts for why not
-// supabase.auth.mfa). Honest state shown to the user: enrolling protects the
-// account once enforcement is enabled; it is not yet enforced at sign-in.
+// supabase.auth.mfa). Honest state shown to the user: a verified factor is
+// challenged at every sign-in; requiring enrollment for admins who have no
+// factor yet stays behind the enforcement flag (see docs/AI_STATE.md).
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -126,8 +127,8 @@ export function AdminMfaEnrollment({ arabic, token, client }: Props) {
       </h3>
       <p className="text-sm text-muted-foreground">
         {l(
-          "Administrators will be required to complete two-factor authentication at sign-in. Enroll your authenticator app now so enforcement can be enabled without locking anyone out. Enrollment alone does not change today's sign-in.",
-          "سيُطلب من المسؤولين إتمام المصادقة الثنائية عند تسجيل الدخول. سجّل تطبيق المصادقة الآن حتى يمكن تفعيل الإلزام دون حظر أي مستخدم. التسجيل وحده لا يغيّر تسجيل الدخول الحالي.",
+          "Once your authenticator app is verified, its 6-digit code will be required at every sign-in. Administrators without a verified factor will be required to enroll when enforcement is enabled.",
+          "بعد التحقق من تطبيق المصادقة، سيُطلب رمزه المكوّن من ستة أرقام عند كل تسجيل دخول. وسيُطلب من المسؤولين الذين لا يملكون عاملاً موثّقاً إتمام التسجيل عند تفعيل الإلزام.",
         )}
       </p>
       {aal && (
