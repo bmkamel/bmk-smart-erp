@@ -13,6 +13,19 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: admin MFA (TOTP) + CSP hardening (code): fail-closed admin
+  MFA gate in `src/lib/security/admin-mfa.ts` (admin roles or `*.admin`
+  permissions; AAL2 allow, verified factor -> challenge, none -> enroll,
+  unknown state never allows) with a structural Supabase `auth.mfa.*`
+  adapter (enroll/challenge/verify, verified-factor listing) and unit
+  tests. Wired into the real session provider sign-in/restore behind
+  `VITE_BMK_ADMIN_MFA_ENFORCED` (default false; enable only after every
+  admin has a verified factor, plus server-side AAL2 enforcement for admin
+  RPCs — neither done yet, so MFA is NOT live). Report-only CSP gained
+  worker/manifest/media/frame source restrictions; broad policy stays
+  Report-Only pending violation review, narrow policy stays enforced.
+  No migration, no live-DB change; RTM still 0/106.
+
 - 2026-12-18: approved logo + main theme (owner directive "نفذ وانشر"):
   owner-approved BMK logo (Business . Management . Knowledge / Nexus Cloud
   ERP, symbol unchanged, resized/compressed only, embedded as data URI in
@@ -134,7 +147,9 @@ Protocol: `docs/AI_COORDINATION.md`.
 2. Payments before any commercial push (legal pages /terms + /privacy and
    SEO naming/sitemap done in code 2026-12-18); no operator/licence details
    until the owner supplies them.
-3. MFA for admins; CSP enforcement after Report-Only violation review.
+3. Admin MFA go-live: enrollment UI + every admin enrolled + server-side
+   AAL2 enforcement, then set VITE_BMK_ADMIN_MFA_ENFORCED=true (gate code
+   done 2026-12-18, not live). CSP enforcement after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
 

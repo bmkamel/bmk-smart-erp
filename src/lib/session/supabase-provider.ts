@@ -15,6 +15,11 @@ import {
 } from "@/integrations/bmk/repositories";
 import type { AppSession, AsyncSessionProvider, SignInCredentials } from "./real-types";
 import type { Branch, Company, Group, Tenant } from "./types";
+import {
+  AdminMfaRequiredError,
+  checkAdminMfaGate,
+  type MfaAuthApi,
+} from "@/lib/security/admin-mfa";
 
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
 const UNGROUPED_ID = "grp-ungrouped";
@@ -44,6 +49,33 @@ function sessionExpiryMs(expiresAtSeconds: number | undefined, now: number): num
   return expiresAtSeconds ? expiresAtSeconds * 1000 : now + DEFAULT_TTL_MS;
 }
 
+/**
+ * Admin MFA gate (AI_STATE next-task #3). Enforced only when
+ * VITE_BMK_ADMIN_MFA_ENFORCED="true" — set that ONLY after every admin has a
+ * verified TOTP factor, or admins below AAL2 cannot finish sign-in. When the
+ * gate blocks, the Supabase session is intentionally left in place so the UI
+ * can run enrollment/challenge (auth.mfa.*) and then retry; the AppSession
+ * is never handed out below AAL2. Server-side AAL2 enforcement for admin
+ * RPCs is still required before claiming MFA live.
+ */
+const ADMIN_MFA_ENFORCED =
+  typeof import.meta !== "undefined" &&
+  (import.meta as { env?: Record<string, string | undefined> }).env?.[
+    "VITE_BMK_ADMIN_MFA_ENFORCED"
+  ] === "true";
+
+async function assertAdminMfaSatisfied(boot: SessionBootstrap): Promise<void> {
+  if (!ADMIN_MFA_ENFORCED) return;
+  const mfa = getBmkClient().auth.mfa as unknown as MfaAuthApi;
+  const decision = await checkAdminMfaGate(mfa, {
+    role: boot.role ?? null,
+    permissions: boot.permissions ?? [],
+  });
+  if (decision.action !== "allow") {
+    throw new AdminMfaRequiredError(decision.action, decision.reason);
+  }
+}
+
 export interface SupabaseSessionProvider extends AsyncSessionProvider {
   readonly kind: "supabase";
   signInWithPassword(credentials: SignInCredentials, now: number): Promise<AppSession>;
@@ -61,6 +93,7 @@ export const supabaseSessionProvider: SupabaseSessionProvider = {
       throw new Error(`[session] Sign-in failed: ${error?.message ?? "no session returned"}`);
     }
     const boot = await bootstrapSession(data.session.access_token);
+    await assertAdminMfaSatisfied(boot);
     return toAppSession(boot, sessionExpiryMs(data.session.expires_at, now));
   },
 
@@ -68,6 +101,7 @@ export const supabaseSessionProvider: SupabaseSessionProvider = {
     const { data, error } = await getBmkClient().auth.getSession();
     if (error || !data.session) return null;
     const boot = await bootstrapSession(data.session.access_token);
+    await assertAdminMfaSatisfied(boot);
     return toAppSession(boot, sessionExpiryMs(data.session.expires_at, now));
   },
 

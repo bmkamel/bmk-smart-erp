@@ -30,4 +30,13 @@ describe("applySecurityHeaders", () => {
     expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'self'");
     expect(CONTENT_SECURITY_POLICY).not.toContain("'unsafe-eval'");
   });
+
+  it("restricts workers, manifests, media and frames in the report-only policy", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain("worker-src 'self' blob:");
+    expect(CONTENT_SECURITY_POLICY).toContain("manifest-src 'self'");
+    expect(CONTENT_SECURITY_POLICY).toContain("media-src 'self' data: blob:");
+    expect(CONTENT_SECURITY_POLICY).toContain("frame-src 'self'");
+    expect(CONTENT_SECURITY_POLICY).not.toContain("worker-src *");
+    expect(CONTENT_SECURITY_POLICY).not.toContain("frame-src *");
+  });
 });
