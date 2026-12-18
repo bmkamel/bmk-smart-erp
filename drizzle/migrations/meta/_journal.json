@@ -547,6 +547,13 @@
       "when": 1797627000000,
       "tag": "0077_calculation_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797628332165,
+      "tag": "0078_apply_pending_0070_0077",
+      "breakpoints": true
     }
   ]
 }
