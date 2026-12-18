@@ -66,9 +66,9 @@ describe("RPC contract schemas (#299)", () => {
       "b is a required scope argument",
     ]);
     expect(validateRpcRequest("bmk_create_journal", { ...valid, b: UUID })).toEqual([]);
-    expect(
-      validateRpcRequest("bmk_create_journal", { ...valid, b: UUID, surprise: 1 }),
-    ).toEqual(["unknown argument surprise for bmk_create_journal"]);
+    expect(validateRpcRequest("bmk_create_journal", { ...valid, b: UUID, surprise: 1 })).toEqual([
+      "unknown argument surprise for bmk_create_journal",
+    ]);
     const { memo: _memo, ...missing } = { ...valid, b: UUID };
     expect(validateRpcRequest("bmk_create_journal", missing)).toEqual([
       "missing argument memo for bmk_create_journal",

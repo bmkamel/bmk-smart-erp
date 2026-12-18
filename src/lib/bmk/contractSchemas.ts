@@ -1,6 +1,5 @@
 import { RPC_SIGNATURES, type RpcName } from "./contract";
 
-
 // ---------------------------------------------------------------------------
 // Executable RPC contract schemas for the Posting / Onboarding / Entitlements
 // core (#299). Input fields are derived from RPC_SIGNATURES in ./contract so the
@@ -27,13 +26,7 @@ export interface RpcFieldSchema {
   scope: boolean;
 }
 
-export type RpcErrorCategory =
-  | "denied"
-  | "conflict"
-  | "validation"
-  | "reference"
-  | "business_rule"
-  | "unknown";
+export type RpcErrorCategory = "denied" | "conflict" | "validation" | "reference" | "business_rule" | "unknown";
 
 export interface RpcErrorSchema {
   code: string;
@@ -153,8 +146,7 @@ export function isCoreRpcEnabled(name: CoreRpcName): boolean {
   return RPC_CONTRACT_SCHEMAS[name].availability.enabled;
 }
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DECIMAL_PATTERN = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 const TIME_PATTERN = /^\d{2}:\d{2}(?::\d{2})?$/;
@@ -181,8 +173,7 @@ function fieldTypeError(field: RpcFieldSchema, value: unknown): string | null {
       (typeof value === "number" && Number.isFinite(value))
       ? null
       : bad;
-  if (type === "integer")
-    return typeof value === "number" && Number.isSafeInteger(value) ? null : bad;
+  if (type === "integer") return typeof value === "number" && Number.isSafeInteger(value) ? null : bad;
   if (type === "bigint")
     return typeof value === "string" && /^[+-]?\d+$/.test(value) ? null : bad;
   if (type === "boolean") return typeof value === "boolean" ? null : bad;
@@ -203,10 +194,7 @@ function fieldTypeError(field: RpcFieldSchema, value: unknown): string | null {
  * null scope arguments and per-type mismatches. Server-side authorization
  * and business rules remain authoritative; this only fails fast client-side.
  */
-export function validateRpcRequest(
-  name: CoreRpcName,
-  args: Record<string, unknown>,
-): string[] {
+export function validateRpcRequest(name: CoreRpcName, args: Record<string, unknown>): string[] {
   const schema = RPC_CONTRACT_SCHEMAS[name];
   const errors: string[] = [];
   const known = new Set(schema.input.map((field) => field.name));
@@ -244,8 +232,7 @@ export interface ParsedRpcError {
 
 /** Classify a PostgREST error body against the contract error schemas. */
 export function parseRpcError(status: number, body: unknown): ParsedRpcError {
-  const record =
-    body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const record = body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
   const code = typeof record["code"] === "string" ? record["code"] : null;
   const message =
     typeof record["message"] === "string" ? record["message"] : `Request failed (${status})`;
