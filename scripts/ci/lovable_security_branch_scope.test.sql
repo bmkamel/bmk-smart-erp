@@ -25,7 +25,8 @@ BEGIN
   INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t,u,true);
   -- Actor is authorised in branch A only, with every permission these RPCs need.
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id)
-  SELECT t,u,rc,c,ba FROM (VALUES('company_admin'),('journal_poster'),('journal_checker'),('ledger_reader')) AS r(rc);
+  SELECT t,u,rc,c,ba FROM (VALUES('company_admin'),('journal_poster'),('journal_checker')) AS r(rc);
+  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id) VALUES(t,u,'ledger_reader',c,NULL);
   INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)
     VALUES(t,current_date-1,current_date+30,'ACTIVE');
   INSERT INTO bmk.tenant_module_subscriptions(tenant_id,module_code,enabled) VALUES
