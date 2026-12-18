@@ -38,6 +38,7 @@ export function MfaChallengeCard({ arabic, busy, failed, onSubmit, onCancel }: P
 
   return (
     <form
+      noValidate
       onSubmit={submit}
       className="bmk-access-card nexus-login-card mx-auto grid w-full gap-4 rounded-lg border bg-card p-6 sm:p-8"
     >
@@ -68,10 +69,7 @@ export function MfaChallengeCard({ arabic, busy, failed, onSubmit, onCancel }: P
       </label>
       {malformed && (
         <p role="alert">
-          {label(
-            "The code must be exactly 6 digits.",
-            "يجب أن يتكوّن الرمز من ستة أرقام بالضبط.",
-          )}
+          {label("The code must be exactly 6 digits.", "يجب أن يتكوّن الرمز من ستة أرقام بالضبط.")}
         </p>
       )}
       {failed && !malformed && (
@@ -83,9 +81,7 @@ export function MfaChallengeCard({ arabic, busy, failed, onSubmit, onCancel }: P
         </p>
       )}
       <Button variant="gold" className="nexus-signin-button h-11" disabled={busy}>
-        {busy
-          ? label("Please wait…", "يرجى الانتظار…")
-          : label("Verify", "التحقق")}
+        {busy ? label("Please wait…", "يرجى الانتظار…") : label("Verify", "التحقق")}
       </Button>
       <Button type="button" variant="link" disabled={busy} onClick={onCancel}>
         {label("Cancel sign-in", "إلغاء تسجيل الدخول")}

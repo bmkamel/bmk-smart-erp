@@ -42,13 +42,7 @@ test("malformed code is refused locally without submitting (Arabic)", () => {
 test("failed verification and cancel are surfaced", () => {
   const onCancel = vi.fn();
   render(
-    <MfaChallengeCard
-      arabic={false}
-      busy={false}
-      failed
-      onSubmit={vi.fn()}
-      onCancel={onCancel}
-    />,
+    <MfaChallengeCard arabic={false} busy={false} failed onSubmit={vi.fn()} onCancel={onCancel} />,
   );
   expect(screen.getByText(/could not be verified/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Cancel sign-in" }));
