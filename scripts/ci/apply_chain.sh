@@ -32,6 +32,8 @@ echo "==> applying ${#TAGS[@]} migrations in journal order"
 for tag in "${TAGS[@]}"; do
   "${PSQL[@]}" -f "$MIG/$tag.sql"
 done
+echo "==> running rollback-only Lovable Security branch/module scope regression (0076)"
+"${PSQL[@]}" -f "$ROOT/scripts/ci/lovable_security_branch_scope.test.sql"
 echo "==> running rollback-only inventory transfer lifecycle UAT"
 "${PSQL[@]}" -f "$ROOT/scripts/ci/inventory_transfers.test.sql"
 echo "==> verifying P0 finance ACLs after migration replay"
