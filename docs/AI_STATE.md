@@ -13,6 +13,21 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: admin MFA enrollment UI (code): the gate from the earlier
+  batch had no way for anyone to enroll, so enforcement could never be
+  switched on safely. `AdminMfaEnrollment` (Configuration Center, bilingual
+  formal AR/EN) lists verified TOTP factors, enrolls via QR + manual setup
+  key, verifies the 6-digit code, and removes factors only after explicit
+  confirmation; stale unverified factors are cleared on re-enroll. Calls go
+  over GoTrue REST with the live session token (`src/lib/security/mfa-rest.ts`)
+  because the real ManagedWorkspace sign-in issues its token via REST and
+  the Supabase JS client holds no session for password users — the earlier
+  gate wiring in `supabase-provider.ts` is therefore NOT on the real sign-in
+  path and must not be described as such. MFA is still NOT enforced/live:
+  remaining are every admin enrolled, an admin-role signal in the real
+  sign-in path, sign-in challenge UI, and server-side AAL2 for admin RPCs.
+  No migration, no live-DB change, no Lovable credits; RTM still 0/106.
+
 - 2026-12-18: RTM traceability expansion (#302, code+docs): links 10 -> 44
   in `docs/rtm/traceability.json` (PLT/FIN/OPS/EDU core; every SCR/RPC/
   evidence path verified real before push) and CI enforcement via
@@ -158,9 +173,11 @@ Protocol: `docs/AI_COORDINATION.md`.
 2. Payments before any commercial push (legal pages /terms + /privacy and
    SEO naming/sitemap done in code 2026-12-18); no operator/licence details
    until the owner supplies them.
-3. Admin MFA go-live: enrollment UI + every admin enrolled + server-side
-   AAL2 enforcement, then set VITE_BMK_ADMIN_MFA_ENFORCED=true (gate code
-   done 2026-12-18, not live). CSP enforcement after Report-Only review.
+3. Admin MFA go-live: enrollment UI done 2026-12-18 (Configuration Center);
+   remaining: every admin enrolled, admin-role signal + challenge UI in the
+   real ManagedWorkspace sign-in path, server-side AAL2 enforcement, then
+   enable enforcement (not live yet). CSP enforcement after Report-Only
+   review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
 
@@ -182,4 +199,5 @@ Protocol: `docs/AI_COORDINATION.md`.
   `db-reproducibility`); do not work from a state older than this file.
 
 ## Owner update 2026-12-18 — financial engines
+
 Prepaid Engine, Accrual Engine and Revenue Engine added to Blueprint/architecture spec `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`; design approved, implementation/acceptance pending. Logo/main theme applied separately in PR #324.
