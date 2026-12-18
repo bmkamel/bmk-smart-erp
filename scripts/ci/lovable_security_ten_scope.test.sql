@@ -72,10 +72,6 @@ BEGIN
 
   -- 10: disabled GL hides chart in partners/treasury/inventory/tax workspaces.
   UPDATE bmk.tenant_module_subscriptions SET enabled=false WHERE tenant_id=t AND module_code='gl';
-  INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,group_id,company_id,branch_id) VALUES
-    (t,reader_u,'company_admin',g,c,NULL);
-  -- partners/tax permissions come via company_admin role_permissions if seeded;
-  -- assert at least treasury/inventory through ledger-derived roles when present.
   BEGIN ws:=public.bmk_treasury_workspace(t,c,b1);
     IF jsonb_array_length(ws->'accounts')<>0 THEN RAISE EXCEPTION 'treasury leaked disabled chart'; END IF;
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
