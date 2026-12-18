@@ -28,5 +28,8 @@ BEGIN
   IF v_def NOT LIKE '%direct_post_journal%' THEN
     RAISE EXCEPTION 'manual journal save must honor direct policy server-side';
   END IF;
+  IF v_def NOT LIKE '%require_module%' OR v_def NOT LIKE '%''gl''%' THEN
+    RAISE EXCEPTION 'manual journal save must keep the gl module entitlement gate';
+  END IF;
   RAISE NOTICE 'PASS: company posting policy catalog and ACLs';
 END $policy$;

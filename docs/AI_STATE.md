@@ -4,14 +4,24 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `f62843a` (merge of PR #344, sign-in MFA
-  challenge; later commits may follow).
+- **main at last update:** `0174f4c` (merge of PR #347, Lovable Security
+  branch/module scope; the migration-integrity fix below follows it).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: migration integrity fixes (code only, NOT live-applied):
+  0071 snapshot `prevId` corrected to the 0070 snapshot id
+  `071d238e-5ee0-45fb-b464-d432559b8fc2` (snapshot chain now enforced by
+  `scripts/ci/check_migrations.py`); 0073 `public.bmk_create_journal`
+  restored the live gl module gate `PERFORM bmk.require_module(t,c,'gl');`
+  (registry row 67) that its redefinition had dropped, asserted by
+  `posting_policy.test.sql` now wired into `apply_chain.sh`. Managed
+  application of 0070-0076 still pending owner approval; no live migration
+  applied here, no Lovable credits.
 
 - 2026-12-18: Lovable Security five findings closure in code (migration
   0076, code only): branch-scoped actors can no longer approve another

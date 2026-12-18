@@ -4,7 +4,9 @@
 Enforces, for drizzle/migrations:
   1. Every journal tag has a matching <tag>.sql file, and every .sql file is in the journal.
   2. Journal idx values are unique and strictly increasing.
-  3. Additive-only policy: no destructive table ops (DROP TABLE / TRUNCATE / DROP SCHEMA /
+  3. Snapshot chain: every meta/*_snapshot.json (after the first, in name order)
+     has prevId equal to the previous snapshot's id, and snapshot ids are unique.
+  4. Additive-only policy: no destructive table ops (DROP TABLE / TRUNCATE / DROP SCHEMA /
      DROP COLUMN / ALTER COLUMN ... DROP) in any migration. DROP of FUNCTION/TRIGGER/POLICY
      with IF EXISTS is allowed (idempotent redefinition).
 
@@ -65,7 +67,24 @@ def main():
     if idxs != sorted(idxs):
         fail(f"journal idx not strictly increasing: {idxs}")
 
-    # (3) additive-only scan
+    # (3) snapshot chain integrity (prevId -> previous snapshot id)
+    meta_dir = os.path.join(MIG_DIR, "meta")
+    snapshots = sorted(f for f in os.listdir(meta_dir) if f.endswith("_snapshot.json"))
+    seen_ids = {}
+    prev_name = prev_id = None
+    for name in snapshots:
+        snap = json.load(open(os.path.join(meta_dir, name)))
+        snap_id, snap_prev = snap.get("id"), snap.get("prevId")
+        if not snap_id:
+            fail(f"snapshot {name} has no id")
+        if snap_id in seen_ids:
+            fail(f"duplicate snapshot id {snap_id} in {seen_ids[snap_id]} and {name}")
+        seen_ids[snap_id] = name
+        if prev_id is not None and snap_prev != prev_id:
+            fail(f"snapshot chain broken: {name} prevId {snap_prev} != {prev_name} id {prev_id}")
+        prev_name, prev_id = name, snap_id
+
+    # (4) additive-only scan
     violations = []
     for f in sql_files:
         path = os.path.join(MIG_DIR, f + ".sql")
