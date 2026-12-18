@@ -13,6 +13,17 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: executable module/entitlement catalog (#301, code):
+  `src/lib/bmk/entitlements.ts` — fail-closed AllowedAccess
+  (subscription AND subscribed AND company-activated AND role AND scope,
+  every failing term reported), catalog derived from `AREAS` (10 module
+  codes, 21 areas, no drift), family 31 recorded owner-confirmed with no
+  invented module code, setup profiles distinct from pricing tiers
+  (activate only subscribed modules, preserve explicit disables).
+  `entitlements.test.ts` executes negative tests N1–N8. Presentation-side
+  mirror only; server RPC/RLS remain the authority. No migration, no
+  live-DB change; RTM still 0/106, Blueprint review_candidate.
+
 - 2026-12-18: legal/SEO batch (code): public bilingual (formal Arabic RTL +
   English) /terms and /privacy for Nexus Cloud ERP by BMK Nexus
   (BMK = Business . Management . Knowledge), footer links, sitemap entries,
