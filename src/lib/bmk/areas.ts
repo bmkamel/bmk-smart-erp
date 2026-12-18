@@ -93,6 +93,18 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "end-of-service",
+    module: "gl",
+    section: "financials",
+    en: "End-of-service benefit (UAE / Saudi Arabia)",
+    ar: "مكافأة نهاية الخدمة (الإمارات / السعودية)",
+    // Calculation/proposal screens only until persistence tables/RPCs are
+    // applied through the owner-approved managed migration path; no RPC is
+    // called from this area yet, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "allocations",
     module: "gl",
     section: "financials",
