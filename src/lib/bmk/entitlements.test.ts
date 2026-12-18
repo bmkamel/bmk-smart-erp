@@ -39,6 +39,7 @@ describe("module catalog (#301)", () => {
       "education",
       "fixed_assets",
       "gl",
+      "hr_payroll",
       "inventory",
       "procurement",
       "sales",

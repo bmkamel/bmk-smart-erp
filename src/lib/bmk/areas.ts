@@ -96,6 +96,20 @@ export const AREAS: Area[] = [
     actions: [],
   },
   {
+    id: "payroll",
+    module: "hr_payroll",
+    section: "financials",
+    en: "Human resources & payroll",
+    ar: "الموارد البشرية والرواتب",
+    // Calculation/proposal screens only until employee records, attendance
+    // and persistence tables/RPCs are applied through the owner-approved
+    // managed migration path; no RPC is called from this area yet, so
+    // views/actions stay empty by design. The hr_payroll module code
+    // already exists in the module seed / trial signup.
+    views: [],
+    actions: [],
+  },
+  {
     id: "recurring",
     module: "gl",
     section: "financials",
