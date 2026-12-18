@@ -23,6 +23,7 @@ import { FixedAssetsWorkspace } from "@/components/erp/FixedAssetsWorkspace";
 import { ChartOfAccountsWorkspace } from "@/components/erp/ChartOfAccountsWorkspace";
 import { LeasePostingWorkspace } from "@/components/erp/LeasePostingWorkspace";
 import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorkspace";
+import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliationWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -36,6 +37,8 @@ const recurringTemplateMigrationVerified =
   import.meta.env["VITE_BMK_RECURRING_TEMPLATE_0034_APPLIED"] === "true";
 const governedPostingMigrationVerified =
   import.meta.env["VITE_BMK_GOVERNED_POSTING_0072_APPLIED"] === "true";
+const bankReconciliationMigrationVerified =
+  import.meta.env["VITE_BMK_BANK_RECONCILIATION_0074_APPLIED"] === "true";
 const leasePostingMigrationVerified =
   import.meta.env["VITE_BMK_LEASE_POSTING_0056_APPLIED"] === "true";
 const inventoryTransfersMigrationVerified =
@@ -414,7 +417,12 @@ export function ModuleWorkspace({
           enabled={recurringTemplateMigrationVerified}
         />
         {governedPostingMigrationVerified && (
-          <GovernedPostingWorkspace scope={scope} token={token} arabic={arabic} />
+          <GovernedPostingWorkspace
+            scope={scope}
+            token={token}
+            arabic={arabic}
+            defaultKind="recurring"
+          />
         )}
       </>
     );
@@ -423,7 +431,12 @@ export function ModuleWorkspace({
       <>
         <FixedAssetsWorkspace scope={scope} token={token} arabic={arabic} />
         {governedPostingMigrationVerified && (
-          <GovernedPostingWorkspace scope={scope} token={token} arabic={arabic} />
+          <GovernedPostingWorkspace
+            scope={scope}
+            token={token}
+            arabic={arabic}
+            defaultKind="depreciation"
+          />
         )}
       </>
     );
@@ -627,6 +640,25 @@ export function ModuleWorkspace({
             </div>
           )}
         </div>
+      )}
+      {area.id === "treasury" && governedPostingMigrationVerified && (
+        <GovernedPostingWorkspace
+          scope={scope}
+          token={token}
+          arabic={arabic}
+          defaultKind="treasury_receipt"
+        />
+      )}
+      {area.id === "treasury" && bankReconciliationMigrationVerified && (
+        <BankReconciliationWorkspace scope={scope} token={token} arabic={arabic} />
+      )}
+      {area.id === "treasury" && !bankReconciliationMigrationVerified && (
+        <p role="note" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          {label(
+            "Bank reconciliation is unavailable until migration 0074 is applied and verified live.",
+            "المطابقة البنكية غير متاحة حتى تطبيق الترحيل 0074 والتحقق منه حياً.",
+          )}
+        </p>
       )}
     </section>
   );

@@ -41,7 +41,7 @@ const schema = z.object({
   ),
 });
 type Data = z.infer<typeof schema>;
-type Props = { scope: Scope; token: string; arabic: boolean };
+type Props = { scope: Scope; token: string; arabic: boolean; defaultKind?: GovernedPostingKind };
 const KINDS: { value: GovernedPostingKind; label: Key }[] = [
   { value: "depreciation", label: "governedKindDepreciation" },
   { value: "disposal", label: "governedKindDisposal" },
@@ -50,13 +50,18 @@ const KINDS: { value: GovernedPostingKind; label: Key }[] = [
   { value: "treasury_payment", label: "governedKindTreasuryPayment" },
 ];
 
-export function GovernedPostingWorkspace({ scope, token, arabic }: Props) {
+export function GovernedPostingWorkspace({
+  scope,
+  token,
+  arabic,
+  defaultKind = "recurring",
+}: Props) {
   const lang: Lang = arabic ? "ar" : "en";
   const label = useCallback((key: Key) => t(key, lang), [lang]);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [kind, setKind] = useState<GovernedPostingKind>("recurring");
+  const [kind, setKind] = useState<GovernedPostingKind>(defaultKind);
   const [periodId, setPeriodId] = useState("");
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
