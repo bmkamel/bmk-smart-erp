@@ -4,14 +4,27 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `b525ee3b3c8f003ac6b61782fdd8044346f78019`
-  (merge of PR #324, approved logo + main navy & gold theme; later commits may follow).
+- **main at last update:** `6bdaa25e49f278022b4487c765e6e56c992ddfd8`
+  (merge of PR #337, executable accounting seeds #300; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: executable financial engines (code): `src/lib/bmk/financialEngines.ts`
+  implements the owner-approved Prepaid / Accrual / Revenue design as a pure
+  calculation core — integer minor units, largest-remainder allocation that
+  always sums to the source amount, straight-line prepaid/deferred-revenue
+  schedules (120,000/12 = 10,000 acceptance example) with closed-period and
+  idempotency guards, IAS 37 provision roll-forward, accrual settlement
+  difference, IFRS 9 ECL (exposure x PD x LGD), one-time auto-reversal guard,
+  IFRS 15 relative-SSP allocation, progress-capped recognition, contract
+  asset/liability and constrained variable consideration. Proposals only:
+  posting stays on the governed path, server remains authority. No migration,
+  no live-DB change, no Lovable credits; tables/RPCs/screens/reports and live
+  acceptance remain pending, RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-18: executable accounting seeds (#300, code): `src/lib/bmk/accountingSeeds.ts`
   makes COA_SEEDS_AR_EN.md executable — COA template + structural validation
@@ -170,10 +183,15 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Open claims
 
-- No open PRs at this update. Open `ai-task` issues #298–#303 are
-  `status:ready` (Wave 1 contracts/RTM/catalogues; #303 workflow docs
-  classification is blocked on the GitHub App workflows permission, 403
-  on `.github/workflows/**` tree creation — needs App permission or an
+- Open PR #329 (transparent-logo integration) is conflicted/stale after
+  #331/#332/#333 landed the approved transparent logo, duplicate-strapline
+  removal and login-logo sizing on main; do not merge #329 as-is — close it
+  as superseded or rebase only for a verified remaining delta. Open
+  `ai-task` issues: #298 (data dictionary remainder: ALTER-merged columns +
+  bilingual labels), #300 (executable seeds merged in PR #337; issue closure
+  pending), #302 (RTM traceability expanded to 44 links; 62 unlinked),
+  #303 (workflow docs classification blocked on the GitHub App workflows
+  permission, 403 on `.github/workflows/**` — needs App permission or an
   owner push; prepared patch kept locally by Baz).
 
 ## Next tasks (in order)
