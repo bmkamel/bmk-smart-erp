@@ -1,10 +1,27 @@
 # BMK Nexus — Canonical appearance themes (24)
 
-Single source of truth for the theme count and stable IDs. **Count = 24.** Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
+Single source of truth for the theme count and stable IDs. **Count = 24.**
+Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
 
-- **Default:** `clean-slate` (Clean Slate) for missing/invalid saved choices, including the no‑JavaScript CSS fallback.
-- **BMK preset:** `bmk` (globe + teal/gold sign‑in), available but not forced.
-- A valid saved choice takes precedence, survives reload and sign‑in/out on the same browser (`bmk-appearance` storage key), and never affects data, permissions or accounting.
+- **Approved main theme (owner, 2026-12-18):** Nexus navy & gold.
+  `bmk` is the light main theme and the default; `midnight-executive`
+  is recolored as its dark counterpart. Palette: navy `#0A234E`,
+  light navy `#1B3A6B`, gold `#C9A227`, soft gold `#E8C96A`,
+  comfortable background `#F6F8FC`. Logo symbol unchanged; animated
+  logo pending owner approval later. No other proposed theme is
+  applied as the main theme.
+
+- **Default:** `bmk` (Nexus Navy & Gold, light) for missing/invalid
+  saved choices, including the no-JavaScript CSS fallback
+  (`:root:not([data-theme])`).
+
+- **Enterprise picker:** `bmk`, `midnight-executive`, `clean-slate`
+  (`ENTERPRISE_THEMES`).
+
+- A valid saved choice takes precedence, survives reload and sign-in/out
+  on the same browser (`bmk-appearance` storage key), and never affects
+  data, permissions or accounting. All other presets remain selectable;
+  none is forced.
 
 ## Stable theme IDs (24)
 
@@ -23,4 +40,6 @@ Single source of truth for the theme count and stable IDs. **Count = 24.** Deriv
 | 11 | `titanium` | 23 | `midnight-executive` |
 | 12 | `forest` | 24 | `warm-redwood` |
 
-Authority: `PROJECT_VISION.md` ("Preserve all 24 appearance presets"), `PROJECT_STATE` (2026‑12‑14, "24 stable appearance IDs"), `src/lib/themes.ts`. If `themes.ts` changes, update this file and keep docs in step.
+Authority: owner decision 2026-12-18 (approved logo + main navy & gold
+theme, PR #324), `src/lib/themes.ts`. If `themes.ts` changes, update
+this file and keep docs in step.
