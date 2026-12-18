@@ -13,6 +13,17 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: RTM traceability expansion (#302, code+docs): links 10 -> 44
+  in `docs/rtm/traceability.json` (PLT/FIN/OPS/EDU core; every SCR/RPC/
+  evidence path verified real before push) and CI enforcement via
+  `src/test/rtmTraceability.test.ts` (vitest required checks fail on broken
+  links or unrecorded acceptance claims) — no workflow-file edit needed.
+  62 requirements explicitly unlinked; RTM accepted still 0/106, Blueprint
+  review_candidate. No migration, no live-DB change, no Lovable credits.
+  Theme/logo note: main navy & gold theme already applied in PR #324;
+  PR #329 (transparent-logo integration) is conflicted (dirty) after
+  #330/#332 merged and must be rebased before merge — do not merge as-is.
+
 - 2026-12-18: admin MFA (TOTP) + CSP hardening (code): fail-closed admin
   MFA gate in `src/lib/security/admin-mfa.ts` (admin roles or `*.admin`
   permissions; AAL2 allow, verified factor -> challenge, none -> enroll,
