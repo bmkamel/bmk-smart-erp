@@ -505,6 +505,13 @@
       "when": 1797537072368,
       "tag": "0071_governed_posting_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797537073368,
+      "tag": "0072_governed_posting_workspace",
+      "breakpoints": true
     }
   ]
 }

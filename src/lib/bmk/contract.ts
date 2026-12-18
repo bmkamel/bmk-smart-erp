@@ -1,3 +1,5 @@
+import type { Database } from "@/integrations/supabase/types";
+
 // Generated from live public.bmk_* signatures. Migration-gated RPC contracts from checked-in migrations 0048/0049 stay disabled until deployment is verified.
 export const RPC_SIGNATURES = {
   bmk_add_platform_admin: [
@@ -1179,6 +1181,10 @@ export const RPC_SIGNATURES = {
     ["c", "uuid"],
     ["p_instance_id", "uuid"],
   ],
+  bmk_governed_posting_workspace: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+  ],
   bmk_action_governed_posting: [
     ["t", "uuid"],
     ["c", "uuid"],
@@ -1216,7 +1222,6 @@ export const RPC_SIGNATURES = {
 export type RpcName = keyof typeof RPC_SIGNATURES;
 
 // Typed contracts derived from generated Database function types (#299).
-import type { Database } from "@/integrations/supabase/types";
 export type RpcFunctions = Database["public"]["Functions"];
 export type RpcRequest<Name extends RpcName> = Name extends keyof RpcFunctions
   ? RpcFunctions[Name]["Args"]
