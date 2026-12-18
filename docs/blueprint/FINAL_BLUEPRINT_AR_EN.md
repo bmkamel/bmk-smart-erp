@@ -607,5 +607,5 @@ Baz and Codex: independently review exact revised SHA, vote Approve/Amend/Object
 
 **Validation rule:** all 190 unique sequential IDs, references to sections, review state and exact reviewed revision; structural validation is necessary, not sufficient. Test acceptance evidence separately against the actual release.
 
-## Owner update 2026-12-18 — identity and financial engines
-Temporary approved BMK logo (until animated approval), main navy-and-gold theme only, and three independent engines added to the plan: Prepaid Engine, Accrual Engine, Revenue Engine (IFRS 15). Full spec: `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`. Approved design, not live implementation.
+## Owner update 2026-12-18 — financial engines
+Three independent engines added: Prepaid Engine, Accrual Engine, Revenue Engine (IFRS 15). Spec: `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`. Approved design, not live implementation.

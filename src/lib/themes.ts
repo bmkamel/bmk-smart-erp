@@ -1,6 +1,6 @@
 // Theme IDs are stable; all visual values live in styles.css.
 export const THEMES = [
-  { id: "bmk", en: "BMK Teal & Gold", ar: "تيل وذهبي BMK", light: false },
+  { id: "bmk", en: "Nexus Navy & Gold (Main)", ar: "كحلي وذهبي Nexus (الرئيسي)", light: true },
   { id: "onyx", en: "Royal Onyx", ar: "أونيكس ملكي", light: false },
   { id: "sapphire", en: "Sapphire", ar: "ياقوت أزرق", light: false },
   { id: "emerald", en: "Emerald", ar: "زمردي", light: false },
@@ -21,19 +21,24 @@ export const THEMES = [
   { id: "sunset", en: "Sahara Sunset", ar: "غروب الصحراء", light: true },
   { id: "carbon", en: "Carbon", ar: "كربوني", light: false },
   { id: "pearl", en: "Pearl & Jade", ar: "لؤلؤي ويشمي", light: true },
-  { id: "clean-slate", en: "Nexus Navy & Gold — Light", ar: "كحلي وذهبي — فاتح", light: true },
-  { id: "midnight-executive", en: "Nexus Navy & Gold — Dark", ar: "كحلي وذهبي — داكن", light: false },
+  { id: "clean-slate", en: "Clean Slate", ar: "أردوازي نقي", light: true },
+  {
+    id: "midnight-executive",
+    en: "Nexus Navy & Gold (Dark)",
+    ar: "كحلي وذهبي Nexus (داكن)",
+    light: false,
+  },
   { id: "warm-redwood", en: "Warm Redwood", ar: "خشب أحمر دافئ", light: true },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
-export const DEFAULT_THEME: ThemeId = "clean-slate";
+export const DEFAULT_THEME: ThemeId = "bmk";
 export const THEME_STORAGE_KEY = "bmk-appearance";
 export function resolveTheme(value: string | null): ThemeId {
   return THEMES.find((theme) => theme.id === value)?.id ?? DEFAULT_THEME;
 }
 
 export const ENTERPRISE_THEMES = [
-  "clean-slate",
+  "bmk",
   "midnight-executive",
-  "warm-redwood",
+  "clean-slate",
 ] as const satisfies readonly ThemeId[];

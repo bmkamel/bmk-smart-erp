@@ -3210,5 +3210,5 @@ RTM ‏0/106، رؤية مكتملة جزئياً، جاهزية بيع غير �
 
 Some companies lack enough users for maker/checker/poster separation. The Setup Wizard therefore asks per company, and a company admin may change it later in Configuration Center: `maker_checker_poster` (safe default; three different people) or `direct` (save posts automatically in the same server transaction). Direct never bypasses balance, open-period, active postable leaf-account, module, tenant/company scope or audit checks; failure rolls back the whole save, and in-flight requests keep separation of duties. Implemented in migration 0073 plus wizard/configuration/server behaviour; merge/publish do not prove live activation before managed application and live verification.
 
-## تحديث مالك 2026-12-18 — هوية ومحركات مالية
-اعتمد المالك مؤقتاً لوجو BMK (حتى اعتماد المتحرك) والثيم الرئيسي الكحلي الذهبي فقط (`#0A234E #1B3A6B #C9A227 #E8C96A #F6F8FC`) فاتحاً وداكناً RTL متجاوباً. وأضاف للمخطط ثلاثة محركات مستقلة: Prepaid Engine لإطفاء المقدمات، Accrual Engine للاستحقاقات والمخصصات، Revenue Engine لاعتراف إيرادات العقود IFRS 15. المواصفة الكاملة: `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`. تصميم معتمد، لا ادعاء تنفيذ حي.
+## تحديث مالك 2026-12-18 — محركات مالية
+أضاف المالك للمخطط ثلاثة محركات مستقلة: Prepaid Engine لإطفاء المقدمات، Accrual Engine للاستحقاقات والمخصصات، Revenue Engine لاعتراف إيرادات العقود IFRS 15. المواصفة: `docs/blueprint/FINANCIAL_ENGINES_PREPAID_ACCRUAL_REVENUE_AR_EN.md`. تصميم معتمد، لا ادعاء تنفيذ حي.
