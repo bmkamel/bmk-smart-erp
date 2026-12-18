@@ -1229,6 +1229,11 @@ export function ManagedWorkspace() {
               +971 55 927 6944
             </a>
           </span>
+          <span>
+            <a href="/terms">{label("Terms of Use", "شروط الاستخدام")}</a>
+            {" · "}
+            <a href="/privacy">{label("Privacy Policy", "سياسة الخصوصية")}</a>
+          </span>
           <ContactForm arabic={arabic} />
         </footer>
       </main>
