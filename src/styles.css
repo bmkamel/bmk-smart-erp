@@ -1292,3 +1292,61 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .enterprise-header .bmk-header > div { justify-content: flex-start; gap: 6px; }
   .enterprise-header .bmk-header button { font-size: 12px; }
 }
+
+/* Approved main theme (owner, 2026-12-18): BMK navy & gold, light and dark.
+   Palette: navy #0A234E, light navy #1B3A6B, gold #C9A227,
+   soft gold #E8C96A, comfortable background #F6F8FC.
+   Logo symbol unchanged. Other presets remain available, not applied. */
+:root[data-theme="bmk-light"], .theme-swatch[data-theme="bmk-light"], :root:not([data-theme]) {
+  color-scheme: light;
+  --background: #F6F8FC; --foreground: #0A234E; --card: #FFFFFF; --card-foreground: #0A234E;
+  --popover: #FFFFFF; --popover-foreground: #0A234E;
+  --primary: #0A234E; --primary-foreground: #FFFFFF; --primary-hover: #1B3A6B;
+  --secondary: #EAF0F8; --secondary-foreground: #0A234E;
+  --muted: #EAF0F8; --muted-foreground: #51637C;
+  --accent: #F3EAD2; --accent-foreground: #0A234E;
+  --border: #D9E1EE; --input: #C3D0E4; --ring: #8A6D14;
+  --chart-1: #0A234E; --chart-2: #C9A227; --chart-3: #1B3A6B; --chart-4: #E8C96A; --chart-5: #51637C;
+  --chrome: #FFFFFF; --chrome-foreground: #0A234E;
+  --sidebar: #FFFFFF; --sidebar-foreground: #0A234E;
+  --sidebar-primary: #0A234E; --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: color-mix(in oklab, #0A234E 8%, transparent); --sidebar-accent-foreground: #0A234E;
+  --sidebar-border: color-mix(in oklab, #0A234E 14%, transparent); --sidebar-ring: #8A6D14;
+  --auth-background: #0A234E; --auth-foreground: #F6F8FC; --auth-muted: #B9C6DA;
+  --auth-card: color-mix(in oklab, #1B3A6B 72%, transparent);
+  --auth-border: color-mix(in oklab, #C9A227 45%, transparent);
+  --auth-glow: color-mix(in oklab, #C9A227 24%, transparent);
+  --gold: #C9A227; --gold-foreground: #0A234E; --gold-highlight: #E8C96A;
+  --gradient-gold: linear-gradient(105deg, #E8C96A, #C9A227 58%);
+  --shadow-gold-button: 0 10px 30px -12px color-mix(in oklab, #C9A227 65%, transparent);
+  --destructive: #B42318; --destructive-foreground: #FFFFFF;
+  --warning: #8A6D14; --warning-foreground: #FFFFFF;
+}
+:root[data-theme="bmk-dark"], .theme-swatch[data-theme="bmk-dark"],
+:root[data-theme="bmk"], .theme-swatch[data-theme="bmk"], .dark {
+  color-scheme: dark;
+  --background: #081C3D; --foreground: #F6F8FC; --card: #0A234E; --card-foreground: #F6F8FC;
+  --popover: #0E2A57; --popover-foreground: #F6F8FC;
+  --primary: #C9A227; --primary-foreground: #0A234E; --primary-hover: #E8C96A;
+  --secondary: #1B3A6B; --secondary-foreground: #F6F8FC;
+  --muted: #10294E; --muted-foreground: #B9C6DA;
+  --accent: #1B3A6B; --accent-foreground: #F6F8FC;
+  --border: #24406E; --input: #2A4A7D; --ring: #E8C96A;
+  --chart-1: #E8C96A; --chart-2: #C9A227; --chart-3: #7FA6D9; --chart-4: #F6F8FC; --chart-5: #51637C;
+  --chrome: #0A234E; --chrome-foreground: #F6F8FC;
+  --sidebar: #081C3D; --sidebar-foreground: #F6F8FC;
+  --sidebar-primary: #C9A227; --sidebar-primary-foreground: #0A234E;
+  --sidebar-accent: color-mix(in oklab, #F6F8FC 10%, transparent); --sidebar-accent-foreground: #F6F8FC;
+  --sidebar-border: color-mix(in oklab, #F6F8FC 14%, transparent); --sidebar-ring: #E8C96A;
+  --auth-background: #061630; --auth-foreground: #F6F8FC; --auth-muted: #B9C6DA;
+  --auth-card: color-mix(in oklab, #0A234E 78%, transparent);
+  --auth-border: color-mix(in oklab, #C9A227 45%, transparent);
+  --auth-glow: color-mix(in oklab, #C9A227 24%, transparent);
+  --gold: #C9A227; --gold-foreground: #0A234E; --gold-highlight: #E8C96A;
+  --gradient-gold: linear-gradient(105deg, #E8C96A, #C9A227 58%);
+  --shadow-gold-button: 0 10px 30px -12px color-mix(in oklab, #C9A227 65%, transparent);
+  --destructive: #F97066; --destructive-foreground: #3B0A06;
+  --warning: #E8C96A; --warning-foreground: #0A234E;
+}
+:root[data-theme="bmk-light"] ::selection, :root[data-theme="bmk-dark"] ::selection,
+:root:not([data-theme]) ::selection { background: #E8C96A; color: #0A234E; }

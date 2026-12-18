@@ -8,15 +8,18 @@ import {
 } from "@/lib/themes";
 
 describe("Appearance presets", () => {
-  it("provides Clean Slate as the default plus twenty-three additional choices", () => {
-    expect(DEFAULT_THEME).toBe("clean-slate");
-    expect(THEMES.filter((theme) => theme.id !== DEFAULT_THEME)).toHaveLength(23);
-    expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(24);
+  it("provides the approved BMK navy & gold light theme as default, with its dark pair", () => {
+    expect(DEFAULT_THEME).toBe("bmk-light");
+    expect(THEMES[0]).toMatchObject({ id: "bmk-light", light: true });
+    expect(THEMES[1]).toMatchObject({ id: "bmk-dark", light: false });
+    expect(THEMES).toHaveLength(25);
+    expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(25);
+    expect(ENTERPRISE_THEMES.slice(0, 2)).toEqual(["bmk-light", "bmk-dark"]);
   });
-  it("preserves every existing saved appearance choice and the storage key", () => {
+
+  it("preserves every other saved appearance choice and the storage key", () => {
     expect(THEME_STORAGE_KEY).toBe("bmk-appearance");
-    expect(THEMES.map((theme) => theme.id).slice(0, 21)).toEqual([
-      "bmk",
+    expect(THEMES.map((theme) => theme.id).slice(2, 22)).toEqual([
       "onyx",
       "sapphire",
       "emerald",
@@ -42,11 +45,23 @@ describe("Appearance presets", () => {
     expect(THEMES.some((theme) => theme.light)).toBe(true);
     expect(THEMES.some((theme) => !theme.light)).toBe(true);
   });
-  it("adds the three enterprise themes after the original presets", () => {
-    expect(THEMES.map((theme) => theme.id).slice(21)).toEqual([...ENTERPRISE_THEMES]);
+
+  it("keeps the enterprise themes after the original presets", () => {
+    expect(THEMES.map((theme) => theme.id).slice(22)).toEqual([
+      "clean-slate",
+      "midnight-executive",
+      "warm-redwood",
+    ]);
+    expect(ENTERPRISE_THEMES.slice(2)).toEqual([
+      "clean-slate",
+      "midnight-executive",
+      "warm-redwood",
+    ]);
   });
-  it("falls back to Clean Slate for invalid or missing choices", () => {
-    expect(resolveTheme("unknown")).toBe("clean-slate");
-    expect(resolveTheme(null)).toBe("clean-slate");
+
+  it("maps the legacy BMK choice to dark and falls back to the main light theme", () => {
+    expect(resolveTheme("bmk")).toBe("bmk-dark");
+    expect(resolveTheme("unknown")).toBe("bmk-light");
+    expect(resolveTheme(null)).toBe("bmk-light");
   });
 });

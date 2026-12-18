@@ -59,6 +59,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import {
+  DEFAULT_THEME,
   ENTERPRISE_THEMES,
   resolveTheme,
   THEMES,
@@ -121,11 +122,11 @@ export function CommandCenter() {
   const [cmd, setCmd] = useState(false);
   const [entity, setEntity] = useState<string>("global");
   const [branch, setBranch] = useState<string>("ruh");
-  const [theme, setTheme] = useState<ThemeId>("clean-slate");
+  const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [unread, setUnread] = useState(3);
 
   useEffect(() => {
-    let saved: ThemeId = "clean-slate";
+    let saved: ThemeId = DEFAULT_THEME;
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
       if (raw) saved = resolveTheme(raw);

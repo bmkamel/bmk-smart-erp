@@ -4,14 +4,23 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `01114147f0403d2ff806cfbe120dca282c4c1410`
-  (merge of PR #321, RPC contract schemas #299; later commits may follow).
+- **main at last update:** `f76bd4c95b55fb4af85417eeca8a1e75e3bdcb86`
+  (merge of PR #323, entitlement catalog #301; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: approved main theme applied in code (owner decision
+  2026-12-18): BMK navy & gold light (`bmk-light`, now the default and
+  the no-JS CSS fallback) and dark (`bmk-dark`; legacy saved `bmk`
+  resolves to it). Palette #0A234E / #1B3A6B / #C9A227 / #E8C96A /
+  #F6F8FC in `src/styles.css`; logo symbol unchanged; other presets
+  remain available, none applied as main. CommandCenter no longer
+  hardcodes `clean-slate`. Theme count 25 (`docs/blueprint/THEME_IDS.md`).
+  Do not redo this theme batch; next work continues from Next tasks.
 
 - 2026-12-18: executable module/entitlement catalog (#301, code):
   `src/lib/bmk/entitlements.ts` — fail-closed AllowedAccess

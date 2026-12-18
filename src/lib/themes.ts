@@ -1,6 +1,7 @@
 // Theme IDs are stable; all visual values live in styles.css.
 export const THEMES = [
-  { id: "bmk", en: "BMK Teal & Gold", ar: "تيل وذهبي BMK", light: false },
+  { id: "bmk-light", en: "BMK Navy & Gold — Light", ar: "كحلي وذهبي BMK — فاتح", light: true },
+  { id: "bmk-dark", en: "BMK Navy & Gold — Dark", ar: "كحلي وذهبي BMK — داكن", light: false },
   { id: "onyx", en: "Royal Onyx", ar: "أونيكس ملكي", light: false },
   { id: "sapphire", en: "Sapphire", ar: "ياقوت أزرق", light: false },
   { id: "emerald", en: "Emerald", ar: "زمردي", light: false },
@@ -26,13 +27,17 @@ export const THEMES = [
   { id: "warm-redwood", en: "Warm Redwood", ar: "خشب أحمر دافئ", light: true },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
-export const DEFAULT_THEME: ThemeId = "clean-slate";
+export const DEFAULT_THEME: ThemeId = "bmk-light";
 export const THEME_STORAGE_KEY = "bmk-appearance";
 export function resolveTheme(value: string | null): ThemeId {
+  // Legacy saved choice: the former single BMK preset was dark.
+  if (value === "bmk") return "bmk-dark";
   return THEMES.find((theme) => theme.id === value)?.id ?? DEFAULT_THEME;
 }
 
 export const ENTERPRISE_THEMES = [
+  "bmk-light",
+  "bmk-dark",
   "clean-slate",
   "midnight-executive",
   "warm-redwood",
