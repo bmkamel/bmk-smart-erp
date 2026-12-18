@@ -1,7 +1,7 @@
-# BMK Nexus — Canonical appearance themes (24)
+# BMK Nexus — Canonical appearance themes (25)
 
-Single source of truth for the theme count and stable IDs. **Count = 24.**
-Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
+Single source of truth for the theme count and stable IDs. **Count = 25.**
+Derived from `src/lib/themes.ts` (ground truth); all docs must say 25.
 
 - **Approved main theme (owner, 2026-12-18):** Nexus navy & gold.
   `bmk` is the light main theme and the default; `midnight-executive`
@@ -15,7 +15,14 @@ Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
   saved choices, including the no-JavaScript CSS fallback
   (`:root:not([data-theme])`).
 
-- **Enterprise picker:** `bmk`, `midnight-executive`, `clean-slate`
+- **Future login preview (owner, 2026-12-18):** `nexus-future-login`
+  implements the approved expected sign-in mockup (navy brand panel,
+  white sign-in side, gold accents, smaller logo) as a selectable
+  theme only. It is **not** the default now; the owner may promote it
+  to the default interface in the future.
+
+- **Enterprise picker:** `bmk`, `nexus-future-login`,
+  `midnight-executive`, `clean-slate`
   (`ENTERPRISE_THEMES`).
 
 - A valid saved choice takes precedence, survives reload and sign-in/out
@@ -23,7 +30,7 @@ Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
   data, permissions or accounting. All other presets remain selectable;
   none is forced.
 
-## Stable theme IDs (24)
+## Stable theme IDs (25)
 
 | # | ID | # | ID |
 |---|---|---|---|
@@ -39,6 +46,7 @@ Derived from `src/lib/themes.ts` (ground truth); all docs must say 24, never 21.
 | 10 | `crimson` | 22 | `clean-slate` |
 | 11 | `titanium` | 23 | `midnight-executive` |
 | 12 | `forest` | 24 | `warm-redwood` |
+| 25 | `nexus-future-login` | | |
 
 Authority: owner decision 2026-12-18 (approved logo + main navy & gold
 theme, PR #324), `src/lib/themes.ts`. If `themes.ts` changes, update

@@ -1324,3 +1324,55 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 .nexus-header-logo { height: 52px; width: auto; }
 .nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; flex: none; }
 @media (max-width: 640px) { .nexus-approved-logo { width: min(260px, 78%); } .nexus-header-logo { height: 42px; } }
+
+/* Nexus Future Login preview (owner mockup, 2026-12-18): selectable theme
+   only, NOT the default. Navy brand panel + white sign-in side + gold
+   accents; may be promoted to the default interface in the future. */
+:root[data-theme="nexus-future-login"], .theme-swatch[data-theme="nexus-future-login"] {
+  color-scheme: light;
+  --background: #F6F8FC; --foreground: #0A234E; --card: #FFFFFF; --card-foreground: #0A234E;
+  --popover: #FFFFFF; --popover-foreground: #0A234E; --primary: #0A234E; --primary-foreground: #FFFFFF; --primary-hover: #1B3A6B;
+  --secondary: #EAF0F8; --secondary-foreground: #0A234E; --muted: #EEF3FA; --muted-foreground: #4A5D7E;
+  --accent: #F7EFD2; --accent-foreground: #0A234E; --border: #D8E1EF; --input: #C9D5E8; --ring: #9A7B1A;
+  --chrome: #0A234E; --chrome-foreground: #F6F8FC;
+  --sidebar: #041733; --sidebar-foreground: #F6F8FC; --sidebar-primary: #E8C96A; --sidebar-primary-foreground: #0A234E;
+  --sidebar-accent: color-mix(in oklab, #F6F8FC 12%, transparent); --sidebar-accent-foreground: #FFFFFF; --sidebar-border: color-mix(in oklab, #F6F8FC 16%, transparent); --sidebar-ring: #E8C96A;
+  --auth-background: #FFFFFF; --auth-foreground: #0A234E; --auth-muted: #4A5D7E; --auth-card: #FFFFFF; --auth-border: #D8E1EF; --auth-glow: color-mix(in oklab, #C9A227 26%, transparent);
+  --gold: #9A7B1A; --gold-foreground: #FFFFFF; --gold-highlight: #E8C96A; --gradient-gold: linear-gradient(110deg, #E8C96A, #C9A227);
+  --destructive: #B42318; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
+}
+:root[data-theme="nexus-future-login"] .bmk-access {
+  background: linear-gradient(90deg, #041733 0%, #0A234E 50%, #FFFFFF 50%, #FDFBF6 100%);
+}
+:root[data-theme="nexus-future-login"] .nexus-scenery { display: none; }
+:root[data-theme="nexus-future-login"] .bmk-access .bmk-header,
+:root[data-theme="nexus-future-login"] .bmk-access .bmk-footer { background: transparent; border-color: transparent; }
+:root[data-theme="nexus-future-login"] .bmk-access .bmk-body { gap: 7%; }
+:root[data-theme="nexus-future-login"] .nexus-brand {
+  color: #F6F8FC; border-radius: 28px; padding: 48px 36px;
+  background:
+    radial-gradient(circle at 30% 32%, color-mix(in oklab, #C9A227 34%, transparent), transparent 42%),
+    radial-gradient(circle at 85% 90%, color-mix(in oklab, #E8C96A 22%, transparent), transparent 38%),
+    linear-gradient(150deg, #12315F, #041733 72%);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #E8C96A 45%, transparent), 0 30px 70px -30px #041733;
+}
+:root[data-theme="nexus-future-login"] .nexus-brand-modules > div { color: #EAF0F8; }
+:root[data-theme="nexus-future-login"] .nexus-brand-modules > div + div { border-inline-start-color: color-mix(in oklab, #E8C96A 35%, transparent); }
+:root[data-theme="nexus-future-login"] .nexus-logo-auth .nexus-logo-light { display: none; }
+:root[data-theme="nexus-future-login"] .nexus-logo-auth .nexus-logo-dark { display: block; }
+:root[data-theme="nexus-future-login"] .bmk-access .bmk-access-card {
+  background: #FFFFFF; border-color: transparent; border-radius: 24px;
+  box-shadow: 0 30px 70px -38px color-mix(in oklab, #0A234E 55%, transparent);
+}
+:root[data-theme="nexus-future-login"] .bmk-access .nexus-login-card h2 { font-size: 38px; }
+:root[data-theme="nexus-future-login"] .bmk-access .nexus-field {
+  background: #FFFFFF; border-color: #CBD8EA; border-radius: 12px; min-height: 60px;
+}
+:root[data-theme="nexus-future-login"] .bmk-access .nexus-signin-button {
+  background-image: linear-gradient(110deg, #1B3A6B, #0A234E); color: #FFFFFF;
+  border-color: #C9A227; border-radius: 12px; min-height: 56px;
+}
+@media (max-width: 980px) {
+  :root[data-theme="nexus-future-login"] .bmk-access { background: #FDFBF6; }
+  :root[data-theme="nexus-future-login"] .nexus-brand { padding: 30px 20px; }
+}
