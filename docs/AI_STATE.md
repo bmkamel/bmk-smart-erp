@@ -4,14 +4,51 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `4139729` (merge of PR #354, Nexus-5Batch-3/5
-  payroll suite; the Nexus-5Batch-4/5 consolidation suite below follows it).
+- **main at last update:** `c8e90b5` (merge of PR #355, Nexus-5Batch-4/5
+  consolidation suite; the Nexus-5Batch-5/5 parallel-ledgers suite below
+  follows it and closes the owner's five-batch order — no sixth batch).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: Nexus-5Batch-5/5 parallel ledgers & multi-GAAP suite
+  (code) — FINAL batch of the owner's five-batch order, no sixth batch:
+  new `parallel-ledgers` area (module `gl`, Financials) renders
+  `ParallelLedgersWorkspace` — bilingual formal AR/EN tabs for ledgers
+  & trial balances, GAAP differences, reconciliation, and close &
+  controls. `parallelLedgers.ts` is the executable core for RTM
+  FIN-024 and the owner rule that the governing accounting principle
+  is configurable per entity/jurisdiction, never IFRS imposed: ledger
+  set with exactly one primary, per-ledger principle/currency/fiscal
+  calendar/reporting purposes, exactly one ledger per purpose and
+  exactly one consolidation ledger per entity (double-count refused);
+  common postings reach every ledger, ledger-specific postings exactly
+  one, unbalanced/duplicate/unknown-target entries fail closed; trial
+  balance and profit per ledger (acceptance: primary profit 270,000,
+  tax profit 350,000 after +50,000 tax depreciation on a 500,000 asset
+  over 5 vs 10 years, +50,000 revenue timing on a 200,000 contract at
+  100% vs 75%, and an 80,000 provision recognised in the primary
+  only); GAAP-difference generators for depreciation life, revenue
+  timing, provision recognition, capitalisation and inventory
+  valuation as balanced signed ledger-specific proposals;
+  primary-vs-parallel reconciliation explained by category with any
+  unexplained remainder reported, never plugged; independent period
+  close per ledger (open -> soft_closed -> closed, reopen only by a
+  different approver, closed periods refuse posting) with a closing
+  proposal to that ledger's retained earnings; ledger-specific
+  reversal leaving other ledgers untouched; presentation-currency
+  translation tying exactly through a CTA line; adjustment controls
+  draft -> reviewed -> approved -> posted with separation of duties
+  and posted immutability. Honest boundary on screen:
+  calculation/proposals only — nothing saved/posted; ledger
+  persistence awaits an owner-approved Lovable managed migration
+  (0070-0076 also still code only), posting then follows the
+  per-company policy. No migration, no live-DB change, no logo/theme
+  change, no Lovable credits; RTM still 0/106 (FIN-024 not accepted),
+  Blueprint review_candidate.
 
 - 2026-12-18: Nexus-5Batch-4/5 group consolidation & intercompany suite
   (code): new `consolidation` area (module `gl`, Financials) renders
@@ -462,6 +499,19 @@ Protocol: `docs/AI_COORDINATION.md`.
    after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
+5. Remaining honestly after Nexus-5Batch-5/5 (no sixth batch in this
+   order): live application of migrations 0070-0076 and the five
+   Lovable Security findings closure (credits were exhausted
+   2026-12-18, registry still 71); persistence for the calculation
+   suites (income tax, billing, payroll, consolidation, parallel
+   ledgers) behind owner-approved managed migrations; live gateway,
+   pricing and legal entity before any collection; admin MFA
+   go-live (enrollment + server AAL2 + flag); Resend/Nexus contact
+   delivery proof; #299/#303 workflow-permission items; missing
+   live row 67 exact text; RTM acceptance 0/106 and Blueprint
+   ratification (review_candidate, Codex vote) still pending. No
+   capability above may be marketed as live before acceptance
+   evidence.
 
 ## Blockers / owner decisions pending
 
