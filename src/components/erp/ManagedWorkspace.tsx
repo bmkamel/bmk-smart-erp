@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { NEXUS_CLOUD_ERP_LOGO } from "@/assets/nexus-cloud-erp-logo";
 import {
   beginSessionEpoch,
   commitSessionEpochResult,
@@ -558,8 +559,7 @@ export function ManagedWorkspace() {
     <header className="bmk-header">
       {session ? (
         <h1 className="flex items-center gap-3 text-lg font-semibold" dir="ltr">
-          <span className="bmk-mini-mark">BMK</span>
-          <span className="text-sm">Nexus</span>
+          <img src={NEXUS_CLOUD_ERP_LOGO} alt="Nexus Cloud ERP" className="nexus-header-logo" />
         </h1>
       ) : (
         <label className="nexus-language">

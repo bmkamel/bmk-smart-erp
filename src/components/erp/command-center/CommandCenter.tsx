@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { NEXUS_CLOUD_ERP_LOGO } from "@/assets/nexus-cloud-erp-logo";
 import { Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -60,6 +61,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { toast } from "sonner";
 import {
   ENTERPRISE_THEMES,
+  DEFAULT_THEME,
   resolveTheme,
   THEMES,
   THEME_STORAGE_KEY,
@@ -121,11 +123,11 @@ export function CommandCenter() {
   const [cmd, setCmd] = useState(false);
   const [entity, setEntity] = useState<string>("global");
   const [branch, setBranch] = useState<string>("ruh");
-  const [theme, setTheme] = useState<ThemeId>("clean-slate");
+  const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [unread, setUnread] = useState(3);
 
   useEffect(() => {
-    let saved: ThemeId = "clean-slate";
+    let saved: ThemeId = DEFAULT_THEME;
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
       if (raw) saved = resolveTheme(raw);
@@ -187,12 +189,10 @@ export function CommandCenter() {
       )}
     >
       <div className="flex h-12 items-center gap-2 px-3 border-b border-sidebar-border">
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground text-xs font-bold">
-          BMK
-        </span>
+        <img src={NEXUS_CLOUD_ERP_LOGO} alt="Nexus Cloud ERP" className="nexus-sidebar-logo" />
         {!collapsed && (
           <span className="min-w-0 truncate text-sm font-semibold">
-            <bdi dir="ltr">BMK Nexus ERP</bdi>
+            <bdi dir="ltr">Nexus Cloud ERP</bdi>
           </span>
         )}
         <button

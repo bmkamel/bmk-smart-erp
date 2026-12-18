@@ -207,47 +207,22 @@
 }
 
 /* Shared appearance presets: the same semantic roles across every workspace. */
-:root[data-theme="bmk"], .theme-swatch[data-theme="bmk"] {
-  color-scheme: dark;
-  --background: oklch(0.17 0.018 205);
-  --foreground: oklch(0.96 0.018 205);
-  --card: oklch(0.215 0.025 205);
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.8 0.11 82);
-  --primary-foreground: oklch(0.19 0.02 205);
-  --secondary: oklch(0.27 0.035 205);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--secondary);
-  --muted-foreground: oklch(0.76 0.025 205);
-  --accent: var(--secondary);
-  --accent-foreground: var(--foreground);
-  --border: oklch(0.42 0.035 205);
-  --input: var(--border);
-  --ring: var(--primary);
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --auth-background: var(--background);
-  --auth-foreground: var(--foreground);
-  --auth-muted: var(--muted-foreground);
-  --auth-card: var(--card);
-  --auth-border: var(--border);
-  --auth-glow: oklch(0.65 0.09 205 / 20%);
-  --gold: var(--primary);
-  --gold-foreground: var(--primary-foreground);
-  --gold-highlight: oklch(0.88 0.10 82);
-  --gradient-gold: linear-gradient(110deg, var(--gold-highlight), var(--gold));
-  --destructive: oklch(0.76 0.16 25);
-  --destructive-foreground: oklch(0.18 0.02 25);
-  --warning: oklch(0.83 0.10 80);
-  --warning-foreground: var(--background);
+/* Main approved theme (owner, 2026-12-18): Nexus navy & gold from the
+   approved BMK logo. Light, eye-comfortable: #F6F8FC ground, navy #0A234E /
+   #1B3A6B, gold #C9A227 / #E8C96A. Gold is accent only; text sits on navy or
+   white for WCAG contrast on desktop, tablet and mobile. */
+:root[data-theme="bmk"], .theme-swatch[data-theme="bmk"], :root:not([data-theme]) {
+  color-scheme: light;
+  --background: #F6F8FC; --foreground: #0A234E; --card: #FFFFFF; --card-foreground: #0A234E;
+  --popover: #FFFFFF; --popover-foreground: #0A234E; --primary: #0A234E; --primary-foreground: #FFFFFF; --primary-hover: #1B3A6B;
+  --secondary: #EAF0F8; --secondary-foreground: #0A234E; --muted: #EEF3FA; --muted-foreground: #4A5D7E;
+  --accent: #F7EFD2; --accent-foreground: #0A234E; --border: #D8E1EF; --input: #C9D5E8; --ring: #9A7B1A;
+  --chrome: #0A234E; --chrome-foreground: #F6F8FC;
+  --sidebar: #0A234E; --sidebar-foreground: #F6F8FC; --sidebar-primary: #E8C96A; --sidebar-primary-foreground: #0A234E;
+  --sidebar-accent: color-mix(in oklab, #F6F8FC 12%, transparent); --sidebar-accent-foreground: #FFFFFF; --sidebar-border: color-mix(in oklab, #F6F8FC 16%, transparent); --sidebar-ring: #E8C96A;
+  --auth-background: #F6F8FC; --auth-foreground: #0A234E; --auth-muted: #4A5D7E; --auth-card: #FFFFFF; --auth-border: #D8E1EF; --auth-glow: color-mix(in oklab, #C9A227 22%, transparent);
+  --gold: #9A7B1A; --gold-foreground: #FFFFFF; --gold-highlight: #E8C96A; --gradient-gold: linear-gradient(110deg, #E8C96A, #C9A227);
+  --destructive: #B42318; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
 }
 :root[data-theme="onyx"], .theme-swatch[data-theme="onyx"] {
   color-scheme: dark;
@@ -1184,7 +1159,7 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 .nexus-password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-width: 44px; min-height: 44px; color: var(--auth-foreground); }
 .nexus-login-options { display: flex; justify-content: flex-end; }
 .nexus-forgot { color: var(--gold); padding: 0; min-height: 32px; }
-.bmk-access .nexus-signin-button { min-height: 50px; font-size: 18px; font-weight: 700; border-radius: 9px; background-image: var(--gradient-gold); color: var(--gold-foreground); border: 1px solid var(--gold-highlight); }
+.bmk-access .nexus-signin-button { min-height: 50px; font-size: 18px; font-weight: 700; border-radius: 9px; background-image: var(--gradient-gold); color: #0A234E; border: 1px solid var(--gold-highlight); }
 .nexus-social-divider { display: flex; align-items: center; gap: 18px; margin-top: 6px; color: var(--auth-foreground); font-size: 12px; }
 .nexus-social-divider::before, .nexus-social-divider::after { content: ""; flex: 1; height: 1px; background: var(--auth-border); }
 .nexus-social-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
@@ -1228,7 +1203,7 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
 }
 
 /* Enterprise command-center themes */
-:root[data-theme="clean-slate"], .theme-swatch[data-theme="clean-slate"], :root:not([data-theme]) {
+:root[data-theme="clean-slate"], .theme-swatch[data-theme="clean-slate"] {
   color-scheme: light;
   --background: #F8FAFC; --foreground: #0F172A; --card: #FFFFFF; --card-foreground: #0F172A;
   --popover: #FFFFFF; --popover-foreground: #0F172A; --primary: #0F62FE; --primary-foreground: #FFFFFF; --primary-hover: #0043CE;
@@ -1241,18 +1216,19 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   --gold: #0F62FE; --gold-foreground: #FFFFFF; --gold-highlight: #0043CE; --gradient-gold: linear-gradient(110deg, #0043CE, #0F62FE);
   --destructive: #DC2626; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
 }
+/* Dark counterpart of the main approved navy & gold theme. */
 :root[data-theme="midnight-executive"], .theme-swatch[data-theme="midnight-executive"] {
   color-scheme: dark;
-  --background: #0B1120; --foreground: #F1F5F9; --card: #111827; --card-foreground: #F1F5F9;
-  --popover: #111827; --popover-foreground: #F1F5F9; --primary: #38BDF8; --primary-foreground: #0B1120; --primary-hover: #7DD3FC;
-  --secondary: #1E293B; --secondary-foreground: #F1F5F9; --muted: #1E293B; --muted-foreground: #94A3B8;
-  --accent: #1E293B; --accent-foreground: #F1F5F9; --border: #334155; --input: #334155; --ring: #38BDF8;
-  --chrome: #111827; --chrome-foreground: #F1F5F9;
-  --sidebar: #111827; --sidebar-foreground: #F1F5F9; --sidebar-primary: #38BDF8; --sidebar-primary-foreground: #0B1120;
-  --sidebar-accent: color-mix(in oklab, #F1F5F9 10%, transparent); --sidebar-accent-foreground: #F1F5F9; --sidebar-border: color-mix(in oklab, #F1F5F9 14%, transparent); --sidebar-ring: #38BDF8;
-  --auth-background: #0B1120; --auth-foreground: #F1F5F9; --auth-muted: #94A3B8; --auth-card: #111827; --auth-border: #334155; --auth-glow: color-mix(in oklab, #38BDF8 20%, transparent);
-  --gold: #38BDF8; --gold-foreground: #0B1120; --gold-highlight: #7DD3FC; --gradient-gold: linear-gradient(110deg, #7DD3FC, #38BDF8);
-  --destructive: #DC2626; --destructive-foreground: #FFFFFF; --warning: #B45309; --warning-foreground: #FFFFFF;
+  --background: #071633; --foreground: #F2F5FB; --card: #0A234E; --card-foreground: #F2F5FB;
+  --popover: #0A234E; --popover-foreground: #F2F5FB; --primary: #E8C96A; --primary-foreground: #0A234E; --primary-hover: #F2D98C;
+  --secondary: #122E5E; --secondary-foreground: #F2F5FB; --muted: #10294F; --muted-foreground: #B9C6DE;
+  --accent: #173763; --accent-foreground: #FFFFFF; --border: #24406E; --input: #2C4A7E; --ring: #E8C96A;
+  --chrome: #05122A; --chrome-foreground: #F2F5FB;
+  --sidebar: #05122A; --sidebar-foreground: #F2F5FB; --sidebar-primary: #E8C96A; --sidebar-primary-foreground: #0A234E;
+  --sidebar-accent: color-mix(in oklab, #F2F5FB 12%, transparent); --sidebar-accent-foreground: #FFFFFF; --sidebar-border: color-mix(in oklab, #F2F5FB 16%, transparent); --sidebar-ring: #E8C96A;
+  --auth-background: #071633; --auth-foreground: #F2F5FB; --auth-muted: #B9C6DE; --auth-card: #0A234E; --auth-border: #24406E; --auth-glow: color-mix(in oklab, #C9A227 26%, transparent);
+  --gold: #E8C96A; --gold-foreground: #0A234E; --gold-highlight: #F2D98C; --gradient-gold: linear-gradient(110deg, #F2D98C, #C9A227);
+  --destructive: #F97066; --destructive-foreground: #2A0A08; --warning: #FDBA74; --warning-foreground: #2A1503;
 }
 :root[data-theme="warm-redwood"], .theme-swatch[data-theme="warm-redwood"] {
   color-scheme: light;
@@ -1292,3 +1268,10 @@ html[dir="rtl"] .bmk-content { direction: rtl; }
   .enterprise-header .bmk-header > div { justify-content: flex-start; gap: 6px; }
   .enterprise-header .bmk-header button { font-size: 12px; }
 }
+
+/* Approved BMK logo placements: symbol unchanged, white plate keeps it legible
+   on navy chrome/sidebar and in dark themes. */
+.nexus-approved-logo { width: min(520px, 100%); height: auto; margin-inline: auto; border-radius: 18px; background: #FFFFFF; padding: 10px; box-shadow: 0 18px 44px -22px color-mix(in oklab, #0A234E 55%, transparent); }
+.nexus-header-logo { height: 52px; width: auto; border-radius: 10px; background: #FFFFFF; padding: 3px 8px; }
+.nexus-sidebar-logo { height: 38px; width: auto; max-width: 96px; object-fit: contain; border-radius: 8px; background: #FFFFFF; padding: 2px 6px; flex: none; }
+@media (max-width: 640px) { .nexus-approved-logo { width: min(320px, 100%); } .nexus-header-logo { height: 42px; } }
