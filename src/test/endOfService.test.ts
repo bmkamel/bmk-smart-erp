@@ -1,15 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { endOfServiceBenefit, type EndOfServiceInput } from "@/lib/bmk/endOfService";
 
-const base: Omit<EndOfServiceInput, "jurisdiction" | "termination" | "serviceMonths" | "monthlyWageMinor"> = {
+const base = {
   expenseAccount: "6250",
   provisionAccount: "2350",
   dimensions: { companyId: "company-1" },
 };
-const uae = (serviceMonths: number, monthlyWageMinor = 1_000_000, termination: EndOfServiceInput["termination"] = "end_of_relationship") =>
-  endOfServiceBenefit({ ...base, jurisdiction: "UAE", termination, serviceMonths, monthlyWageMinor });
-const sa = (serviceMonths: number, termination: EndOfServiceInput["termination"] = "end_of_relationship", monthlyWageMinor = 1_200_000) =>
-  endOfServiceBenefit({ ...base, jurisdiction: "SA", termination, serviceMonths, monthlyWageMinor });
+const uae = (
+  serviceMonths: number,
+  monthlyWageMinor = 1_000_000,
+  termination: EndOfServiceInput["termination"] = "end_of_relationship",
+) =>
+  endOfServiceBenefit({
+    ...base,
+    jurisdiction: "UAE",
+    termination,
+    serviceMonths,
+    monthlyWageMinor,
+  });
+const sa = (
+  serviceMonths: number,
+  termination: EndOfServiceInput["termination"] = "end_of_relationship",
+  monthlyWageMinor = 1_200_000,
+) =>
+  endOfServiceBenefit({
+    ...base,
+    jurisdiction: "SA",
+    termination,
+    serviceMonths,
+    monthlyWageMinor,
+  });
 
 describe("UAE EOSB (Federal Decree-Law 33/2021, Article 51)", () => {
   it("8 years on basic 10,000 = 65,000 (5x21 + 3x30 days)", () => {
@@ -88,9 +108,13 @@ describe("EOSB fail-closed validation", () => {
     expect(() => uae(12.5)).toThrow();
     expect(() =>
       endOfServiceBenefit({
-        ...base, jurisdiction: "UAE", termination: "end_of_relationship",
-        serviceMonths: 96, monthlyWageMinor: 1_000_000,
-        expenseAccount: "2350", provisionAccount: "2350",
+        ...base,
+        jurisdiction: "UAE",
+        termination: "end_of_relationship",
+        serviceMonths: 96,
+        monthlyWageMinor: 1_000_000,
+        expenseAccount: "2350",
+        provisionAccount: "2350",
       }),
     ).toThrow();
   });
