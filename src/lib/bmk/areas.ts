@@ -188,6 +188,18 @@ export const AREAS: Area[] = [
     actions: ["bmk_save_item", "bmk_create_stock_movement", "bmk_post_stock_movement"],
   },
   {
+    id: "inventory-costing",
+    module: "inventory",
+    section: "commercial",
+    en: "Inventory costing (IAS 2)",
+    ar: "تكلفة المخزون (IAS 2)",
+    // Calculation/proposal screens only until persistence tables/RPCs are
+    // applied through the owner-approved managed migration path; no RPC is
+    // called from this area yet, so views/actions stay empty by design.
+    views: [],
+    actions: [],
+  },
+  {
     id: "treasury",
     module: "treasury",
     section: "financials",

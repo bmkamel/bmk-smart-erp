@@ -25,6 +25,7 @@ import { LeasePostingWorkspace } from "@/components/erp/LeasePostingWorkspace";
 import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorkspace";
 import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliationWorkspace";
 import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWorkspace";
+import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWorkspace";
 
 type L = (en: string, ar: string) => string;
 const yearCloseMigrationVerified = import.meta.env["VITE_BMK_YEAR_CLOSE_0051_APPLIED"] === "true";
@@ -301,6 +302,7 @@ export function ModuleWorkspace({
   const isSpecializedChartArea = area.id === "chart";
   const isSpecializedLeaseArea = area.id === "leases" && leasePostingMigrationVerified;
   const isSpecializedEnginesArea = area.id === "financial-engines";
+  const isSpecializedCostingArea = area.id === "inventory-costing";
   const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -315,6 +317,7 @@ export function ModuleWorkspace({
         isSpecializedChartArea ||
         isSpecializedLeaseArea ||
         isSpecializedEnginesArea ||
+        isSpecializedCostingArea ||
         view === undefined ||
         isOpenItemsView ||
         !ready
@@ -350,6 +353,7 @@ export function ModuleWorkspace({
       isSpecializedChartArea,
       isSpecializedLeaseArea,
       isSpecializedEnginesArea,
+      isSpecializedCostingArea,
       requestKey,
     ],
   );
@@ -404,6 +408,14 @@ export function ModuleWorkspace({
   if (area.id === "financial-engines")
     return (
       <FinancialEnginesWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
+    );
+  if (area.id === "inventory-costing")
+    return (
+      <InventoryCostingWorkspace
         key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
         companyId={scope.company_id}
         arabic={arabic}
