@@ -14,9 +14,7 @@ BEGIN
   FOREACH sig IN ARRAY ARRAY[
     'public.bmk_governed_posting_workspace(uuid,uuid)',
     'public.bmk_request_governed_posting(uuid,uuid,text,uuid,date,text,jsonb)',
-    'public.bmk_action_governed_posting(uuid,uuid,uuid,text,text)',
-    'public.bmk_import_bank_statement_lines(uuid,uuid,jsonb)',
-    'public.bmk_match_bank_statement_line(uuid,uuid,uuid)'] LOOP
+    'public.bmk_action_governed_posting(uuid,uuid,uuid,text,text)'] LOOP
     IF to_regprocedure(sig) IS NULL
        OR NOT has_function_privilege('authenticated',sig,'EXECUTE')
        OR has_function_privilege('anon',sig,'EXECUTE') THEN

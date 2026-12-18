@@ -519,6 +519,13 @@
       "when": 1797537074368,
       "tag": "0073_company_posting_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797537075368,
+      "tag": "0074_bank_reconciliation",
+      "breakpoints": true
     }
   ]
 }

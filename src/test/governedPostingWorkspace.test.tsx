@@ -75,6 +75,18 @@ describe("governed posting workspace", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save and post" })).toBeInTheDocument();
   });
+  it("defaults to the kind of the host workspace", async () => {
+    callRpcMock.mockResolvedValue({ ...workspace, requests: [] });
+    render(
+      <GovernedPostingWorkspace
+        scope={scope}
+        token="t"
+        arabic={false}
+        defaultKind="depreciation"
+      />,
+    );
+    expect(await screen.findByLabelText("Kind")).toHaveValue("depreciation");
+  });
   it("shows Arabic kind labels and empty state", async () => {
     callRpcMock.mockResolvedValue({ ...workspace, requests: [] });
     render(<GovernedPostingWorkspace scope={scope} token="t" arabic />);

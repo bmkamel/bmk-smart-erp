@@ -3,9 +3,9 @@
 Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
-- **Last updated:** 2026-12-17 (Asia/Dubai)
-- **main at last update:** `badd2b4f139e6bb3031bbe799774550868a5c330`
-  (merge of PR #240; later docs commits may follow).
+- **Last updated:** 2026-12-18 (Asia/Dubai)
+- **main at last update:** `e76b71e136f4e5cbcb78733209ac9426253c79da`
+  (merge of PR #317; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
@@ -13,16 +13,28 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-18: canonical bank reconciliation (migration 0074, code only) —
+  0071 bank import/match validated legacy `public.cash_accounts` /
+  `public.journal_lines` while treasury/governed journals live in `bmk.*`,
+  so it could never reconcile real data. 0074 adds `bmk.bank_statement_lines`
+  (dedupe key, one-match-per-journal-line), scoped workspace/import/match
+  RPCs (treasury permissions, exact-amount posted-line match, audit), revokes
+  the legacy-table RPCs, and wires Treasury UI (governed posting defaulting
+  to treasury receipt; bank reconciliation gated by
+  `VITE_BMK_BANK_RECONCILIATION_0074_APPLIED`). Assets/recurring governed
+  inboxes now default to depreciation/recurring kinds. NOT live until
+  owner-approved managed application of 0070-0074 and live verification.
+
 - 2026-12-18: per-company posting policy (owner directive) — Setup Wizard and
   Configuration Center choose `direct` (save posts automatically, for companies
   without enough users) or `maker_checker_poster` (safe default); migration
   0073 enforces it server-side for manual journals and governed requests with
   balance/period/account/scope/audit checks retained. Code only until
-  owner-approved managed application of 0070-0073 and live verification.
+  owner-approved managed application of 0070-0074 and live verification.
 
 - 2026-12-18: PR #315 merged (0069 sync, 0070 accounts ACL, 0071 governed
   maker/checker/poster posting + bank import/match, contract types) — code
-  only, NOT live; live apply of 0070-0072 needs owner-approved Lovable
+  only, NOT live; live apply of 0070-0074 needs owner-approved Lovable
   managed path (credit question explicit). Governed inbox UI gated by
   VITE_BMK_GOVERNED_POSTING_0072_APPLIED until verified live. VAT 0068/0069
   applied live earlier (registry 71). RTM still 0/106.

@@ -1197,15 +1197,22 @@ export const RPC_SIGNATURES = {
     ["p_action", "text"],
     ["p_reason", "text"],
   ],
+  bmk_bank_reconciliation_workspace: [
+    ["t", "uuid"],
+    ["c", "uuid"],
+  ],
   bmk_import_bank_statement_lines: [
-    ["p_company", "uuid"],
+    ["t", "uuid"],
+    ["c", "uuid"],
     ["p_cash_account", "uuid"],
     ["p_lines", "jsonb"],
   ],
   bmk_match_bank_statement_line: [
-    ["p_company", "uuid"],
+    ["t", "uuid"],
+    ["c", "uuid"],
     ["p_line", "uuid"],
-    ["p_journal_line", "uuid"],
+    ["p_journal", "uuid"],
+    ["p_line_no", "integer"],
   ],
   bmk_request_governed_posting: [
     ["t", "uuid"],
