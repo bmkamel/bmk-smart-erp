@@ -61,4 +61,18 @@ Any false term ⇒ deny (fail-closed). Trial is a subscription state with explic
 
 Existing evidence file: `scripts/ci/entitlement_scope_candidate.test.sql` (candidate — not acceptance).
 
+## تنفيذ قابل للاختبار / Executable implementation (2026-12-18)
+
+`src/lib/bmk/entitlements.ts` implements the rule above as a pure,
+fail-closed decision (`evaluateAccess`, returning every failing term),
+a module catalog derived from `AREAS` (no drift, no invented family-31
+code), `authorizedAreas`, and setup profiles (`core_finance`, `trading`,
+`education`, `enterprise`) that activate only subscribed modules and
+preserve explicitly disabled ones (PLT-008). `entitlements.test.ts`
+executes negative tests N1–N8 plus profile/tier separation. This mirrors
+the server decision for explanation and tests; `bmk_my_entitlements`,
+`require_module` and RLS remain the authority — a client-side allow never
+grants access. Server-side negative evidence and independent acceptance
+remain open; RTM stays 0/106.
+
 Refs #301 #283.
