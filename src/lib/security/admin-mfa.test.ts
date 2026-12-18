@@ -34,34 +34,64 @@ describe("evaluateAdminMfaGate", () => {
 
   it("allows non-admin sessions regardless of assurance level", () => {
     expect(
-      evaluateAdminMfaGate({ role: "accountant", currentLevel: "aal1", nextLevel: "aal1", verifiedFactorCount: 0 }),
+      evaluateAdminMfaGate({
+        role: "accountant",
+        currentLevel: "aal1",
+        nextLevel: "aal1",
+        verifiedFactorCount: 0,
+      }),
     ).toMatchObject({ action: "allow", required: false });
   });
 
   it("allows an admin already at AAL2", () => {
     expect(
-      evaluateAdminMfaGate({ ...admin, currentLevel: "aal2", nextLevel: "aal2", verifiedFactorCount: 1 }),
+      evaluateAdminMfaGate({
+        ...admin,
+        currentLevel: "aal2",
+        nextLevel: "aal2",
+        verifiedFactorCount: 1,
+      }),
     ).toMatchObject({ action: "allow", required: true });
   });
 
   it("challenges an admin below AAL2 who has a verified factor", () => {
     expect(
-      evaluateAdminMfaGate({ ...admin, currentLevel: "aal1", nextLevel: "aal2", verifiedFactorCount: 1 }),
+      evaluateAdminMfaGate({
+        ...admin,
+        currentLevel: "aal1",
+        nextLevel: "aal2",
+        verifiedFactorCount: 1,
+      }),
     ).toMatchObject({ action: "challenge", required: true });
   });
 
   it("routes an admin without a verified factor to enrollment", () => {
     expect(
-      evaluateAdminMfaGate({ ...admin, currentLevel: "aal1", nextLevel: "aal1", verifiedFactorCount: 0 }),
+      evaluateAdminMfaGate({
+        ...admin,
+        currentLevel: "aal1",
+        nextLevel: "aal1",
+        verifiedFactorCount: 0,
+      }),
     ).toMatchObject({ action: "enroll", required: true });
   });
 
   it("fails closed on missing assurance data for an admin", () => {
     expect(
-      evaluateAdminMfaGate({ ...admin, currentLevel: null, nextLevel: null, verifiedFactorCount: 0 }),
+      evaluateAdminMfaGate({
+        ...admin,
+        currentLevel: null,
+        nextLevel: null,
+        verifiedFactorCount: 0,
+      }),
     ).toMatchObject({ action: "enroll" });
     expect(
-      evaluateAdminMfaGate({ ...admin, currentLevel: undefined, nextLevel: undefined, verifiedFactorCount: 2 }),
+      evaluateAdminMfaGate({
+        ...admin,
+        currentLevel: undefined,
+        nextLevel: undefined,
+        verifiedFactorCount: 2,
+      }),
     ).toMatchObject({ action: "challenge" });
   });
 });
