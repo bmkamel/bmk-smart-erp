@@ -52,24 +52,24 @@ BEGIN
     INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES (v_uid,v_user);
   END IF;
   FOR inv IN
-    SELECT * FROM bmk.admin_invites
-    WHERE lower(email)=lower(v_email) AND NOT claimed AND revoked_at IS NULL
-      AND expires_at > now() AND created_by IS NOT NULL AND created_by <> v_uid
-      AND (bmk.is_platform_admin(created_by)
-        OR (role_code='group_admin' AND EXISTS (SELECT 1 FROM bmk.role_assignments ra
+    SELECT ai.* FROM bmk.admin_invites ai
+    WHERE lower(ai.email)=lower(v_email) AND NOT ai.claimed AND ai.revoked_at IS NULL
+      AND ai.expires_at > now() AND ai.created_by IS NOT NULL AND ai.created_by <> v_uid
+      AND (bmk.is_platform_admin(ai.created_by)
+        OR (ai.role_code='group_admin' AND EXISTS (SELECT 1 FROM bmk.role_assignments ra
               JOIN bmk.user_identities ui ON ui.user_id=ra.user_id
               JOIN bmk.tenant_memberships m ON m.tenant_id=ra.tenant_id AND m.user_id=ra.user_id AND m.active
-              WHERE ui.auth_user_id=created_by AND ra.tenant_id=tenant_id AND ra.role_code='group_admin'
+              WHERE ui.auth_user_id=ai.created_by AND ra.tenant_id=ai.tenant_id AND ra.role_code='group_admin'
                 AND ra.group_id IS NULL AND ra.company_id IS NULL AND ra.branch_id IS NULL))
-        OR (role_code<>'group_admin' AND company_id IS NOT NULL AND (
-              bmk.group_admin_can_company(created_by,tenant_id,company_id)
-              OR (role_code<>'company_admin' AND bmk.can_admin_company(created_by,tenant_id,company_id)))))
-      AND role_code IN ('company_admin','group_admin','ledger_reader','journal_maker','journal_checker','journal_poster')
-      AND ((role_code='group_admin' AND company_id IS NULL AND branch_id IS NULL)
-        OR (role_code<>'group_admin' AND company_id IS NOT NULL AND EXISTS (
-          SELECT 1 FROM bmk.companies co WHERE co.id=company_id AND co.tenant_id=tenant_id
-            AND (group_id IS NULL OR group_id=co.group_id))))
-    FOR UPDATE
+        OR (ai.role_code<>'group_admin' AND ai.company_id IS NOT NULL AND (
+              bmk.group_admin_can_company(ai.created_by,ai.tenant_id,ai.company_id)
+              OR (ai.role_code<>'company_admin' AND bmk.can_admin_company(ai.created_by,ai.tenant_id,ai.company_id)))))
+      AND ai.role_code IN ('company_admin','group_admin','ledger_reader','journal_maker','journal_checker','journal_poster')
+      AND ((ai.role_code='group_admin' AND ai.company_id IS NULL AND ai.branch_id IS NULL)
+        OR (ai.role_code<>'group_admin' AND ai.company_id IS NOT NULL AND EXISTS (
+          SELECT 1 FROM bmk.companies co WHERE co.id=ai.company_id AND co.tenant_id=ai.tenant_id
+            AND (ai.group_id IS NULL OR ai.group_id=co.group_id))))
+    FOR UPDATE OF ai
   LOOP
     INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES (inv.tenant_id,v_user,true)
       ON CONFLICT (tenant_id,user_id) DO UPDATE SET active=true;

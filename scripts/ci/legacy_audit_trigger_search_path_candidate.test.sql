@@ -3,10 +3,16 @@
 -- The candidate DDL and seeded records are rolled back at the end.
 \set ON_ERROR_STOP on
 BEGIN;
--- 0070 closed direct account writes; grant UPDATE inside this rollback-only
--- transaction solely to exercise the audit trigger path.
-GRANT UPDATE ON public.accounts TO authenticated;
-CREATE POLICY "audit path test update" ON public.accounts FOR UPDATE TO authenticated USING (company_id IN (select public.user_company_ids())) WITH CHECK (company_id IN (select public.user_company_ids()));
+-- 0070 closed direct account writes and 0080 closed direct reads; grant
+-- SELECT+UPDATE inside this rollback-only transaction solely to exercise
+-- the audit trigger path (UPDATE ... WHERE needs SELECT on the key column).
+GRANT SELECT, UPDATE ON public.accounts TO authenticated;
+-- 0080 also dropped the scoped policies; without one RLS makes the UPDATE
+-- affect zero rows and the trigger never fires. Rollback-only test policy.
+CREATE POLICY "ci audit trigger probe" ON public.accounts
+  FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "ci audit trigger probe read" ON public.accounts
+  FOR SELECT TO authenticated USING (true);
 
 DO $fixture$
 BEGIN

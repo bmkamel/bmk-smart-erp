@@ -69,25 +69,25 @@ BEGIN
   -- 2: four commercial paths on another branch's order.
   denied:=false;
   BEGIN PERFORM public.bmk_receive_po(t,c,ba,po_b,current_date,NULL,'[]'::jsonb);
-  EXCEPTION WHEN sqlstate '22023' THEN denied:=true; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'branch A received branch B PO'; END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_invoice_po(t,c,ba,po_b,'LS-INV-PO',current_date,NULL,0,NULL,'[]'::jsonb);
-  EXCEPTION WHEN sqlstate '22023' THEN denied:=true; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'branch A invoiced branch B PO'; END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_deliver_so(t,c,ba,so_b,current_date,NULL,'[]'::jsonb);
-  EXCEPTION WHEN sqlstate '22023' THEN denied:=true; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'branch A delivered branch B SO'; END IF;
   denied:=false;
   BEGIN PERFORM public.bmk_invoice_so(t,c,ba,so_b,'LS-INV-SO',current_date,NULL,0,'[]'::jsonb);
-  EXCEPTION WHEN sqlstate '22023' THEN denied:=true; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'branch A invoiced branch B SO'; END IF;
 
   -- 3: approve another branch's PO (incl. company-admin bypass path).
   denied:=false;
   BEGIN PERFORM public.bmk_approve_po(t,c,ba,po_draft_b);
-  EXCEPTION WHEN sqlstate '22023' THEN denied:=true; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
   IF NOT denied OR (SELECT status FROM bmk.purchase_orders WHERE id=po_draft_b)<>'DRAFT' THEN
     RAISE EXCEPTION 'branch A approved branch B PO'; END IF;
   PERFORM public.bmk_approve_po(t,c,ba,po_a);

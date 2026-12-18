@@ -87,10 +87,14 @@ BEGIN
              WHERE description='foreign company statement row') THEN
     RAISE EXCEPTION 'Company A read a company B bank-statement row';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.journal_lines
-             WHERE id=current_setting('test.bank_foreign_line')::uuid) THEN
+  -- 0080: legacy journal tables have no direct client read at all, so the
+  -- foreign-reference read must be denied outright (not merely RLS-empty).
+  BEGIN
+    PERFORM 1 FROM public.journal_lines
+      WHERE id=current_setting('test.bank_foreign_line')::uuid;
     RAISE EXCEPTION 'Company A read a company B journal line through its foreign reference';
-  END IF;
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   FOREACH privilege_name IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
     IF NOT has_table_privilege('service_role',relation_id,privilege_name) THEN
       RAISE EXCEPTION 'Server-owned reconciliation access was removed: %', privilege_name;
