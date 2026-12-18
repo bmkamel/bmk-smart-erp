@@ -308,7 +308,7 @@ function validateCandidate(
  * can never post somewhere the user did not intend.
  */
 export function resolveAccount(input: DeterminationInput): Determination {
-  const steps: { source: DeterminationSource; accountId?: string }[] = [
+  const steps: { source: DeterminationSource; accountId: string | undefined }[] = [
     { source: "explicit", accountId: input.explicitAccountId },
     { source: "partner_item_tax", accountId: input.partnerItemTaxAccountId },
     { source: "company_table", accountId: input.companyTable?.[input.role] },
