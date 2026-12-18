@@ -4,14 +4,39 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `971753322c9fa2b413b7f0ae4e3356830753daa1`
-  (merge of PR #341, financial engines screens; later commits may follow).
+- **main at last update:** `d3743b0f37701e3c4fcebb86af1e5679b3b9abd6`
+  (merge of PR #342, inventory costing screens; later commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: end-of-service benefit engine + screens (code): new
+  `end-of-service` area (module `gl`, Financials section) renders
+  `EndOfServiceWorkspace` — bilingual formal AR/EN UAE / Saudi Arabia tabs
+  computed by `endOfService.ts` in integer minor units with exact rational
+  arithmetic and fail-closed inputs. UAE per Federal Decree-Law 33/2021
+  Article 51 (no entitlement before one continuous year; 21 days of last
+  basic wage per year for the first five years, 30 days thereafter,
+  fractions pro-rated by whole month after year one, daily = basic/30,
+  two-year cap applied conservatively as 24 x monthly basic with the
+  total-wage reading disclosed, no resignation reduction; acceptance:
+  basic 10,000 x 8 years = 65,000, 30 years capped at 240,000). Saudi
+  Arabia per Labour Law Articles 84-85 (half month of last wage incl.
+  fixed allowances per year for the first five years, full month
+  thereafter; resignation fractions 0 / one third / two thirds / full;
+  acceptance: wage 12,000 x 7 years = 54,000, resignation 36,000).
+  Article 87 exceptions and special regimes (DIFC/ADGM/citizens' pensions)
+  are disclosed as out of scope; references are not legal advice. Balanced
+  Dr EOSB expense / Cr EOSB provision proposal for the total payable plus
+  the current-year accrual. Honest boundary shown on screen:
+  calculation/proposals only, nothing saved or posted; persistence
+  tables/RPCs still await an owner-approved Lovable managed migration
+  (0070-0075 also still code only), posting then follows the per-company
+  policy. No migration, no live-DB change, no Lovable credits; RTM still
+  0/106, Blueprint review_candidate.
 
 - 2026-12-18: inventory costing screens (code): new `inventory-costing`
   area (module `inventory`, Commercial section) renders
