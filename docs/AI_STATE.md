@@ -4,14 +4,30 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-18 (Asia/Dubai)
-- **main at last update:** `6bdaa25e49f278022b4487c765e6e56c992ddfd8`
-  (merge of PR #337, executable accounting seeds #300; later commits may follow).
+- **main at last update:** `2f28eeec69b9e278e6c58d35acc8ffdea8530c55`
+  (merge of PR #338, executable Prepaid/Accrual/Revenue engines; later
+  commits may follow).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-18: executable inventory costing engine (code):
+  `src/lib/bmk/inventoryCosting.ts` implements IAS 2 as a pure calculation
+  core — FIFO layers and moving weighted average in integer milli-units /
+  minor units with exact cost conservation through rounding, fail-closed
+  over-issue (no negative inventory), landed-cost capitalisation of
+  IAS 2.11 categories allocated by value (largest remainder) while
+  IAS 2.16 expense categories (abnormal waste, storage, admin overhead,
+  selling) and unknown categories are refused, lower-of-cost-and-NRV
+  measurement, and write-down reversal capped at the prior write-down and
+  original cost (IAS 2.33). Balanced COGS / write-down / reversal journal
+  proposals only: posting stays on the governed path, server remains
+  authority. No migration, no live-DB change, no screen, no Lovable
+  credits; tables/RPCs/screens/reports and live acceptance remain
+  pending, RTM still 0/106, Blueprint review_candidate.
 
 - 2026-12-18: executable financial engines (code): `src/lib/bmk/financialEngines.ts`
   implements the owner-approved Prepaid / Accrual / Revenue design as a pure
