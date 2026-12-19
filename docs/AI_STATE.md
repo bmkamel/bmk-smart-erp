@@ -4,9 +4,9 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `3b820a5` (merge of PR #363, Lovable Security
-  ten-finding code fix / migration 0080 code only; merged 2026-12-19
-  04:57 Asia/Dubai and free-published the same morning, bmknexus.com 200.
+- **main at last update:** `5eb860e` (merge of PR #364, RTM traceability
+  links 44 -> 60; PR #363 ten-finding code fix / migration 0080 merged
+  before it and free-published, bmknexus.com 200 re-verified 2026-12-19.
   Migrations 0070-0078 are live, registry 82; 0079 (#362) and 0080 (#363)
   are code only pending explicit owner approval naming them).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
@@ -15,6 +15,21 @@ Protocol: `docs/AI_COORDINATION.md`.
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: returns / credit-debit note core (code only, OPS-003):
+  `src/lib/bmk/returns.ts` ties every return to its original document —
+  prices, tax rates and unit costs come from the original lines only,
+  cumulative prior + current quantity can never exceed the original,
+  unknown/duplicate lines and note-id reuse fail closed. Sales return
+  reverses revenue + output tax against the receivable, restocks at
+  original cost against cost of sales, and reclassifies scrapped cost to
+  a scrap loss; purchase return reduces the payable, reverses input tax
+  and removes inventory at original cost (scrap refused). Balanced
+  journal proposals only: no screen, RPC, persistence or stock movement,
+  so OPS-003 stays unlinked and not accepted; RTM still 0/106, Blueprint
+  review_candidate, no migration, no Lovable credits. The 46 unlinked
+  RTM requirements were re-checked this run: they are genuinely unbuilt
+  (governance, future packs/industries), so no further links were added.
 
 - 2026-12-19: RTM traceability expansion (#302): links 44 -> 60 in
   `docs/rtm/traceability.json` against main `3b820a5`, adding FIN-012,
@@ -551,7 +566,7 @@ Protocol: `docs/AI_COORDINATION.md`.
   transparent logo landed via #331/#332/#333. Do not reopen #329. Open
   `ai-task` issues: #298 (data dictionary remainder: ALTER-merged columns +
   bilingual labels), #300 (executable seeds merged in PR #337; issue closure
-  pending), #302 (RTM traceability expanded to 44 links; 62 unlinked),
+  pending), #302 (RTM traceability expanded to 60 links in PR #364; 46 unlinked, genuinely unbuilt),
   #303 (workflow docs classification blocked on the GitHub App workflows
   permission, 403 on `.github/workflows/**` — needs App permission or an
   owner push; prepared patch kept locally by Baz).
