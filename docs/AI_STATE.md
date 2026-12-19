@@ -93,6 +93,16 @@ those gaps is part of the standing rule above for the next groups.
 
 ## Verified state
 
+- 2026-12-19 15:05 Dubai scheduled run (Group 1 check): verified no
+  open PRs, main at merge of PR #376, bmknexus.com 200. 0082 already
+  live so not re-applied. A system execution-risk check stopped local
+  execution of repository code in this run despite the recorded owner
+  approval for local processing; no local code was run, and the run
+  continued by connector reads/writes only. Group 1 remains blocked
+  solely on (a) explicit owner approval naming 0083 for its one live
+  managed application and (b) admin TOTP enrollment for MFA.
+  RTM 0/106, Blueprint review_candidate.
+
 - 2026-12-19: Advanced checks re-run after 0082 live showed 18 findings;
   migration 0083 (PR #375, merged to main `16b3bc7` after fixing the
   commercial_quantity_guards legacy test to accept the explicit 22023
@@ -785,9 +795,21 @@ those gaps is part of the standing rule above for the next groups.
 
 ## Next tasks (in order)
 
-1. Advanced checks re-run in the Lovable UI to prove the ten Security
-   findings closed in the panel (0079/0080/0081 applied live 2026-12-19,
-   registry 86, live-verified per the Group 1 entry above).
+1. Group 1 closure (owner groups order 2026-12-19): 0082 is already
+   applied live (registry 88, PR #373) and must NOT be re-applied; the
+   Advanced checks re-run after it showed 18 findings, closed in code
+   only by migration 0083 (PR #375, main 16b3bc7; state PR #376).
+   Remaining Group 1 blockers, documented here so no run repeats closed
+   work: (a) live application of 0083 needs explicit owner approval
+   naming 0083 (the recorded 2026-12-19 approval named 0082 only),
+   then registry verification and a fresh Advanced checks re-run;
+   (b) MFA enforcement stays OFF until every admin enrolls a verified
+   TOTP factor (0 among 3 users at last check), then server
+   enforcement + `VITE_BMK_ADMIN_MFA_ENFORCED`. VAT return workspace
+   and Maker/Checker/Poster SoD are built; no separate VAT/SoD code
+   gap is recorded. Next group after Group 1 blockers: Group 2 core
+   accounting E2E closing journey evidence (flags already enabled and
+   RPCs verified live in PR #374; do not redo).
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed
@@ -804,8 +826,9 @@ those gaps is part of the standing rule above for the next groups.
    after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
-5. Remaining honestly: the ten-finding Security closure proof in the
-   Advanced checks panel (0079/0080/0081 live, registry 86); persistence for the calculation
+5. Remaining honestly: the 18-finding Security closure proof in the
+   Advanced checks panel after 0083 applies live (0082 live, registry
+   88; 0083 code only); persistence for the calculation
    suites (income tax, billing, payroll, consolidation, parallel
    ledgers) behind owner-approved managed migrations; live gateway,
    pricing and legal entity before any collection; admin MFA
