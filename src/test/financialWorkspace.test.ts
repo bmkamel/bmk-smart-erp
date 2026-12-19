@@ -29,7 +29,7 @@ describe("financial report input and output integrity", () => {
     expect(decimalTextCompare("-9007199254740993.0002", "-9007199254740993.0001")).toBe(-1);
     expect(decimalTextCompare("+001.2300", "1.23")).toBe(0);
   });
-  it("keeps trial balance unavailable until migration 0052 is explicitly confirmed", () => {
+  it("offers trial balance now that migration 0052 is applied live and its flag enabled", () => {
     render(
       createElement(FinancialReports, {
         scope: {
@@ -42,8 +42,10 @@ describe("financial report input and output integrity", () => {
         arabic: false,
       }),
     );
-    expect(screen.queryByRole("option", { name: "Trial balance" })).not.toBeInTheDocument();
-    expect(screen.getByText(/stays unavailable until deployment confirms/)).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Trial balance" })).toBeInTheDocument();
+    expect(
+      screen.queryByText(/stays unavailable until deployment confirms/),
+    ).not.toBeInTheDocument();
   });
 
   it("accepts leap day", () => expect(validDate("2028-02-29")).toBe(true));

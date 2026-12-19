@@ -4,19 +4,87 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `f4c9b14` (merge of PR #368 recording
-  migrations 0079/0080/0081 applied live once via the owner-ordered
-  Lovable managed path, registry 82 -> 86 incl. carrier, AR/AP governed
-  client flag enabled, MFA enforcement still OFF pending admin TOTP
-  enrollment; PR #367 returns screen, PR #366 MFA AAL2 and PR #365
-  returns core merged before it, bmknexus.com 200 re-verified
-  2026-12-19. This batch adds the versioned price-list /
-  discount-approval core and screen (OPS-008): calculation only, no
-  migration, no RPC, no Lovable credits).
+- **main at last update:** `83fcb55` (merge of PR #373 recording migration 0082 applied live once via the managed path after PR #372, registry 86 -> 88 incl. carrier; migrations through 0082 applied live). This batch (owner order 2026-12-19 14:21 Dubai, input/report
+  screens): enables the twelve client flags whose migrations are already
+  live (0034/0048/0049/0051/0052/0054/0056/0062/0072/0074/0075/0077, plus
+  0079 already on) in `.env`/`.env.example` with a CI guard test
+  (`appliedMigrationFlags.test.ts`) so a live-applied flag cannot silently
+  flip back to false; evidence: live RPCs verified present 2026-12-19
+  (trial balance, financial statements, cash flow, period close,
+  calculation runs, bank reconciliation, governed posting, lease posting,
+  FX revaluation, stock transfers, recurring, year close, depreciation and
+  recurring generation). Adds AR/AP aging report (open items only,
+  current/31-60/61-90/over-90 by partner type and currency, exact decimal,
+  future-dated warning, CSV/XLSX/print) and inventory movement report
+  export (CSV/XLSX/print of the displayed register). No new live
+  migration, no Lovable credits, free publish only. MFA enforcement still
+  OFF pending admin TOTP enrollment. RTM 0/106 accepted.)
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
+
+## Input / report screens inventory (2026-12-19, owner order)
+
+Standing rule (owner, 2026-12-19): **every future group/batch is not
+closed until its input screens, its reports and its exports are built**
+(bilingual, exact-decimal, CSV/XLSX/print via `reportExport` where a
+report exists). A calculation core without an input screen and a report
+is unfinished work, not a delivered system.
+
+Honest status key: **Operational** = input screen + server persistence
+(+ posting where the domain posts) + report/workspace read;
+**Calculation+save** = input screen + calculation + durable save via
+`calculation_runs` (0077), no domain posting yet;
+**Calculation only** = input screen + calculation, nothing saved;
+**Skeleton** = structure/read surface only. RTM acceptance is 0/106 for
+every row; "operational" here means the screens exist and call live RPCs,
+not UAT acceptance.
+
+| System                                                      | Input                       | Save             | Posting                             | Report / export                                               | Status                                                                              |
+| ----------------------------------------------------------- | --------------------------- | ---------------- | ----------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Setup wizard / organisation admin                           | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
+| Chart of accounts                                           | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
+| General ledger / governed posting (0072)                    | yes                         | server           | maker-checker governed              | workspace read                                                | Operational (flag enabled 2026-12-19)                                               |
+| Financial reports (statements/cash flow/trial balance 0052) | period inputs               | n/a (read)       | n/a                                 | CSV/XLSX/print                                                | Operational (trial-balance flag enabled 2026-12-19)                                 |
+| Budgets                                                     | yes                         | server           | n/a                                 | budget vs actual workspace                                    | Operational                                                                         |
+| Period close (0049)                                         | checklist inputs            | server           | close controls                      | readiness workspace                                           | Operational (flag enabled)                                                          |
+| Fiscal year close (0051)                                    | yes                         | server           | year close                          | workspace read                                                | Operational (flag enabled)                                                          |
+| Recurring journals (0034 + generation 0075)                 | templates                   | server           | governed generation                 | workspace read                                                | Operational (flags enabled)                                                         |
+| FX rates + revaluation (0048)                               | rates                       | server           | revaluation workspace               | workspace read                                                | Operational (flag enabled)                                                          |
+| Fixed assets + depreciation (0075)                          | assets/categories           | server           | governed depreciation generation    | workspace read                                                | Operational                                                                         |
+| Leases (0056)                                               | leases                      | server           | lease posting workspace             | schedule read                                                 | Operational (flag enabled)                                                          |
+| Tax / VAT                                                   | tax codes                   | server           | n/a                                 | VAT return workspace                                          | Operational                                                                         |
+| Bank reconciliation (0074)                                  | statements/matching         | server           | n/a                                 | reconciliation workspace                                      | Operational (flag enabled)                                                          |
+| Treasury / cash accounts                                    | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
+| Allocations                                                 | yes                         | server           | run allocation                      | workspace read                                                | Operational                                                                         |
+| Reference data & numbering                                  | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
+| Procurement (0054 guards)                                   | PO/receive/invoice          | server           | invoice posting                     | workspace read                                                | Operational (guards flag enabled)                                                   |
+| Sales orders (0054 guards)                                  | SO/confirm/deliver/invoice  | server           | invoice posting                     | workspace read                                                | Operational (guards flag enabled)                                                   |
+| Receivables AR (0079 governed receipts)                     | customers/invoices/receipts | server           | posting + governed receipt requests | open items + **aging report CSV/XLSX/print (new)**            | Operational                                                                         |
+| Payables AP (0079 governed payments)                        | suppliers/bills/payments    | server           | posting + governed payment requests | open items + **aging report CSV/XLSX/print (new)**            | Operational                                                                         |
+| Inventory movements                                         | receipt/issue drafts        | server           | post movement (stock + GL)          | on-hand + register + **movement report CSV/XLSX/print (new)** | Operational                                                                         |
+| Stock transfers (0062)                                      | transfers                   | server           | transfer posting                    | workspace read                                                | Operational (flag enabled)                                                          |
+| Financial engines (prepaid/accrual/revenue)                 | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save (0077 flag enabled)                                                |
+| Inventory costing (IAS 2)                                   | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save                                                                    |
+| End-of-service (UAE/Saudi)                                  | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save                                                                    |
+| Income tax (IAS 12)                                         | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save                                                                    |
+| Subscription billing                                        | yes                         | calculation_runs | no (no gateway/prices)              | saved-run read                                                | Calculation+save                                                                    |
+| Payroll / HR                                                | yes                         | calculation_runs | no (no employee records yet)        | saved-run read                                                | Calculation+save                                                                    |
+| Consolidation / intercompany                                | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save                                                                    |
+| Parallel ledgers / multi-GAAP                               | yes                         | calculation_runs | no                                  | saved-run read                                                | Calculation+save                                                                    |
+| Pricing / price lists (OPS-008)                             | yes                         | **no**           | no                                  | on-screen result only                                         | Calculation only                                                                    |
+| Returns / credit-debit notes (OPS-003)                      | yes                         | **no**           | no                                  | on-screen proposal only                                       | Calculation only                                                                    |
+| Education (students/fees/assessments/timetable)             | yes                         | server           | fee billing                         | workspace reads                                               | Operational (generic screens; no dedicated exports yet)                             |
+| Admin MFA                                                   | TOTP enrollment             | server           | n/a                                 | MFA status                                                    | Skeleton for enforcement: enrollment built, enforcement OFF until all admins enroll |
+| Implementation / configuration centres                      | partial                     | local/server mix | n/a                                 | read surfaces                                                 | Skeleton                                                                            |
+
+Known remaining report/export gaps (honest, not hidden): most
+Operational rows above read through their workspace but have no dedicated
+CSV/XLSX/print report yet (budgets, assets, leases, tax/VAT, bank
+reconciliation, procurement, sales, transfers, education, calculation
+suites' saved runs); pricing and returns still save nothing. Closing
+those gaps is part of the standing rule above for the next groups.
 
 ## Verified state
 
@@ -34,11 +102,13 @@ Protocol: `docs/AI_COORDINATION.md`.
   invitation claim (0078, revalidated 0080), branch transfer approval
   (0076/0080), purchase-order edit and read-only recurring/classification/
   asset-category/allocation changes (0080), dimensional balances, rates,
-  tax setup and open balances reads (0080 workspace scoping). 0082 applied live once via the managed path after PR #372 fixed its
-  journal timestamp above the previous carrier row (registry 86 -> 88
-  incl. carrier, live gate verification passed, bmknexus.com 200;
-  first managed attempt cost 1.4 credits and applied nothing). Panel
-  closure is NOT claimed until a fresh Advanced checks re-run. MFA enforcement still OFF pending admin TOTP enrollment.
+  tax setup and open balances reads (0080 workspace scoping). 0082 applied
+  live once via the managed path after PR #372 fixed its journal timestamp
+  above the previous carrier row (registry 86 -> 88 incl. carrier, live
+  gate verification passed, bmknexus.com 200; first managed attempt cost
+  1.4 credits and applied nothing). Panel closure is NOT claimed until a
+  fresh Advanced checks re-run. MFA enforcement still OFF pending admin
+  TOTP enrollment.
   RTM 0/106, Blueprint review_candidate.
 
 - 2026-12-19: versioned price lists & discount approvals (OPS-008):

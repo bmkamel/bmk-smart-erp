@@ -107,9 +107,10 @@ describe("recurring journal workspace", () => {
     expect(callRpcMock).not.toHaveBeenCalled();
   });
 
-  it("routes the recurring area through a closed migration gate without calling generic RPCs", async () => {
+  it("routes the recurring area to the typed workspace now that 0034 is live", async () => {
     const area = AREAS.find((item) => item.id === "recurring");
     expect(area).toBeDefined();
+    callRpcMock.mockResolvedValue(template);
     render(
       <ModuleWorkspace
         area={area!}
@@ -122,7 +123,11 @@ describe("recurring journal workspace", () => {
     expect(
       await screen.findByRole("heading", { name: "Recurring journal templates" }),
     ).toBeInTheDocument();
-    expect(callRpcMock).not.toHaveBeenCalled();
+    // 0034 templates plus the governed-posting workspace (0072), both live.
+    expect(callRpcMock.mock.calls.map(([name]) => name)).toEqual([
+      "bmk_recurring_workspace",
+      "bmk_governed_posting_workspace",
+    ]);
   });
 
   it("saves a scoped, balanced template through the server and keeps posting unavailable", async () => {

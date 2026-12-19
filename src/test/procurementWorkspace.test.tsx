@@ -176,7 +176,7 @@ describe("typed procurement workspace", () => {
     await screen.findByText("Saved. The procurement workspace is refreshed.");
   });
 
-  it("keeps approval and fulfillment unavailable until migration 0054 is verified", async () => {
+  it("offers approval now that migration 0054 is applied live and its flag enabled", async () => {
     callRpcMock.mockImplementation((name: string) =>
       name === "bmk_procurement_workspace"
         ? Promise.resolve(draftWorkspace)
@@ -184,10 +184,10 @@ describe("typed procurement workspace", () => {
     );
     render(<ProcurementWorkspace scope={scope} token="token" arabic={false} />);
     expect(
-      await screen.findByText(/disabled until deployment confirms migration 0054/i),
+      await screen.findByRole("button", { name: "Approve purchase order" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Approve purchase order" }),
+      screen.queryByText(/disabled until deployment confirms migration 0054/i),
     ).not.toBeInTheDocument();
   });
 

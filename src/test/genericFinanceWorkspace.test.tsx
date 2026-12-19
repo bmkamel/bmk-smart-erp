@@ -148,7 +148,7 @@ describe("generic finance workspace safeguards", () => {
     );
   });
 
-  it("does not offer legacy year close until migration 0051 is explicitly verified", () => {
+  it("offers year close now that migration 0051 is applied live and its flag enabled", () => {
     render(
       <ModuleWorkspace
         area={reportArea}
@@ -163,13 +163,13 @@ describe("generic finance workspace safeguards", () => {
       .getAllByRole("option")
       .map((option) => option.textContent);
     expect(options).toContain("Setup fiscal year");
-    expect(options).not.toContain("Close fiscal year");
+    expect(options).toContain("Close fiscal year");
     expect(
-      screen.getByText(/year close is unavailable until deployment confirms migration 0051/i),
-    ).toBeInTheDocument();
+      screen.queryByText(/year close is unavailable until deployment confirms migration 0051/i),
+    ).not.toBeInTheDocument();
   });
 
-  it("routes procurement to the typed workspace and fails closed for migration 0054 actions", async () => {
+  it("routes procurement to the typed workspace with migration 0054 actions enabled", async () => {
     callRpcMock.mockResolvedValue({
       purchase_orders: [],
       suppliers: [{ id: "supplier-1", code: "SUP-1", name: "Supplier One" }],
@@ -189,10 +189,10 @@ describe("generic finance workspace safeguards", () => {
     await screen.findByLabelText("Supplier");
     expect(screen.queryByRole("combobox", { name: "Action" })).not.toBeInTheDocument();
     expect(
-      screen.getByText(
+      screen.queryByText(
         /approval, receipt and invoicing are disabled until deployment confirms migration 0054/i,
       ),
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
     expect(callRpcMock).toHaveBeenCalledWith(
       "bmk_procurement_workspace",
       { t: "tenant", c: "company", b: "branch" },

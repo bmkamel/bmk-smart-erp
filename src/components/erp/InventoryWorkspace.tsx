@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { callRpc, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { displayDecimal } from "@/lib/bmk/decimalText";
-import { inventoryMovementArgs, type StockMovementKind } from "@/lib/bmk/inventoryWorkspace";
+import {
+  inventoryMovementArgs,
+  inventoryMovementsTable,
+  type StockMovementKind,
+} from "@/lib/bmk/inventoryWorkspace";
+import { reportCsv } from "@/lib/bmk/financialWorkspace";
+import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 
 const inventorySchema = z.object({
   can_manage: z.boolean(),
@@ -224,6 +230,63 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
       requestLock.current = false;
       setBusy(false);
     }
+  }
+
+  function movementReportTable() {
+    if (!visibleData) return null;
+    return inventoryMovementsTable(visibleData.movements, visibleData.items, arabic ? "ar" : "en");
+  }
+
+  function downloadMovementsCsv() {
+    const table = movementReportTable();
+    if (!table || table.rows.length === 0) return;
+    const csv = reportCsv(table.headers, table.rows, table.numericColumns);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `inventory-movements-${scope.company_id}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadMovementsWorkbook() {
+    const table = movementReportTable();
+    if (!table || table.rows.length === 0) return;
+    const bytes = reportWorkbookXlsx(
+      label("Inventory movement report", "تقرير حركة المخزون"),
+      table.headers,
+      table.rows,
+      table.numericColumns,
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `inventory-movements-${scope.company_id}.xlsx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function printMovements() {
+    const table = movementReportTable();
+    if (!table || table.rows.length === 0) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.onload = () => printWindow.print();
+    printWindow.document.open();
+    printWindow.document.write(
+      reportDocumentHtml(
+        label("Inventory movement report", "تقرير حركة المخزون"),
+        table.headers,
+        table.rows,
+        arabic ? "rtl" : "ltr",
+      ),
+    );
+    printWindow.document.close();
   }
 
   if (loading && !visibleData)
@@ -466,9 +529,40 @@ export function InventoryWorkspace({ scope, token, arabic }: Props) {
           className="grid gap-2 rounded-xl border bg-card p-4"
           aria-labelledby="inventory-movements-title"
         >
-          <h3 id="inventory-movements-title" className="font-semibold">
-            {label("Movement register", "سجل الحركات")}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="inventory-movements-title" className="font-semibold">
+              {label("Movement register", "سجل الحركات")}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={visibleData.movements.length === 0}
+                onClick={downloadMovementsCsv}
+              >
+                {label("Export movements CSV", "تصدير الحركات CSV")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={visibleData.movements.length === 0}
+                onClick={downloadMovementsWorkbook}
+              >
+                {label("Export movements Excel", "تصدير الحركات Excel")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={visibleData.movements.length === 0}
+                onClick={printMovements}
+              >
+                {label("Print movement report", "طباعة تقرير الحركة")}
+              </Button>
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>

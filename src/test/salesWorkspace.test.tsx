@@ -279,7 +279,7 @@ describe("typed sales workspace", () => {
     );
   });
 
-  it("keeps sales actions unavailable until migration 0054 is verified", async () => {
+  it("offers sales actions now that migration 0054 is applied live and its flag enabled", async () => {
     callRpcMock.mockImplementation((name: string) =>
       name === "bmk_sales_workspace"
         ? Promise.resolve({
@@ -315,10 +315,10 @@ describe("typed sales workspace", () => {
           : Promise.resolve(null),
     );
     render(<SalesWorkspace scope={scope} token="token" arabic={false} />);
+    expect(await screen.findByRole("button", { name: "Confirm sales order" })).toBeInTheDocument();
     expect(
-      await screen.findByText(/disabled until deployment confirms migration 0054/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirm sales order" })).not.toBeInTheDocument();
+      screen.queryByText(/disabled until deployment confirms migration 0054/i),
+    ).not.toBeInTheDocument();
   });
 
   it("does not retain prior branch customers when a late scoped response resolves", async () => {

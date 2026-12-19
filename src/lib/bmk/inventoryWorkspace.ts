@@ -53,3 +53,53 @@ export function inventoryMovementArgs(
     p_reference: draft.reference.trim() || null,
   };
 }
+
+export type InventoryMovementReportRow = {
+  number: string;
+  date: string;
+  item_id: string;
+  type: string;
+  status: string;
+  quantity: string;
+  journal_id: string | null;
+};
+
+/**
+ * Export table for the movement register exactly as displayed on screen
+ * (number, date, item, type, status, quantity, journal reference).
+ * Known type/status codes are localised; unknown codes pass through raw.
+ */
+export function inventoryMovementsTable(
+  movements: readonly InventoryMovementReportRow[],
+  items: readonly { id: string; name: string }[],
+  lang: "en" | "ar",
+) {
+  const itemName = new Map(items.map((item) => [item.id, item.name]));
+  const code = (value: string) => {
+    const known: Record<string, [string, string]> = {
+      RECEIPT: ["Receipt", "وارد"],
+      ISSUE: ["Issue", "صادر"],
+      DRAFT: ["Draft", "مسودة"],
+      POSTED: ["Posted", "مُرحّلة"],
+    };
+    const pair = known[value.toLocaleUpperCase()];
+    return pair ? pair[lang === "ar" ? 1 : 0] : value;
+  };
+  const headers =
+    lang === "ar"
+      ? ["رقم الحركة", "التاريخ", "الصنف", "النوع", "الحالة", "الكمية", "القيد"]
+      : ["Movement number", "Date", "Item", "Type", "Status", "Quantity", "Journal"];
+  return {
+    headers,
+    rows: movements.map((movement) => [
+      movement.number,
+      movement.date,
+      itemName.get(movement.item_id) ?? "—",
+      code(movement.type),
+      code(movement.status),
+      decimalText(movement.quantity),
+      movement.journal_id ? movement.journal_id.slice(0, 8) : "—",
+    ]),
+    numericColumns: [5],
+  };
+}
