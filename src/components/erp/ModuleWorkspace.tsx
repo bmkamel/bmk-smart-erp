@@ -26,6 +26,7 @@ import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorksp
 import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliationWorkspace";
 import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWorkspace";
 import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWorkspace";
+import { ReturnsWorkspace } from "@/components/erp/ReturnsWorkspace";
 import { EndOfServiceWorkspace } from "@/components/erp/EndOfServiceWorkspace";
 import { IncomeTaxWorkspace } from "@/components/erp/IncomeTaxWorkspace";
 import { BillingWorkspace } from "@/components/erp/BillingWorkspace";
@@ -340,6 +341,7 @@ export function ModuleWorkspace({
   const isSpecializedPayrollArea = area.id === "payroll";
   const isSpecializedConsolidationArea = area.id === "consolidation";
   const isSpecializedParallelLedgersArea = area.id === "parallel-ledgers";
+  const isSpecializedReturnsArea = area.id === "returns";
   const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -361,6 +363,7 @@ export function ModuleWorkspace({
         isSpecializedPayrollArea ||
         isSpecializedConsolidationArea ||
         isSpecializedParallelLedgersArea ||
+        isSpecializedReturnsArea ||
         view === undefined ||
         isOpenItemsView ||
         !ready
@@ -403,6 +406,7 @@ export function ModuleWorkspace({
       isSpecializedPayrollArea,
       isSpecializedConsolidationArea,
       isSpecializedParallelLedgersArea,
+      isSpecializedReturnsArea,
       requestKey,
     ],
   );
@@ -538,6 +542,14 @@ export function ModuleWorkspace({
           arabic={arabic}
         />
       </CalculationSuiteShell>
+    );
+  if (area.id === "returns")
+    return (
+      <ReturnsWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
     );
   if (area.id === "period-close")
     return (

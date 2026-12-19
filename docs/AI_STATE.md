@@ -4,19 +4,41 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `3eb2fdb` (merge of PR #365, returns /
-  credit-debit note core OPS-003 code only; PR #364 RTM traceability
-  links 44 -> 60 and PR #363 ten-finding code fix / migration 0080 merged
-  before it and free-published, bmknexus.com 200 re-verified 2026-12-19.
-  Migrations 0070-0078 are live, registry 82; 0079 (#362), 0080 (#363)
-  and 0081 (admin MFA AAL2, this batch) are code only pending explicit
-  owner approval naming them).
+- **main at last update:** `bc0c80e` (merge of PR #366, admin MFA AAL2
+  migration 0081 code only; PR #365 returns / credit-debit note core
+  OPS-003, PR #364 RTM traceability links 44 -> 60 and PR #363
+  ten-finding code fix / migration 0080 merged before it and
+  free-published, bmknexus.com 200 re-verified 2026-12-19. Migrations
+  0070-0078 are live, registry 82; 0079 (#362), 0080 (#363) and 0081
+  (#366) are code only pending explicit owner approval naming them.
+  This batch adds the returns workspace screen on the #365 core:
+  calculation/journal proposal only, no migration, no RPC).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: returns / credit-debit note workspace screen (OPS-003):
+  `ReturnsWorkspace.tsx` wired as area `returns` (commercial section,
+  inventory module gate, presentation only) in `areas.ts` /
+  `ModuleWorkspace.tsx` like the other specialised screens. Bilingual
+  formal Arabic/English with RTL via the existing label pattern and
+  semantic theme tokens: sales credit note and purchase debit note tabs,
+  editable original-document lines (id, quantity, unit price, tax %,
+  unit cost), return quantity + previously returned + restock/scrap
+  condition (scrap never offered on purchase returns), account codes,
+  computed net/tax/gross, restock vs scrap cost, line detail and the
+  balanced journal proposal from `src/lib/bmk/returns.ts`, with the
+  core's fail-closed errors surfaced as alerts. Honest labelling on
+  screen: calculation/proposal only — nothing saved, posted or
+  stock-moved; views/actions empty, no persistence/RPC/migration in this
+  batch, so OPS-003 stays unlinked and not accepted. Remaining for
+  OPS-003: server persistence/RPCs tied to real original documents,
+  governed posting + stock movement, and live acceptance evidence, all
+  behind an owner-approved managed migration. RTM 0/106, Blueprint
+  review_candidate, no Lovable credits.
 
 - 2026-12-19: server-side admin MFA AAL2 enforcement point authored as
   migration 0081 (code only, resumed from the 06:05 checkpoint and rebased
@@ -42,7 +64,8 @@ Protocol: `docs/AI_COORDINATION.md`.
   original cost against cost of sales, and reclassifies scrapped cost to
   a scrap loss; purchase return reduces the payable, reverses input tax
   and removes inventory at original cost (scrap refused). Balanced
-  journal proposals only: no screen, RPC, persistence or stock movement,
+  journal proposals only: at that point no screen, RPC, persistence or
+  stock movement (the screen followed in the batch above),
   so OPS-003 stays unlinked and not accepted; RTM still 0/106, Blueprint
   review_candidate, no migration, no Lovable credits. The 46 unlinked
   RTM requirements were re-checked this run: they are genuinely unbuilt
