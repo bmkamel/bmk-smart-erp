@@ -4,21 +4,41 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `bc0c80e` (merge of PR #366, admin MFA AAL2
-  migration 0081 code only; PR #365 returns / credit-debit note core
-  OPS-003, PR #364 RTM traceability links 44 -> 60 and PR #363
-  ten-finding code fix / migration 0080 merged before it and
+- **main at last update:** `3c63f4a` (merge of PR #367, returns /
+  credit-debit note workspace screen OPS-003 calculation only; PR #366
+  admin MFA AAL2 migration 0081 code only, PR #365 returns core and
+  PR #364 RTM traceability links 44 -> 60 merged before it and
   free-published, bmknexus.com 200 re-verified 2026-12-19. Migrations
   0070-0078 are live, registry 82; 0079 (#362), 0080 (#363) and 0081
   (#366) are code only pending explicit owner approval naming them.
-  This batch adds the returns workspace screen on the #365 core:
-  calculation/journal proposal only, no migration, no RPC).
+  This batch adds the versioned price-list / discount-approval core and
+  screen (OPS-008): calculation only, no migration, no RPC).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: versioned price lists & discount approvals (OPS-008):
+  pure core `src/lib/bmk/pricing.ts` (integer minor units, fail closed)
+  plus bilingual `PricingWorkspace.tsx` wired as area `pricing`
+  (commercial section, sales module gate, presentation only) in
+  `areas.ts` / `ModuleWorkspace.tsx`. Only an approved version effective
+  on the quote date (from inclusive, to exclusive) prices a line;
+  customer-group scope beats general scope, highest version wins within
+  a scope and a tie is refused as ambiguous; quantity breaks pick the
+  highest reached minimum; a discount above the price line's hard cap is
+  refused, above the auto threshold needs manager approval and above the
+  manager threshold director approval; every priced version must match
+  the quote currency (no exchange rate invented). Honest labelling on
+  screen: calculation only — nothing saved, no quote converted to an
+  order; views/actions empty, no persistence/RPC/migration in this
+  batch, so OPS-008 stays unlinked and not accepted. Remaining for
+  OPS-008: server persistence/RPCs for price lists and quotes,
+  quote-to-contract/order conversion with approval enforcement, and live
+  acceptance evidence, all behind an owner-approved managed migration.
+  RTM 0/106, Blueprint review_candidate, no Lovable credits.
 
 - 2026-12-19: returns / credit-debit note workspace screen (OPS-003):
   `ReturnsWorkspace.tsx` wired as area `returns` (commercial section,
