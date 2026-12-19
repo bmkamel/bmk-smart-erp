@@ -12,11 +12,7 @@
  * managed migration would still need explicit owner approval. RTM OPS-003
  * stays unlinked and not accepted (0/106); Blueprint stays review_candidate.
  */
-import {
-  assertBalanced,
-  type Dimensions,
-  type JournalLineProposal,
-} from "./financialEngines";
+import { assertBalanced, type Dimensions, type JournalLineProposal } from "./financialEngines";
 
 export type OriginalLine = {
   id: string;
@@ -139,8 +135,7 @@ function computeReturn(input: {
     });
   }
 
-  const sum = (pick: (l: ReturnResultLine) => number) =>
-    lines.reduce((s, l) => s + pick(l), 0);
+  const sum = (pick: (l: ReturnResultLine) => number) => lines.reduce((s, l) => s + pick(l), 0);
   return {
     noteId: input.noteId,
     originalDocumentId: input.originalDocumentId,
