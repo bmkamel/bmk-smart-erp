@@ -24,13 +24,13 @@ function localisedCode(
 }
 
 type Rec = Record<string, unknown>;
-const asRec = (v: unknown): Rec => (v && typeof v === "object" && !Array.isArray(v) ? (v as Rec) : {});
+const asRec = (v: unknown): Rec =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Rec) : {};
 const asRows = (v: unknown): Rec[] =>
   Array.isArray(v) ? v.filter((r): r is Rec => !!r && typeof r === "object") : [];
 const text = (v: unknown): string =>
   typeof v === "string" && v !== "" ? v : typeof v === "number" ? String(v) : "—";
-const money = (v: unknown): string =>
-  typeof v === "string" && v !== "" ? decimalText(v) : "—";
+const money = (v: unknown): string => (typeof v === "string" && v !== "" ? decimalText(v) : "—");
 const sumMoney = (rows: readonly Rec[], key: string): string => {
   const values = rows
     .map((r) => r[key])
@@ -48,9 +48,7 @@ const BUDGET_STATUSES: Record<string, readonly [string, string]> = {
 export function budgetsRegisterTable(data: unknown, lang: Lang) {
   const budgets = asRows(asRec(data)["budgets"]);
   const headers =
-    lang === "ar"
-      ? ["الرمز", "الاسم", "الحالة", "الإصدار"]
-      : ["Code", "Name", "Status", "Version"];
+    lang === "ar" ? ["الرمز", "الاسم", "الحالة", "الإصدار"] : ["Code", "Name", "Status", "Version"];
   const rows = budgets.map((b) => [
     text(b["code"]),
     text(b["name"]),
@@ -110,7 +108,10 @@ const TAX_KINDS: Record<string, readonly [string, string]> = {
 export function taxCodesTable(data: unknown, lang: Lang) {
   const payload = asRec(data);
   const accounts = new Map(
-    asRows(payload["accounts"]).map((a) => [text(a["id"]), `${text(a["code"])} — ${text(a["name"])}`]),
+    asRows(payload["accounts"]).map((a) => [
+      text(a["id"]),
+      `${text(a["code"])} — ${text(a["name"])}`,
+    ]),
   );
   const codes = asRows(payload["codes"]);
   const headers =

@@ -13,14 +13,26 @@ const ACCT = "00000000-0000-4000-8000-0000000000a1";
 describe("budgets register export table", () => {
   const data = {
     budgets: [
-      { id: "b1", code: "BUD-2026", name: "FY2026", fiscal_year_id: "fy", status: "APPROVED", version: 2 },
+      {
+        id: "b1",
+        code: "BUD-2026",
+        name: "FY2026",
+        fiscal_year_id: "fy",
+        status: "APPROVED",
+        version: 2,
+      },
       { id: "b2", code: "BUD-X", name: "Draft", fiscal_year_id: "fy", status: "DRAFT", version: 1 },
     ],
     accounts: [],
     periods: [],
   };
   it("localises status in both languages", () => {
-    expect(budgetsRegisterTable(data, "en").rows[0]).toEqual(["BUD-2026", "FY2026", "Approved", "2"]);
+    expect(budgetsRegisterTable(data, "en").rows[0]).toEqual([
+      "BUD-2026",
+      "FY2026",
+      "Approved",
+      "2",
+    ]);
     const ar = budgetsRegisterTable(data, "ar");
     expect(ar.headers[0]).toBe("الرمز");
     expect(ar.rows[1]?.[2]).toBe("مسودة");
@@ -92,13 +104,36 @@ describe("tax codes export table", () => {
     can_manage: true,
     accounts: [{ id: ACCT, code: "2130", name: "VAT payable" }],
     codes: [
-      { id: "t1", code: "VAT5", name: "VAT 5%", kind: "OUTPUT", rate: "5.00", country: "AE", account_id: ACCT },
-      { id: "t2", code: "WHT", name: "Withholding", kind: "WITHHOLDING", rate: "0.00", country: null, account_id: "missing" },
+      {
+        id: "t1",
+        code: "VAT5",
+        name: "VAT 5%",
+        kind: "OUTPUT",
+        rate: "5.00",
+        country: "AE",
+        account_id: ACCT,
+      },
+      {
+        id: "t2",
+        code: "WHT",
+        name: "Withholding",
+        kind: "WITHHOLDING",
+        rate: "0.00",
+        country: null,
+        account_id: "missing",
+      },
     ],
   };
   it("resolves the tax account and localises kind", () => {
     const en = taxCodesTable(data, "en");
-    expect(en.rows[0]).toEqual(["VAT5", "VAT 5%", "Output tax", "5.00", "AE", "2130 — VAT payable"]);
+    expect(en.rows[0]).toEqual([
+      "VAT5",
+      "VAT 5%",
+      "Output tax",
+      "5.00",
+      "AE",
+      "2130 — VAT payable",
+    ]);
     expect(en.rows[1]?.[4]).toBe("—");
     expect(en.rows[1]?.[5]).toBe("—");
     expect(taxCodesTable(data, "ar").rows[1]?.[2]).toBe("استقطاع");
@@ -116,8 +151,22 @@ describe("VAT return export table", () => {
     output_base: "10000.00",
     input_base: "4000.00",
     by_code: [
-      { code: "VAT5", name: "VAT 5%", kind: "OUTPUT", rate: "5.00", base: "10000.00", tax: "500.00" },
-      { code: "VAT5IN", name: "Input VAT", kind: "INPUT", rate: "5.00", base: "4000.00", tax: "200.00" },
+      {
+        code: "VAT5",
+        name: "VAT 5%",
+        kind: "OUTPUT",
+        rate: "5.00",
+        base: "10000.00",
+        tax: "500.00",
+      },
+      {
+        code: "VAT5IN",
+        name: "Input VAT",
+        kind: "INPUT",
+        rate: "5.00",
+        base: "4000.00",
+        tax: "200.00",
+      },
     ],
   };
   it("exports by-code rows plus the displayed summary", () => {
