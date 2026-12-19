@@ -23,7 +23,7 @@ const areaIds = new Set(AREAS.map((a) => a.id));
 
 describe("RTM traceability links (#302)", () => {
   it("links a substantial core set with no duplicates", () => {
-    expect(trace.links.length).toBeGreaterThanOrEqual(44);
+    expect(trace.links.length).toBeGreaterThanOrEqual(60);
     expect(new Set(trace.links.map((l) => l.req)).size).toBe(trace.links.length);
   });
 

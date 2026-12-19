@@ -4,15 +4,27 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `c8e90b5` (merge of PR #355, Nexus-5Batch-4/5
-  consolidation suite; the Nexus-5Batch-5/5 parallel-ledgers suite below
-  follows it and closes the owner's five-batch order — no sixth batch).
+- **main at last update:** `3b820a5` (merge of PR #363, Lovable Security
+  ten-finding code fix / migration 0080 code only; merged 2026-12-19
+  04:57 Asia/Dubai and free-published the same morning, bmknexus.com 200.
+  Migrations 0070-0078 are live, registry 82; 0079 (#362) and 0080 (#363)
+  are code only pending explicit owner approval naming them).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: RTM traceability expansion (#302): links 44 -> 60 in
+  `docs/rtm/traceability.json` against main `3b820a5`, adding FIN-012,
+  FIN-022, FIN-026, FIN-027, FIN-028, OPS-005, EDU-002..EDU-007, ENT-001,
+  ENT-005, ENT-009 and PLT-014, each resolving to a real area id, contract
+  RPC and existing evidence path; vitest floor raised 44 -> 60 so the
+  expansion cannot silently regress. A resolved link is not acceptance,
+  not completeness and not live proof: RTM accepted still 0/106, Blueprint
+  review_candidate, 46 requirements remain explicitly unlinked, and
+  0079/0080 remain code only. No migration, no Lovable credits.
 
 - 2026-12-19: Lovable Security ten-finding closure (code only): migration
   0080 makes translation/role helpers internal-only, revalidates inviter
@@ -535,10 +547,8 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Open claims
 
-- Open PR #329 (transparent-logo integration) is conflicted/stale after
-  #331/#332/#333 landed the approved transparent logo, duplicate-strapline
-  removal and login-logo sizing on main; do not merge #329 as-is — close it
-  as superseded or rebase only for a verified remaining delta. Open
+- PR #329 (transparent-logo integration) is closed; the approved
+  transparent logo landed via #331/#332/#333. Do not reopen #329. Open
   `ai-task` issues: #298 (data dictionary remainder: ALTER-merged columns +
   bilingual labels), #300 (executable seeds merged in PR #337; issue closure
   pending), #302 (RTM traceability expanded to 44 links; 62 unlinked),
@@ -548,9 +558,11 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Next tasks (in order)
 
-1. Owner-approved Lovable managed application of migrations 0070–0075,
-   then live verification of governed posting, per-company policy, bank
-   reconciliation and governed generation (all code-only until then).
+1. Owner-approved Lovable managed application of migrations 0079+0080
+   only (0070-0078 already live, registry 82), then live verification and
+   Advanced checks re-run to prove the ten Security findings closed live;
+   until that explicit approval naming 0079/0080, both stay code only and
+   no Lovable credits are spent.
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed
@@ -566,10 +578,8 @@ Protocol: `docs/AI_COORDINATION.md`.
    after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
-5. Remaining honestly after Nexus-5Batch-5/5 (no sixth batch in this
-   order): live application of migrations 0070-0076 and the five
-   Lovable Security findings closure (credits were exhausted
-   2026-12-18, registry still 71); persistence for the calculation
+5. Remaining honestly: live application of 0079/0080 and the ten-finding
+   Security closure proof (0070-0078 live, registry 82); persistence for the calculation
    suites (income tax, billing, payroll, consolidation, parallel
    ledgers) behind owner-approved managed migrations; live gateway,
    pricing and legal entity before any collection; admin MFA
