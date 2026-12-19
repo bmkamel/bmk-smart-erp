@@ -279,6 +279,20 @@ export const AREAS: Area[] = [
     actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
+    id: "pricing",
+    module: "sales",
+    section: "commercial",
+    en: "Price lists & discount approvals",
+    ar: "قوائم الأسعار واعتماد الخصومات",
+    // Calculation-only screen (OPS-008 core): nothing is saved and no
+    // quote is converted to an order, and no RPC is called from this area
+    // yet, so views/actions stay empty by design. Persistence and
+    // quote-to-order conversion await an owner-approved managed migration;
+    // the sales module gate is presentation only until then.
+    views: [],
+    actions: [],
+  },
+  {
     id: "returns",
     module: "inventory",
     section: "commercial",
