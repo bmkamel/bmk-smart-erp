@@ -575,6 +575,13 @@
       "when": 1797655000000,
       "tag": "0081_admin_mfa_aal2_server",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1797673451533,
+      "tag": "0082_apply_pending_0079_0081",
+      "breakpoints": true
     }
   ]
 }

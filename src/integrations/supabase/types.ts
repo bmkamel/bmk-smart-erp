@@ -639,6 +639,7 @@ export type Database = {
         Args: { p_auth_user_id: string; p_display_name: string }
         Returns: string
       }
+      bmk_admin_mfa_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bmk_allocation_workspace: {
         Args: { c: string; t: string }
         Returns: Json
@@ -933,6 +934,14 @@ export type Database = {
           journal_id: string
           line_no: number
         }[]
+      }
+      bmk_generate_ap_payment_request: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: Json
+      }
+      bmk_generate_ar_receipt_request: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: Json
       }
       bmk_generate_depreciation_request: {
         Args: { c: string; p_period_id: string; t: string }
@@ -1828,6 +1837,10 @@ export type Database = {
           t: string
         }
         Returns: undefined
+      }
+      bmk_set_admin_mfa_enforced: {
+        Args: { p_enforced: boolean }
+        Returns: boolean
       }
       bmk_set_company_modules: {
         Args: { c: string; p_enabled: string[]; t: string }
