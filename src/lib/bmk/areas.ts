@@ -279,6 +279,20 @@ export const AREAS: Area[] = [
     actions: ["bmk_save_calculation_run", "bmk_transition_calculation_run"],
   },
   {
+    id: "returns",
+    module: "inventory",
+    section: "commercial",
+    en: "Returns & credit/debit notes",
+    ar: "المرتجعات وإشعارات الخصم والإضافة",
+    // Calculation/journal-proposal screen only (OPS-003 core): nothing is
+    // saved, posted or stock-moved, and no RPC is called from this area
+    // yet, so views/actions stay empty by design. Persistence and the
+    // governed posting path await an owner-approved managed migration;
+    // the inventory module gate is presentation only until then.
+    views: [],
+    actions: [],
+  },
+  {
     id: "treasury",
     module: "treasury",
     section: "financials",
