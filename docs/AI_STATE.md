@@ -4,7 +4,12 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `83fcb55` (merge of PR #373 recording migration 0082 applied live once via the managed path after PR #372, registry 86 -> 88 incl. carrier; migrations through 0082 applied live). This batch (owner order 2026-12-19 14:21 Dubai, input/report
+- **main at last update:** `16b3bc7` (merge of PR #375, migration 0083
+  code only closing the 18-finding Advanced-checks scope found after 0082
+  went live; PR #374 input/report screens merged before it and verified
+  live in the bmknexus.com bundle 2026-12-19. 0083 is NOT applied live:
+  live application needs explicit owner approval naming 0083, then
+  registry verification and an Advanced checks re-run. Earlier: merge of PR #373 recording migration 0082 applied live once via the managed path after PR #372, registry 86 -> 88 incl. carrier; migrations through 0082 applied live). This batch (owner order 2026-12-19 14:21 Dubai, input/report
   screens): enables the twelve client flags whose migrations are already
   live (0034/0048/0049/0051/0052/0054/0056/0062/0072/0074/0075/0077, plus
   0079 already on) in `.env`/`.env.example` with a CI guard test
@@ -87,6 +92,16 @@ suites' saved runs); pricing and returns still save nothing. Closing
 those gaps is part of the standing rule above for the next groups.
 
 ## Verified state
+
+- 2026-12-19: Advanced checks re-run after 0082 live showed 18 findings;
+  migration 0083 (PR #375, merged to main `16b3bc7` after fixing the
+  commercial_quantity_guards legacy test to accept the explicit 22023
+  cross-company rejection; full local apply_chain + RPC regressions green)
+  closes the real scope in code only. NOT live, panel closure NOT claimed.
+  PR #374 (12 live-applied flags enabled, AR/AP aging, inventory movement
+  export) merged `c6c33a9` and verified live: bmknexus.com 200 and the
+  aging strings present in the served bundle. MFA enforcement still OFF
+  pending admin TOTP enrollment. RTM 0/106, Blueprint review_candidate.
 
 - 2026-12-19: live audit of the 18 Lovable Security findings (registry 88,
   0082 applied) — verdict table. Migration 0083
