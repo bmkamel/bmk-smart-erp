@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Download } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  PERIOD_CLOSE_TASK_LABELS,
+  periodCloseReadinessTable,
+} from "@/lib/bmk/coreAccountingReports";
+import { reportCsv } from "@/lib/bmk/financialWorkspace";
+import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 import { callRpc, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import {
   PERIOD_CLOSE_TASKS,
@@ -75,19 +82,6 @@ const errorText = (error: unknown, label: Label) =>
     : error instanceof Error
       ? error.message
       : label("Request failed.", "تعذر تنفيذ الطلب.");
-
-const taskLabels: Record<PeriodCloseTaskCode, [string, string]> = {
-  BANK_RECONCILIATION: ["Bank reconciliation", "مطابقة البنك"],
-  AR_AP_RECONCILIATION: ["Receivables / payables reconciliation", "مطابقة الذمم المدينة والدائنة"],
-  INVENTORY_VALUATION: ["Inventory valuation", "تقييم المخزون"],
-  FIXED_ASSETS_LEASES: ["Fixed assets and leases", "الأصول الثابتة وعقود الإيجار"],
-  FX_REVALUATION: ["Foreign-currency revaluation", "إعادة تقييم العملات الأجنبية"],
-  ACCRUALS_PREPAYMENTS: ["Accruals and prepayments", "المستحقات والمصروفات المقدمة"],
-  TAX_RECONCILIATION: ["Tax reconciliation", "مطابقة الضرائب"],
-  INTERCOMPANY_RECONCILIATION: ["Intercompany reconciliation", "مطابقة الحسابات بين الشركات"],
-  LEDGER_AND_REPORT_REVIEW: ["Ledger and reports review", "مراجعة الأستاذ والتقارير"],
-  POSTING_CUTOFF: ["Posting cutoff", "إيقاف الترحيل للفترة"],
-};
 
 export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
   const label = useMemo(() => labeler(arabic), [arabic]);
@@ -309,6 +303,55 @@ export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
 
   const currentCase = cases.find((closeCase) => closeCase.status === "OPEN");
   const ready = currentCase ? periodCloseReadyForReview(snapshot, currentCase.tasks) : false;
+  const periodCode = periods.find((period) => period.id === snapshot?.period_id)?.code ?? "";
+  const readiness = periodCloseReadinessTable(snapshot, cases, periodCode, arabic ? "ar" : "en");
+  const readinessTitle = snapshot
+    ? `${label("Period-close readiness", "جاهزية إقفال الفترة")} — ${periodCode || `${snapshot.starts_on} — ${snapshot.ends_on}`}`
+    : label("Period-close readiness", "جاهزية إقفال الفترة");
+
+  function downloadReadinessCsv() {
+    if (readiness.rows.length === 0) return;
+    const csv = reportCsv(readiness.headers, readiness.rows, readiness.numericColumns);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `period-close-readiness-${snapshot?.period_id ?? periodId}-${scope.company_id}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadReadinessWorkbook() {
+    if (readiness.rows.length === 0) return;
+    const bytes = reportWorkbookXlsx(
+      readinessTitle,
+      readiness.headers,
+      readiness.rows,
+      readiness.numericColumns,
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `period-close-readiness-${snapshot?.period_id ?? periodId}-${scope.company_id}.xlsx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function printReadiness() {
+    if (readiness.rows.length === 0) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.onload = () => printWindow.print();
+    printWindow.document.open();
+    printWindow.document.write(
+      reportDocumentHtml(readinessTitle, readiness.headers, readiness.rows, arabic ? "rtl" : "ltr"),
+    );
+    printWindow.document.close();
+  }
 
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="period-close-title">
@@ -378,6 +421,35 @@ export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
         </div>
       </form>
 
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={readiness.rows.length === 0}
+          onClick={downloadReadinessCsv}
+        >
+          <Download className="me-2 size-4" aria-hidden="true" />
+          {label("Export readiness CSV", "تصدير الجاهزية CSV")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={readiness.rows.length === 0}
+          onClick={downloadReadinessWorkbook}
+        >
+          <Download className="me-2 size-4" aria-hidden="true" />
+          {label("Export readiness Excel", "تصدير الجاهزية Excel")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={readiness.rows.length === 0}
+          onClick={printReadiness}
+        >
+          {label("Print readiness report", "طباعة تقرير الجاهزية")}
+        </Button>
+      </div>
+
       {loading ? (
         <p aria-busy="true" className="text-sm text-muted-foreground">
           {label("Loading close readiness…", "جارٍ تحميل جاهزية الإقفال…")}
@@ -438,7 +510,7 @@ export function PeriodCloseWorkspace({ scope, token, arabic, enabled }: Props) {
           </header>
           <div className="grid gap-3">
             {closeCase.tasks.map((task) => {
-              const [en, ar] = taskLabels[task.code as PeriodCloseTaskCode] ?? [
+              const [en, ar] = PERIOD_CLOSE_TASK_LABELS[task.code as PeriodCloseTaskCode] ?? [
                 task.code,
                 task.code,
               ];

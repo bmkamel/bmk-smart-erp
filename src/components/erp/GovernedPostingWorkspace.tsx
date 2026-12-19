@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Download } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { governedPostingRegisterTable } from "@/lib/bmk/coreAccountingReports";
+import { reportCsv } from "@/lib/bmk/financialWorkspace";
+import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 import { callRpc, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { t, type Key, type Lang } from "@/lib/i18n";
 import {
@@ -195,6 +199,63 @@ export function GovernedPostingWorkspace({
     }
   }
 
+  function registerTable() {
+    if (!data || data.requests.length === 0) return null;
+    return governedPostingRegisterTable(data.requests, data.periods, lang);
+  }
+
+  function downloadRegisterCsv() {
+    const table = registerTable();
+    if (!table) return;
+    const csv = reportCsv(table.headers, table.rows, table.numericColumns);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `governed-posting-register-${scope.company_id}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadRegisterWorkbook() {
+    const table = registerTable();
+    if (!table) return;
+    const bytes = reportWorkbookXlsx(
+      label("governedPostingTitle"),
+      table.headers,
+      table.rows,
+      table.numericColumns,
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `governed-posting-register-${scope.company_id}.xlsx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function printRegister() {
+    const table = registerTable();
+    if (!table) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.onload = () => printWindow.print();
+    printWindow.document.open();
+    printWindow.document.write(
+      reportDocumentHtml(
+        label("governedPostingTitle"),
+        table.headers,
+        table.rows,
+        arabic ? "rtl" : "ltr",
+      ),
+    );
+    printWindow.document.close();
+  }
+
   if (error && !data)
     return (
       <section aria-label={label("governedPostingTitle")}>
@@ -384,6 +445,34 @@ export function GovernedPostingWorkspace({
           onChange={(e) => setReason(e.target.value)}
         />
       </label>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={data.requests.length === 0}
+          onClick={downloadRegisterCsv}
+        >
+          <Download className="me-2 size-4" aria-hidden="true" />
+          {label("governedPostingExportCsv")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={data.requests.length === 0}
+          onClick={downloadRegisterWorkbook}
+        >
+          <Download className="me-2 size-4" aria-hidden="true" />
+          {label("governedPostingExportXlsx")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={data.requests.length === 0}
+          onClick={printRegister}
+        >
+          {label("governedPostingPrint")}
+        </Button>
+      </div>
       {data.requests.length === 0 && <p>{label("governedPostingEmpty")}</p>}
       <ul className="grid gap-2">
         {data.requests.map((r) => (

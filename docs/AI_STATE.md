@@ -50,12 +50,12 @@ not UAT acceptance.
 | ----------------------------------------------------------- | --------------------------- | ---------------- | ----------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Setup wizard / organisation admin                           | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
 | Chart of accounts                                           | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
-| General ledger / governed posting (0072)                    | yes                         | server           | maker-checker governed              | workspace read                                                | Operational (flag enabled 2026-12-19)                                               |
+| General ledger / governed posting (0072)                    | yes                         | server           | maker-checker governed              | workspace read + **journal register CSV/XLSX/print (new, code only)** | Operational (flag enabled 2026-12-19)                                               |
 | Financial reports (statements/cash flow/trial balance 0052) | period inputs               | n/a (read)       | n/a                                 | CSV/XLSX/print                                                | Operational (trial-balance flag enabled 2026-12-19)                                 |
 | Budgets                                                     | yes                         | server           | n/a                                 | budget vs actual workspace                                    | Operational                                                                         |
-| Period close (0049)                                         | checklist inputs            | server           | close controls                      | readiness workspace                                           | Operational (flag enabled)                                                          |
+| Period close (0049)                                         | checklist inputs            | server           | close controls                      | readiness workspace + **readiness report CSV/XLSX/print (new, code only)** | Operational (flag enabled)                                                          |
 | Fiscal year close (0051)                                    | yes                         | server           | year close                          | workspace read                                                | Operational (flag enabled)                                                          |
-| Recurring journals (0034 + generation 0075)                 | templates                   | server           | governed generation                 | workspace read                                                | Operational (flags enabled)                                                         |
+| Recurring journals (0034 + generation 0075)                 | templates                   | server           | governed generation                 | workspace read + **templates register CSV/XLSX/print (new, code only)** | Operational (flags enabled)                                                         |
 | FX rates + revaluation (0048)                               | rates                       | server           | revaluation workspace               | workspace read                                                | Operational (flag enabled)                                                          |
 | Fixed assets + depreciation (0075)                          | assets/categories           | server           | governed depreciation generation    | workspace read                                                | Operational                                                                         |
 | Leases (0056)                                               | leases                      | server           | lease posting workspace             | schedule read                                                 | Operational (flag enabled)                                                          |
@@ -90,8 +90,31 @@ CSV/XLSX/print report yet (budgets, assets, leases, tax/VAT, bank
 reconciliation, procurement, sales, transfers, education, calculation
 suites' saved runs); pricing and returns still save nothing. Closing
 those gaps is part of the standing rule above for the next groups.
+Governed-posting, period-close and recurring-journal exports were added
+in code 2026-12-19 (see Verified state); they close their part of this
+gap only after merge, free publish and live verification.
 
 ## Verified state
+
+- 2026-12-19: Group 2 core-accounting exports (code + tests only, NOT
+  live until merged and published free; no migration, no Lovable
+  credits): bilingual CSV/XLSX/print exports via `reportExport` /
+  `reportCsv` for the three workspaces that lacked them —
+  `GovernedPostingWorkspace` journal register (kind, fiscal period,
+  posting date, description, exact-decimal total, localised status, plus
+  a labelled total of displayed requests; the RPC payload carries no
+  maker/checker/poster identities, so none are shown),
+  `PeriodCloseWorkspace` readiness report (automated-check counts and
+  result, each case with attested-task count, every checklist task with
+  saved evidence and attestation time), and `RecurringJournalWorkspace`
+  templates register (code, name, localised frequency, lines, runs,
+  active status, next run, plus displayed totals). Pure row builders in
+  `src/lib/bmk/coreAccountingReports.ts` with vitest coverage
+  (`src/test/coreAccountingReports.test.ts`: bilingual headers/status
+  labels, exact-decimal preservation and totals, empty data, CSV
+  formula-injection guard). Exports cover the currently displayed data
+  only. RTM stays 0/106; Group 1 blockers unchanged (0083 live approval
+  naming 0083; admin TOTP enrollment before MFA enforcement).
 
 - 2026-12-19: Group 2 core-accounting closing journey composed as one
   rollback-only regression (`scripts/ci/core_accounting_closing_e2e.test.sql`,
@@ -824,7 +847,9 @@ those gaps is part of the standing rule above for the next groups.
    gap is recorded. Group 2 core-accounting E2E closing journey evidence landed
    2026-12-19 (see Verified state; flags/RPCs from PR #374 not redone);
    remaining Group 2 honesty: dedicated CSV/XLSX/print exports for
-   budgets/assets/leases/tax/bank-rec workspaces, then Group 3 operations.
+   budgets/assets/leases/tax/bank-rec workspaces (governed-posting,
+   period-close and recurring exports done in code 2026-12-19, pending
+   merge/publish/live verification), then Group 3 operations.
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed
