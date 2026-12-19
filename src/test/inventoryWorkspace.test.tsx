@@ -370,6 +370,11 @@ describe("inventory route", () => {
       "token",
       expect.any(AbortSignal),
     );
-    expect(callRpcMock.mock.calls.map(([name]) => name)).toEqual(["bmk_inventory_workspace"]);
+    // Migration 0062 is applied live, so its client flag is enabled and the
+    // stock-transfers workspace loads alongside the movement register.
+    expect(callRpcMock.mock.calls.map(([name]) => name)).toEqual([
+      "bmk_inventory_workspace",
+      "bmk_stock_transfers_workspace",
+    ]);
   });
 });
