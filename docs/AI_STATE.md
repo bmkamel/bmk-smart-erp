@@ -52,14 +52,14 @@ not UAT acceptance.
 | Chart of accounts                                           | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
 | General ledger / governed posting (0072)                    | yes                         | server           | maker-checker governed              | workspace read + **journal register CSV/XLSX/print (new, live 2026-12-19)** | Operational (flag enabled 2026-12-19)                                               |
 | Financial reports (statements/cash flow/trial balance 0052) | period inputs               | n/a (read)       | n/a                                 | CSV/XLSX/print                                                | Operational (trial-balance flag enabled 2026-12-19)                                 |
-| Budgets                                                     | yes                         | server           | n/a                                 | budget vs actual workspace                                    | Operational                                                                         |
+| Budgets                                                     | yes                         | server           | n/a                                 | budget vs actual workspace + **budgets register & budget-vs-actual CSV/XLSX/print (2026-12-19)** | Operational                                                                         |
 | Period close (0049)                                         | checklist inputs            | server           | close controls                      | readiness workspace + **readiness report CSV/XLSX/print (new, live 2026-12-19)** | Operational (flag enabled)                                                          |
 | Fiscal year close (0051)                                    | yes                         | server           | year close                          | workspace read                                                | Operational (flag enabled)                                                          |
 | Recurring journals (0034 + generation 0075)                 | templates                   | server           | governed generation                 | workspace read + **templates register CSV/XLSX/print (new, live 2026-12-19)** | Operational (flags enabled)                                                         |
 | FX rates + revaluation (0048)                               | rates                       | server           | revaluation workspace               | workspace read                                                | Operational (flag enabled)                                                          |
 | Fixed assets + depreciation (0075)                          | assets/categories           | server           | governed depreciation generation    | workspace read + **register CSV/XLSX/print (2026-12-19)**     | Operational                                                                         |
 | Leases (0056)                                               | leases                      | server           | lease posting workspace             | schedule read + **schedule & requests CSV/XLSX/print (2026-12-19)** | Operational (flag enabled)                                                    |
-| Tax / VAT                                                   | tax codes                   | server           | n/a                                 | VAT return workspace                                          | Operational                                                                         |
+| Tax / VAT                                                   | tax codes                   | server           | n/a                                 | VAT return workspace + **tax codes & VAT return CSV/XLSX/print (2026-12-19)** | Operational                                                                         |
 | Bank reconciliation (0074)                                  | statements/matching         | server           | n/a                                 | reconciliation workspace + **statement CSV/XLSX/print (2026-12-19)** | Operational (flag enabled)                                                    |
 | Treasury / cash accounts                                    | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
 | Allocations                                                 | yes                         | server           | run allocation                      | workspace read                                                | Operational                                                                         |
@@ -101,6 +101,22 @@ and merged/published free/live-verified 2026-12-19 (PR #379, main
 
 ## Verified state
 
+- 2026-12-19: Group 2 budgets + tax/VAT exports (closing the last Group 2
+  export gaps): bilingual CSV/XLSX/print for the budgets register,
+  budget-vs-actual lines (exact-decimal displayed-line totals re-summed
+  from decimal-text lines; numeric payload totals not trusted), tax codes
+  register and VAT return by code plus displayed summary. Pure builders in
+  `src/lib/bmk/budgetTaxReports.ts` wired into the generic
+  `ModuleWorkspace` for the four budgets/tax views only (bmk_calc_tax is a
+  scalar calculator, no export), shared `ReportExportButtons`, vitest
+  coverage in `src/test/budgetTaxReports.test.ts`. Local execution was
+  blocked by a system security check this run despite the recorded owner
+  approval, so verification is GitHub CI on the exact head plus free
+  publish and live bundle check; no local test claim. No migration, no
+  Lovable credits. RTM stays 0/106; Group 1 blockers unchanged (0083 live
+  approval naming 0083; admin TOTP enrollment before MFA enforcement).
+  0082 already live (registry 88), not re-applied.
+
 - 2026-12-19: Group 2 finance exports merged (PR #381, checks 4/4 green
   on head `e05f3b2`, main `7975407`), published free via Lovable deploy
   and live-verified (bmknexus.com 200; `fixed-assets-register`,
@@ -114,7 +130,7 @@ and merged/published free/live-verified 2026-12-19 (PR #379, main
   `src/lib/bmk/financeReports.ts` with vitest coverage (full suite 97
   files / 655 tests green locally, tsc clean); shared
   `ReportExportButtons`. Remaining Group 2 export gaps: budgets and
-  tax/VAT workspaces. RTM stays 0/106; Group 1 blockers unchanged (0083
+  tax/VAT workspaces (closed by the budgetTaxReports batch below). RTM stays 0/106; Group 1 blockers unchanged (0083
   live approval naming 0083; admin TOTP enrollment before MFA
   enforcement). 0082 already live (registry 88), not re-applied.
 

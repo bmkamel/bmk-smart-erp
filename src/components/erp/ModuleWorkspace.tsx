@@ -35,6 +35,8 @@ import { PayrollWorkspace } from "@/components/erp/PayrollWorkspace";
 import { ConsolidationWorkspace } from "@/components/erp/ConsolidationWorkspace";
 import { ParallelLedgersWorkspace } from "@/components/erp/ParallelLedgersWorkspace";
 import { CalculationPersistencePanel } from "@/components/erp/CalculationPersistencePanel";
+import { ReportExportButtons } from "@/components/erp/ReportExportButtons";
+import { budgetTaxViewTable } from "@/lib/bmk/budgetTaxReports";
 import type { CalculationSuite } from "@/lib/bmk/calculationPersistence";
 
 type L = (en: string, ar: string) => string;
@@ -709,7 +711,21 @@ export function ModuleWorkspace({
             )}
           </p>
         ) : (
-          <Payload data={visibleState.data} arabic={arabic} label={label} />
+          <div className="grid gap-3">
+            {view !== undefined &&
+              budgetTaxViewTable(view, visibleState.data, arabic ? "ar" : "en") !== null && (
+                <ReportExportButtons
+                  table={budgetTaxViewTable(view, visibleState.data, arabic ? "ar" : "en")}
+                  title={`${label(area.en, area.ar)} — ${rpcTitle(view)}`}
+                  fileBase={`${area.id}-${view.replace(/^bmk_/, "").replace(/_/g, "-")}`}
+                  arabic={arabic}
+                  csvLabel={label("Export CSV", "تصدير CSV")}
+                  xlsxLabel={label("Export Excel", "تصدير Excel")}
+                  printLabel={label("Print", "طباعة")}
+                />
+              )}
+            <Payload data={visibleState.data} arabic={arabic} label={label} />
+          </div>
         )}
       </div>
       {financeDestinations.map((destination) => (
