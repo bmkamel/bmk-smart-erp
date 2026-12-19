@@ -4,17 +4,34 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `5eb860e` (merge of PR #364, RTM traceability
-  links 44 -> 60; PR #363 ten-finding code fix / migration 0080 merged
+- **main at last update:** `3eb2fdb` (merge of PR #365, returns /
+  credit-debit note core OPS-003 code only; PR #364 RTM traceability
+  links 44 -> 60 and PR #363 ten-finding code fix / migration 0080 merged
   before it and free-published, bmknexus.com 200 re-verified 2026-12-19.
-  Migrations 0070-0078 are live, registry 82; 0079 (#362) and 0080 (#363)
-  are code only pending explicit owner approval naming them).
+  Migrations 0070-0078 are live, registry 82; 0079 (#362), 0080 (#363)
+  and 0081 (admin MFA AAL2, this batch) are code only pending explicit
+  owner approval naming them).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: server-side admin MFA AAL2 enforcement point authored as
+  migration 0081 (code only, resumed from the 06:05 checkpoint and rebased
+  onto main `3eb2fdb`): `bmk.security_settings.admin_mfa_enforced` ships
+  false, `bmk.require_admin_aal2()` fails closed for platform/group/company
+  admins below AAL2 (JWT `aal` claim; missing/malformed claims rejected),
+  enabling — and any change while enforced, including disabling — requires
+  a platform admin already at AAL2, and the gate is wired into
+  `bmk_add_platform_admin` + `bmk_invite_admin` only (wider admin-RPC
+  coverage is a later batch, not claimed). Contract signatures registered
+  for `bmk_admin_mfa_status` / `bmk_set_admin_mfa_enforced`; rollback-only
+  SQL regression `scripts/ci/admin_mfa_aal2.test.sql` runs in apply_chain.
+  NOT live: 0079/0080/0081 await explicit owner approval naming them;
+  enforcement stays off until every admin has a verified TOTP factor and
+  the client flag is enabled. RTM 0/106, Blueprint review_candidate.
 
 - 2026-12-19: returns / credit-debit note core (code only, OPS-003):
   `src/lib/bmk/returns.ts` ties every return to its original document —
@@ -573,10 +590,10 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Next tasks (in order)
 
-1. Owner-approved Lovable managed application of migrations 0079+0080
+1. Owner-approved Lovable managed application of migrations 0079+0080+0081
    only (0070-0078 already live, registry 82), then live verification and
    Advanced checks re-run to prove the ten Security findings closed live;
-   until that explicit approval naming 0079/0080, both stay code only and
+   until that explicit approval naming 0079/0080/0081, all stay code only and
    no Lovable credits are spent.
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
@@ -593,7 +610,7 @@ Protocol: `docs/AI_COORDINATION.md`.
    after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
-5. Remaining honestly: live application of 0079/0080 and the ten-finding
+5. Remaining honestly: live application of 0079/0080/0081 and the ten-finding
    Security closure proof (0070-0078 live, registry 82); persistence for the calculation
    suites (income tax, billing, payroll, consolidation, parallel
    ledgers) behind owner-approved managed migrations; live gateway,

@@ -341,6 +341,8 @@ export const RPC_SIGNATURES = {
     ["b", "uuid"],
     ["p_transfer_id", "uuid"],
   ],
+  bmk_admin_mfa_status: [],
+  bmk_set_admin_mfa_enforced: [["p_enforced", "boolean"]],
   bmk_invite_admin: [
     ["t", "uuid"],
     ["p_email", "text"],
