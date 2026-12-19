@@ -582,6 +582,13 @@
       "when": 1797680000000,
       "tag": "0082_lovable_security_current_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797680000001,
+      "tag": "0083_apply_pending_0082_lovable_security_current_scope",
+      "breakpoints": true
     }
   ]
 }
