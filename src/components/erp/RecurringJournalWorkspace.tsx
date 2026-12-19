@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Download } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { recurringTemplatesTable } from "@/lib/bmk/coreAccountingReports";
+import { reportCsv } from "@/lib/bmk/financialWorkspace";
+import { reportDocumentHtml, reportWorkbookXlsx } from "@/lib/bmk/reportExport";
 import {
   recurringTemplateArgs,
   type RecurringFrequency,
@@ -193,6 +197,64 @@ export function RecurringJournalWorkspace({
       </p>
     );
 
+  const recurringTemplates = workspace.recurring;
+  function templatesTable() {
+    if (recurringTemplates.length === 0) return null;
+    return recurringTemplatesTable(recurringTemplates, lang);
+  }
+
+  function downloadTemplatesCsv() {
+    const table = templatesTable();
+    if (!table) return;
+    const csv = reportCsv(table.headers, table.rows, table.numericColumns);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `recurring-templates-${scope.company_id}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadTemplatesWorkbook() {
+    const table = templatesTable();
+    if (!table) return;
+    const bytes = reportWorkbookXlsx(
+      label("recurringTitle"),
+      table.headers,
+      table.rows,
+      table.numericColumns,
+      arabic ? "rtl" : "ltr",
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `recurring-templates-${scope.company_id}.xlsx`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function printTemplates() {
+    const table = templatesTable();
+    if (!table) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.onload = () => printWindow.print();
+    printWindow.document.open();
+    printWindow.document.write(
+      reportDocumentHtml(
+        label("recurringTitle"),
+        table.headers,
+        table.rows,
+        arabic ? "rtl" : "ltr",
+      ),
+    );
+    printWindow.document.close();
+  }
+
   return (
     <section className="grid gap-4" aria-labelledby="recurring-title">
       <header className="grid gap-1">
@@ -203,7 +265,37 @@ export function RecurringJournalWorkspace({
       </header>
 
       <div className="grid gap-2 rounded-xl border bg-card p-4">
-        <h3 className="font-semibold">{label("recurringExisting")}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">{label("recurringExisting")}</h3>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={workspace.recurring.length === 0}
+              onClick={downloadTemplatesCsv}
+            >
+              <Download className="me-2 size-4" aria-hidden="true" />
+              {label("recurringExportCsv")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={workspace.recurring.length === 0}
+              onClick={downloadTemplatesWorkbook}
+            >
+              <Download className="me-2 size-4" aria-hidden="true" />
+              {label("recurringExportXlsx")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={workspace.recurring.length === 0}
+              onClick={printTemplates}
+            >
+              {label("recurringPrint")}
+            </Button>
+          </div>
+        </div>
         {workspace.recurring.length ? (
           <ul className="grid gap-2">
             {workspace.recurring.map((item) => (

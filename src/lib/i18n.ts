@@ -283,6 +283,12 @@ const dict = {
     en: "Automatic generation is unavailable until migration 0075 is applied and verified live; manual lines remain available.",
     ar: "التوليد التلقائي غير متاح حتى تطبيق الترحيل 0075 والتحقق منه حياً؛ تبقى السطور اليدوية متاحة.",
   },
+  governedPostingExportCsv: { en: "Export register CSV", ar: "تصدير السجل CSV" },
+  governedPostingExportXlsx: { en: "Export register Excel", ar: "تصدير السجل Excel" },
+  governedPostingPrint: { en: "Print register", ar: "طباعة السجل" },
+  recurringExportCsv: { en: "Export templates CSV", ar: "تصدير القوالب CSV" },
+  recurringExportXlsx: { en: "Export templates Excel", ar: "تصدير القوالب Excel" },
+  recurringPrint: { en: "Print templates register", ar: "طباعة سجل القوالب" },
   bankRecTitle: { en: "Bank reconciliation", ar: "المطابقة البنكية" },
   bankRecIntro: {
     en: "Import statement lines for a cash account, then match each line to a posted journal line of exactly the same amount on that account. Duplicates are skipped by the server.",
