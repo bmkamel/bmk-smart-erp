@@ -101,6 +101,23 @@ and merged/published free/live-verified 2026-12-19 (PR #379, main
 
 ## Verified state
 
+- 2026-12-19: Group 2 finance exports merged (PR #381, checks 4/4 green
+  on head `e05f3b2`, main `7975407`), published free via Lovable deploy
+  and live-verified (bmknexus.com 200; `fixed-assets-register`,
+  `lease-schedule-`, `lease-posting-requests` and `bank-statement-`
+  strings present in the served ManagedWorkspace bundle; no migration, no
+  Lovable credits): bilingual CSV/XLSX/print exports for the fixed-assets
+  register (search-filtered, exact-decimal displayed totals), lease
+  next-schedule lines and lease-posting requests, and bank-reconciliation
+  statement lines (matched/unmatched exact totals, summed as displayed
+  across accounts/currencies). Pure builders in
+  `src/lib/bmk/financeReports.ts` with vitest coverage (full suite 97
+  files / 655 tests green locally, tsc clean); shared
+  `ReportExportButtons`. Remaining Group 2 export gaps: budgets and
+  tax/VAT workspaces. RTM stays 0/106; Group 1 blockers unchanged (0083
+  live approval naming 0083; admin TOTP enrollment before MFA
+  enforcement). 0082 already live (registry 88), not re-applied.
+
 - 2026-12-19: Group 2 core-accounting exports merged (PR #379, checks
   4/4 green on head `c2e4b24`, main `091b06e`), published free via
   Lovable deploy and live-verified (bmknexus.com 200; new export strings
