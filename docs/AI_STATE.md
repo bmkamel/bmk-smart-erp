@@ -93,6 +93,20 @@ those gaps is part of the standing rule above for the next groups.
 
 ## Verified state
 
+- 2026-12-19: Group 2 core-accounting closing journey composed as one
+  rollback-only regression (`scripts/ci/core_accounting_closing_e2e.test.sql`,
+  wired into `apply_chain.sh`): COA -> journal create/submit/approve/post
+  with maker-checker-poster SoD -> trial balance (1550/1550, draft invisible)
+  -> financial statements (net 250, BS 1250 balanced) -> cash flow
+  (operating 250, financing 1000, reconciles) -> period-close prepare/
+  attest/independent review (pending draft blocks review; preparer cannot
+  review) -> fiscal year close (net 250 to retained earnings, year/period
+  locked, second close rejected) -> post-close FS/TB (1950/1950). Verified
+  locally on disposable PostgreSQL 16 after full chain apply+re-apply;
+  CI gate is the merge evidence. This is test evidence, not UAT acceptance:
+  RTM stays 0/106. Group 1 blockers unchanged (0083 live approval naming
+  0083; admin TOTP enrollment before MFA enforcement).
+
 - 2026-12-19 15:05 Dubai scheduled run (Group 1 check): verified no
   open PRs, main at merge of PR #376, bmknexus.com 200. 0082 already
   live so not re-applied. A system execution-risk check stopped local
@@ -807,9 +821,10 @@ those gaps is part of the standing rule above for the next groups.
    TOTP factor (0 among 3 users at last check), then server
    enforcement + `VITE_BMK_ADMIN_MFA_ENFORCED`. VAT return workspace
    and Maker/Checker/Poster SoD are built; no separate VAT/SoD code
-   gap is recorded. Next group after Group 1 blockers: Group 2 core
-   accounting E2E closing journey evidence (flags already enabled and
-   RPCs verified live in PR #374; do not redo).
+   gap is recorded. Group 2 core-accounting E2E closing journey evidence landed
+   2026-12-19 (see Verified state; flags/RPCs from PR #374 not redone);
+   remaining Group 2 honesty: dedicated CSV/XLSX/print exports for
+   budgets/assets/leases/tax/bank-rec workspaces, then Group 3 operations.
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed
