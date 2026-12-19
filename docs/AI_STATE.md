@@ -34,9 +34,11 @@ Protocol: `docs/AI_COORDINATION.md`.
   invitation claim (0078, revalidated 0080), branch transfer approval
   (0076/0080), purchase-order edit and read-only recurring/classification/
   asset-category/allocation changes (0080), dimensional balances, rates,
-  tax setup and open balances reads (0080 workspace scoping). Panel closure
-  is NOT claimed until a fresh Advanced checks re-run after 0082 applies
-  live. MFA enforcement still OFF pending admin TOTP enrollment.
+  tax setup and open balances reads (0080 workspace scoping). 0082 applied live once via the managed path after PR #372 fixed its
+  journal timestamp above the previous carrier row (registry 86 -> 88
+  incl. carrier, live gate verification passed, bmknexus.com 200;
+  first managed attempt cost 1.4 credits and applied nothing). Panel
+  closure is NOT claimed until a fresh Advanced checks re-run. MFA enforcement still OFF pending admin TOTP enrollment.
   RTM 0/106, Blueprint review_candidate.
 
 - 2026-12-19: versioned price lists & discount approvals (OPS-008):
