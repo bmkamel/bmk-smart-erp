@@ -20,6 +20,25 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: Lovable Advanced checks re-run after 0079/0080/0081 live
+  application showed 21 findings (9 Critical, 12 Warning); 15 are marked
+  Outdated in the panel and 6 current. Current verdicts: 0041 is a false
+  positive (closed by 0060/0076/0078/0080); five are real and fixed by
+  migration 0082 (education write permission + scoped references, sales
+  write permission + scoped customer/item/account/tax, FX 'gl' module gate,
+  inventory module gate on four RPCs + workspace, partners ar/ap and tax
+  workspace gates) with rollback regression
+  scripts/ci/lovable_security_current_scope.test.sql wired into apply_chain.
+  The 15 Outdated findings map to closing migrations: branch posting of
+  supplier/stock/customer invoices and stock (0076, tightened 0080),
+  invitation claim (0078, revalidated 0080), branch transfer approval
+  (0076/0080), purchase-order edit and read-only recurring/classification/
+  asset-category/allocation changes (0080), dimensional balances, rates,
+  tax setup and open balances reads (0080 workspace scoping). Panel closure
+  is NOT claimed until a fresh Advanced checks re-run after 0082 applies
+  live. MFA enforcement still OFF pending admin TOTP enrollment.
+  RTM 0/106, Blueprint review_candidate.
+
 - 2026-12-19: versioned price lists & discount approvals (OPS-008):
   pure core `src/lib/bmk/pricing.ts` (integer minor units, fail closed)
   plus bilingual `PricingWorkspace.tsx` wired as area `pricing`
