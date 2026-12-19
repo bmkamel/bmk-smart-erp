@@ -20,6 +20,20 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: Group 1 (security, live migrations, MFA) executed on owner
+  order: migrations 0079/0080/0081 applied live once via the Lovable
+  managed path (registry 82 -> 86 incl. carrier; credit amount not
+  reported by the system). Live-verified: bmk_generate_ar_receipt_request,
+  bmk_generate_ap_payment_request, bmk.require_admin_aal2,
+  bmk_admin_mfa_status, bmk_set_admin_mfa_enforced, bmk_vat_return all
+  present; no anon/authenticated grants on journal/bank-statement tables;
+  bmknexus.com 200. Client flag VITE_BMK_ARAP_GOVERNED_0079_APPLIED=true
+  enabled after live verification. MFA enforcement remains OFF:
+  0 verified TOTP factors among 3 users, so enabling would lock admins
+  out; admins must enroll first, then enforcement + client flag.
+  Advanced checks re-run in Lovable UI still required to prove the ten
+  findings closed in the panel. RTM 0/106, Blueprint review_candidate.
+
 - 2026-12-19: returns / credit-debit note workspace screen (OPS-003):
   `ReturnsWorkspace.tsx` wired as area `returns` (commercial section,
   inventory module gate, presentation only) in `areas.ts` /
