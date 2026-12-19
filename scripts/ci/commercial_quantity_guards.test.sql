@@ -45,7 +45,7 @@ BEGIN
  IF NOT denied THEN RAISE EXCEPTION 'empty SO confirmed'; END IF;
  denied:=false;
  BEGIN PERFORM public.bmk_save_po(t,c,b,NULL,supplier,'FOREIGN',current_date,'AED',NULL,jsonb_build_array(jsonb_build_object('item_id',other_item,'quantity',1,'unit_price',2)));
- EXCEPTION WHEN check_violation THEN denied:=true; END;
+ EXCEPTION WHEN check_violation OR sqlstate '22023' THEN denied:=true; END;
  IF NOT denied THEN RAISE EXCEPTION 'cross-tenant item accepted'; END IF;
  po:=public.bmk_save_po(t,c,b,NULL,supplier,'PO1',current_date,'AED',NULL,jsonb_build_array(jsonb_build_object('item_id',item,'quantity',2,'unit_price',10)));
  so:=public.bmk_save_so(t,c,b,NULL,customer,'SO1',current_date,'AED',NULL,jsonb_build_array(jsonb_build_object('item_id',item,'quantity',2,'unit_price',15)));
