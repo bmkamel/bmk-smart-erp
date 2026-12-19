@@ -3,6 +3,8 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { callRpc, scopedArgs, type Scope } from "@/lib/bmk/rpc";
+import { leaseRequestsTable, leaseScheduleTable } from "@/lib/bmk/financeReports";
+import { ReportExportButtons } from "./ReportExportButtons";
 import { t, type Key, type Lang } from "@/lib/i18n";
 
 const workspaceSchema = z.object({
@@ -306,11 +308,29 @@ export function LeasePostingWorkspace({ scope, token, arabic }: Props) {
           )}
         </form>
       )}
+      <ReportExportButtons
+        table={currentData ? leaseScheduleTable(currentData.leases, lang) : null}
+        title={label("leasePostingSchedule")}
+        fileBase={`lease-schedule-${scope.company_id}`}
+        arabic={arabic}
+        csvLabel={label("leaseScheduleExportCsv")}
+        xlsxLabel={label("leaseScheduleExportXlsx")}
+        printLabel={label("leaseSchedulePrint")}
+      />
       <div className="grid gap-3">
         <h3 className="font-semibold">{label("leasePostingRequests")}</h3>
         {currentData?.requests.length === 0 && (
           <p className="text-sm text-muted-foreground">{label("leasePostingNoRequests")}</p>
         )}
+        <ReportExportButtons
+          table={currentData ? leaseRequestsTable(currentData.requests, lang) : null}
+          title={label("leasePostingRequests")}
+          fileBase={`lease-posting-requests-${scope.company_id}`}
+          arabic={arabic}
+          csvLabel={label("leaseRequestsExportCsv")}
+          xlsxLabel={label("leaseRequestsExportXlsx")}
+          printLabel={label("leaseRequestsPrint")}
+        />
         {currentData?.requests.map((request) => (
           <article key={request.id} className="grid gap-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
