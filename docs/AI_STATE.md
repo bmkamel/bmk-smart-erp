@@ -20,6 +20,38 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: live audit of the 18 Lovable Security findings (registry 88,
+  0082 applied) — verdict table. Migration 0083
+  (`0083_lovable_security_18_scope`, rollback regression
+  `scripts/ci/lovable_security_18_scope.test.sql` wired into apply_chain)
+  fixes every real one; panel closure is NOT claimed until a fresh Advanced
+  checks re-run after 0083 applies live. The panel reads stale migration
+  files for several already-closed items, which is why they reappear.
+
+  | Finding | Verdict | Why / fix |
+  |---|---|---|
+  | `bmk_post_ap_invoice` / `bmk_post_ar_invoice` branch | Real | Guard used caller branch `b`, invoice branch never compared → `actor_can_branch(t,c,perm,inv.branch_id)`; journal/audit take `inv.branch_id` (0083) |
+  | `bmk_post_stock_transfer` branch | Real | No transfer/warehouse branch check → actor bound to transfer branch + both warehouse branches; journal/movements/audit take record branch (0083) |
+  | `bmk_post_stock_movement` / `bmk_create_stock_movement` branch | Real | No movement/warehouse branch check → bound likewise (0083) |
+  | `bmk_promote_students` scoping | Real | Enrollment UPDATE and references unscoped → years/student/grade/section scoped, UPDATE tenant/company-bound (0083) |
+  | `bmk_record_attendance` scoping | Real | Section/student unverified, ON CONFLICT could overwrite another company → scoped + conflict-update WHERE tenant/company (0083) |
+  | `bmk_enter_result` student | Real | Student unverified → scoped, existing result read/update bound (0083) |
+  | `bmk_bill_student_fee` year | Real | `p_year` unscoped → academic year (and tax account) scoped before billing (0083) |
+  | `bmk_save_allocation` permission/module/refs | Real | `ledger.read` sufficed, no module, unscoped refs → admin or `masterdata.manage` + `require_module gl` + scoped account/cost centers (0083) |
+  | `bmk_save_po` permission/refs/edit branch | Real | `ledger.read`, unscoped refs, branch-free edit → new `procurement.manage`/admin + `procurement` module + scoped supplier/item/account/tax + record-branch edit (0083) |
+  | `bmk_save_so` / `bmk_confirm_so` other-branch DRAFT | Real | Edit/confirm bound to record branch via `actor_can_branch` (0083) |
+  | `bmk_approve_stock_transfer` NULL-branch | Real | Branch checker could approve company-wide transfer → NULL branch requires company-wide assignment (0083) |
+  | `bmk_balances_by_dimension` module | Real | No gate → `require_module gl` (0083) |
+  | `bmk.fx_rate` tenant read | Real | Any tenant readable, no membership, client-granted, no client caller → membership-only body + grant revoked from public/anon/authenticated (0083) |
+  | `bmk_open_items_workspace` module | Real | GL open items with no gate → `require_module gl` (0083) |
+  | Draft-edit pattern `save_ap/ar_invoice`, `save_ap_payment`, `save_ar_receipt` | Real | Other-branch DRAFT editable → edit bound to record branch (0083) |
+  | Invitation claim | Closed | Revalidated 0078/0080; panel reads stale file |
+  | Recurring / classifications / asset categories | Closed | Write permission fixed 0080; panel reads stale file |
+  | Exchange-rates write | Closed | `fx.manage` + `gl` gate 0082 |
+  | Open balances read | Closed | Grant revoked earlier; not client-executable |
+  | SO deliver/invoice | Closed | Branch-bound 0076/0080 |
+  | 0041 module gates | Closed | False positive; closed by 0060/0076/0078/0080 |
+
 - 2026-12-19: Lovable Advanced checks re-run after 0079/0080/0081 live
   application showed 21 findings (9 Critical, 12 Warning); 15 are marked
   Outdated in the panel and 6 current. Current verdicts: 0041 is a false
