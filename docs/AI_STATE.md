@@ -57,10 +57,10 @@ not UAT acceptance.
 | Fiscal year close (0051)                                    | yes                         | server           | year close                          | workspace read                                                | Operational (flag enabled)                                                          |
 | Recurring journals (0034 + generation 0075)                 | templates                   | server           | governed generation                 | workspace read + **templates register CSV/XLSX/print (new, live 2026-12-19)** | Operational (flags enabled)                                                         |
 | FX rates + revaluation (0048)                               | rates                       | server           | revaluation workspace               | workspace read                                                | Operational (flag enabled)                                                          |
-| Fixed assets + depreciation (0075)                          | assets/categories           | server           | governed depreciation generation    | workspace read                                                | Operational                                                                         |
-| Leases (0056)                                               | leases                      | server           | lease posting workspace             | schedule read                                                 | Operational (flag enabled)                                                          |
+| Fixed assets + depreciation (0075)                          | assets/categories           | server           | governed depreciation generation    | workspace read + **register CSV/XLSX/print (2026-12-19)**     | Operational                                                                         |
+| Leases (0056)                                               | leases                      | server           | lease posting workspace             | schedule read + **schedule & requests CSV/XLSX/print (2026-12-19)** | Operational (flag enabled)                                                    |
 | Tax / VAT                                                   | tax codes                   | server           | n/a                                 | VAT return workspace                                          | Operational                                                                         |
-| Bank reconciliation (0074)                                  | statements/matching         | server           | n/a                                 | reconciliation workspace                                      | Operational (flag enabled)                                                          |
+| Bank reconciliation (0074)                                  | statements/matching         | server           | n/a                                 | reconciliation workspace + **statement CSV/XLSX/print (2026-12-19)** | Operational (flag enabled)                                                    |
 | Treasury / cash accounts                                    | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
 | Allocations                                                 | yes                         | server           | run allocation                      | workspace read                                                | Operational                                                                         |
 | Reference data & numbering                                  | yes                         | server           | n/a                                 | workspace read                                                | Operational                                                                         |
@@ -86,9 +86,14 @@ not UAT acceptance.
 
 Known remaining report/export gaps (honest, not hidden): most
 Operational rows above read through their workspace but have no dedicated
-CSV/XLSX/print report yet (budgets, assets, leases, tax/VAT, bank
-reconciliation, procurement, sales, transfers, education, calculation
-suites' saved runs); pricing and returns still save nothing. Closing
+CSV/XLSX/print report yet (budgets, tax/VAT, procurement, sales,
+transfers, education, calculation suites' saved runs); pricing and
+returns still save nothing. Fixed-assets register, lease schedule and
+requests, and bank-statement exports were added 2026-12-19 (pure builders
+in `src/lib/bmk/financeReports.ts`, shared `ReportExportButtons`;
+displayed/filtered data only, exact-decimal totals; bank totals sum as
+displayed across accounts/currencies because the payload has no per-line
+currency). Closing
 those gaps is part of the standing rule above for the next groups.
 Governed-posting, period-close and recurring-journal exports were added
 and merged/published free/live-verified 2026-12-19 (PR #379, main
@@ -848,10 +853,10 @@ and merged/published free/live-verified 2026-12-19 (PR #379, main
    and Maker/Checker/Poster SoD are built; no separate VAT/SoD code
    gap is recorded. Group 2 core-accounting E2E closing journey evidence landed
    2026-12-19 (see Verified state; flags/RPCs from PR #374 not redone);
-   remaining Group 2 honesty: dedicated CSV/XLSX/print exports for
-   budgets/assets/leases/tax/bank-rec workspaces (governed-posting,
-   period-close and recurring exports done in code 2026-12-19, pending
-   merge/publish/live verification), then Group 3 operations.
+   remaining Group 2 honesty: dedicated CSV/XLSX/print exports for the
+   budgets and tax/VAT workspaces (governed-posting, period-close,
+   recurring, fixed-assets, lease schedule/requests and bank-statement
+   exports done 2026-12-19), then Group 3 operations.
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed

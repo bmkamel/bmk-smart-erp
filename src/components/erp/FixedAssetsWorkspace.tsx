@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { displayDecimal } from "@/lib/bmk/decimalText";
 import { fixedAssetSaveArgs, isAssetCategoryPostable } from "@/lib/bmk/fixedAssets";
+import { fixedAssetsRegisterTable } from "@/lib/bmk/financeReports";
+import { ReportExportButtons } from "./ReportExportButtons";
 import { callRpc, RpcError, scopedArgs, type Scope } from "@/lib/bmk/rpc";
 import { t, type Key, type Lang } from "@/lib/i18n";
 
@@ -314,6 +316,15 @@ export function FixedAssetsWorkspace({ scope, token, arabic }: Props) {
           <h3 id="asset-register-list-title" className="font-semibold">
             {label("assetsRegisterList")}
           </h3>
+          <ReportExportButtons
+            table={fixedAssetsRegisterTable(filteredAssets, currentData.categories, lang)}
+            title={label("assetsRegisterList")}
+            fileBase={`fixed-assets-register-${scope.company_id}`}
+            arabic={arabic}
+            csvLabel={label("assetsExportCsv")}
+            xlsxLabel={label("assetsExportXlsx")}
+            printLabel={label("assetsPrint")}
+          />
           <Input
             className="max-w-sm"
             aria-label={label("assetsSearch")}

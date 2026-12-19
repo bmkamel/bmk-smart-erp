@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { callRpc, type Scope } from "@/lib/bmk/rpc";
 import { t, type Key, type Lang } from "@/lib/i18n";
 import { bankImportArgs, bankMatchArgs, parseBankStatementCsv } from "@/lib/bmk/bankReconciliation";
+import { bankStatementTable } from "@/lib/bmk/financeReports";
+import { ReportExportButtons } from "./ReportExportButtons";
 
 const schema = z.object({
   can_manage: z.boolean(),
@@ -169,6 +171,15 @@ export function BankReconciliationWorkspace({ scope, token, arabic }: Props) {
           </Button>
         </form>
       )}
+      <ReportExportButtons
+        table={bankStatementTable(data.statement_lines, data.cash_accounts, lang)}
+        title={label("bankRecTitle")}
+        fileBase={`bank-statement-${company_id}`}
+        arabic={arabic}
+        csvLabel={label("bankRecExportCsv")}
+        xlsxLabel={label("bankRecExportXlsx")}
+        printLabel={label("bankRecPrint")}
+      />
       {data.statement_lines.length === 0 ? (
         <p className="text-sm text-muted-foreground">{label("bankRecEmpty")}</p>
       ) : (
