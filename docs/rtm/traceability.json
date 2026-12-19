@@ -1,557 +1,779 @@
 {
- "schema_version": 1,
- "as_of": "2026-12-18",
- "source_main": "a7d86dfbca02f21561bdfd622ca9c2feb2c3755a",
- "note": "Executable req->SCR(area)->RPC->test-evidence links (#302). A link is not acceptance; RTM accepted remains 0/106. Checkers: scripts/ci/check_rtm_traceability.py and src/test/rtmTraceability.test.ts (CI). Unlinked requirements are explicitly unlinked, not complete.",
- "links": [
-  {
-   "req": "EDU-001",
-   "scr": "school",
-   "rpc": [
-    "bmk_education_workspace",
-    "bmk_save_academic_year"
-   ],
-   "tests": [
-    "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-001",
-   "scr": "chart",
-   "rpc": [
-    "bmk_chart_workspace",
-    "bmk_save_account",
-    "bmk_seed_accounts"
-   ],
-   "tests": [
-    "docs/contracts/accounting-seeds/COA_SEEDS_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-002",
-   "scr": "chart",
-   "rpc": [
-    "bmk_create_journal",
-    "bmk_create_reversal"
-   ],
-   "tests": [
-    "scripts/ci/bmk_journal_lifecycle.test.sql",
-    "scripts/ci/posted_journal_guards.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-003",
-   "scr": "chart",
-   "rpc": [
-    "bmk_create_journal",
-    "bmk_transition_journal"
-   ],
-   "tests": [
-    "src/test/ledger.test.ts",
-    "src/test/journalControl.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-004",
-   "scr": "chart",
-   "rpc": [
-    "bmk_create_reversal"
-   ],
-   "tests": [
-    "scripts/ci/posted_journal_guards.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-005",
-   "scr": "chart",
-   "rpc": [
-    "bmk_create_journal"
-   ],
-   "tests": [
-    "src/test/ledger.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-006",
-   "scr": "reports",
-   "rpc": [
-    "bmk_trial_balance"
-   ],
-   "tests": [
-    "src/test/ledger.test.ts",
-    "src/test/functionalCurrency.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-007",
-   "scr": "reports",
-   "rpc": [
-    "bmk_financial_statements",
-    "bmk_general_ledger"
-   ],
-   "tests": [
-    "scripts/ci/trial_balance_report.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-008",
-   "scr": "reports",
-   "rpc": [
-    "bmk_financial_statements",
-    "bmk_cash_flow_statement"
-   ],
-   "tests": [
-    "src/test/financialWorkspace.test.ts",
-    "src/test/reportExport.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-009",
-   "scr": "period-close",
-   "rpc": [
-    "bmk_period_close_workspace"
-   ],
-   "tests": [
-    "docs/contracts/data-dictionary/CORE_DICTIONARY_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-010",
-   "scr": "period-close",
-   "rpc": [
-    "bmk_enter_opening_balances"
-   ],
-   "tests": [
-    "scripts/ci/opening_balance_workflow_candidate.test.sql",
-    "src/test/periodClose.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-011",
-   "scr": "fx",
-   "rpc": [
-    "bmk_fx_workspace",
-    "bmk_save_exchange_rate",
-    "bmk_fx_revalue"
-   ],
-   "tests": [
-    "src/test/fxRevaluation.test.ts",
-    "scripts/ci/p1_fx_close.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-013",
-   "scr": "receivables",
-   "rpc": [
-    "bmk_ar_workspace",
-    "bmk_post_ar_invoice",
-    "bmk_post_ar_receipt"
-   ],
-   "tests": [
-    "src/test/openItems.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-014",
-   "scr": "payables",
-   "rpc": [
-    "bmk_ap_workspace",
-    "bmk_post_ap_invoice",
-    "bmk_post_ap_payment"
-   ],
-   "tests": [
-    "src/test/openItems.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-015",
-   "scr": "receivables",
-   "rpc": [
-    "bmk_open_items_workspace",
-    "bmk_clear_items"
-   ],
-   "tests": [
-    "src/test/openItemsWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-016",
-   "scr": "treasury",
-   "rpc": [
-    "bmk_treasury_workspace",
-    "bmk_save_cash_account"
-   ],
-   "tests": [
-    "src/lib/bmk/bankReconciliation.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-017",
-   "scr": "treasury",
-   "rpc": [
-    "bmk_bank_reconciliation_workspace",
-    "bmk_import_bank_statement_lines",
-    "bmk_match_bank_statement_line"
-   ],
-   "tests": [
-    "scripts/ci/bank_reconciliation.test.sql",
-    "src/test/bankReconciliationWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-018",
-   "scr": "assets",
-   "rpc": [
-    "bmk_assets_workspace",
-    "bmk_save_asset",
-    "bmk_dispose_asset",
-    "bmk_generate_depreciation_request"
-   ],
-   "tests": [
-    "src/test/fixedAssets.test.ts",
-    "scripts/ci/governed_generation.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-019",
-   "scr": "leases",
-   "rpc": [
-    "bmk_leases_workspace",
-    "bmk_lease_schedule",
-    "bmk_post_lease_period"
-   ],
-   "tests": [
-    "src/test/leasePostingWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-020",
-   "scr": "tax",
-   "rpc": [
-    "bmk_tax_workspace",
-    "bmk_vat_return",
-    "bmk_calc_tax"
-   ],
-   "tests": [
-    "scripts/ci/vat_return.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-021",
-   "scr": "budgets",
-   "rpc": [
-    "bmk_budget_workspace",
-    "bmk_budget_vs_actual",
-    "bmk_save_budget"
-   ],
-   "tests": [
-    "src/test/genericFinanceControl.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-023",
-   "scr": "recurring",
-   "rpc": [
-    "bmk_recurring_workspace",
-    "bmk_generate_recurring_request"
-   ],
-   "tests": [
-    "scripts/ci/governed_generation.test.sql",
-    "src/test/recurringJournalWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-024",
-   "scr": "reference",
-   "rpc": [
-    "bmk_ledgers_workspace",
-    "bmk_set_ledger"
-   ],
-   "tests": [
-    "docs/contracts/data-dictionary/CORE_DICTIONARY_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "FIN-025",
-   "scr": "reports",
-   "rpc": [
-    "bmk_group_consolidated_tb"
-   ],
-   "tests": [
-    "src/test/reportExport.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "OPS-001",
-   "scr": "procurement",
-   "rpc": [
-    "bmk_save_po",
-    "bmk_approve_po",
-    "bmk_receive_po",
-    "bmk_invoice_po"
-   ],
-   "tests": [
-    "scripts/ci/procurement_approval_authorization.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "OPS-002",
-   "scr": "sales",
-   "rpc": [
-    "bmk_save_so",
-    "bmk_confirm_so",
-    "bmk_deliver_so",
-    "bmk_invoice_so"
-   ],
-   "tests": [
-    "scripts/ci/lead_to_cash_cycle.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "OPS-004",
-   "scr": "inventory",
-   "rpc": [
-    "bmk_inventory_workspace",
-    "bmk_create_stock_movement",
-    "bmk_post_stock_movement"
-   ],
-   "tests": [
-    "src/test/inventoryWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "OPS-010",
-   "scr": "inventory",
-   "rpc": [
-    "bmk_stock_transfers_workspace",
-    "bmk_create_stock_transfer",
-    "bmk_post_stock_transfer"
-   ],
-   "tests": [
-    "src/test/inventoryTransfer.test.ts",
-    "scripts/ci/inventory_transfers.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-001",
-   "scr": null,
-   "rpc": [
-    "bmk_signup_group",
-    "bmk_group_create_company"
-   ],
-   "tests": [
-    "scripts/ci/two_tenant_uat.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-002",
-   "scr": null,
-   "rpc": [
-    "bmk_group_overview",
-    "bmk_provision_company"
-   ],
-   "tests": [
-    "src/test/organizationSetup.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-003",
-   "scr": null,
-   "rpc": [
-    "bmk_platform_overview",
-    "bmk_module_catalog"
-   ],
-   "tests": [
-    "src/test/moduleActivation.test.ts",
-    "src/test/moduleAdmin.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-004",
-   "scr": null,
-   "rpc": [
-    "bmk_set_subscription_status",
-    "bmk_renew_subscription"
-   ],
-   "tests": [
-    "scripts/ci/entitlement_scope_candidate.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-005",
-   "scr": null,
-   "rpc": [
-    "bmk_session"
-   ],
-   "tests": [
-    "src/test/scope.test.ts",
-    "src/test/sessionEpoch.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-006",
-   "scr": null,
-   "rpc": [
-    "bmk_signup_group",
-    "bmk_signup_status"
-   ],
-   "tests": [
-    "scripts/ci/trial_signup_policy_candidate.test.sql"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-007",
-   "scr": null,
-   "rpc": [
-    "bmk_my_entitlements"
-   ],
-   "tests": [
-    "scripts/ci/entitlement_scope_candidate.test.sql",
-    "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-008",
-   "scr": null,
-   "rpc": [
-    "bmk_my_entitlements"
-   ],
-   "tests": [
-    "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-009",
-   "scr": null,
-   "rpc": [
-    "bmk_session"
-   ],
-   "tests": [
-    "scripts/ci/two_tenant_uat.test.sql",
-    "src/test/scope.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-010",
-   "scr": null,
-   "rpc": [
-    "bmk_reference_lists"
-   ],
-   "tests": [
-    "src/test/localizedName.test.ts",
-    "src/test/themes.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-011",
-   "scr": "tax",
-   "rpc": [
-    "bmk_set_tenant_country",
-    "bmk_upsert_currency"
-   ],
-   "tests": [
-    "src/test/companyJurisdictionOnboarding.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-012",
-   "scr": "receivables",
-   "rpc": [
-    "bmk_partners_workspace"
-   ],
-   "tests": [
-    "src/test/genericFinanceWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-013",
-   "scr": null,
-   "rpc": [
-    "bmk_company_settings_get",
-    "bmk_set_company_settings"
-   ],
-   "tests": [
-    "src/test/configurationCenter.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-015",
-   "scr": null,
-   "rpc": [
-    "bmk_workflow_start",
-    "bmk_workflow_act",
-    "bmk_workflow_status"
-   ],
-   "tests": [
-    "src/lib/bmk/governedPosting.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-016",
-   "scr": null,
-   "rpc": [
-    "bmk_my_entitlements"
-   ],
-   "tests": [
-    "src/test/areas.test.ts",
-    "src/test/workspaceTabs.test.ts"
-   ],
-   "acceptance": "not_accepted"
-  },
-  {
-   "req": "PLT-019",
-   "scr": null,
-   "rpc": [
-    "bmk_governed_posting_workspace",
-    "bmk_request_governed_posting"
-   ],
-   "tests": [
-    "scripts/ci/governed_posting.test.sql",
-    "src/test/governedPostingWorkspace.test.tsx"
-   ],
-   "acceptance": "not_accepted"
-  }
- ]
+  "schema_version": 1,
+  "as_of": "2026-12-19",
+  "source_main": "3b820a5dc26f417a3b676fc56f06d456ebfe4926",
+  "note": "Executable req->SCR(area)->RPC->test-evidence links (#302), expanded 2026-12-19 from 44 to 60 linked requirements against main 3b820a5 (PR #363 merged). A link proves only that the area, contract RPC and evidence path resolve; it is not acceptance, not live proof (0079/0080 remain code only), and not completeness. RTM accepted remains 0/106. Checkers: scripts/ci/check_rtm_traceability.py and src/test/rtmTraceability.test.ts (CI). The remaining 46 requirements are explicitly unlinked, not complete.",
+  "links": [
+    {
+      "req": "EDU-001",
+      "scr": "school",
+      "rpc": [
+        "bmk_education_workspace",
+        "bmk_save_academic_year"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-001",
+      "scr": "chart",
+      "rpc": [
+        "bmk_chart_workspace",
+        "bmk_save_account",
+        "bmk_seed_accounts"
+      ],
+      "tests": [
+        "docs/contracts/accounting-seeds/COA_SEEDS_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-002",
+      "scr": "chart",
+      "rpc": [
+        "bmk_create_journal",
+        "bmk_create_reversal"
+      ],
+      "tests": [
+        "scripts/ci/bmk_journal_lifecycle.test.sql",
+        "scripts/ci/posted_journal_guards.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-003",
+      "scr": "chart",
+      "rpc": [
+        "bmk_create_journal",
+        "bmk_transition_journal"
+      ],
+      "tests": [
+        "src/test/ledger.test.ts",
+        "src/test/journalControl.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-004",
+      "scr": "chart",
+      "rpc": [
+        "bmk_create_reversal"
+      ],
+      "tests": [
+        "scripts/ci/posted_journal_guards.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-005",
+      "scr": "chart",
+      "rpc": [
+        "bmk_create_journal"
+      ],
+      "tests": [
+        "src/test/ledger.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-006",
+      "scr": "reports",
+      "rpc": [
+        "bmk_trial_balance"
+      ],
+      "tests": [
+        "src/test/ledger.test.ts",
+        "src/test/functionalCurrency.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-007",
+      "scr": "reports",
+      "rpc": [
+        "bmk_financial_statements",
+        "bmk_general_ledger"
+      ],
+      "tests": [
+        "scripts/ci/trial_balance_report.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-008",
+      "scr": "reports",
+      "rpc": [
+        "bmk_financial_statements",
+        "bmk_cash_flow_statement"
+      ],
+      "tests": [
+        "src/test/financialWorkspace.test.ts",
+        "src/test/reportExport.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-009",
+      "scr": "period-close",
+      "rpc": [
+        "bmk_period_close_workspace"
+      ],
+      "tests": [
+        "docs/contracts/data-dictionary/CORE_DICTIONARY_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-010",
+      "scr": "period-close",
+      "rpc": [
+        "bmk_enter_opening_balances"
+      ],
+      "tests": [
+        "scripts/ci/opening_balance_workflow_candidate.test.sql",
+        "src/test/periodClose.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-011",
+      "scr": "fx",
+      "rpc": [
+        "bmk_fx_workspace",
+        "bmk_save_exchange_rate",
+        "bmk_fx_revalue"
+      ],
+      "tests": [
+        "src/test/fxRevaluation.test.ts",
+        "scripts/ci/p1_fx_close.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-013",
+      "scr": "receivables",
+      "rpc": [
+        "bmk_ar_workspace",
+        "bmk_post_ar_invoice",
+        "bmk_post_ar_receipt"
+      ],
+      "tests": [
+        "src/test/openItems.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-014",
+      "scr": "payables",
+      "rpc": [
+        "bmk_ap_workspace",
+        "bmk_post_ap_invoice",
+        "bmk_post_ap_payment"
+      ],
+      "tests": [
+        "src/test/openItems.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-015",
+      "scr": "receivables",
+      "rpc": [
+        "bmk_open_items_workspace",
+        "bmk_clear_items"
+      ],
+      "tests": [
+        "src/test/openItemsWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-016",
+      "scr": "treasury",
+      "rpc": [
+        "bmk_treasury_workspace",
+        "bmk_save_cash_account"
+      ],
+      "tests": [
+        "src/lib/bmk/bankReconciliation.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-017",
+      "scr": "treasury",
+      "rpc": [
+        "bmk_bank_reconciliation_workspace",
+        "bmk_import_bank_statement_lines",
+        "bmk_match_bank_statement_line"
+      ],
+      "tests": [
+        "scripts/ci/bank_reconciliation.test.sql",
+        "src/test/bankReconciliationWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-018",
+      "scr": "assets",
+      "rpc": [
+        "bmk_assets_workspace",
+        "bmk_save_asset",
+        "bmk_dispose_asset",
+        "bmk_generate_depreciation_request"
+      ],
+      "tests": [
+        "src/test/fixedAssets.test.ts",
+        "scripts/ci/governed_generation.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-019",
+      "scr": "leases",
+      "rpc": [
+        "bmk_leases_workspace",
+        "bmk_lease_schedule",
+        "bmk_post_lease_period"
+      ],
+      "tests": [
+        "src/test/leasePostingWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-020",
+      "scr": "tax",
+      "rpc": [
+        "bmk_tax_workspace",
+        "bmk_vat_return",
+        "bmk_calc_tax"
+      ],
+      "tests": [
+        "scripts/ci/vat_return.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-021",
+      "scr": "budgets",
+      "rpc": [
+        "bmk_budget_workspace",
+        "bmk_budget_vs_actual",
+        "bmk_save_budget"
+      ],
+      "tests": [
+        "src/test/genericFinanceControl.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-023",
+      "scr": "recurring",
+      "rpc": [
+        "bmk_recurring_workspace",
+        "bmk_generate_recurring_request"
+      ],
+      "tests": [
+        "scripts/ci/governed_generation.test.sql",
+        "src/test/recurringJournalWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-024",
+      "scr": "reference",
+      "rpc": [
+        "bmk_ledgers_workspace",
+        "bmk_set_ledger"
+      ],
+      "tests": [
+        "docs/contracts/data-dictionary/CORE_DICTIONARY_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-025",
+      "scr": "reports",
+      "rpc": [
+        "bmk_group_consolidated_tb"
+      ],
+      "tests": [
+        "src/test/reportExport.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-001",
+      "scr": "procurement",
+      "rpc": [
+        "bmk_save_po",
+        "bmk_approve_po",
+        "bmk_receive_po",
+        "bmk_invoice_po"
+      ],
+      "tests": [
+        "scripts/ci/procurement_approval_authorization.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-002",
+      "scr": "sales",
+      "rpc": [
+        "bmk_save_so",
+        "bmk_confirm_so",
+        "bmk_deliver_so",
+        "bmk_invoice_so"
+      ],
+      "tests": [
+        "scripts/ci/lead_to_cash_cycle.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-004",
+      "scr": "inventory",
+      "rpc": [
+        "bmk_inventory_workspace",
+        "bmk_create_stock_movement",
+        "bmk_post_stock_movement"
+      ],
+      "tests": [
+        "src/test/inventoryWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-010",
+      "scr": "inventory",
+      "rpc": [
+        "bmk_stock_transfers_workspace",
+        "bmk_create_stock_transfer",
+        "bmk_post_stock_transfer"
+      ],
+      "tests": [
+        "src/test/inventoryTransfer.test.ts",
+        "scripts/ci/inventory_transfers.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-001",
+      "scr": null,
+      "rpc": [
+        "bmk_signup_group",
+        "bmk_group_create_company"
+      ],
+      "tests": [
+        "scripts/ci/two_tenant_uat.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-002",
+      "scr": null,
+      "rpc": [
+        "bmk_group_overview",
+        "bmk_provision_company"
+      ],
+      "tests": [
+        "src/test/organizationSetup.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-003",
+      "scr": null,
+      "rpc": [
+        "bmk_platform_overview",
+        "bmk_module_catalog"
+      ],
+      "tests": [
+        "src/test/moduleActivation.test.ts",
+        "src/test/moduleAdmin.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-004",
+      "scr": null,
+      "rpc": [
+        "bmk_set_subscription_status",
+        "bmk_renew_subscription"
+      ],
+      "tests": [
+        "scripts/ci/entitlement_scope_candidate.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-005",
+      "scr": null,
+      "rpc": [
+        "bmk_session"
+      ],
+      "tests": [
+        "src/test/scope.test.ts",
+        "src/test/sessionEpoch.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-006",
+      "scr": null,
+      "rpc": [
+        "bmk_signup_group",
+        "bmk_signup_status"
+      ],
+      "tests": [
+        "scripts/ci/trial_signup_policy_candidate.test.sql"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-007",
+      "scr": null,
+      "rpc": [
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "scripts/ci/entitlement_scope_candidate.test.sql",
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-008",
+      "scr": null,
+      "rpc": [
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-009",
+      "scr": null,
+      "rpc": [
+        "bmk_session"
+      ],
+      "tests": [
+        "scripts/ci/two_tenant_uat.test.sql",
+        "src/test/scope.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-010",
+      "scr": null,
+      "rpc": [
+        "bmk_reference_lists"
+      ],
+      "tests": [
+        "src/test/localizedName.test.ts",
+        "src/test/themes.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-011",
+      "scr": "tax",
+      "rpc": [
+        "bmk_set_tenant_country",
+        "bmk_upsert_currency"
+      ],
+      "tests": [
+        "src/test/companyJurisdictionOnboarding.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-012",
+      "scr": "receivables",
+      "rpc": [
+        "bmk_partners_workspace"
+      ],
+      "tests": [
+        "src/test/genericFinanceWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-013",
+      "scr": null,
+      "rpc": [
+        "bmk_company_settings_get",
+        "bmk_set_company_settings"
+      ],
+      "tests": [
+        "src/test/configurationCenter.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-015",
+      "scr": null,
+      "rpc": [
+        "bmk_workflow_start",
+        "bmk_workflow_act",
+        "bmk_workflow_status"
+      ],
+      "tests": [
+        "src/lib/bmk/governedPosting.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-016",
+      "scr": null,
+      "rpc": [
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "src/test/areas.test.ts",
+        "src/test/workspaceTabs.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-019",
+      "scr": null,
+      "rpc": [
+        "bmk_governed_posting_workspace",
+        "bmk_request_governed_posting"
+      ],
+      "tests": [
+        "scripts/ci/governed_posting.test.sql",
+        "src/test/governedPostingWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-012",
+      "scr": "fx",
+      "rpc": [
+        "bmk_fx_revaluation_workspace",
+        "bmk_prepare_fx_revaluation",
+        "bmk_fx_revaluation_action"
+      ],
+      "tests": [
+        "src/test/FxRevaluationWorkspace.test.tsx",
+        "src/test/fxRevaluation.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-022",
+      "scr": "allocations",
+      "rpc": [
+        "bmk_allocation_workspace",
+        "bmk_save_allocation",
+        "bmk_run_allocation"
+      ],
+      "tests": [
+        "scripts/ci/allocation_config_guard_candidate.test.sql",
+        "src/test/genericFinanceControl.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-026",
+      "scr": "consolidation",
+      "rpc": [
+        "bmk_group_consolidated_tb",
+        "bmk_set_group_presentation_currency"
+      ],
+      "tests": [
+        "src/test/consolidation.test.ts",
+        "src/test/consolidationWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-027",
+      "scr": "financial-engines",
+      "rpc": [
+        "bmk_calculation_runs_workspace",
+        "bmk_save_calculation_run",
+        "bmk_transition_calculation_run"
+      ],
+      "tests": [
+        "src/test/financialEnginesWorkspace.test.tsx",
+        "src/test/calculationPersistence.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "FIN-028",
+      "scr": "income-tax",
+      "rpc": [
+        "bmk_tax_workspace",
+        "bmk_vat_return",
+        "bmk_calc_tax"
+      ],
+      "tests": [
+        "src/test/incomeTax.test.ts",
+        "src/test/incomeTaxWorkspace.test.tsx",
+        "src/test/deferredTax.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "OPS-005",
+      "scr": "inventory-costing",
+      "rpc": [
+        "bmk_inventory_workspace",
+        "bmk_save_warehouse",
+        "bmk_save_item"
+      ],
+      "tests": [
+        "src/test/inventoryCostingWorkspace.test.tsx",
+        "src/test/inventoryWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-002",
+      "scr": "school",
+      "rpc": [
+        "bmk_education_workspace",
+        "bmk_save_student",
+        "bmk_enroll_student",
+        "bmk_link_guardian"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-003",
+      "scr": "fees",
+      "rpc": [
+        "bmk_fees_workspace",
+        "bmk_save_fee_item",
+        "bmk_bill_student_fee"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-004",
+      "scr": "school",
+      "rpc": [
+        "bmk_save_grade_level",
+        "bmk_save_subject",
+        "bmk_save_term",
+        "bmk_save_section"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-005",
+      "scr": "timetable",
+      "rpc": [
+        "bmk_timetable_workspace",
+        "bmk_save_timetable_slot",
+        "bmk_record_attendance",
+        "bmk_save_teacher",
+        "bmk_save_room"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-006",
+      "scr": "assessments",
+      "rpc": [
+        "bmk_save_assessment",
+        "bmk_publish_assessment",
+        "bmk_approve_assessment",
+        "bmk_enter_result",
+        "bmk_assessment_results"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "EDU-007",
+      "scr": "school",
+      "rpc": [
+        "bmk_promote_students",
+        "bmk_education_workspace"
+      ],
+      "tests": [
+        "docs/contracts/module-catalog/MODULE_CATALOG_AR_EN.md"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "ENT-001",
+      "scr": "payroll",
+      "rpc": [
+        "bmk_calculation_runs_workspace",
+        "bmk_save_calculation_run"
+      ],
+      "tests": [
+        "src/test/payroll.test.ts",
+        "src/test/payrollWorkspace.test.tsx",
+        "src/test/endOfService.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "ENT-005",
+      "scr": null,
+      "rpc": [
+        "bmk_save_workflow",
+        "bmk_workflow_start",
+        "bmk_workflow_act",
+        "bmk_workflow_status"
+      ],
+      "tests": [
+        "src/lib/bmk/governedPosting.test.ts",
+        "src/test/governedPostingWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "ENT-009",
+      "scr": "billing",
+      "rpc": [
+        "bmk_renew_subscription",
+        "bmk_set_subscription_status"
+      ],
+      "tests": [
+        "src/test/billing.test.ts",
+        "src/test/billingWorkspace.test.tsx"
+      ],
+      "acceptance": "not_accepted"
+    },
+    {
+      "req": "PLT-014",
+      "scr": null,
+      "rpc": [
+        "bmk_session",
+        "bmk_my_entitlements"
+      ],
+      "tests": [
+        "src/test/rpcTransport.test.ts",
+        "src/test/rtmTraceability.test.ts"
+      ],
+      "acceptance": "not_accepted"
+    }
+  ]
 }
