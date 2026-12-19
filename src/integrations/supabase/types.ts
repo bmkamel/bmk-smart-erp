@@ -615,6 +615,16 @@ export type Database = {
         Args: { _company_id: string }
         Returns: boolean
       }
+      bmk_action_governed_posting: {
+        Args: {
+          c: string
+          p_action: string
+          p_reason?: string
+          p_request: string
+          t: string
+        }
+        Returns: Json
+      }
       bmk_action_lease_posting_request: {
         Args: {
           c: string
@@ -629,6 +639,7 @@ export type Database = {
         Args: { p_auth_user_id: string; p_display_name: string }
         Returns: string
       }
+      bmk_admin_mfa_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bmk_allocation_workspace: {
         Args: { c: string; t: string }
         Returns: Json
@@ -678,6 +689,10 @@ export type Database = {
         }
         Returns: Json
       }
+      bmk_bank_reconciliation_workspace: {
+        Args: { c: string; t: string }
+        Returns: Json
+      }
       bmk_bill_student_fee: {
         Args: {
           b: string
@@ -712,6 +727,10 @@ export type Database = {
       bmk_calc_tax: {
         Args: { c: string; p_base: number; p_code: string; t: string }
         Returns: number
+      }
+      bmk_calculation_runs_workspace: {
+        Args: { b: string; c: string; p_suite: string; t: string }
+        Returns: Json
       }
       bmk_cash_flow_statement: {
         Args: { c: string; p_from: string; p_to: string; t: string }
@@ -916,6 +935,30 @@ export type Database = {
           line_no: number
         }[]
       }
+      bmk_generate_ap_payment_request: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: Json
+      }
+      bmk_generate_ar_receipt_request: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: Json
+      }
+      bmk_generate_depreciation_request: {
+        Args: { c: string; p_period_id: string; t: string }
+        Returns: Json
+      }
+      bmk_generate_recurring_request: {
+        Args: { c: string; p_period_id: string; p_recurring: string; t: string }
+        Returns: Json
+      }
+      bmk_get_calculation_run: {
+        Args: { b: string; c: string; p_id: string; t: string }
+        Returns: Json
+      }
+      bmk_governed_posting_workspace: {
+        Args: { c: string; t: string }
+        Returns: Json
+      }
       bmk_group_add_trial_modules: {
         Args: { p_modules: string[]; t: string }
         Returns: undefined
@@ -937,6 +980,20 @@ export type Database = {
         Returns: string
       }
       bmk_group_overview: { Args: { t: string }; Returns: Json }
+      bmk_import_bank_statement_lines:
+        | {
+            Args: { p_cash_account: string; p_company: string; p_lines: Json }
+            Returns: Json
+          }
+        | {
+            Args: {
+              c: string
+              p_cash_account: string
+              p_lines: Json
+              t: string
+            }
+            Returns: Json
+          }
       bmk_inventory_workspace: {
         Args: { b: string; c: string; t: string }
         Returns: Json
@@ -1016,6 +1073,21 @@ export type Database = {
         Args: { b: string; c: string; t: string }
         Returns: Json
       }
+      bmk_match_bank_statement_line:
+        | {
+            Args: { p_company: string; p_journal_line: string; p_line: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              c: string
+              p_journal: string
+              p_line: string
+              p_line_no: number
+              t: string
+            }
+            Returns: Json
+          }
       bmk_module_catalog: { Args: { t: string }; Returns: Json }
       bmk_my_entitlements: { Args: { c: string; t: string }; Returns: Json }
       bmk_numbering_workspace: { Args: { c: string; t: string }; Returns: Json }
@@ -1170,6 +1242,18 @@ export type Database = {
       bmk_renew_subscription: {
         Args: { p_ends_on: string; p_starts_on: string; p_tenant_id: string }
         Returns: string
+      }
+      bmk_request_governed_posting: {
+        Args: {
+          c: string
+          p_date: string
+          p_description: string
+          p_kind: string
+          p_lines: Json
+          p_period_id: string
+          t: string
+        }
+        Returns: Json
       }
       bmk_request_lease_period: {
         Args: {
@@ -1377,6 +1461,24 @@ export type Database = {
           t: string
         }
         Returns: string
+      }
+      bmk_save_calculation_run: {
+        Args: {
+          b: string
+          c: string
+          p_currency: string
+          p_expected_version: number
+          p_id: string
+          p_idempotency_key: string
+          p_payload: Json
+          p_payload_hash: string
+          p_period_label: string
+          p_result: Json
+          p_suite: string
+          p_title: string
+          t: string
+        }
+        Returns: Json
       }
       bmk_save_cash_account: {
         Args: {
@@ -1736,9 +1838,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      bmk_set_admin_mfa_enforced: {
+        Args: { p_enforced: boolean }
+        Returns: boolean
+      }
       bmk_set_company_modules: {
         Args: { c: string; p_enabled: string[]; t: string }
         Returns: undefined
+      }
+      bmk_set_company_posting_policy: {
+        Args: { c: string; p_policy: string; t: string }
+        Returns: Json
       }
       bmk_set_company_settings: {
         Args: {
@@ -1910,6 +2020,17 @@ export type Database = {
       bmk_tax_workspace: { Args: { c: string; t: string }; Returns: Json }
       bmk_timetable_workspace: {
         Args: { c: string; p_year: string; t: string }
+        Returns: Json
+      }
+      bmk_transition_calculation_run: {
+        Args: {
+          b: string
+          c: string
+          p_action: string
+          p_expected_version: number
+          p_id: string
+          t: string
+        }
         Returns: Json
       }
       bmk_transition_journal: {
