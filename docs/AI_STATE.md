@@ -14,6 +14,18 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Verified state
 
+- 2026-12-19: Lovable Security ten-finding closure (code only): migration
+  0080 makes translation/role helpers internal-only, revalidates inviter
+  authority at invite claim, binds 0041 receive/invoice/deliver actions to
+  the actor's assigned branch (not a caller-supplied branch), requires write
+  permissions for recurring rules/account classification/asset categories,
+  removes direct client reads of legacy journal/bank/chart tables, and hides
+  the disabled GL chart in partners/treasury/inventory/tax workspaces.
+  Rollback-only regression wired into apply_chain. NOT live: 0080 remains
+  code only until owner-approved managed application, live verification, and
+  Advanced checks re-run. No Lovable credits spent on this GitHub fix;
+  RTM still 0/106, Blueprint review_candidate.
+
 - 2026-12-19: governed AR/AP settlement readiness (code only): migration
   0079 adds `bmk_generate_ar_receipt_request` /
   `bmk_generate_ap_payment_request` — server-computed balanced lines from

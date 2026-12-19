@@ -122,8 +122,10 @@ BEGIN
   n:=public.bmk_claim_invite();
   IF n<>0 OR (SELECT active FROM bmk.tenant_memberships WHERE tenant_id=t AND user_id=invitee_u) THEN
     RAISE EXCEPTION 'expired/revoked invite reactivated collaborator'; END IF;
-  INSERT INTO bmk.admin_invites(tenant_id,email,role_code,company_id,expires_at) VALUES
-    (t,'invitee6@example.invalid','ledger_reader',c1,now()+interval '1 day');
+  -- 0080: claim revalidates inviter authority, so the fresh invite must come
+  -- from the still-authorised company admin.
+  INSERT INTO bmk.admin_invites(tenant_id,email,role_code,company_id,created_by,expires_at) VALUES
+    (t,'invitee6@example.invalid','ledger_reader',c1,auth_admin,now()+interval '1 day');
   n:=public.bmk_claim_invite();
   IF n<>1 OR NOT (SELECT active FROM bmk.tenant_memberships WHERE tenant_id=t AND user_id=invitee_u) THEN
     RAISE EXCEPTION 'fresh invite did not reactivate collaborator'; END IF;

@@ -7,8 +7,10 @@ BEGIN;
 DO $acl$
 DECLARE role_name text; privilege_name text;
 BEGIN
-  IF NOT has_table_privilege('authenticated', 'public.accounts', 'SELECT') THEN
-    RAISE EXCEPTION 'Authenticated account reads must remain available';
+  -- 0080: legacy finance tables have no direct client read at all.
+  IF has_table_privilege('authenticated', 'public.accounts', 'SELECT')
+     OR has_table_privilege('anon', 'public.accounts', 'SELECT') THEN
+    RAISE EXCEPTION 'Direct client account reads must be closed (0080)';
   END IF;
   FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
     FOREACH privilege_name IN ARRAY ARRAY['INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] LOOP
@@ -25,12 +27,12 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='public' AND c.relname='accounts' AND c.relrowsecurity
-  ) OR NOT EXISTS (
+  ) OR EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='accounts' AND cmd='SELECT'
       AND policyname='scoped read'
   ) THEN
-    RAISE EXCEPTION 'Company-scoped account read policy must remain enabled';
+    RAISE EXCEPTION 'RLS must stay on with no scoped-read policy (0080)';
   END IF;
 END
 $acl$;

@@ -32,7 +32,7 @@ BEGIN
     END IF;
   END LOOP;
   FOREACH relation_name IN ARRAY ARRAY['public.journal_entries','public.journal_lines'] LOOP
-    IF NOT has_table_privilege('authenticated', relation_name, 'SELECT')
+    IF has_table_privilege('authenticated', relation_name, 'SELECT')
        OR has_table_privilege('anon', relation_name, 'SELECT') THEN
       RAISE EXCEPTION 'Journal read policy mismatch: %', relation_name;
     END IF;
