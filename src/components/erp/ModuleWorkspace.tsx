@@ -26,6 +26,7 @@ import { GovernedPostingWorkspace } from "@/components/erp/GovernedPostingWorksp
 import { BankReconciliationWorkspace } from "@/components/erp/BankReconciliationWorkspace";
 import { FinancialEnginesWorkspace } from "@/components/erp/FinancialEnginesWorkspace";
 import { InventoryCostingWorkspace } from "@/components/erp/InventoryCostingWorkspace";
+import { PricingWorkspace } from "@/components/erp/PricingWorkspace";
 import { ReturnsWorkspace } from "@/components/erp/ReturnsWorkspace";
 import { EndOfServiceWorkspace } from "@/components/erp/EndOfServiceWorkspace";
 import { IncomeTaxWorkspace } from "@/components/erp/IncomeTaxWorkspace";
@@ -342,6 +343,7 @@ export function ModuleWorkspace({
   const isSpecializedConsolidationArea = area.id === "consolidation";
   const isSpecializedParallelLedgersArea = area.id === "parallel-ledgers";
   const isSpecializedReturnsArea = area.id === "returns";
+  const isSpecializedPricingArea = area.id === "pricing";
   const needsInput = !isOpenItemsView && view !== undefined && userArgs(view).length > 0;
   const ready = !needsInput || Object.keys(viewArgs).length > 0;
 
@@ -364,6 +366,7 @@ export function ModuleWorkspace({
         isSpecializedConsolidationArea ||
         isSpecializedParallelLedgersArea ||
         isSpecializedReturnsArea ||
+        isSpecializedPricingArea ||
         view === undefined ||
         isOpenItemsView ||
         !ready
@@ -407,6 +410,7 @@ export function ModuleWorkspace({
       isSpecializedConsolidationArea,
       isSpecializedParallelLedgersArea,
       isSpecializedReturnsArea,
+      isSpecializedPricingArea,
       requestKey,
     ],
   );
@@ -542,6 +546,14 @@ export function ModuleWorkspace({
           arabic={arabic}
         />
       </CalculationSuiteShell>
+    );
+  if (area.id === "pricing")
+    return (
+      <PricingWorkspace
+        key={`${scope.tenant_id}:${scope.company_id}:${scope.branch_id}`}
+        companyId={scope.company_id}
+        arabic={arabic}
+      />
     );
   if (area.id === "returns")
     return (

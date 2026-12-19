@@ -4,21 +4,41 @@ Updated by Baz after every merge. Read this before starting any session.
 Protocol: `docs/AI_COORDINATION.md`.
 
 - **Last updated:** 2026-12-19 (Asia/Dubai)
-- **main at last update:** `bc0c80e` (merge of PR #366, admin MFA AAL2
-  migration 0081 code only; PR #365 returns / credit-debit note core
-  OPS-003, PR #364 RTM traceability links 44 -> 60 and PR #363
-  ten-finding code fix / migration 0080 merged before it and
-  free-published, bmknexus.com 200 re-verified 2026-12-19. Migrations
-  0070-0078 are live, registry 82; 0079 (#362), 0080 (#363) and 0081
-  (#366) are code only pending explicit owner approval naming them.
-  This batch adds the returns workspace screen on the #365 core:
-  calculation/journal proposal only, no migration, no RPC).
+- **main at last update:** `f4c9b14` (merge of PR #368 recording
+  migrations 0079/0080/0081 applied live once via the owner-ordered
+  Lovable managed path, registry 82 -> 86 incl. carrier, AR/AP governed
+  client flag enabled, MFA enforcement still OFF pending admin TOTP
+  enrollment; PR #367 returns screen, PR #366 MFA AAL2 and PR #365
+  returns core merged before it, bmknexus.com 200 re-verified
+  2026-12-19. This batch adds the versioned price-list /
+  discount-approval core and screen (OPS-008): calculation only, no
+  migration, no RPC, no Lovable credits).
 - **Lovable:** project BMK Nexus, published, bmknexus.com. Database on
   Lovable Cloud. Credits for necessity only.
 - **Sync:** Lovable ⇄ GitHub in sync; Lovable app has ruleset bypass for
   direct pushes; force-push/deletion of `main` blocked for everyone.
 
 ## Verified state
+
+- 2026-12-19: versioned price lists & discount approvals (OPS-008):
+  pure core `src/lib/bmk/pricing.ts` (integer minor units, fail closed)
+  plus bilingual `PricingWorkspace.tsx` wired as area `pricing`
+  (commercial section, sales module gate, presentation only) in
+  `areas.ts` / `ModuleWorkspace.tsx`. Only an approved version effective
+  on the quote date (from inclusive, to exclusive) prices a line;
+  customer-group scope beats general scope, highest version wins within
+  a scope and a tie is refused as ambiguous; quantity breaks pick the
+  highest reached minimum; a discount above the price line's hard cap is
+  refused, above the auto threshold needs manager approval and above the
+  manager threshold director approval; every priced version must match
+  the quote currency (no exchange rate invented). Honest labelling on
+  screen: calculation only — nothing saved, no quote converted to an
+  order; views/actions empty, no persistence/RPC/migration in this
+  batch, so OPS-008 stays unlinked and not accepted. Remaining for
+  OPS-008: server persistence/RPCs for price lists and quotes,
+  quote-to-contract/order conversion with approval enforcement, and live
+  acceptance evidence, all behind an owner-approved managed migration.
+  RTM 0/106, Blueprint review_candidate, no Lovable credits.
 
 - 2026-12-19: Group 1 (security, live migrations, MFA) executed on owner
   order: migrations 0079/0080/0081 applied live once via the Lovable
@@ -627,11 +647,9 @@ Protocol: `docs/AI_COORDINATION.md`.
 
 ## Next tasks (in order)
 
-1. Owner-approved Lovable managed application of migrations 0079+0080+0081
-   only (0070-0078 already live, registry 82), then live verification and
-   Advanced checks re-run to prove the ten Security findings closed live;
-   until that explicit approval naming 0079/0080/0081, all stay code only and
-   no Lovable credits are spent.
+1. Advanced checks re-run in the Lovable UI to prove the ten Security
+   findings closed in the panel (0079/0080/0081 applied live 2026-12-19,
+   registry 86, live-verified per the Group 1 entry above).
 2. Payments before any commercial push: billing core + screens done in
    code 2026-12-18 (Nexus-5Batch-2/5); remaining is owner/legal-gated —
    confirmed legal entity, gateway account, approved pricing, managed
@@ -641,14 +659,15 @@ Protocol: `docs/AI_COORDINATION.md`.
 3. Admin MFA go-live: enrollment UI, the real-path sign-in challenge and
    the platform/group/company admin signal done 2026-12-18 (verified
    factor always challenged; enforced admins of any tier without a factor
-   blocked, flag default off); remaining: every admin enrolled,
-   server-side AAL2 enforcement for admin RPCs, then enable
+   blocked, flag default off) and server-side AAL2 (0081) live;
+   remaining: every admin enrolled (0 verified TOTP factors among
+   3 users at last check), then enable server enforcement and
    `VITE_BMK_ADMIN_MFA_ENFORCED` (not fully live yet). CSP enforcement
    after Report-Only review.
 4. Close P0 RTM requirements one by one with acceptance evidence + tests;
    RTM stays 0/106 accepted until independent acceptance.
-5. Remaining honestly: live application of 0079/0080/0081 and the ten-finding
-   Security closure proof (0070-0078 live, registry 82); persistence for the calculation
+5. Remaining honestly: the ten-finding Security closure proof in the
+   Advanced checks panel (0079/0080/0081 live, registry 86); persistence for the calculation
    suites (income tax, billing, payroll, consolidation, parallel
    ledgers) behind owner-approved managed migrations; live gateway,
    pricing and legal entity before any collection; admin MFA
