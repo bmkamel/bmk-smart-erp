@@ -38,7 +38,7 @@ Protocol: `docs/AI_COORDINATION.md`.
   | `bmk_enter_result` student | Real | Student unverified → scoped, existing result read/update bound (0083) |
   | `bmk_bill_student_fee` year | Real | `p_year` unscoped → academic year (and tax account) scoped before billing (0083) |
   | `bmk_save_allocation` permission/module/refs | Real | `ledger.read` sufficed, no module, unscoped refs → admin or `masterdata.manage` + `require_module gl` + scoped account/cost centers (0083) |
-  | `bmk_save_po` permission/refs/edit branch | Real | `ledger.read`, unscoped refs, branch-free edit → new `procurement.manage`/admin + `procurement` module + scoped supplier/item/account/tax + record-branch edit (0083) |
+  | `bmk_save_po` permission/refs/edit branch | Real | `ledger.read`, unscoped refs, branch-free edit → new `procurement.manage` (company/system admin + journal_maker)/admin + `procurement` module + scoped supplier/item/account/tax + record-branch edit (0083) |
   | `bmk_save_so` / `bmk_confirm_so` other-branch DRAFT | Real | Edit/confirm bound to record branch via `actor_can_branch` (0083) |
   | `bmk_approve_stock_transfer` NULL-branch | Real | Branch checker could approve company-wide transfer → NULL branch requires company-wide assignment (0083) |
   | `bmk_balances_by_dimension` module | Real | No gate → `require_module gl` (0083) |

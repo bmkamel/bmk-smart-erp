@@ -42,7 +42,7 @@ BEGIN
   INSERT INTO bmk.user_identities(auth_user_id,user_id) VALUES(a1,u1),(a2,u2),(a3,u3),(a4,u4);
   INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t1,u1,true),(t1,u2,true),(t2,u3,true),(t1,u4,true);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id,branch_id) VALUES
-    (t1,u1,'ledger_reader',c11,NULL),(t1,u2,'ledger_reader',c11,b11),(t2,u3,'ledger_reader',c21,NULL),
+    (t1,u1,'ledger_reader',c11,NULL),(t1,u2,'ledger_reader',c11,b11),(t1,u2,'journal_maker',c11,b11),(t2,u3,'ledger_reader',c21,NULL),
     (t1,u4,'company_admin',c11,NULL);
   INSERT INTO bmk.suppliers(tenant_id,company_id,id,code,name) VALUES(t1,c11,supplier,'SUP','UAT supplier');
   INSERT INTO bmk.tenant_subscriptions(tenant_id,starts_on,ends_on,status)

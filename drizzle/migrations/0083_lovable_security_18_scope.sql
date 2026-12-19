@@ -14,7 +14,8 @@
 INSERT INTO bmk.permissions(code) VALUES ('procurement.manage')
 ON CONFLICT (code) DO NOTHING;
 INSERT INTO bmk.role_permissions(role_code,permission_code) VALUES
-  ('company_admin','procurement.manage'),('system_admin','procurement.manage')
+  ('company_admin','procurement.manage'),('system_admin','procurement.manage'),
+  ('journal_maker','procurement.manage')
 ON CONFLICT (role_code,permission_code) DO NOTHING;
 
 

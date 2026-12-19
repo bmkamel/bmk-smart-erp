@@ -26,13 +26,14 @@ BEGIN
     (auth_maker,maker),(auth_approver,approver);
   INSERT INTO bmk.tenant_memberships(tenant_id,user_id,active) VALUES(t,maker,true),(t,approver,true);
   INSERT INTO bmk.role_assignments(tenant_id,user_id,role_code,company_id) VALUES
-    (t,maker,'ledger_reader',c),(t,approver,'company_admin',c);
+    (t,maker,'ledger_reader',c),(t,maker,'journal_maker',c),(t,approver,'company_admin',c);
   INSERT INTO bmk.suppliers(tenant_id,company_id,id,code,name) VALUES
     (t,c,supplier,'P2P-S','Procurement supplier'),
     (t,c_other,other_supplier,'P2P-X-S','Other supplier');
 
-  -- A read-only ledger user may create a draft through the procurement workflow,
-  -- but must not be able to cross the approval gate.
+  -- A procurement maker (journal_maker: procurement.manage, 0083) may create a
+  -- draft, but must not be able to cross the approval gate; ledger.read alone
+  -- no longer writes purchase orders.
   PERFORM set_config('test.uid',auth_maker::text,true);
   PERFORM public.bmk_procurement_workspace(t,c,b);
   po:=public.bmk_save_po(t,c,b,NULL,supplier,'P2P-ORDER-001',DATE '2026-12-16','AED',NULL,
@@ -44,7 +45,7 @@ BEGIN
     denied:=true;
   END;
   IF NOT denied OR (SELECT status FROM bmk.purchase_orders WHERE id=po)<>'DRAFT' THEN
-    RAISE EXCEPTION 'ledger_reader approved a purchase order or changed its draft state';
+    RAISE EXCEPTION 'procurement maker approved a purchase order or changed its draft state';
   END IF;
 
   -- The authorized company approver can advance the same draft exactly once.
